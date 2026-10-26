@@ -1,0 +1,34 @@
+{
+  "name": "fvm-khanhhoa-ninhthuan-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "process:dem": "python scripts/process_dem_matrix.py",
+    "test:elevation": "tsx scripts/test_elevation.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "geotiff": "^2.1.3",
+    "lucide-react": "^0.475.0",
+    "maplibre-gl": "^5.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}
