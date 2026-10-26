@@ -13,12 +13,18 @@ import {
   Sparkles,
   KeyRound,
   CheckCircle2,
-  Satellite
+  Satellite,
+  Radio,
+  Filter
 } from 'lucide-react';
 import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
 import { API_CONFIG } from '../config/apiConfig';
+// ── Giai đoạn 3: Biểu Tượng Nổi 3D & Thân Neo Thủy Văn ────────────────────
+import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } from './ElevatedSymbolsLayer';
+import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
+import { SmartBadge3D } from './SmartBadge3D';
 
 // Tọa độ trung tâm hành lang liên vùng Khánh Hòa - Ninh Thuận
 const DEFAULT_CENTER: [number, number] = [108.99, 12.00];
@@ -115,6 +121,22 @@ export const TerrainMapEngine: React.FC = () => {
   // Panel điều khiển hiển thị
   const [showTerrainPanel, setShowTerrainPanel] = useState(true);
   const [showHillshadePanel, setShowHillshadePanel] = useState(false);
+
+  // ── Giai đoạn 3: State phân hệ biểu tượng nổi & thân neo ─────────────────
+  const [hydroGeojson, setHydroGeojson] = useState<HydrologyFeatureCollection | null>(null);
+  const [showSymbolsLayer, setShowSymbolsLayer] = useState(true);
+  const [showAnchorStems, setShowAnchorStems] = useState(true);
+  const [selectedFeature, setSelectedFeature] = useState<HydrologyFeature | null>(null);
+  const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
+  const [showSymbolControlPanel, setShowSymbolControlPanel] = useState(false);
+
+  // ── Nạp dữ liệu GeoJSON thủy văn Giai đoạn 3 ────────────────────────────
+  useEffect(() => {
+    fetch('/data/hydrology_stations_phase3.json')
+      .then((r) => r.json())
+      .then((data: HydrologyFeatureCollection) => setHydroGeojson(data))
+      .catch((err) => console.warn('Không thể nạp dữ liệu thủy văn GĐ3:', err));
+  }, []);
 
   // Vòng lặp đo FPS
   useEffect(() => {
@@ -526,6 +548,17 @@ export const TerrainMapEngine: React.FC = () => {
             <Eye className="w-3.5 h-3.5" />
             <span>Đổ Bóng ({hillshadeSettings.enabled ? 'Bật' : 'Tắt'})</span>
           </button>
+
+          {/* Giai đoạn 3 - Toggle Biểu Tượng Thủy Văn */}
+          <button
+            onClick={() => setShowSymbolControlPanel(!showSymbolControlPanel)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-medium glass-pill flex items-center gap-1.5 transition ${
+              showSymbolsLayer ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'text-slate-400'
+            }`}
+          >
+            <Radio className="w-3.5 h-3.5" />
+            <span>Trạm & Hồ Đập ({hydroGeojson?.features.length ?? 0})</span>
+          </button>
         </div>
       </div>
 
@@ -543,6 +576,93 @@ export const TerrainMapEngine: React.FC = () => {
             settings={hillshadeSettings}
             onSettingsChange={handleHillshadeChange}
           />
+        )}
+
+        {/* Giai đoạn 3: Symbol & Stem Control Panel */}
+        {showSymbolControlPanel && (
+          <div
+            className="glass-panel p-4 rounded-2xl border-emerald-500/30 space-y-3 w-60 shadow-2xl shadow-emerald-900/30"
+            style={{ background: 'rgba(2,15,10,0.88)', backdropFilter: 'blur(14px)' }}
+          >
+            <div className="flex items-center gap-2 pb-1 border-b border-emerald-900/60">
+              <div className="p-1.5 rounded-lg bg-emerald-900/60 border border-emerald-700/60">
+                <Radio className="w-3.5 h-3.5 text-emerald-400" />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-emerald-300">Phân Hệ Biểu Tượng Nổi</div>
+                <div className="text-[10px] text-slate-500">Giai Đoạn 3 - Anchor Stems</div>
+              </div>
+            </div>
+
+            {/* Toggle biểu tượng */}
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-slate-300">Biểu Tượng Nổi 3D</span>
+              <button
+                onClick={() => setShowSymbolsLayer(!showSymbolsLayer)}
+                className={`relative w-10 h-5 rounded-full transition-colors ${
+                  showSymbolsLayer ? 'bg-emerald-600' : 'bg-slate-700'
+                }`}
+              >
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                  showSymbolsLayer ? 'translate-x-5' : 'translate-x-0.5'
+                }`} />
+              </button>
+            </div>
+
+            {/* Toggle thân neo */}
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-slate-300">Thân Neo Phát Sáng</span>
+              <button
+                onClick={() => setShowAnchorStems(!showAnchorStems)}
+                className={`relative w-10 h-5 rounded-full transition-colors ${
+                  showAnchorStems ? 'bg-cyan-600' : 'bg-slate-700'
+                }`}
+              >
+                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
+                  showAnchorStems ? 'translate-x-5' : 'translate-x-0.5'
+                }`} />
+              </button>
+            </div>
+
+            {/* Bộ lọc vùng */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                <Filter className="w-3 h-3" />
+                <span>Lọc Theo Vùng</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {(['all', 'Khanh Hoa', 'Ninh Thuan'] as const).map((r) => (
+                  <button
+                    key={r}
+                    onClick={() => setSymbolRegionFilter(r)}
+                    className={`px-1.5 py-1 rounded-lg text-[10px] font-medium transition ${
+                      symbolRegionFilter === r
+                        ? 'bg-emerald-600/80 text-white border border-emerald-500'
+                        : 'text-slate-400 border border-slate-700 hover:border-slate-500'
+                    }`}
+                  >
+                    {r === 'all' ? 'Tất cả' : r === 'Khanh Hoa' ? 'KH' : 'NT'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Thống kê nhanh */}
+            {hydroGeojson && (
+              <div className="pt-1 border-t border-slate-800 space-y-1">
+                {[{key:'alert3',label:'Báo Động 3',color:'text-red-400'},{key:'alert2',label:'Báo Động 2',color:'text-orange-400'},{key:'alert1',label:'Báo Động 1',color:'text-yellow-400'},{key:'normal',label:'An Toàn',color:'text-cyan-400'}].map(({key,label,color}) => {
+                  const count = hydroGeojson.features.filter(f => f.properties.alert_status === key).length;
+                  if (count === 0) return null;
+                  return (
+                    <div key={key} className="flex justify-between text-[10px]">
+                      <span className={color}>{label}</span>
+                      <span className="font-mono text-slate-300">{count} điểm</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -666,6 +786,35 @@ export const TerrainMapEngine: React.FC = () => {
           <span>Giữ chuột phải để xoay 3D • Nhấp nút Vệ Tinh để xem ảnh địa hình thực tế</span>
         </div>
       </div>
+      {/* ════════ GIAI ĐOẠN 3: Biểu Tượng Nổi 3D & Thân Neo Thủy Văn ════════ */}
+
+      {/* Lớp biểu tượng nổi 3D toàn bộ trạm & hồ đập */}
+      <ElevatedSymbolsLayer
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        geojsonData={hydroGeojson}
+        onFeatureClick={(f) => setSelectedFeature(f)}
+        visible={showSymbolsLayer}
+        regionFilter={symbolRegionFilter}
+      />
+
+      {/* Thân neo phát sáng 3D động */}
+      <DynamicAnchorStemsLayer
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        geojsonData={hydroGeojson}
+        visible={showAnchorStems}
+        regionFilter={symbolRegionFilter}
+        stemConfig={{ enablePulse: true }}
+      />
+
+      {/* Nhãn thông minh 3D khi click vào trạm */}
+      <SmartBadge3D
+        feature={selectedFeature}
+        onClose={() => setSelectedFeature(null)}
+      />
+
+      {/* ════════════════════════════════════════════════════════════════════ */}
 
       {/* API Key Modal Dialog */}
       {showKeyModal && (
