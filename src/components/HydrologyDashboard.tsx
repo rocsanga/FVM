@@ -1,0 +1,708 @@
+/**
+ * HydrologyDashboard.tsx
+ * Giai đoạn 4 - Bảng Điều Khiển Giám Sát Thủy Văn, Khí Tượng & Hồ Đập Liên Tỉnh
+ *
+ * Trung tâm chỉ huy quan trắc lưu vực sông Cái Nha Trang, sông Dinh Ninh Hòa,
+ * sông Cái Phan Rang, sông Lu và toàn bộ 10 hồ thủy lợi, thủy điện trọng yếu.
+ */
+
+import React, { useState, useEffect } from 'react';
+import {
+  Activity,
+  Waves,
+  CloudRain,
+  Database,
+  Compass,
+  AlertTriangle,
+  Play,
+  Flame,
+  RotateCcw,
+  Search,
+  Sliders
+} from 'lucide-react';
+import {
+  TelemetryStreamService,
+  HydrologyStationTelemetry,
+  ReservoirTelemetry,
+  RainStationTelemetry,
+  TelemetrySummary
+} from '../../services/telemetryStreamService';
+
+export interface HydrologyDashboardProps {
+  onFlyToPoint?: (coords: [number, number], name: string) => void;
+  onSelectReservoir?: (reservoir: ReservoirTelemetry) => void;
+  onOpenStationModal?: (station: HydrologyStationTelemetry) => void;
+}
+
+export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
+  onFlyToPoint,
+  onSelectReservoir,
+}) => {
+  const telemetryService = TelemetryStreamService.getInstance();
+
+  const [stations, setStations] = useState<HydrologyStationTelemetry[]>([]);
+  const [reservoirs, setReservoirs] = useState<ReservoirTelemetry[]>([]);
+  const [rainStations, setRainStations] = useState<RainStationTelemetry[]>([]);
+  const [summary, setSummary] = useState<TelemetrySummary | null>(null);
+
+  // Filters & Tabs
+  const [activeTab, setActiveTab] = useState<'all' | 'stations' | 'reservoirs' | 'rain'>('all');
+  const [regionFilter, setRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'alert' | 'normal'>('all');
+
+  // Khởi tạo & subscribe stream
+  useEffect(() => {
+    telemetryService.initialize();
+
+    const unsubscribe = telemetryService.subscribe((data) => {
+      setStations(data.stations);
+      setReservoirs(data.reservoirs);
+      setRainStations(data.rainStations);
+      setSummary(data.summary);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [telemetryService]);
+
+  // Bộ lọc dữ liệu
+  const filterByCommon = <T extends { name: string; district: string; region: string; alert_status: string }>(
+    items: T[]
+  ) => {
+    return items.filter((item) => {
+      const matchRegion = regionFilter === 'all' || item.region === regionFilter;
+      const matchSearch =
+        searchQuery === '' ||
+        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.district.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchStatus =
+        statusFilter === 'all'
+          ? true
+          : statusFilter === 'alert'
+          ? item.alert_status !== 'normal'
+          : item.alert_status === 'normal';
+      return matchRegion && matchSearch && matchStatus;
+    });
+  };
+
+  const filteredStations = filterByCommon(stations);
+  const filteredReservoirs = filterByCommon(reservoirs);
+  const filteredRain = filterByCommon(rainStations);
+
+  const getAlertBadge = (status: string) => {
+    switch (status) {
+      case 'alert3':
+        return {
+          label: '🚨 Báo Động 3',
+          cls: 'bg-red-950/80 text-red-300 border-red-700 animate-pulse font-bold',
+        };
+      case 'alert2':
+        return {
+          label: '⚠ Báo Động 2',
+          cls: 'bg-orange-950/80 text-orange-300 border-orange-700 font-bold',
+        };
+      case 'alert1':
+        return {
+          label: '⚡ Báo Động 1',
+          cls: 'bg-yellow-950/80 text-yellow-300 border-yellow-700 font-medium',
+        };
+      default:
+        return {
+          label: '✓ An Toàn',
+          cls: 'bg-cyan-950/80 text-cyan-300 border-cyan-800 font-medium',
+        };
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* ── Control Bar: Chế độ Mô Phỏng & Live Stream ─────────────────── */}
+      <div className="glass-panel p-4 rounded-3xl border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/20">
+            <Activity className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-bold text-white tracking-wide">
+                Bảng Giám Sát Thủy Văn Liên Tỉnh Thời Gian Thực
+              </h2>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+                Đồng bộ 3.5s
+              </span>
+            </div>
+            <p className="text-xs text-slate-400">
+              Cập nhật dữ liệu từ 9 trạm thủy văn chính, 10 hồ đập lớn và 13 trạm đo mưa liên vùng
+            </p>
+          </div>
+        </div>
+
+        {/* Action Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Toggle Live Stream */}
+          <button
+            onClick={() => telemetryService.toggleLiveStream()}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              summary?.isLiveStreaming
+                ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-lg shadow-emerald-950'
+                : 'bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300'
+            }`}
+            title="Bật/Tắt chu trình cập nhật dao động thủy văn tự động"
+          >
+            {summary?.isLiveStreaming ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Đang Truyền Live</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5 text-slate-400" />
+                <span>Bật Live Stream</span>
+              </>
+            )}
+          </button>
+
+          {/* Kích hoạt mô phỏng lũ cực đoan */}
+          <button
+            onClick={() => telemetryService.triggerEmergencyFloodSimulation()}
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              summary?.isSimulatingFlood
+                ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse'
+                : 'bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300'
+            }`}
+            title="Mô phỏng tình huống lũ lụt khẩn cấp cực đoan: các hồ mở cửa xả, mực nước vượt Báo động 3"
+          >
+            <Flame className="w-3.5 h-3.5" />
+            <span>Mô Phỏng Lũ Cực Đoan</span>
+          </button>
+
+          {/* Khôi phục trạng thái chuẩn */}
+          <button
+            onClick={() => telemetryService.resetToNormalBaseline()}
+            className="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition"
+            title="Khôi phục trạng thái quan trắc ban đầu"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+            <span>Chuẩn Hóa</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── KPI Summary Cards ───────────────────────────────────────────── */}
+      {summary && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {/* Card 1: Cảnh báo nguy cấp */}
+          <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Cấp Báo Động Lũ</span>
+              <AlertTriangle className="w-4 h-4 text-orange-400" />
+            </div>
+            <div className="flex items-baseline gap-2 mt-1">
+              <span className="text-2xl font-black text-red-400 font-mono">
+                {summary.alertCounts.alert3}
+              </span>
+              <span className="text-xs text-red-300 font-semibold">BĐ3</span>
+              <span className="text-slate-600">/</span>
+              <span className="text-lg font-bold text-orange-400 font-mono">
+                {summary.alertCounts.alert2}
+              </span>
+              <span className="text-xs text-orange-300 font-semibold">BĐ2</span>
+              <span className="text-slate-600">/</span>
+              <span className="text-base font-bold text-yellow-400 font-mono">
+                {summary.alertCounts.alert1}
+              </span>
+              <span className="text-xs text-yellow-300 font-semibold">BĐ1</span>
+            </div>
+            <p className="text-[11px] text-cyan-400">
+              {summary.alertCounts.normal} điểm ở mức an toàn
+            </p>
+          </div>
+
+          {/* Card 2: Dung tích trữ hồ chứa */}
+          <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Dung Tích Hồ Chứa</span>
+              <Database className="w-4 h-4 text-cyan-400" />
+            </div>
+            <div className="flex items-baseline gap-1 mt-1">
+              <span className="text-2xl font-black text-white font-mono">
+                {summary.avgCapacityPct}%
+              </span>
+              <span className="text-xs text-cyan-300 font-medium">trung bình</span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-mono">
+              {(summary.currentReservoirWaterM3 / 1e6).toFixed(1)} / {(summary.totalReservoirCapacityM3 / 1e6).toFixed(1)} triệu m³
+            </p>
+          </div>
+
+          {/* Card 3: Lưu lượng xả lũ qua tràn */}
+          <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Tổng Xả Tràn Các Hồ</span>
+              <Waves className="w-4 h-4 text-orange-400" />
+            </div>
+            <div className="flex items-baseline gap-1 mt-1">
+              <span className="text-2xl font-black text-orange-300 font-mono">
+                {summary.totalSpillwayDischargeM3s.toLocaleString()}
+              </span>
+              <span className="text-xs text-slate-400 font-semibold">m³/s</span>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Dòng chảy hạ du: <strong className="text-slate-200 font-mono">{summary.totalRiverFlowM3s.toLocaleString()} m³/s</strong>
+            </p>
+          </div>
+
+          {/* Card 4: Điểm mưa lớn nhất */}
+          <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span>Mưa 24h Lớn Nhất</span>
+              <CloudRain className="w-4 h-4 text-blue-400" />
+            </div>
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <span className="text-2xl font-black text-white font-mono">
+                {summary.maxRainfall24hStation.amount_mm}
+              </span>
+              <span className="text-xs text-cyan-400 font-semibold">mm</span>
+            </div>
+            <p className="text-[11px] text-slate-300 truncate">
+              {summary.maxRainfall24hStation.name} ({summary.maxRainfall24hStation.region === 'Khanh Hoa' ? 'Khánh Hòa' : 'Ninh Thuận'})
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ── Filters & Search Toolbar ────────────────────────────────────── */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Category Tabs */}
+        <div className="glass-panel p-1.5 rounded-2xl border-white/10 flex items-center gap-1">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              activeTab === 'all'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Tất Cả ({stations.length + reservoirs.length + rainStations.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('stations')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              activeTab === 'stations'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5" />
+            <span>Trạm Thủy Văn ({stations.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('reservoirs')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              activeTab === 'reservoirs'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>Hồ Chứa & Đập ({reservoirs.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('rain')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              activeTab === 'rain'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <CloudRain className="w-3.5 h-3.5" />
+            <span>Trạm Đo Mưa ({rainStations.length})</span>
+          </button>
+        </div>
+
+        {/* Region & Status Filters & Search */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Region Filter */}
+          <div className="glass-panel p-1 rounded-xl border-white/10 flex items-center gap-1">
+            {(['all', 'Khanh Hoa', 'Ninh Thuan'] as const).map((r) => (
+              <button
+                key={r}
+                onClick={() => setRegionFilter(r)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                  regionFilter === r
+                    ? 'bg-slate-800 text-cyan-300 font-bold border border-cyan-500/30'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {r === 'all' ? 'Toàn Tỉnh Hợp Nhất' : r === 'Khanh Hoa' ? 'Phía Bắc (KH)' : 'Phía Nam (NT)'}
+              </button>
+            ))}
+          </div>
+
+          {/* Status Filter */}
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as 'all' | 'alert' | 'normal')}
+            className="bg-slate-900 border border-slate-700 text-slate-300 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-cyan-500"
+          >
+            <option value="all">Mọi Cấp Cảnh Báo</option>
+            <option value="alert">Chỉ Điểm Có Báo Động (BĐ 1-3)</option>
+            <option value="normal">Điểm An Toàn</option>
+          </select>
+
+          {/* Search Input */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              placeholder="Tìm theo tên trạm, huyện..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-48 sm:w-56"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Content Sections ────────────────────────────────────────────── */}
+
+      {/* 1. Trạm Thủy Văn */}
+      {(activeTab === 'all' || activeTab === 'stations') && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Activity className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Mạng Lưới Trạm Quan Trắc Thủy Văn ({filteredStations.length} trạm)
+              </h3>
+            </div>
+            <span className="text-xs text-slate-400">Sông Cái Nha Trang • Sông Dinh Ninh Hòa • Sông Cái Phan Rang • Sông Lu</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredStations.map((st) => {
+              const alert = getAlertBadge(st.alert_status);
+              const maxLvl = st.alert_level_3_m;
+              const waterPct = Math.min(100, (st.water_level_m / maxLvl) * 100);
+
+              return (
+                <div
+                  key={st.id}
+                  className="glass-panel p-5 rounded-2xl border-white/5 hover:border-cyan-500/30 transition group flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h4 className="text-base font-bold text-white group-hover:text-cyan-300 transition">
+                          {st.name}
+                        </h4>
+                        <p className="text-xs text-slate-400">
+                          {st.river} • {st.district} ({st.province})
+                        </p>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] border ${alert.cls} shrink-0`}>
+                        {alert.label}
+                      </span>
+                    </div>
+
+                    {/* Mực nước lớn & thanh đo */}
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-xs text-slate-400">Mực nước thực tế:</span>
+                        <div className="flex items-baseline gap-1 font-mono">
+                          <span className="text-xl font-black text-white">
+                            {st.water_level_m.toFixed(2)}
+                          </span>
+                          <span className="text-xs text-slate-400">m</span>
+                          <span className="text-xs font-bold ml-1">
+                            {st.trend === 'up' ? (
+                              <span className="text-red-400">↑ Tăng</span>
+                            ) : st.trend === 'down' ? (
+                              <span className="text-emerald-400">↓ Giảm</span>
+                            ) : (
+                              <span className="text-slate-400">→ Ổn định</span>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Thanh tiến độ mực nước so với 3 cấp Báo động */}
+                      <div className="relative h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${waterPct}%`,
+                            background:
+                              st.alert_status === 'alert3'
+                                ? '#ef4444'
+                                : st.alert_status === 'alert2'
+                                ? '#f97316'
+                                : st.alert_status === 'alert1'
+                                ? '#facc15'
+                                : '#22d3ee',
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex justify-between text-[9px] text-slate-500 font-mono">
+                        <span>0m</span>
+                        <span className="text-yellow-500">BĐ1: {st.alert_level_1_m}m</span>
+                        <span className="text-orange-500">BĐ2: {st.alert_level_2_m}m</span>
+                        <span className="text-red-500">BĐ3: {st.alert_level_3_m}m</span>
+                      </div>
+                    </div>
+
+                    {/* Lưu lượng dòng chảy & Lượng mưa */}
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
+                        <span className="text-[10px] text-slate-500 block">Lưu Lượng Dòng Chảy</span>
+                        <span className="font-mono font-bold text-slate-200">
+                          {st.flow_rate_m3s} m³/s
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
+                        <span className="text-[10px] text-slate-500 block">Mưa Tích Lũy 24h</span>
+                        <span className="font-mono font-bold text-cyan-300">
+                          {st.rainfall_24h_mm} mm
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-500">
+                      Cập nhật: {st.lastUpdated}
+                    </span>
+                    {onFlyToPoint && (
+                      <button
+                        onClick={() => onFlyToPoint(st.coordinates, st.name)}
+                        className="px-2.5 py-1 rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-800/50 text-cyan-300 text-xs font-semibold flex items-center gap-1 transition"
+                      >
+                        <Compass className="w-3.5 h-3.5" />
+                        <span>Bay 3D</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 2. Hồ Chứa Thủy Lợi & Thủy Điện */}
+      {(activeTab === 'all' || activeTab === 'reservoirs') && (
+        <section className="space-y-3 pt-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-emerald-400" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Hệ Thống 10 Hồ Thủy Lợi & Thủy Điện Trọng Điểm ({filteredReservoirs.length} công trình)
+              </h3>
+            </div>
+            <span className="text-xs text-slate-400">Kiểm soát an toàn hồ đập & điều tiết lũ hạ du</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredReservoirs.map((res) => {
+              const alert = getAlertBadge(res.alert_status);
+              const isHydro = res.type === 'hydropower';
+
+              return (
+                <div
+                  key={res.id}
+                  className="glass-panel p-5 rounded-2xl border-white/5 hover:border-emerald-500/30 transition group flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <h4 className="text-base font-bold text-white group-hover:text-emerald-300 transition">
+                            {res.name}
+                          </h4>
+                          {isHydro && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
+                              Thủy điện
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          {res.district} • {res.province} (Lưu vực: {res.river})
+                        </p>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] border ${alert.cls} shrink-0`}>
+                        {alert.label}
+                      </span>
+                    </div>
+
+                    {/* Dung tích & % nước */}
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
+                      <div className="flex justify-between items-baseline text-xs">
+                        <span className="text-slate-400">Tỷ lệ dung tích hồ:</span>
+                        <span className="font-mono font-black text-cyan-300 text-lg">
+                          {res.capacity_current_pct.toFixed(1)}%
+                        </span>
+                      </div>
+
+                      <div className="relative h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${Math.min(100, res.capacity_current_pct)}%`,
+                            background:
+                              res.capacity_current_pct >= 90
+                                ? '#ef4444'
+                                : res.capacity_current_pct >= 80
+                                ? '#f97316'
+                                : res.capacity_current_pct >= 65
+                                ? '#facc15'
+                                : '#22d3ee',
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                        <span>Chứa: {(res.capacity_current_m3 / 1e6).toFixed(1)} tr m³</span>
+                        <span>Toàn bộ: {(res.capacity_total_m3 / 1e6).toFixed(1)} tr m³</span>
+                      </div>
+                    </div>
+
+                    {/* Lưu lượng về / Xả tràn */}
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
+                        <span className="text-[10px] text-slate-500 block">Lưu Lượng Về (Q về)</span>
+                        <span className="font-mono font-bold text-emerald-400">
+                          {res.inflow_m3s} m³/s
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
+                        <span className="text-[10px] text-slate-500 block">Xả Qua Tràn (Q xả)</span>
+                        <span className="font-mono font-bold text-orange-400">
+                          {res.outflow_m3s} m³/s
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Trạng thái cửa xả */}
+                    <div className="flex items-center justify-between text-xs px-2 py-1 rounded-lg bg-slate-950/60 border border-slate-800">
+                      <span className="text-slate-400">Cửa van xả lũ:</span>
+                      <span className="font-semibold text-slate-200">
+                        {res.spillway_open ? (
+                          <span className="text-red-400 font-bold">
+                            🚨 Mở {res.spillway_gates_open}/{res.spillway_gates_total} cửa
+                          </span>
+                        ) : (
+                          <span className="text-cyan-400">Đang đóng ({res.spillway_gates_total} cửa sẵn sàng)</span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Actions: Xem mặt cắt đập & Bay 3D */}
+                  <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                    {onSelectReservoir && (
+                      <button
+                        onClick={() => onSelectReservoir(res)}
+                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1 transition"
+                      >
+                        <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Mặt Cắt Đập</span>
+                      </button>
+                    )}
+
+                    {onFlyToPoint && (
+                      <button
+                        onClick={() => onFlyToPoint(res.coordinates, res.name)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-950 hover:bg-emerald-900 border border-emerald-800/50 text-emerald-300 text-xs font-semibold flex items-center gap-1 transition"
+                      >
+                        <Compass className="w-3.5 h-3.5" />
+                        <span>Bay 3D</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Mạng Lưới Trạm Đo Mưa */}
+      {(activeTab === 'all' || activeTab === 'rain') && (
+        <section className="space-y-3 pt-2">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <CloudRain className="w-4 h-4 text-blue-400" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Mạng Lưới 13 Trạm Đo Mưa Tự Động Toàn Vùng ({filteredRain.length} trạm)
+              </h3>
+            </div>
+            <span className="text-xs text-slate-400">Cảnh báo mưa cực đoan & lũ quét vùng cao</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {filteredRain.map((rn) => {
+              const alert = getAlertBadge(rn.alert_status);
+
+              return (
+                <div
+                  key={rn.id}
+                  className="glass-panel p-4 rounded-2xl border-white/5 hover:border-blue-500/30 transition group flex flex-col justify-between space-y-2.5"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-1">
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-cyan-300 transition">
+                          {rn.name}
+                        </h4>
+                        <span className="text-[11px] text-slate-400">
+                          {rn.district} (+{rn.elevation_m}m)
+                        </span>
+                      </div>
+                      <span className={`px-1.5 py-0.5 rounded text-[9px] border ${alert.cls} shrink-0`}>
+                        {alert.label}
+                      </span>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400">Mưa 24 giờ:</span>
+                        <span className="font-mono font-bold text-white">
+                          {rn.rainfall_24h_mm} mm
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400">Cường độ 1h:</span>
+                        <span className="font-mono font-bold text-cyan-300">
+                          {rn.rainfall_1h_mm} mm/h
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-[9px] text-slate-500 truncate max-w-[120px]">
+                      {rn.description}
+                    </span>
+                    {onFlyToPoint && (
+                      <button
+                        onClick={() => onFlyToPoint(rn.coordinates, rn.name)}
+                        className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold flex items-center gap-1 transition"
+                      >
+                        <Compass className="w-3 h-3 text-cyan-400" />
+                        <span>3D</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};

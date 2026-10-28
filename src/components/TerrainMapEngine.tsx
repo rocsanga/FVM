@@ -21,10 +21,12 @@ import { ElevationService, ElevationLookupResult } from '../../services/elevatio
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
 import { API_CONFIG } from '../config/apiConfig';
-// ── Giai đoạn 3: Biểu Tượng Nổi 3D & Thân Neo Thủy Văn ────────────────────
+// ── Giai đoạn 3 & 4: Biểu Tượng Nổi 3D, Thân Neo & Viễn Trắc Thủy Văn ───
 import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } from './ElevatedSymbolsLayer';
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
+import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
+import { ReservoirDetailModal } from './ReservoirDetailModal';
 
 // Tọa độ trung tâm hành lang liên vùng Khánh Hòa - Ninh Thuận
 const DEFAULT_CENTER: [number, number] = [108.99, 12.00];
@@ -84,7 +86,15 @@ const STRATEGIC_FLIGHT_POINTS = [
 // Định dạng nguồn gạch bản đồ nền
 type BasemapType = 'dark' | 'satellite' | 'streets';
 
-export const TerrainMapEngine: React.FC = () => {
+export interface TerrainMapEngineProps {
+  targetCoordinates?: { coords: [number, number]; name?: string } | null;
+  onOpenReservoirDetail?: (reservoir: ReservoirTelemetry) => void;
+}
+
+export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
+  targetCoordinates,
+  onOpenReservoirDetail,
+}) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
 
@@ -122,21 +132,48 @@ export const TerrainMapEngine: React.FC = () => {
   const [showTerrainPanel, setShowTerrainPanel] = useState(true);
   const [showHillshadePanel, setShowHillshadePanel] = useState(false);
 
-  // ── Giai đoạn 3: State phân hệ biểu tượng nổi & thân neo ─────────────────
+  // ── Giai đoạn 3 & 4: State phân hệ biểu tượng nổi & thân neo ─────────────
   const [hydroGeojson, setHydroGeojson] = useState<HydrologyFeatureCollection | null>(null);
   const [showSymbolsLayer, setShowSymbolsLayer] = useState(true);
   const [showAnchorStems, setShowAnchorStems] = useState(true);
   const [selectedFeature, setSelectedFeature] = useState<HydrologyFeature | null>(null);
   const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [showSymbolControlPanel, setShowSymbolControlPanel] = useState(false);
+  const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
 
-  // ── Nạp dữ liệu GeoJSON thủy văn Giai đoạn 3 ────────────────────────────
+  // ── Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực ─
   useEffect(() => {
+    const telemetryService = TelemetryStreamService.getInstance();
+    telemetryService.initialize();
+
+    // Nạp ban đầu từ file JSON
     fetch('/data/hydrology_stations_phase3.json')
       .then((r) => r.json())
       .then((data: HydrologyFeatureCollection) => setHydroGeojson(data))
       .catch((err) => console.warn('Không thể nạp dữ liệu thủy văn GĐ3:', err));
+
+    // Đăng ký nhận cập nhật stream thời gian thực
+    const unsubscribe = telemetryService.subscribe(() => {
+      setHydroGeojson(telemetryService.toGeoJson());
+    });
+
+    return () => {
+      unsubscribe();
+    };
   }, []);
+
+  // ── Phản ứng khi targetCoordinates từ bên ngoài thay đổi (bay 3D) ─────────
+  useEffect(() => {
+    if (!targetCoordinates || !mapRef.current) return;
+    mapRef.current.flyTo({
+      center: targetCoordinates.coords,
+      zoom: 12.8,
+      pitch: 70,
+      bearing: -25,
+      essential: true,
+      duration: 2200,
+    });
+  }, [targetCoordinates]);
 
   // Vòng lặp đo FPS
   useEffect(() => {
@@ -805,6 +842,7 @@ export const TerrainMapEngine: React.FC = () => {
         geojsonData={hydroGeojson}
         visible={showAnchorStems}
         regionFilter={symbolRegionFilter}
+        onFeatureClick={(f) => setSelectedFeature(f)}
         stemConfig={{ enablePulse: true }}
       />
 
@@ -812,7 +850,37 @@ export const TerrainMapEngine: React.FC = () => {
       <SmartBadge3D
         feature={selectedFeature}
         onClose={() => setSelectedFeature(null)}
+        onOpenReservoirDetail={(feature) => {
+          const service = TelemetryStreamService.getInstance();
+          const found = service.getReservoirs().find(r => r.id === feature.properties.id);
+          if (found) {
+            if (onOpenReservoirDetail) {
+              onOpenReservoirDetail(found);
+            } else {
+              setInternalReservoirModal(found);
+            }
+          }
+        }}
       />
+
+      {/* Hộp thoại chi tiết hồ chứa kỹ thuật */}
+      {internalReservoirModal && (
+        <ReservoirDetailModal
+          reservoir={internalReservoirModal}
+          onClose={() => setInternalReservoirModal(null)}
+          onFlyTo={(coords) => {
+            if (mapRef.current) {
+              mapRef.current.flyTo({
+                center: coords,
+                zoom: 13,
+                pitch: 70,
+                bearing: 30,
+                duration: 2000,
+              });
+            }
+          }}
+        />
+      )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
 

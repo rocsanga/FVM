@@ -20,6 +20,7 @@ import {
   CloudRain,
   Activity,
   Database,
+  Sliders,
 } from 'lucide-react';
 
 // ── Props ──────────────────────────────────────────────────────────────────────
@@ -27,6 +28,7 @@ import {
 export interface SmartBadge3DProps {
   feature: HydrologyFeature | null;
   onClose: () => void;
+  onOpenReservoirDetail?: (feature: HydrologyFeature) => void;
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -130,7 +132,11 @@ function TrendIcon({ trend }: { trend?: string }) {
 
 // ── Component chính ────────────────────────────────────────────────────────────
 
-export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({ feature, onClose }) => {
+export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
+  feature,
+  onClose,
+  onOpenReservoirDetail,
+}) => {
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Entrance animation
@@ -432,6 +438,19 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({ feature, onClose }) 
         {p.type === 'hydropower' && renderHydropowerContent()}
         {p.type === 'rain_station' && renderRainStationContent()}
       </div>
+
+      {/* Button mở mặt cắt đập nếu là hồ chứa hoặc thủy điện */}
+      {onOpenReservoirDetail && (p.type === 'reservoir' || p.type === 'hydropower') && (
+        <div className="px-4 pb-2">
+          <button
+            onClick={() => onOpenReservoirDetail(feature)}
+            className="w-full py-2 px-3 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/40 text-cyan-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-lg"
+          >
+            <Sliders className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Xem Mặt Cắt Kỹ Thuật Đập Nước</span>
+          </button>
+        </div>
+      )}
 
       {/* Footer */}
       <div className="px-4 pb-3 flex items-center justify-between">

@@ -35,6 +35,7 @@ export interface DynamicAnchorStemsLayerProps {
   visible?: boolean;
   stemConfig?: Partial<AnchorStemConfig>;
   regionFilter?: 'all' | 'Khanh Hoa' | 'Ninh Thuan';
+  onFeatureClick?: (feature: HydrologyFeature) => void;
 }
 
 // ── Stem Height theo alert_status ────────────────────────────────────────────
@@ -50,7 +51,8 @@ const STEM_HEIGHTS: Record<string, number> = {
 
 function createStemElement(
   feature: HydrologyFeature,
-  config: AnchorStemConfig
+  config: AnchorStemConfig,
+  onFeatureClick?: (feature: HydrologyFeature) => void
 ): { container: HTMLDivElement; stem: HTMLDivElement } {
   const status = feature.properties.alert_status;
   const color = ALERT_COLORS[status] ?? ALERT_COLORS['normal'];
@@ -85,6 +87,9 @@ function createStemElement(
     box-shadow: 0 0 8px ${color}60, inset 0 0 4px ${color}20;
     letter-spacing: 0.03em;
     line-height: 1.5;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
   `;
 
   // Hiển thị thông tin quan trọng nhất tùy loại
@@ -100,6 +105,20 @@ function createStemElement(
     badgeText = `🌧 ${p.rainfall_1h_mm?.toFixed(1) ?? '?'}mm/h`;
   }
   badge.textContent = badgeText;
+  if (onFeatureClick) {
+    badge.onclick = (e) => {
+      e.stopPropagation();
+      onFeatureClick(feature);
+    };
+    badge.onmouseenter = () => {
+      badge.style.transform = 'scale(1.1)';
+      badge.style.boxShadow = `0 0 14px ${color}`;
+    };
+    badge.onmouseleave = () => {
+      badge.style.transform = 'scale(1.0)';
+      badge.style.boxShadow = `0 0 8px ${color}60, inset 0 0 4px ${color}20`;
+    };
+  }
 
   // Thân neo chính (gradient dọc phát sáng)
   const stem = document.createElement('div');
@@ -191,6 +210,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
   visible = true,
   stemConfig = {},
   regionFilter = 'all',
+  onFeatureClick,
 }) => {
   // Mảng tham chiếu đến các HTML marker đang tồn tại
   const markersRef = useRef<maplibregl.Marker[]>([]);
@@ -227,7 +247,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
           stemHeightPx: Math.round((STEM_HEIGHTS[status] ?? config.stemHeightPx) * zoomScale),
         };
 
-        const { container } = createStemElement(feature, scaledConfig);
+        const { container } = createStemElement(feature, scaledConfig, onFeatureClick);
 
         const marker = new maplibregl.Marker({
           element: container,
@@ -240,7 +260,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
         markersRef.current.push(marker);
       });
     },
-    [clearMarkers, config]
+    [clearMarkers, config, onFeatureClick]
   );
 
   // ── Lọc features theo region ─────────────────────────────────────────────

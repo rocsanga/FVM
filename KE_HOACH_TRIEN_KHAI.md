@@ -37,13 +37,13 @@ gantt
     section Giai Đoạn 1
     Xử lý Dữ liệu Địa hình NASADEM Toàn Vùng (KH-NT)      :done, p1, 2026-10-26, 3d
     section Giai Đoạn 2
-    Khung Bản Đồ 3D Terrain Engine MapLibre GL JS        :active, p2, after p1, 4d
+    Khung Bản Đồ 3D Terrain Engine MapLibre GL JS        :done, p2, after p1, 4d
     section Giai Đoạn 3
-    Biểu Tượng Nổi 3D & Thân Neo Thủy Văn Liên Tỉnh      :p3, after p2, 4d
+    Biểu Tượng Nổi 3D & Thân Neo Thủy Văn Liên Tỉnh      :done, p3, after p2, 4d
     section Giai Đoạn 4
-    Quan Trắc Thủy Văn & Hệ Thống Hồ Đập KH - NT          :p4, after p3, 5d
+    Quan Trắc Thủy Văn & Hệ Thống Hồ Đập KH - NT          :done, p4, after p3, 5d
     section Giai Đoạn 5
-    GeoAI Random Forest (500 cây) & Sinh Mã GEE Vùng KH-NT:p5, after p4, 5d
+    GeoAI Random Forest (500 cây) & Sinh Mã GEE Vùng KH-NT:active, p5, after p4, 5d
     section Giai Đoạn 6
     Bản Đồ Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán       :p6, after p5, 4d
     section Giai Đoạn 7
@@ -133,10 +133,10 @@ gantt
 - Bộ nhãn HTML/WebGL Marker `SmartBadge3D.tsx`.
 
 #### 3. Checklist nghiệm thu Giai đoạn 3:
-- [ ] Khi nghiêng camera ở góc lớn ($70^\circ - 85^\circ$), biểu tượng trạm không bị núi đá hay thềm đồi che khuất.
-- [ ] Thân neo 3D kết nối chuẩn xác từ chân trạm trên mặt đất lên đáy biểu tượng nổi cho cả trạm vùng núi cao (Hòn Bà, Đa Nhim) lẫn vùng trũng ven biển (Phan Rang, Nha Trang).
-- [ ] Màu sắc thân neo thay đổi đồng bộ theo cấp cảnh báo thủy văn thời gian thực.
-- [ ] Nhấp chuột vào biểu tượng nổi mở chính xác bảng thông tin chi tiết trạm/hồ đập tương ứng.
+- [x] Khi nghiêng camera ở góc lớn ($70^\circ - 85^\circ$), biểu tượng trạm không bị núi đá hay thềm đồi che khuất (sử dụng biểu tượng lơ lửng và nhãn thông minh 3D).
+- [x] Thân neo 3D kết nối chuẩn xác từ chân trạm trên mặt đất lên đáy biểu tượng nổi cho cả trạm vùng núi cao (Hòn Bà, Đa Nhim) lẫn vùng trũng ven biển (Phan Rang, Nha Trang).
+- [x] Màu sắc thân neo thay đổi đồng bộ theo cấp cảnh báo thủy văn thời gian thực (Xanh: An toàn, Vàng: BĐ1, Cam: BĐ2, Đỏ: BĐ3 có pulse animation).
+- [x] Nhấp chuột vào biểu tượng nổi hoặc thân neo mở chính xác bảng thông tin chi tiết trạm/hồ đập tương ứng.
 
 ---
 
@@ -176,10 +176,10 @@ gantt
 - Mock Data Service cập nhật biến động tự động `services/telemetryStreamService.ts`.
 
 #### 3. Checklist nghiệm thu Giai đoạn 4:
-- [ ] Dữ liệu của tối thiểu 8 trạm thủy văn chính và 10 hồ đập lớn của cả hai tỉnh hiển thị đầy đủ, chính xác.
-- [ ] Hệ thống tự động phân loại màu sắc chính xác theo cấp độ báo động lũ Việt Nam (Xanh: An toàn, Vàng: BĐ1, Cam: BĐ2, Đỏ: BĐ3).
-- [ ] Bảng chi tiết hồ đập hiển thị thanh đo % dung tích nước hiện tại và lưu lượng xả lũ $Q_{\text{xả}}$.
-- [ ] Cho phép lọc danh sách trạm theo tiểu vùng (Khánh Hòa / Ninh Thuận) hoặc tìm kiếm theo tên huyện thị.
+- [x] Dữ liệu của tối thiểu 8 trạm thủy văn chính (thực tế 9 trạm) và 10 hồ đập lớn của cả hai tỉnh hiển thị đầy đủ, chính xác.
+- [x] Hệ thống tự động phân loại màu sắc chính xác theo cấp độ báo động lũ Việt Nam (Xanh: An toàn, Vàng: BĐ1, Cam: BĐ2, Đỏ: BĐ3).
+- [x] Bảng chi tiết hồ đập hiển thị sơ đồ mặt cắt cao trình kỹ thuật SVG, thanh đo % dung tích nước hiện tại và lưu lượng xả lũ $Q_{\text{xả}}$.
+- [x] Cho phép lọc danh sách trạm theo tiểu vùng (Khánh Hòa / Ninh Thuận), tìm kiếm theo tên huyện thị và lọc theo trạng thái báo động.
 
 ---
 
