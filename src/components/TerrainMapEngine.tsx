@@ -26,7 +26,10 @@ import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } fr
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
-import { ReservoirDetailModal } from './ReservoirDetailModal';
+
+const ReservoirDetailModal = React.lazy(() =>
+  import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
+);
 
 // Tọa độ trung tâm hành lang liên vùng Khánh Hòa - Ninh Thuận
 const DEFAULT_CENTER: [number, number] = [108.99, 12.00];
@@ -907,21 +910,23 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* Hộp thoại chi tiết hồ chứa kỹ thuật */}
       {internalReservoirModal && (
-        <ReservoirDetailModal
-          reservoir={internalReservoirModal}
-          onClose={() => setInternalReservoirModal(null)}
-          onFlyTo={(coords) => {
-            if (mapRef.current) {
-              mapRef.current.flyTo({
-                center: coords,
-                zoom: 13,
-                pitch: 70,
-                bearing: 30,
-                duration: 2000,
-              });
-            }
-          }}
-        />
+        <React.Suspense fallback={null}>
+          <ReservoirDetailModal
+            reservoir={internalReservoirModal}
+            onClose={() => setInternalReservoirModal(null)}
+            onFlyTo={(coords) => {
+              if (mapRef.current) {
+                mapRef.current.flyTo({
+                  center: coords,
+                  zoom: 13,
+                  pitch: 70,
+                  bearing: 30,
+                  duration: 2000,
+                });
+              }
+            }}
+          />
+        </React.Suspense>
       )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}

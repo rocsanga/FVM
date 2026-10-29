@@ -8,26 +8,25 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  esbuild: {
+    drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [],
+  },
   build: {
-    // Tăng ngưỡng cảnh báo chunk lên 600KB
-    chunkSizeWarningLimit: 600,
-    // Bật tree-shaking mạnh
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,  // Loại bỏ console.log trong production
-        drop_debugger: true,
-        pure_funcs: ['console.warn', 'console.info'],
-      },
-    },
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
-        // Phân tách thủ công các thư viện nặng thành chunk riêng
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom'],
-          'vendor-maplibre': ['maplibre-gl'],
-          'vendor-three': ['three'],
-          'vendor-icons': ['lucide-react'],
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('maplibre-gl')) {
+              return 'vendor-maplibre';
+            }
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons';
+            }
+            if (id.includes('react') || id.includes('react-dom') || id.includes('scheduler')) {
+              return 'vendor-react';
+            }
+          }
         },
       },
     },

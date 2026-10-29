@@ -6,7 +6,7 @@
  * sông Cái Phan Rang, sông Lu và toàn bộ 10 hồ thủy lợi, thủy điện trọng yếu.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Activity,
   Waves,
@@ -67,16 +67,17 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
     };
   }, [telemetryService]);
 
-  // Bộ lọc dữ liệu
-  const filterByCommon = <T extends { name: string; district: string; region: string; alert_status: string }>(
+  // Bộ lọc dữ liệu tối ưu với useCallback & useMemo
+  const filterByCommon = useCallback(<T extends { name: string; district: string; region: string; alert_status: string }>(
     items: T[]
   ) => {
+    const q = searchQuery.toLowerCase().trim();
     return items.filter((item) => {
       const matchRegion = regionFilter === 'all' || item.region === regionFilter;
       const matchSearch =
-        searchQuery === '' ||
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.district.toLowerCase().includes(searchQuery.toLowerCase());
+        q === '' ||
+        item.name.toLowerCase().includes(q) ||
+        item.district.toLowerCase().includes(q);
       const matchStatus =
         statusFilter === 'all'
           ? true
@@ -85,11 +86,11 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
           : item.alert_status === 'normal';
       return matchRegion && matchSearch && matchStatus;
     });
-  };
+  }, [regionFilter, searchQuery, statusFilter]);
 
-  const filteredStations = filterByCommon(stations);
-  const filteredReservoirs = filterByCommon(reservoirs);
-  const filteredRain = filterByCommon(rainStations);
+  const filteredStations = useMemo(() => filterByCommon(stations), [filterByCommon, stations]);
+  const filteredReservoirs = useMemo(() => filterByCommon(reservoirs), [filterByCommon, reservoirs]);
+  const filteredRain = useMemo(() => filterByCommon(rainStations), [filterByCommon, rainStations]);
 
   const getAlertBadge = (status: string) => {
     switch (status) {
