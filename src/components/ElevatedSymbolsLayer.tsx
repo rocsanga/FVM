@@ -1,14 +1,19 @@
 /**
  * ElevatedSymbolsLayer.tsx
- * Giai đoạn 3 - Phân hệ Biểu Tượng Nổi 3D & Thân Neo Địa Hình
+ * Giai đoạn 3 & Tối ưu hóa Giai đoạn 2 (Zero-allocation WebGL Data Update)
  *
  * Tích hợp nguồn GeoJSON thủy văn liên tỉnh vào MapLibre GL JS,
  * dựng biểu tượng lơ lửng trên không trung với symbol-elevation-reference: "ground"
  * và các lớp circle/symbol nổi hoàn toàn trên địa hình 3D gồ ghề.
+ *
+ * Tối ưu hóa:
+ * - Cập nhật dữ liệu trực tiếp qua source.setData() (KHÔNG xóa/tạo lại layer mỗi chu kỳ stream).
+ * - Cache triệt để icon texture trong GPU memory.
+ * - Cô lập event listener qua ref để không re-bind.
  */
 
-import React, { useEffect, useCallback } from 'react';
-import { Map as MapLibreMap } from 'maplibre-gl';
+import React, { useEffect, useCallback, useRef } from 'react';
+import { Map as MapLibreMap, GeoJSONSource } from 'maplibre-gl';
 
 // ── Interfaces ──────────────────────────────────────────────────────────────
 
@@ -142,6 +147,9 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
   regionFilter = 'all',
   typeFilter = 'all',
 }) => {
+  const onFeatureClickRef = useRef(onFeatureClick);
+  onFeatureClickRef.current = onFeatureClick;
+
   // ── Lọc GeoJSON theo bộ lọc người dùng ──────────────────────────────────
   const getFilteredData = useCallback((): HydrologyFeatureCollection | null => {
     if (!geojsonData) return null;
@@ -153,7 +161,7 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
     return { type: 'FeatureCollection', features: filtered };
   }, [geojsonData, regionFilter, typeFilter]);
 
-  // ── Load SVG icons vào MapLibre image store ──────────────────────────────
+  // ── Load SVG icons vào MapLibre image store (chỉ load ảnh chưa có) ───────
   const loadIcons = useCallback(async (m: MapLibreMap): Promise<void> => {
     const types = [
       { key: 'station', iconType: 'station' },
@@ -186,13 +194,13 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
     }
   }, []);
 
-  // ── Thêm source & layers vào bản đồ ──────────────────────────────────────
+  // ── Thêm source & layers vào bản đồ (chỉ chạy 1 lần khởi tạo) ───────────
   const addLayersToMap = useCallback((m: MapLibreMap, data: HydrologyFeatureCollection) => {
-    // Xóa layer cũ nếu tồn tại
-    Object.values(LAYER_IDS).forEach((id) => {
-      if (id !== LAYER_IDS.SOURCE && m.getLayer(id)) m.removeLayer(id);
-    });
-    if (m.getSource(LAYER_IDS.SOURCE)) m.removeSource(LAYER_IDS.SOURCE);
+    // Nếu source đã tồn tại, cập nhật và return
+    if (m.getSource(LAYER_IDS.SOURCE)) {
+      (m.getSource(LAYER_IDS.SOURCE) as GeoJSONSource).setData(data as GeoJSON.FeatureCollection);
+      return;
+    }
 
     // Thêm GeoJSON source
     m.addSource(LAYER_IDS.SOURCE, {
@@ -222,17 +230,18 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
           'alert3', ALERT_GLOW_COLORS['alert3'],
           ALERT_GLOW_COLORS['normal'],
         ],
-        'circle-opacity': 0.6,
-        'circle-blur': 1.2,
-        // Đây là thuộc tính nâng cao trong MapLibre - elevation offset
+        'circle-opacity': [
+          'interpolate', ['linear'], ['zoom'],
+          7, 0.4,
+          10, 0.6,
+          14, 0.8,
+        ],
+        'circle-blur': 0.8,
         'circle-pitch-alignment': 'map',
-        'circle-pitch-scale': 'viewport',
-        'circle-translate': [0, -4],
-        'circle-translate-anchor': 'viewport',
       },
     });
 
-    // Lớp 2: Vòng tròn trung tâm biểu tượng
+    // Lớp 2: Vòng tròn nền chính
     m.addLayer({
       id: LAYER_IDS.CIRCLE,
       type: 'circle',
@@ -242,8 +251,9 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
         'circle-radius': [
           'interpolate', ['linear'], ['zoom'],
           7, 7,
-          10, 11,
-          14, 18,
+          10, 12,
+          13, 18,
+          16, 24,
         ],
         'circle-color': [
           'match', ['get', 'alert_status'],
@@ -253,26 +263,30 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
           'alert3', ALERT_COLORS['alert3'],
           ALERT_COLORS['normal'],
         ],
-        'circle-stroke-width': 2,
-        'circle-stroke-color': 'rgba(255,255,255,0.8)',
+        'circle-stroke-width': [
+          'interpolate', ['linear'], ['zoom'],
+          7, 1.5,
+          11, 2.5,
+          14, 3.5,
+        ],
+        'circle-stroke-color': '#020814',
+        'circle-opacity': 0.95,
         'circle-pitch-alignment': 'viewport',
-        'circle-translate': [0, -4],
-        'circle-translate-anchor': 'viewport',
       },
     });
 
-    // Lớp 3: Icon SVG biểu tượng nổi
+    // Lớp 3: Icon biểu tượng SVG
     m.addLayer({
       id: LAYER_IDS.ICON_TEXT,
       type: 'symbol',
       source: LAYER_IDS.SOURCE,
-      minzoom: 9,
+      minzoom: 8.5,
       layout: {
         visibility: visible ? 'visible' : 'none',
         'icon-image': [
           'concat',
           'icon-',
-          ['get', 'icon'],
+          ['get', 'type'],
           '-',
           ['get', 'alert_status'],
         ],
@@ -339,22 +353,20 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
       },
     });
 
-    // ── Sự kiện click vào biểu tượng ──────────────────────────────────────
-    if (onFeatureClick) {
-      m.on('click', LAYER_IDS.CIRCLE, (e) => {
-        if (!e.features?.length) return;
-        const f = e.features[0] as unknown as HydrologyFeature;
-        onFeatureClick(f);
-      });
+    // Sự kiện click vào biểu tượng (gọi qua ref để luôn truy xuất bản mới nhất)
+    m.on('click', LAYER_IDS.CIRCLE, (e) => {
+      if (!e.features?.length) return;
+      const f = e.features[0] as unknown as HydrologyFeature;
+      onFeatureClickRef.current?.(f);
+    });
 
-      m.on('click', LAYER_IDS.ICON_TEXT, (e) => {
-        if (!e.features?.length) return;
-        const f = e.features[0] as unknown as HydrologyFeature;
-        onFeatureClick(f);
-      });
-    }
+    m.on('click', LAYER_IDS.ICON_TEXT, (e) => {
+      if (!e.features?.length) return;
+      const f = e.features[0] as unknown as HydrologyFeature;
+      onFeatureClickRef.current?.(f);
+    });
 
-    // ── Con trỏ khi hover ──────────────────────────────────────────────────
+    // Con trỏ khi hover
     m.on('mouseenter', LAYER_IDS.CIRCLE, () => {
       m.getCanvas().style.cursor = 'pointer';
     });
@@ -367,18 +379,30 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
     m.on('mouseleave', LAYER_IDS.ICON_TEXT, () => {
       m.getCanvas().style.cursor = '';
     });
-  }, [visible, onFeatureClick]);
+  }, [visible]);
 
-  // ── useEffect: Khởi tạo layers khi map đã sẵn sàng ──────────────────────
+  // ── useEffect: Quản lý nạp dữ liệu mượt mà không re-render layer ─────────
   useEffect(() => {
     if (!map || !isMapLoaded || !geojsonData) return;
 
     const data = getFilteredData();
     if (!data) return;
 
+    // Kiểm tra nếu source đã có sẵn trên map -> chỉ cập nhật data (Zero lag!)
+    const existingSource = map.getSource(LAYER_IDS.SOURCE) as GeoJSONSource | undefined;
+    if (existingSource && typeof existingSource.setData === 'function') {
+      existingSource.setData(data as GeoJSON.FeatureCollection);
+      return;
+    }
+
+    // Nếu chưa khởi tạo layers, nạp icons rồi tạo layers 1 lần duy nhất
     const initLayers = async () => {
       await loadIcons(map);
-      addLayersToMap(map, data);
+      if (!map.getSource(LAYER_IDS.SOURCE)) {
+        addLayersToMap(map, data);
+      } else {
+        (map.getSource(LAYER_IDS.SOURCE) as GeoJSONSource).setData(data as GeoJSON.FeatureCollection);
+      }
     };
 
     if (map.isStyleLoaded()) {
@@ -386,20 +410,22 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
     } else {
       map.once('style.load', initLayers);
     }
+  }, [map, isMapLoaded, geojsonData, regionFilter, typeFilter, getFilteredData, loadIcons, addLayersToMap]);
 
+  // ── Dọn dẹp layer duy nhất khi map unmount ────────────────────────────────
+  useEffect(() => {
     return () => {
-      // Dọn dẹp khi unmount
+      if (!map) return;
       try {
         Object.values(LAYER_IDS).forEach((id) => {
           if (id !== LAYER_IDS.SOURCE && map.getLayer(id)) map.removeLayer(id);
         });
         if (map.getSource(LAYER_IDS.SOURCE)) map.removeSource(LAYER_IDS.SOURCE);
       } catch {
-        // Bỏ qua lỗi cleanup
+        // Bỏ qua lỗi cleanup khi map đã bị destroy
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, isMapLoaded, geojsonData, regionFilter, typeFilter]);
+  }, [map]);
 
   // ── Cập nhật visibility khi thay đổi prop visible ────────────────────────
   useEffect(() => {
@@ -412,8 +438,7 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
     });
   }, [map, isMapLoaded, visible]);
 
-  // Component này không render DOM trực tiếp - toàn bộ hiệu ứng là WebGL layers
   return null;
 };
 
-export default ElevatedSymbolsLayer;
+export default React.memo(ElevatedSymbolsLayer);

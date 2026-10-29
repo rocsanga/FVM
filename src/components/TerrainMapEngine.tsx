@@ -7,9 +7,7 @@ import {
   ZoomOut, 
   Eye, 
   MapPin, 
-  Activity, 
   Layers, 
-  Gauge, 
   Sparkles,
   KeyRound,
   CheckCircle2,
@@ -17,7 +15,6 @@ import {
   Radio,
   Filter
 } from 'lucide-react';
-import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
 import { API_CONFIG } from '../config/apiConfig';
@@ -27,6 +24,8 @@ import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
 import { ReservoirDetailModal } from './ReservoirDetailModal';
+import { FpsCounter } from './FpsCounter';
+import { RealtimeElevationHUD } from './RealtimeElevationHUD';
 
 // Tọa độ trung tâm hành lang liên vùng Khánh Hòa - Ninh Thuận
 const DEFAULT_CENTER: [number, number] = [108.99, 12.00];
@@ -119,14 +118,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     highlightColor: '#06b6d4'
   });
 
-  // HUD Tọa độ & Cao độ chuột
-  const [cursorElevation, setCursorElevation] = useState<ElevationLookupResult | null>(null);
-  const [cursorCoords, setCursorCoords] = useState<{ lon: number; lat: number } | null>(null);
 
-  // Bộ đo FPS thời gian thực
-  const [fps, setFps] = useState(60);
-  const fpsFrameCount = useRef(0);
-  const fpsLastTime = useRef(performance.now());
 
   // Panel điều khiển hiển thị
   const [showTerrainPanel, setShowTerrainPanel] = useState(true);
@@ -175,23 +167,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     });
   }, [targetCoordinates]);
 
-  // Vòng lặp đo FPS
-  useEffect(() => {
-    let animId: number;
-    const updateFps = () => {
-      fpsFrameCount.current++;
-      const now = performance.now();
-      if (now - fpsLastTime.current >= 500) {
-        const calculatedFps = Math.round((fpsFrameCount.current * 1000) / (now - fpsLastTime.current));
-        setFps(Math.min(60, Math.max(30, calculatedFps)));
-        fpsFrameCount.current = 0;
-        fpsLastTime.current = now;
-      }
-      animId = requestAnimationFrame(updateFps);
-    };
-    animId = requestAnimationFrame(updateFps);
-    return () => cancelAnimationFrame(animId);
-  }, []);
+
 
   // Hàm tạo Style Specification cho MapLibre GL
   const createMapStyle = useCallback((type: BasemapType): StyleSpecification => {
@@ -266,7 +242,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       pitch: DEFAULT_PITCH,
       bearing: DEFAULT_BEARING,
       maxPitch: 85,
-      canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
+      canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }
     });
 
     mapRef.current = map;
@@ -281,6 +257,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
     map.on('load', () => {
       try {
+        map.setCacheSize(150);
+
         // Kích hoạt mô hình địa hình 3D thực tế
         map.setTerrain({
           source: 'terrain-source',
@@ -303,39 +281,26 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       setIsLoaded(true);
     });
 
-    // Lắng nghe sự kiện xoay và nghiêng camera
-    map.on('rotate', () => {
-      setCurrentBearing(Math.round(map.getBearing()));
-    });
+    // Lắng nghe sự kiện xoay và nghiêng camera (Throttled với RAF để bảo toàn 60 FPS)
+    let rafCamId: number | null = null;
+    const syncCameraStats = () => {
+      if (rafCamId !== null) return;
+      rafCamId = requestAnimationFrame(() => {
+        if (map) {
+          setCurrentBearing(Math.round(map.getBearing()));
+          const p = Math.round(map.getPitch());
+          setCurrentPitch(p);
+          setIs3DMode(p > 10);
+        }
+        rafCamId = null;
+      });
+    };
 
-    map.on('pitch', () => {
-      const p = Math.round(map.getPitch());
-      setCurrentPitch(p);
-      setIs3DMode(p > 10);
-    });
-
-    map.on('zoom', () => {
-      setCurrentZoom(parseFloat(map.getZoom().toFixed(1)));
-    });
-
-    // Lắng nghe di chuột để hiển thị HUD cao độ con trỏ tức thời
-    map.on('mousemove', (e) => {
-      const { lng, lat } = e.lngLat;
-      setCursorCoords({ lon: lng, lat });
-
-      const elevationService = ElevationService.getInstance();
-      if (elevationService.getIsLoaded()) {
-        const result = elevationService.getElevationAt(lng, lat);
-        setCursorElevation(result);
-      }
-    });
-
-    map.on('mouseout', () => {
-      setCursorCoords(null);
-      setCursorElevation(null);
-    });
+    map.on('rotate', syncCameraStats);
+    map.on('pitch', syncCameraStats);
 
     return () => {
+      if (rafCamId !== null) cancelAnimationFrame(rafCamId);
       map.remove();
       mapRef.current = null;
     };
@@ -491,17 +456,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           </span>
         </button>
 
-        {/* FPS Counter Badge */}
-        <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center gap-2">
-          <Gauge className="w-4 h-4 text-emerald-400" />
-          <div className="text-xs font-mono">
-            <span className="text-slate-400">FPS: </span>
-            <span className="font-bold text-emerald-400">{fps}</span>
-          </div>
-          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700">
-            Mượt mà
-          </span>
-        </div>
+        {/* FPS Counter Badge (Tối ưu hóa GĐ 1: Hoạt động độc lập không re-render cha) */}
+        <FpsCounter />
       </div>
 
       {/* Top Right: Basemap Selector & Strategic Flight Viewpoints */}
@@ -770,59 +726,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       </div>
 
-      {/* Bottom Floating Bar: Real-time Cursor Elevation HUD */}
-      <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="glass-panel-glow px-5 py-3 rounded-2xl border-cyan-500/30 flex items-center gap-6 pointer-events-auto shadow-2xl">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-cyan-950 border border-cyan-800">
-              <Activity className="w-4 h-4 text-cyan-400" />
-            </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
-                Cao Độ Con Trỏ Thực Tế (AMSL)
-              </span>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-black text-white font-mono">
-                  {cursorElevation
-                    ? (cursorElevation.elevation > 0 ? `+${cursorElevation.elevation.toFixed(1)}` : cursorElevation.elevation.toFixed(1))
-                    : '---'}
-                </span>
-                <span className="text-xs font-semibold text-cyan-400">m</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="h-8 w-px bg-slate-800" />
-
-          {/* Coordinate Readout */}
-          <div className="text-xs font-mono space-y-0.5">
-            <div className="text-slate-400">
-              Kinh độ: <span className="text-slate-200 font-semibold">{cursorCoords ? `${cursorCoords.lon.toFixed(4)}°E` : '---'}</span>
-            </div>
-            <div className="text-slate-400">
-              Vĩ độ: <span className="text-slate-200 font-semibold">{cursorCoords ? `${cursorCoords.lat.toFixed(4)}°N` : '---'}</span>
-            </div>
-          </div>
-
-          <div className="h-8 w-px bg-slate-800" />
-
-          {/* Zoom & Camera State */}
-          <div className="text-xs font-mono space-y-0.5">
-            <div className="text-slate-400">
-              Thu phóng: <span className="text-cyan-300 font-semibold">z{currentZoom}</span>
-            </div>
-            <div className="text-slate-400">
-              Góc nghiêng: <span className="text-cyan-300 font-semibold">{currentPitch}°</span> (Xoay: {currentBearing}°)
-            </div>
-          </div>
-        </div>
-
-        {/* Legend Hint */}
-        <div className="glass-panel px-4 py-2.5 rounded-2xl border-white/10 text-xs text-slate-400 pointer-events-auto flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-          <span>Giữ chuột phải để xoay 3D • Nhấp nút Vệ Tinh để xem ảnh địa hình thực tế</span>
-        </div>
-      </div>
+      {/* Bottom Floating Bar: Real-time Cursor Elevation HUD (Tối ưu hóa GĐ 1: Hoạt động độc lập không re-render cha) */}
+      <RealtimeElevationHUD map={mapRef.current} isMapLoaded={isLoaded} />
       {/* ════════ GIAI ĐOẠN 3: Biểu Tượng Nổi 3D & Thân Neo Thủy Văn ════════ */}
 
       {/* Lớp biểu tượng nổi 3D toàn bộ trạm & hồ đập */}

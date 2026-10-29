@@ -1,23 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import {
   Mountain,
   MapPin,
-  Gauge,
   CheckCircle2,
   Compass,
   Cpu,
   ShieldCheck,
-  RefreshCw,
   Globe2,
-  Activity,
   Waves,
-  Radio
+  Radio,
+  Activity,
+  Gauge,
+  RefreshCw
 } from 'lucide-react';
 import { ElevationService, DemGridPayload, ElevationLookupResult } from '../services/elevationService';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
-import { HydrologyDashboard } from './components/HydrologyDashboard';
-import { ReservoirDetailModal } from './components/ReservoirDetailModal';
 import { TelemetryStreamService, ReservoirTelemetry } from '../services/telemetryStreamService';
+
+// Tối ưu hóa Giai đoạn 4: Lazy load các module màn hình thứ cấp
+const HydrologyDashboard = lazy(() =>
+  import('./components/HydrologyDashboard').then((m) => ({ default: m.HydrologyDashboard }))
+);
+const ReservoirDetailModal = lazy(() =>
+  import('./components/ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
+);
 
 export default function App() {
   const [demData, setDemData] = useState<DemGridPayload | null>(null);
@@ -340,10 +346,12 @@ export default function App() {
         {/* TAB 2: HYDROLOGY UNIFIED DASHBOARD */}
         {currentAppTab === 'hydrology' && (
           <section className="space-y-4">
-            <HydrologyDashboard
-              onFlyToPoint={handleFlyTo}
-              onSelectReservoir={(res) => setActiveReservoirModal(res)}
-            />
+            <Suspense fallback={<div className="glass-panel p-8 rounded-3xl text-center text-cyan-300 font-mono text-xs">Đang nạp phân hệ thủy văn...</div>}>
+              <HydrologyDashboard
+                onFlyToPoint={handleFlyTo}
+                onSelectReservoir={(res) => setActiveReservoirModal(res)}
+              />
+            </Suspense>
           </section>
         )}
 
@@ -364,10 +372,12 @@ export default function App() {
               </div>
             </div>
 
-            <HydrologyDashboard
-              onFlyToPoint={handleFlyTo}
-              onSelectReservoir={(res) => setActiveReservoirModal(res)}
-            />
+            <Suspense fallback={<div className="glass-panel p-8 rounded-3xl text-center text-cyan-300 font-mono text-xs">Đang nạp dữ liệu hồ đập...</div>}>
+              <HydrologyDashboard
+                onFlyToPoint={handleFlyTo}
+                onSelectReservoir={(res) => setActiveReservoirModal(res)}
+              />
+            </Suspense>
           </section>
         )}
 
@@ -541,11 +551,13 @@ export default function App() {
 
       {/* Global Reservoir Technical Modal */}
       {activeReservoirModal && (
-        <ReservoirDetailModal
-          reservoir={activeReservoirModal}
-          onClose={() => setActiveReservoirModal(null)}
-          onFlyTo={handleFlyTo}
-        />
+        <Suspense fallback={null}>
+          <ReservoirDetailModal
+            reservoir={activeReservoirModal}
+            onClose={() => setActiveReservoirModal(null)}
+            onFlyTo={handleFlyTo}
+          />
+        </Suspense>
       )}
 
       {/* Footer */}
