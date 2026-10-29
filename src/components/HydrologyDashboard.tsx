@@ -6,7 +6,7 @@
  * sông Cái Phan Rang, sông Lu và toàn bộ 10 hồ thủy lợi, thủy điện trọng yếu.
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Activity,
   Waves,
@@ -87,18 +87,9 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
     });
   };
 
-  const filteredStations = useMemo(
-    () => filterByCommon(stations),
-    [stations, regionFilter, searchQuery, statusFilter]
-  );
-  const filteredReservoirs = useMemo(
-    () => filterByCommon(reservoirs),
-    [reservoirs, regionFilter, searchQuery, statusFilter]
-  );
-  const filteredRain = useMemo(
-    () => filterByCommon(rainStations),
-    [rainStations, regionFilter, searchQuery, statusFilter]
-  );
+  const filteredStations = filterByCommon(stations);
+  const filteredReservoirs = filterByCommon(reservoirs);
+  const filteredRain = filterByCommon(rainStations);
 
   const getAlertBadge = (status: string) => {
     switch (status) {

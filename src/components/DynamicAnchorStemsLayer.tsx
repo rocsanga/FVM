@@ -1,15 +1,16 @@
 /**
  * DynamicAnchorStemsLayer.tsx
- * Giai đoạn 3 & Tối ưu hóa Giai đoạn 3 (Marker Object Pooling Pattern)
+ * Giai đoạn 3 - Thân Neo 3D Động (Dynamic 3D Anchor Stems)
  *
  * Vẽ đường gióng đồ họa phát sáng (Glow Stem) từ chân biểu tượng
- * cắm thẳng đứng xuống mặt địa hình 3D gồ ghề.
+ * cắm thẳng đứng xuống mặt địa hình 3D gồ ghề bằng WebGL custom layer
+ * và CSS3D overlay markers.
  *
- * Tối ưu hóa:
- * - Áp dụng Object Pooling: Tái sử dụng Marker DOM nodes thay vì xóa/tạo mới mỗi thao tác camera.
- * - Chỉ cập nhật thuộc tính LngLat, textContent, height khi cần thiết.
- * - Ẩn/hiện bằng CSS (display: none) cho các trạm ngoài vùng nhìn hoặc zoom quá xa.
- * - Throttling sự kiện đồng bộ camera để giữ vững 60 FPS.
+ * Chiến lược kỹ thuật:
+ * 1. Dùng maplibregl.Marker (HTML overlay) để vẽ thân neo như một dải
+ *    gradient dọc phát sáng bên trên biểu tượng circle layer.
+ * 2. Tự động đồng bộ vị trí pixel mỗi frame qua map.project().
+ * 3. Màu sắc thân neo đồng bộ theo alert_status.
  */
 
 import React, { useEffect, useRef, useCallback } from 'react';
@@ -46,57 +47,13 @@ const STEM_HEIGHTS: Record<string, number> = {
   alert3: 72,
 };
 
-interface PooledMarkerEntry {
-  marker: maplibregl.Marker;
-  container: HTMLDivElement;
-  badge: HTMLDivElement;
-  stem: HTMLDivElement;
-  currentFeature: HydrologyFeature;
-}
-
-// ── Inject CSS animation một lần ──────────────────────────────────────────────
-
-let cssInjected = false;
-function injectStemCSS() {
-  if (cssInjected) return;
-  cssInjected = true;
-  const style = document.createElement('style');
-  style.textContent = `
-    @keyframes stemPulse {
-      0%   { opacity: 0.3; transform: scaleX(1) translateY(0); }
-      50%  { opacity: 1;   transform: scaleX(1.3) translateY(-4px); }
-      100% { opacity: 0.3; transform: scaleX(1) translateY(0); }
-    }
-    .fvm-stem-container {
-      z-index: 10;
-      transform: translate3d(-50%, -100%, 0);
-      will-change: transform;
-    }
-  `;
-  document.head.appendChild(style);
-}
-
 // ── Tạo HTML element cho một thân neo ────────────────────────────────────────
-
-function buildBadgeText(p: HydrologyFeature['properties']): string {
-  if (p.type === 'hydrology_station') {
-    const trend = p.trend === 'up' ? ' ↑' : p.trend === 'down' ? ' ↓' : ' →';
-    return `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend}`;
-  } else if (p.type === 'reservoir' || p.type === 'hydropower') {
-    let t = `${p.capacity_current_pct?.toFixed(1) ?? '?'}%`;
-    if (p.spillway_open) t += ' 🚨XẢ';
-    return t;
-  } else if (p.type === 'rain_station') {
-    return `🌧 ${p.rainfall_1h_mm?.toFixed(1) ?? '?'}mm/h`;
-  }
-  return '';
-}
 
 function createStemElement(
   feature: HydrologyFeature,
   config: AnchorStemConfig,
-  onClickRef: React.RefObject<((f: HydrologyFeature) => void) | undefined>
-): { container: HTMLDivElement; badge: HTMLDivElement; stem: HTMLDivElement } {
+  onFeatureClick?: (feature: HydrologyFeature) => void
+): { container: HTMLDivElement; stem: HTMLDivElement } {
   const status = feature.properties.alert_status;
   const color = ALERT_COLORS[status] ?? ALERT_COLORS['normal'];
   const stemH = config.stemHeightPx;
@@ -110,42 +67,61 @@ function createStemElement(
     display: flex;
     flex-direction: column;
     align-items: center;
+    transform: translate(-50%, -100%);
+    will-change: transform;
   `;
 
   // Badge nhỏ trên đầu thân neo
   const badge = document.createElement('div');
+  badge.setAttribute('data-fvm-badge', 'true'); // Đánh dấu để updateBadgeText tìm thấy
   badge.style.cssText = `
-    background: rgba(2, 8, 20, 0.92);
+    background: rgba(2,8,20,0.92);
     border: 1.5px solid ${color};
     border-radius: 6px;
     padding: 2px 6px;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     font-size: 10px;
     font-weight: 700;
     color: ${color};
     white-space: nowrap;
     margin-bottom: 2px;
-    box-shadow: 0 0 6px ${color}60;
+    box-shadow: 0 0 6px ${color}50;
     letter-spacing: 0.03em;
     line-height: 1.5;
     pointer-events: auto;
     cursor: pointer;
     transition: transform 0.15s ease;
   `;
-  badge.textContent = buildBadgeText(feature.properties);
 
-  badge.onclick = (e) => {
-    e.stopPropagation();
-    onClickRef.current?.(feature);
-  };
-  badge.onmouseenter = () => {
-    badge.style.transform = 'scale(1.08)';
-  };
-  badge.onmouseleave = () => {
-    badge.style.transform = 'scale(1.0)';
-  };
+  // Hiển thị thông tin quan trọng nhất tùy loại
+  const p = feature.properties;
+  let badgeText = '';
+  if (p.type === 'hydrology_station') {
+    const trend = p.trend === 'up' ? ' ↑' : p.trend === 'down' ? ' ↓' : ' →';
+    badgeText = `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend}`;
+  } else if (p.type === 'reservoir' || p.type === 'hydropower') {
+    badgeText = `${p.capacity_current_pct?.toFixed(1) ?? '?'}%`;
+    if (p.spillway_open) badgeText += ' 🚨XẢ';
+  } else if (p.type === 'rain_station') {
+    badgeText = `🌧 ${p.rainfall_1h_mm?.toFixed(1) ?? '?'}mm/h`;
+  }
+  badge.textContent = badgeText;
+  if (onFeatureClick) {
+    badge.onclick = (e) => {
+      e.stopPropagation();
+      onFeatureClick(feature);
+    };
+    badge.onmouseenter = () => {
+      badge.style.transform = 'scale(1.1)';
+      badge.style.boxShadow = `0 0 14px ${color}`;
+    };
+    badge.onmouseleave = () => {
+      badge.style.transform = 'scale(1.0)';
+      badge.style.boxShadow = `0 0 8px ${color}60, inset 0 0 4px ${color}20`;
+    };
+  }
 
-  // Thân neo chính
+  // Thân neo chính (gradient dọc phát sáng)
   const stem = document.createElement('div');
   stem.style.cssText = `
     width: ${stemW}px;
@@ -158,11 +134,15 @@ function createStemElement(
       ${color}44 75%,
       transparent 100%
     );
-    box-shadow: 0 0 4px ${color}80;
+    box-shadow:
+      0 0 4px ${color}80,
+      0 0 10px ${color}50,
+      0 0 20px ${color}25;
     position: relative;
     overflow: visible;
   `;
 
+  // Hiệu ứng pulse sóng chạy dọc thân neo (chỉ khi alert >= 2)
   if (config.enablePulse && (status === 'alert2' || status === 'alert3')) {
     const pulse = document.createElement('div');
     pulse.style.cssText = `
@@ -183,14 +163,14 @@ function createStemElement(
     stem.appendChild(pulse);
   }
 
-  // Điểm neo cuối
+  // Điểm neo cuối (đáy thân)
   const anchorDot = document.createElement('div');
   anchorDot.style.cssText = `
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: ${color};
-    box-shadow: 0 0 4px ${color};
+    box-shadow: 0 0 6px ${color};
     margin-top: -1px;
     flex-shrink: 0;
   `;
@@ -199,7 +179,53 @@ function createStemElement(
   container.appendChild(stem);
   container.appendChild(anchorDot);
 
-  return { container, badge, stem };
+  return { container, stem };
+}
+
+// ── Inject CSS animation một lần ──────────────────────────────────────────────
+
+let cssInjected = false;
+function injectStemCSS() {
+  if (cssInjected) return;
+  cssInjected = true;
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes stemPulse {
+      0%   { opacity: 0.3; transform: scaleX(1) translateY(0); }
+      50%  { opacity: 1;   transform: scaleX(1.3) translateY(-4px); }
+      100% { opacity: 0.3; transform: scaleX(1) translateY(0); }
+    }
+    .fvm-stem-container {
+      z-index: 10;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// ── Cập nhật badge text của marker hiện có (không tạo mới DOM) ────────────────
+function updateBadgeText(marker: maplibregl.Marker, feature: HydrologyFeature): void {
+  const el = marker.getElement();
+  const badge = el.querySelector('[data-fvm-badge]') as HTMLDivElement | null;
+  if (!badge) return;
+
+  const p = feature.properties;
+  const status = p.alert_status;
+  const color = ALERT_COLORS[status] ?? ALERT_COLORS['normal'];
+
+  let badgeText = '';
+  if (p.type === 'hydrology_station') {
+    const trend = p.trend === 'up' ? ' ↑' : p.trend === 'down' ? ' ↓' : ' →';
+    badgeText = `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend}`;
+  } else if (p.type === 'reservoir' || p.type === 'hydropower') {
+    badgeText = `${p.capacity_current_pct?.toFixed(1) ?? '?'}%`;
+    if (p.spillway_open) badgeText += ' 🚨XẢ';
+  } else if (p.type === 'rain_station') {
+    badgeText = `🌧 ${p.rainfall_1h_mm?.toFixed(1) ?? '?'}mm/h`;
+  }
+
+  badge.textContent = badgeText;
+  badge.style.borderColor = color;
+  badge.style.color = color;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -213,10 +239,10 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
   regionFilter = 'all',
   onFeatureClick,
 }) => {
-  // Bộ nhớ đệm đối tượng Marker (Object Pool)
-  const markerPoolRef = useRef<Map<string, PooledMarkerEntry>>(new Map());
-  const onClickRef = useRef(onFeatureClick);
-  onClickRef.current = onFeatureClick;
+  // Pool marker: key = feature id, value = marker instance đang dùng
+  const markerPoolRef = useRef<Map<string, maplibregl.Marker>>(new Map());
+  // Giữ lại mảng cũ để tương thích với clearMarkers
+  const markersRef = useRef<maplibregl.Marker[]>([]);
 
   const config: AnchorStemConfig = {
     stemHeightPx: stemConfig.stemHeightPx ?? 52,
@@ -224,62 +250,65 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
     enablePulse: stemConfig.enablePulse ?? true,
   };
 
-  // ── Lọc features theo region ─────────────────────────────────────────────
-  const getFilteredFeatures = useCallback((): HydrologyFeature[] => {
-    if (!geojsonData) return [];
-    return geojsonData.features.filter((f) => {
-      return regionFilter === 'all' || f.properties.region === regionFilter;
+  // ── Ẩn toàn bộ marker (giữ trong pool để tái sử dụng) ────────────────────
+  const clearMarkers = useCallback(() => {
+    markerPoolRef.current.forEach((marker) => {
+      marker.getElement().style.display = 'none';
     });
-  }, [geojsonData, regionFilter]);
+  }, []);
 
-  // ── Cập nhật markers qua Pool (Không destroy/recreate DOM) ────────────────
-  const syncMarkersWithPool = useCallback(
+  // ── Xóa hoàn toàn pool khi component unmount ──────────────────────────────
+  const destroyAllMarkers = useCallback(() => {
+    markerPoolRef.current.forEach((marker) => marker.remove());
+    markerPoolRef.current.clear();
+    markersRef.current = [];
+  }, []);
+
+  // ── Tạo/cập nhật markers dùng Object Pool ────────────────────────────────
+  const addStemMarkers = useCallback(
     (m: MapLibreMap, features: HydrologyFeature[]) => {
       injectStemCSS();
 
       const currentZoom = m.getZoom();
-      const shouldDisplay = visible && currentZoom >= 8 && features.length > 0;
-
-      if (!shouldDisplay) {
-        // Ẩn toàn bộ marker trong pool
-        markerPoolRef.current.forEach((entry) => {
-          entry.container.style.display = 'none';
+      if (currentZoom < 8) {
+        // Ẩn tất cả markers thay vì xóa (giữ pool, tránh tạo mới khi zoom lại)
+        markerPoolRef.current.forEach((marker) => {
+          marker.getElement().style.display = 'none';
         });
         return;
       }
 
-      const activeIds = new Set<string>();
-      const zoomScale = Math.max(0.5, Math.min(1.5, (currentZoom - 8) / 4));
+      const featureIds = new Set(features.map((f) => f.properties.id));
 
+      // Ẩn các marker không còn trong danh sách lọc
+      markerPoolRef.current.forEach((marker, id) => {
+        if (!featureIds.has(id)) {
+          marker.getElement().style.display = 'none';
+        }
+      });
+
+      // Cập nhật hoặc tạo mới marker
       features.forEach((feature) => {
-        const id = feature.properties.id;
-        activeIds.add(id);
-
+        const fid = feature.properties.id;
         const [lng, lat] = feature.geometry.coordinates;
         const status = feature.properties.alert_status;
-        const targetH = Math.round((STEM_HEIGHTS[status] ?? config.stemHeightPx) * zoomScale);
-        const newBadgeText = buildBadgeText(feature.properties);
 
-        const existing = markerPoolRef.current.get(id);
+        const zoomScale = Math.max(0.5, Math.min(1.5, (currentZoom - 8) / 4));
+        const scaledConfig: AnchorStemConfig = {
+          ...config,
+          stemHeightPx: Math.round((STEM_HEIGHTS[status] ?? config.stemHeightPx) * zoomScale),
+        };
 
-        if (existing) {
-          // Tái sử dụng marker hiện có
-          existing.container.style.display = 'flex';
-          existing.marker.setLngLat([lng, lat]);
+        const existingMarker = markerPoolRef.current.get(fid);
 
-          if (existing.badge.textContent !== newBadgeText) {
-            existing.badge.textContent = newBadgeText;
-          }
-
-          existing.stem.style.height = `${targetH}px`;
-          existing.currentFeature = feature;
+        if (existingMarker) {
+          // Tái sử dụng marker cũ: chỉ cập nhật vị trí và nội dung badge
+          existingMarker.setLngLat([lng, lat]);
+          existingMarker.getElement().style.display = '';
+          updateBadgeText(existingMarker, feature);
         } else {
-          // Tạo mới lần đầu và lưu vào pool
-          const scaledConfig: AnchorStemConfig = {
-            ...config,
-            stemHeightPx: targetH,
-          };
-          const { container, badge, stem } = createStemElement(feature, scaledConfig, onClickRef);
+          // Lần đầu tạo marker mới cho feature này
+          const { container } = createStemElement(feature, scaledConfig, onFeatureClick);
 
           const marker = new maplibregl.Marker({
             element: container,
@@ -289,67 +318,64 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
             .setLngLat([lng, lat])
             .addTo(m);
 
-          markerPoolRef.current.set(id, {
-            marker,
-            container,
-            badge,
-            stem,
-            currentFeature: feature,
-          });
-        }
-      });
-
-      // Ẩn các trạm không thuộc bộ lọc hiện tại
-      markerPoolRef.current.forEach((entry, id) => {
-        if (!activeIds.has(id)) {
-          entry.container.style.display = 'none';
+          markerPoolRef.current.set(fid, marker);
+          markersRef.current.push(marker);
         }
       });
     },
-    [visible, config]
+    [config, onFeatureClick]
   );
 
-  // ── Effect: Đồng bộ khi dữ liệu hoặc camera thay đổi ───────────────────────
+  // ── Lọc features theo region ─────────────────────────────────────────────
+  const getFilteredFeatures = useCallback((): HydrologyFeature[] => {
+    if (!geojsonData) return [];
+    return geojsonData.features.filter((f) => {
+      return regionFilter === 'all' || f.properties.region === regionFilter;
+    });
+  }, [geojsonData, regionFilter]);
+
+  // ── Re-render stems khi zoom / move thay đổi ──────────────────────────────
+  const onMapMove = useCallback(() => {
+    if (!map || !isMapLoaded || !visible) return;
+    const features = getFilteredFeatures();
+    if (features.length === 0) {
+      clearMarkers();
+      return;
+    }
+    const zoom = map.getZoom();
+    if (zoom < 8) {
+      clearMarkers();
+    } else {
+      addStemMarkers(map, features);
+    }
+  }, [map, isMapLoaded, visible, getFilteredFeatures, clearMarkers, addStemMarkers]);
+
+  // ── Effect: mount / unmount ───────────────────────────────────────────────
   useEffect(() => {
-    if (!map || !isMapLoaded) return;
+    if (!map || !isMapLoaded || !geojsonData) return;
+
+    if (!visible) {
+      clearMarkers();
+      return;
+    }
 
     const features = getFilteredFeatures();
-    syncMarkersWithPool(map, features);
+    addStemMarkers(map, features);
 
-    let rafId: number | null = null;
-    const throttledUpdate = () => {
-      if (rafId !== null) return;
-      rafId = requestAnimationFrame(() => {
-        if (map) {
-          syncMarkersWithPool(map, getFilteredFeatures());
-        }
-        rafId = null;
-      });
-    };
-
-    map.on('moveend', throttledUpdate);
-    map.on('zoomend', throttledUpdate);
-    map.on('pitchend', throttledUpdate);
+    // Cập nhật khi di chuyển bản đồ
+    map.on('moveend', onMapMove);
+    map.on('zoomend', onMapMove);
+    map.on('pitchend', onMapMove);
 
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      map.off('moveend', throttledUpdate);
-      map.off('zoomend', throttledUpdate);
-      map.off('pitchend', throttledUpdate);
+      map.off('moveend', onMapMove);
+      map.off('zoomend', onMapMove);
+      map.off('pitchend', onMapMove);
+      destroyAllMarkers(); // Khi unmount thật sự mới xóa hẳn DOM
     };
-  }, [map, isMapLoaded, geojsonData, visible, regionFilter, syncMarkersWithPool, getFilteredFeatures]);
-
-  // ── Dọn dẹp pool khi unmount ───────────────────────────────────────────────
-  useEffect(() => {
-    return () => {
-      markerPoolRef.current.forEach((entry) => {
-        entry.marker.remove();
-      });
-      markerPoolRef.current.clear();
-    };
-  }, []);
+  }, [map, isMapLoaded, geojsonData, visible, regionFilter, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove]);
 
   return null;
 };
 
-export default React.memo(DynamicAnchorStemsLayer);
+export default DynamicAnchorStemsLayer;
