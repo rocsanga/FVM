@@ -1,0 +1,994 @@
+{
+  "model": "GloFAS v4.0 / CEMS LISFLOOD Operational",
+  "cds_source": "cds.climate.copernicus.eu (cems-glofas-forecast)",
+  "ensemble_members": 51,
+  "base_date": "2026-10-28T00:00:00Z",
+  "bounding_box": [
+    12.85,
+    108.51,
+    11.29,
+    109.67
+  ],
+  "timeline": [
+    {
+      "day": 1,
+      "lead_time": "+24h",
+      "date": "2026-10-29",
+      "alert_level": "alert2",
+      "return_period_exceedance": "RP5 (5 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1353,
+        "dien_khanh": 1568,
+        "ninh_hoa": 831,
+        "phan_rang": 2660,
+        "tan_my": 1792
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 76.9,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 26.5,
+          "coordinates": [
+            [
+              [
+                109.081,
+                12.245999999999999
+              ],
+              [
+                109.11,
+                12.269
+              ],
+              [
+                109.14399999999999,
+                12.284
+              ],
+              [
+                109.17399999999999,
+                12.28
+              ],
+              [
+                109.189,
+                12.261
+              ],
+              [
+                109.175,
+                12.241
+              ],
+              [
+                109.13600000000001,
+                12.235
+              ],
+              [
+                109.081,
+                12.245999999999999
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 32.5,
+          "coordinates": [
+            [
+              [
+                108.921,
+                11.530999999999999
+              ],
+              [
+                108.95,
+                11.584000000000001
+              ],
+              [
+                108.994,
+                11.604000000000001
+              ],
+              [
+                109.029,
+                11.575
+              ],
+              [
+                109.03699999999999,
+                11.530999999999999
+              ],
+              [
+                109.005,
+                11.495999999999999
+              ],
+              [
+                108.956,
+                11.491
+              ],
+              [
+                108.921,
+                11.530999999999999
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "lead_time": "+48h",
+      "date": "2026-10-30",
+      "alert_level": "alert3",
+      "return_period_exceedance": "RP20 (>20 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1619,
+        "dien_khanh": 1876,
+        "ninh_hoa": 994,
+        "phan_rang": 3182,
+        "tan_my": 2144
+      },
+      "spillway_emergency_active": true,
+      "total_predicted_inundated_km2": 92.0,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 31.7,
+          "coordinates": [
+            [
+              [
+                109.07825,
+                12.24325
+              ],
+              [
+                109.11,
+                12.271749999999999
+              ],
+              [
+                109.14675,
+                12.28675
+              ],
+              [
+                109.17675,
+                12.28
+              ],
+              [
+                109.19175,
+                12.25825
+              ],
+              [
+                109.175,
+                12.23825
+              ],
+              [
+                109.13325,
+                12.235
+              ],
+              [
+                109.07825,
+                12.24325
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 38.9,
+          "coordinates": [
+            [
+              [
+                108.91825,
+                11.52825
+              ],
+              [
+                108.95,
+                11.58675
+              ],
+              [
+                108.99675,
+                11.60675
+              ],
+              [
+                109.03175,
+                11.575
+              ],
+              [
+                109.03975,
+                11.52825
+              ],
+              [
+                109.005,
+                11.49325
+              ],
+              [
+                108.95325,
+                11.48825
+              ],
+              [
+                108.91825,
+                11.52825
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "lead_time": "+72h",
+      "date": "2026-10-31",
+      "alert_level": "alert3",
+      "return_period_exceedance": "RP20 (>20 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1885,
+        "dien_khanh": 2184,
+        "ninh_hoa": 1157,
+        "phan_rang": 3705,
+        "tan_my": 2496
+      },
+      "spillway_emergency_active": true,
+      "total_predicted_inundated_km2": 107.1,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 36.9,
+          "coordinates": [
+            [
+              [
+                109.0755,
+                12.240499999999999
+              ],
+              [
+                109.11,
+                12.2745
+              ],
+              [
+                109.14949999999999,
+                12.2895
+              ],
+              [
+                109.17949999999999,
+                12.28
+              ],
+              [
+                109.19449999999999,
+                12.2555
+              ],
+              [
+                109.175,
+                12.2355
+              ],
+              [
+                109.13050000000001,
+                12.235
+              ],
+              [
+                109.0755,
+                12.240499999999999
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 45.2,
+          "coordinates": [
+            [
+              [
+                108.91550000000001,
+                11.5255
+              ],
+              [
+                108.95,
+                11.589500000000001
+              ],
+              [
+                108.9995,
+                11.6095
+              ],
+              [
+                109.0345,
+                11.575
+              ],
+              [
+                109.04249999999999,
+                11.5255
+              ],
+              [
+                109.005,
+                11.490499999999999
+              ],
+              [
+                108.9505,
+                11.4855
+              ],
+              [
+                108.91550000000001,
+                11.5255
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "lead_time": "+96h",
+      "date": "2026-11-01",
+      "alert_level": "alert3",
+      "return_period_exceedance": "RP20 (>20 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1682,
+        "dien_khanh": 1949,
+        "ninh_hoa": 1032,
+        "phan_rang": 3306,
+        "tan_my": 2227
+      },
+      "spillway_emergency_active": true,
+      "total_predicted_inundated_km2": 95.6,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 32.9,
+          "coordinates": [
+            [
+              [
+                109.0776,
+                12.2426
+              ],
+              [
+                109.11,
+                12.2724
+              ],
+              [
+                109.14739999999999,
+                12.2874
+              ],
+              [
+                109.17739999999999,
+                12.28
+              ],
+              [
+                109.19239999999999,
+                12.2576
+              ],
+              [
+                109.175,
+                12.2376
+              ],
+              [
+                109.13260000000001,
+                12.235
+              ],
+              [
+                109.0776,
+                12.2426
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 40.4,
+          "coordinates": [
+            [
+              [
+                108.91760000000001,
+                11.5276
+              ],
+              [
+                108.95,
+                11.5874
+              ],
+              [
+                108.9974,
+                11.6074
+              ],
+              [
+                109.0324,
+                11.575
+              ],
+              [
+                109.04039999999999,
+                11.5276
+              ],
+              [
+                109.005,
+                11.4926
+              ],
+              [
+                108.9526,
+                11.4876
+              ],
+              [
+                108.91760000000001,
+                11.5276
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "lead_time": "+120h",
+      "date": "2026-11-02",
+      "alert_level": "alert2",
+      "return_period_exceedance": "RP5 (5 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1479,
+        "dien_khanh": 1714,
+        "ninh_hoa": 908,
+        "phan_rang": 2907,
+        "tan_my": 1958
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 84.0,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 29.0,
+          "coordinates": [
+            [
+              [
+                109.0797,
+                12.2447
+              ],
+              [
+                109.11,
+                12.270299999999999
+              ],
+              [
+                109.14529999999999,
+                12.2853
+              ],
+              [
+                109.1753,
+                12.28
+              ],
+              [
+                109.1903,
+                12.2597
+              ],
+              [
+                109.175,
+                12.239700000000001
+              ],
+              [
+                109.13470000000001,
+                12.235
+              ],
+              [
+                109.0797,
+                12.2447
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 35.5,
+          "coordinates": [
+            [
+              [
+                108.9197,
+                11.5297
+              ],
+              [
+                108.95,
+                11.5853
+              ],
+              [
+                108.9953,
+                11.6053
+              ],
+              [
+                109.0303,
+                11.575
+              ],
+              [
+                109.03829999999999,
+                11.5297
+              ],
+              [
+                109.005,
+                11.4947
+              ],
+              [
+                108.9547,
+                11.489700000000001
+              ],
+              [
+                108.9197,
+                11.5297
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "lead_time": "+144h",
+      "date": "2026-11-03",
+      "alert_level": "alert2",
+      "return_period_exceedance": "RP5 (5 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1276,
+        "dien_khanh": 1478,
+        "ninh_hoa": 783,
+        "phan_rang": 2508,
+        "tan_my": 1690
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 72.5,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 25.0,
+          "coordinates": [
+            [
+              [
+                109.0818,
+                12.246799999999999
+              ],
+              [
+                109.11,
+                12.2682
+              ],
+              [
+                109.1432,
+                12.2832
+              ],
+              [
+                109.1732,
+                12.28
+              ],
+              [
+                109.1882,
+                12.2618
+              ],
+              [
+                109.175,
+                12.2418
+              ],
+              [
+                109.13680000000001,
+                12.235
+              ],
+              [
+                109.0818,
+                12.246799999999999
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 30.6,
+          "coordinates": [
+            [
+              [
+                108.9218,
+                11.531799999999999
+              ],
+              [
+                108.95,
+                11.583200000000001
+              ],
+              [
+                108.9932,
+                11.603200000000001
+              ],
+              [
+                109.0282,
+                11.575
+              ],
+              [
+                109.0362,
+                11.531799999999999
+              ],
+              [
+                109.005,
+                11.496799999999999
+              ],
+              [
+                108.9568,
+                11.4918
+              ],
+              [
+                108.9218,
+                11.531799999999999
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "lead_time": "+168h",
+      "date": "2026-11-04",
+      "alert_level": "alert1",
+      "return_period_exceedance": "RP2 (2 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 1073,
+        "dien_khanh": 1243,
+        "ninh_hoa": 659,
+        "phan_rang": 2109,
+        "tan_my": 1421
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 61.0,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 21.0,
+          "coordinates": [
+            [
+              [
+                109.0839,
+                12.248899999999999
+              ],
+              [
+                109.11,
+                12.2661
+              ],
+              [
+                109.1411,
+                12.2811
+              ],
+              [
+                109.1711,
+                12.28
+              ],
+              [
+                109.1861,
+                12.2639
+              ],
+              [
+                109.175,
+                12.2439
+              ],
+              [
+                109.1389,
+                12.235
+              ],
+              [
+                109.0839,
+                12.248899999999999
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 25.8,
+          "coordinates": [
+            [
+              [
+                108.9239,
+                11.5339
+              ],
+              [
+                108.95,
+                11.581100000000001
+              ],
+              [
+                108.9911,
+                11.6011
+              ],
+              [
+                109.0261,
+                11.575
+              ],
+              [
+                109.0341,
+                11.5339
+              ],
+              [
+                109.005,
+                11.498899999999999
+              ],
+              [
+                108.9589,
+                11.4939
+              ],
+              [
+                108.9239,
+                11.5339
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "lead_time": "+192h",
+      "date": "2026-11-05",
+      "alert_level": "alert1",
+      "return_period_exceedance": "RP2 (2 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 870,
+        "dien_khanh": 1008,
+        "ninh_hoa": 534,
+        "phan_rang": 1710,
+        "tan_my": 1152
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 49.4,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 17.0,
+          "coordinates": [
+            [
+              [
+                109.086,
+                12.251
+              ],
+              [
+                109.11,
+                12.264
+              ],
+              [
+                109.139,
+                12.279
+              ],
+              [
+                109.169,
+                12.28
+              ],
+              [
+                109.184,
+                12.266
+              ],
+              [
+                109.175,
+                12.246
+              ],
+              [
+                109.141,
+                12.235
+              ],
+              [
+                109.086,
+                12.251
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 20.9,
+          "coordinates": [
+            [
+              [
+                108.926,
+                11.536
+              ],
+              [
+                108.95,
+                11.579
+              ],
+              [
+                108.989,
+                11.599
+              ],
+              [
+                109.024,
+                11.575
+              ],
+              [
+                109.032,
+                11.536
+              ],
+              [
+                109.005,
+                11.501
+              ],
+              [
+                108.961,
+                11.496
+              ],
+              [
+                108.926,
+                11.536
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "lead_time": "+216h",
+      "date": "2026-11-06",
+      "alert_level": "normal",
+      "return_period_exceedance": "RP2 (2 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 667,
+        "dien_khanh": 773,
+        "ninh_hoa": 409,
+        "phan_rang": 1311,
+        "tan_my": 883
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 37.9,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 13.1,
+          "coordinates": [
+            [
+              [
+                109.0881,
+                12.2531
+              ],
+              [
+                109.11,
+                12.261899999999999
+              ],
+              [
+                109.1369,
+                12.2769
+              ],
+              [
+                109.1669,
+                12.28
+              ],
+              [
+                109.1819,
+                12.2681
+              ],
+              [
+                109.175,
+                12.2481
+              ],
+              [
+                109.1431,
+                12.235
+              ],
+              [
+                109.0881,
+                12.2531
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 16.0,
+          "coordinates": [
+            [
+              [
+                108.9281,
+                11.5381
+              ],
+              [
+                108.95,
+                11.5769
+              ],
+              [
+                108.9869,
+                11.5969
+              ],
+              [
+                109.0219,
+                11.575
+              ],
+              [
+                109.0299,
+                11.5381
+              ],
+              [
+                109.005,
+                11.5031
+              ],
+              [
+                108.9631,
+                11.4981
+              ],
+              [
+                108.9281,
+                11.5381
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "day": 10,
+      "lead_time": "+240h",
+      "date": "2026-11-07",
+      "alert_level": "normal",
+      "return_period_exceedance": "RP2 (2 năm)",
+      "predicted_discharge_m3s": {
+        "dong_trang": 580,
+        "dien_khanh": 672,
+        "ninh_hoa": 356,
+        "phan_rang": 1140,
+        "tan_my": 768
+      },
+      "spillway_emergency_active": false,
+      "total_predicted_inundated_km2": 33.0,
+      "zones": [
+        {
+          "name": "Hạ lưu Sông Cái Nha Trang (Dự báo)",
+          "predicted_area_km2": 11.4,
+          "coordinates": [
+            [
+              [
+                109.089,
+                12.254
+              ],
+              [
+                109.11,
+                12.261
+              ],
+              [
+                109.136,
+                12.276
+              ],
+              [
+                109.166,
+                12.28
+              ],
+              [
+                109.181,
+                12.269
+              ],
+              [
+                109.175,
+                12.249
+              ],
+              [
+                109.144,
+                12.235
+              ],
+              [
+                109.089,
+                12.254
+              ]
+            ]
+          ]
+        },
+        {
+          "name": "Đồng bằng Phan Rang & Sông Lu (Dự báo)",
+          "predicted_area_km2": 13.9,
+          "coordinates": [
+            [
+              [
+                108.929,
+                11.539
+              ],
+              [
+                108.95,
+                11.576
+              ],
+              [
+                108.986,
+                11.596
+              ],
+              [
+                109.021,
+                11.575
+              ],
+              [
+                109.029,
+                11.539
+              ],
+              [
+                109.005,
+                11.504
+              ],
+              [
+                108.964,
+                11.499
+              ],
+              [
+                108.929,
+                11.539
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

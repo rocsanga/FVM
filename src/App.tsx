@@ -178,8 +178,8 @@ export default function App() {
               <h1 className="text-lg font-bold tracking-tight text-white">
                 FVM 3D SYSTEM
               </h1>
-              <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-                Giai Đoạn 3 & 4: Biểu Tượng Nổi 3D & Viễn Trắc Thủy Văn Hoàn Thành
+              <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                Thủy Văn 6 Trụ Cột: HydroSHEDS • OSM • GEBCO • Sentinel-1 • GloFAS
               </span>
             </div>
             <p className="text-xs text-slate-400">
@@ -191,17 +191,17 @@ export default function App() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-xs">
             <Radio className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-slate-400">Mạng lưới:</span>
-            <span className="font-semibold text-slate-200">32 Điểm Đo & Hồ Đập</span>
+            <span className="text-slate-400">Thủy văn:</span>
+            <span className="font-semibold text-slate-200">Mạng Sông + 6 Lưu Vực</span>
           </div>
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/60 text-xs">
             <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-slate-400">WebGL:</span>
-            <span className="font-semibold text-emerald-300">MapLibre 3D + Anchor Stems</span>
+            <span className="text-slate-400">Dự báo:</span>
+            <span className="font-semibold text-emerald-300">GloFAS 10 Ngày (CDS)</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <span>Nghiệm Thu Giai Đoạn 3 & 4</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-300 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-cyan-400" />
+            <span>Radar Sentinel-1 SAR</span>
           </div>
         </div>
       </header>

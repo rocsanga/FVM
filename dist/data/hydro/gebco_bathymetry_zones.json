@@ -1,0 +1,219 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bathy_cua_lon_nt",
+        "name": "Cửa Lớn & Vịnh Nha Trang (Estuary Sounding)",
+        "type": "estuary_bay",
+        "depth_min_m": -28.0,
+        "depth_mean_m": -14.5,
+        "depth_mouth_m": -6.2,
+        "tidal_range_m": 1.8,
+        "storm_surge_risk": "high",
+        "flow_resistance": "low",
+        "color": "#1e3a8a"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.195,
+              12.245
+            ],
+            [
+              109.215,
+              12.255
+            ],
+            [
+              109.245,
+              12.23
+            ],
+            [
+              109.23,
+              12.18
+            ],
+            [
+              109.195,
+              12.2
+            ],
+            [
+              109.195,
+              12.245
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bathy_nha_phu",
+        "name": "Đầm Nha Phu (Cửa xả Sông Dinh)",
+        "type": "lagoon_bay",
+        "depth_min_m": -12.5,
+        "depth_mean_m": -5.8,
+        "depth_mouth_m": -3.5,
+        "tidal_range_m": 1.6,
+        "storm_surge_risk": "medium",
+        "flow_resistance": "medium",
+        "color": "#172554"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              12.39
+            ],
+            [
+              109.25,
+              12.45
+            ],
+            [
+              109.27,
+              12.38
+            ],
+            [
+              109.23,
+              12.35
+            ],
+            [
+              109.2,
+              12.39
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bathy_cam_ranh",
+        "name": "Vịnh Nước Sâu Cam Ranh",
+        "type": "deepwater_bay",
+        "depth_min_m": -32.0,
+        "depth_mean_m": -18.2,
+        "depth_mouth_m": -14.0,
+        "tidal_range_m": 2.0,
+        "storm_surge_risk": "low",
+        "flow_resistance": "very_low",
+        "color": "#1e1b4b"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.12,
+              11.96
+            ],
+            [
+              109.17,
+              12.01
+            ],
+            [
+              109.23,
+              11.92
+            ],
+            [
+              109.17,
+              11.83
+            ],
+            [
+              109.12,
+              11.96
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bathy_dong_hai_pr",
+        "name": "Cửa Đông Hải & Vũng Phan Rang",
+        "type": "river_mouth_shallow",
+        "depth_min_m": -18.0,
+        "depth_mean_m": -8.5,
+        "depth_mouth_m": -4.2,
+        "tidal_range_m": 2.2,
+        "storm_surge_risk": "critical",
+        "flow_resistance": "high",
+        "color": "#1e3a8a"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.03,
+              11.545
+            ],
+            [
+              109.06,
+              11.57
+            ],
+            [
+              109.09,
+              11.53
+            ],
+            [
+              109.055,
+              11.5
+            ],
+            [
+              109.03,
+              11.545
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bathy_ca_na",
+        "name": "Thềm lục địa Mũi Dinh - Vùng biển sâu Cà Ná",
+        "type": "continental_shelf",
+        "depth_min_m": -65.0,
+        "depth_mean_m": -35.0,
+        "depth_mouth_m": -15.0,
+        "tidal_range_m": 2.4,
+        "storm_surge_risk": "medium",
+        "flow_resistance": "very_low",
+        "color": "#030712"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.95,
+              11.35
+            ],
+            [
+              109.05,
+              11.45
+            ],
+            [
+              109.12,
+              11.35
+            ],
+            [
+              108.99,
+              11.28
+            ],
+            [
+              108.95,
+              11.35
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

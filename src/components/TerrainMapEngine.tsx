@@ -15,7 +15,8 @@ import {
   CheckCircle2,
   Satellite,
   Radio,
-  Filter
+  Filter,
+  CloudRain
 } from 'lucide-react';
 import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
@@ -26,6 +27,10 @@ import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } fr
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
+// ── Kế hoạch Tính Năng Thủy Văn Chuyên Sâu: 6 Trụ Cột ───────────────────
+import { HydroLayers, HydroLayerVisibility } from './HydroLayers';
+import { FloodForecastControls } from './FloodForecastControls';
+import { RiverCorridor3DModal } from './RiverCorridor3DModal';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -149,6 +154,20 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [showSymbolControlPanel, setShowSymbolControlPanel] = useState(false);
   const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
+
+  // ── Kế Hoạch Tính Năng Thủy Văn Chuyên Sâu 6 Trụ Cột (HydroSHEDS/OSM/GEBCO/SAR/GloFAS) ──
+  const [hydroVisibility, setHydroVisibility] = useState<HydroLayerVisibility>({
+    showRivers: true,
+    showBasins: false,
+    showOsmInfra: true,
+    showGebco: true,
+    showSentinel1SAR: true,
+    showGloFASForecast: true,
+  });
+  const [glofasDayOffset, setGlofasDayOffset] = useState<number>(3); // Mặc định ngày 3: Đỉnh lũ
+  const [showCorridorModal, setShowCorridorModal] = useState<boolean>(false);
+  const [selectedFeatureInfo, setSelectedFeatureInfo] = useState<{ title: string; info: Record<string, string | number> } | null>(null);
+  const [showFloodForecastBar, setShowFloodForecastBar] = useState<boolean>(true);
 
   // ── Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực ─
   useEffect(() => {
@@ -495,7 +514,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   };
 
   return (
-    <div className="relative w-full h-[760px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-slate-950" style={{ contain: 'layout style paint', willChange: 'transform' }}>
+    <div className="relative w-full h-[840px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-slate-950" style={{ contain: 'layout style paint', willChange: 'transform' }}>
       {/* Container bản đồ MapLibre */}
       <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" style={{ transform: 'translateZ(0)' }} />
 
@@ -640,6 +659,19 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           >
             <Radio className="w-3.5 h-3.5" />
             <span>Trạm & Hồ Đập ({hydroGeojson?.features.length ?? 0})</span>
+          </button>
+
+          {/* Phân hệ Thủy Văn Chuyên Sâu 6 Trụ Cột (GloFAS & SAR) */}
+          <button
+            onClick={() => setShowFloodForecastBar(!showFloodForecastBar)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold glass-pill flex items-center gap-1.5 transition ${
+              showFloodForecastBar
+                ? 'bg-gradient-to-r from-cyan-500/30 to-blue-600/30 text-cyan-200 border-cyan-400 shadow-md shadow-cyan-950'
+                : 'text-slate-400'
+            }`}
+          >
+            <CloudRain className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Dự Báo Lũ GloFAS & SAR</span>
           </button>
         </div>
       </div>
@@ -927,6 +959,48 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             }}
           />
         </React.Suspense>
+      )}
+
+      {/* ════════ PHÂN HỆ THỦY VĂN CHUYÊN SÂU: 6 TRỤ CỘT DỮ LIỆU ════════ */}
+      <HydroLayers
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        visibility={hydroVisibility}
+        glofasDayOffset={glofasDayOffset}
+        onSelectFeature={(title, info) => setSelectedFeatureInfo({ title, info })}
+        onOpenCorridorModal={() => setShowCorridorModal(true)}
+      />
+
+      {/* Bảng điều khiển dự báo lũ GloFAS & Vết ngập Sentinel-1 SAR */}
+      {showFloodForecastBar && (
+        <FloodForecastControls
+          currentDayOffset={glofasDayOffset}
+          onDayChange={(d) => setGlofasDayOffset(d)}
+          visibility={hydroVisibility}
+          onToggleLayer={(k) => setHydroVisibility((prev) => ({ ...prev, [k]: !prev[k] }))}
+          onOpenCorridorModal={() => setShowCorridorModal(true)}
+          selectedFeatureInfo={selectedFeatureInfo}
+          onCloseFeatureInfo={() => setSelectedFeatureInfo(null)}
+        />
+      )}
+
+      {/* Hộp thoại Mặt cắt 3D Lòng Sông & Hành lang thoát lũ Qgis2threejs */}
+      {showCorridorModal && (
+        <RiverCorridor3DModal
+          onClose={() => setShowCorridorModal(false)}
+          onFlyToSection={(coords) => {
+            if (mapRef.current) {
+              mapRef.current.flyTo({
+                center: coords,
+                zoom: 13.5,
+                pitch: 70,
+                bearing: 25,
+                duration: 2000,
+              });
+            }
+            setShowCorridorModal(false);
+          }}
+        />
       )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
