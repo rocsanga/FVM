@@ -7,7 +7,9 @@ import {
   TrendingUp,
   Waves,
   Info,
-  Maximize2
+  Maximize2,
+  SplitSquareVertical,
+  AlertTriangle
 } from 'lucide-react';
 import { HydroLayerVisibility } from './HydroLayers';
 
@@ -19,6 +21,8 @@ interface FloodForecastControlsProps {
   onOpenCorridorModal: () => void;
   selectedFeatureInfo: { title: string; info: Record<string, string | number> } | null;
   onCloseFeatureInfo: () => void;
+  onOpenComparison?: () => void;
+  isComparisonOpen?: boolean;
 }
 
 export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
@@ -29,6 +33,8 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
   onOpenCorridorModal,
   selectedFeatureInfo,
   onCloseFeatureInfo,
+  onOpenComparison,
+  isComparisonOpen = false,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showDetailedStats, setShowDetailedStats] = useState(false);
@@ -60,7 +66,8 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
       severity: isPeak ? 'Đỉnh Lũ Cực Đại (BĐ3)' : isHigh ? 'Báo Động 3' : day <= 6 ? 'Báo Động 2' : 'Bình Thường',
       returnPeriod: isHigh ? 'Chu kỳ >20 năm (RP20)' : day <= 6 ? 'Chu kỳ 5 năm (RP5)' : 'Chu kỳ 2 năm (RP2)',
       totalAreaKm2: isPeak ? 107.1 : isHigh ? 98.5 : Math.round(82.4 * (1.1 - day * 0.07) * 10) / 10,
-      spillwayAlert: isHigh ? '4/4 Hồ Mở Cửa Xả Khẩn Cấp' : 'Vận hành hồ bình thường'
+      spillwayAlert: isHigh ? '4/4 Hồ Mở Cửa Xả Khẩn Cấp' : 'Vận hành hồ bình thường',
+      isHighAlert: isHigh
     };
   };
 
@@ -107,54 +114,81 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
 
       {/* ── BẢNG ĐIỀU KHIỂN DỰ BÁO LŨ TƯƠNG LAI GLOFAS & SENTINEL-1 SAR (BOTTOM FLOATING) ── */}
       <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-4xl bg-slate-950/92 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3">
+        
+        {/* Banner Tự Động Kích Hoạt Xả Lũ Khẩn Cấp Khi Dự Báo Vượt Ngưỡng (Dam Alert Auto-trigger) */}
+        {currentInfo.isHighAlert && (
+          <div className="bg-gradient-to-r from-red-950/90 via-red-900/80 to-amber-950/90 border border-red-500/70 rounded-2xl px-3.5 py-2 text-red-200 text-xs flex items-center justify-between gap-2 shadow-lg shadow-red-950 animate-pulse">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+              <div>
+                <span className="font-bold text-red-300">CẢNH BÁO LƯU LƯỢNG VỀ HỒ VƯỢT NGƯỠNG: </span>
+                <span>Hồ Sông Than (95.8%), Sông Sắt (96.2%), Đá Bàn (89.4%) đã tự động kích hoạt chế độ mở cửa xả lũ khẩn cấp trên bản đồ 3D!</span>
+              </div>
+            </div>
+            <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold uppercase shrink-0">
+              Auto-Triggered
+            </span>
+          </div>
+        )}
+
         {/* Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600">
-              <CloudRain className="w-4 h-4 text-white" />
+            <div className="p-2 bg-gradient-to-br from-cyan-500/30 to-blue-600/30 rounded-xl border border-cyan-400/30">
+              <CloudRain className="w-4 h-4 text-cyan-300" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-white tracking-wide uppercase">
-                  Phân Hệ Thủy Văn 6 Trụ Cột: HydroSHEDS • OSM • GEBCO • Sentinel-1 • GloFAS
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-mono border border-cyan-800">
-                  {currentInfo.returnPeriod}
+                <h3 className="text-xs font-bold text-white tracking-wide uppercase">
+                  Dự Báo Lũ Tương Lai GloFAS & Viễn Thám SAR
+                </h3>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-semibold">
+                  Copernicus CDS
                 </span>
               </div>
               <p className="text-[11px] text-slate-400">
-                Dự báo dòng chảy lũ tương lai (Copernicus CDS) đối soát vết ngập vệ tinh Radar SAR thực tế
+                Mô phỏng ngập lụt thủy văn liên vùng T+1 đến T+10
               </p>
             </div>
           </div>
 
-          {/* Quick Action Buttons */}
+          {/* Action buttons */}
           <div className="flex items-center gap-2">
-            <button
-              onClick={onOpenCorridorModal}
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-cyan-600/30 transition"
-              title="Mở mô hình trắc dọc và trắc ngang lòng sông 3D Qgis2threejs"
-            >
-              <Waves className="w-3.5 h-3.5" />
-              <span>Mặt Cắt 3D Sông</span>
-            </button>
+            {/* Nút mở So Sánh Đối Soát Kép */}
+            {onOpenComparison && (
+              <button
+                onClick={onOpenComparison}
+                className={`py-1 px-2.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition ${
+                  isComparisonOpen
+                    ? 'bg-cyan-600 border-cyan-400 text-white shadow-md shadow-cyan-950'
+                    : 'bg-slate-900/90 border-cyan-500/40 text-cyan-300 hover:bg-slate-800'
+                }`}
+                title="Bật tính năng So sánh Đối soát Kép giữa Sentinel-1 SAR và GloFAS"
+              >
+                <SplitSquareVertical className="w-3.5 h-3.5 text-cyan-400" />
+                <span>So Sánh Đối Soát</span>
+              </button>
+            )}
 
             <button
               onClick={() => setShowDetailedStats(!showDetailedStats)}
-              className={`p-1.5 rounded-xl border text-xs transition ${
-                showDetailedStats
-                  ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
-              }`}
-              title="Ẩn/Hiện lưu lượng dự báo tại các trạm"
+              className="py-1 px-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-[11px] text-slate-300 flex items-center gap-1.5 transition"
             >
-              <TrendingUp className="w-4 h-4" />
+              <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+              <span>{showDetailedStats ? 'Thu gọn' : 'Lưu lượng đỉnh'}</span>
+            </button>
+            <button
+              onClick={onOpenCorridorModal}
+              className="py-1 px-2.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/40 border border-cyan-500/40 text-[11px] text-cyan-300 font-semibold flex items-center gap-1.5 transition"
+            >
+              <Waves className="w-3.5 h-3.5" />
+              <span>Mặt Cắt 3D Lòng Sông</span>
             </button>
           </div>
         </div>
 
-        {/* 6 Layer Filter Toggles */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        {/* 6 Data Pillars Switchers */}
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
           {/* 1. HydroRIVERS */}
           <button
             onClick={() => onToggleLayer('showRivers')}
@@ -288,7 +322,7 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
               <span className="text-slate-400">Diện tích ngập dự kiến:</span>
               <span className="font-mono font-bold text-red-400">{currentInfo.totalAreaKm2} km²</span>
               <span className="text-slate-600">|</span>
-              <span className={`font-semibold ${currentDayOffset in [2, 3, 4] ? 'text-red-400' : 'text-amber-400'}`}>
+              <span className={`font-semibold ${currentDayOffset >= 2 && currentDayOffset <= 4 ? 'text-red-400' : 'text-amber-400'}`}>
                 {currentInfo.severity}
               </span>
             </div>

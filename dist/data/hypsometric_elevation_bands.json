@@ -1,0 +1,690 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Bản Đồ Phân Tầng Cao Độ 3D Hypsometric Tinting & Đường Đồng Mức (Chuẩn Ảnh 1)",
+    "reference_image": "Ảnh mẫu 1 3D Relief Terrain",
+    "total_features": 18
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_peak_extreme_1",
+        "name": "Đỉnh núi cực cao (>1.500m)",
+        "min_elev": 1500,
+        "max_elev": 2289,
+        "color": "#d50000"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.64,
+              12.06
+            ],
+            [
+              108.73,
+              12.08
+            ],
+            [
+              108.76,
+              12.23
+            ],
+            [
+              108.68,
+              12.24
+            ],
+            [
+              108.62,
+              12.11
+            ],
+            [
+              108.64,
+              12.06
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_peak_extreme_2",
+        "name": "Đỉnh núi cực cao (>1.500m)",
+        "min_elev": 1500,
+        "max_elev": 2289,
+        "color": "#d50000"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.93,
+              12.1
+            ],
+            [
+              108.97,
+              12.11
+            ],
+            [
+              108.97,
+              12.14
+            ],
+            [
+              108.93,
+              12.135
+            ],
+            [
+              108.93,
+              12.1
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_high_mountain_1",
+        "name": "Vùng núi cao hiểm trở (1.000m - 1.500m)",
+        "min_elev": 1000,
+        "max_elev": 1500,
+        "color": "#ff1744"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              11.98
+            ],
+            [
+              108.78,
+              12.01
+            ],
+            [
+              108.82,
+              12.28
+            ],
+            [
+              108.7,
+              12.3
+            ],
+            [
+              108.58,
+              12.08
+            ],
+            [
+              108.6,
+              11.98
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_high_mountain_2",
+        "name": "Vùng núi cao hiểm trở (1.000m - 1.500m)",
+        "min_elev": 1000,
+        "max_elev": 1500,
+        "color": "#ff1744"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              12.08
+            ],
+            [
+              109.0,
+              12.09
+            ],
+            [
+              109.01,
+              12.16
+            ],
+            [
+              108.91,
+              12.15
+            ],
+            [
+              108.9,
+              12.08
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_high_mountain_3",
+        "name": "Vùng núi cao hiểm trở (1.000m - 1.500m)",
+        "min_elev": 1000,
+        "max_elev": 1500,
+        "color": "#ff1744"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.115,
+              11.7
+            ],
+            [
+              109.15,
+              11.705
+            ],
+            [
+              109.145,
+              11.735
+            ],
+            [
+              109.11,
+              11.73
+            ],
+            [
+              109.115,
+              11.7
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_steep_slope_1",
+        "name": "Sườn dốc & Núi trung bình (500m - 1.000m)",
+        "min_elev": 500,
+        "max_elev": 1000,
+        "color": "#ff6d00"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.55,
+              11.75
+            ],
+            [
+              108.78,
+              11.77
+            ],
+            [
+              108.88,
+              12.35
+            ],
+            [
+              108.75,
+              12.38
+            ],
+            [
+              108.52,
+              11.85
+            ],
+            [
+              108.55,
+              11.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_steep_slope_2",
+        "name": "Sườn dốc & Núi trung bình (500m - 1.000m)",
+        "min_elev": 500,
+        "max_elev": 1000,
+        "color": "#ff6d00"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.08,
+              11.66
+            ],
+            [
+              109.17,
+              11.67
+            ],
+            [
+              109.165,
+              11.77
+            ],
+            [
+              109.075,
+              11.75
+            ],
+            [
+              109.08,
+              11.66
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_foothill_1",
+        "name": "Vùng đồi gò bán sơn địa (150m - 500m)",
+        "min_elev": 150,
+        "max_elev": 500,
+        "color": "#ffea00"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.72,
+              11.6
+            ],
+            [
+              108.98,
+              11.62
+            ],
+            [
+              109.02,
+              12.45
+            ],
+            [
+              108.85,
+              12.48
+            ],
+            [
+              108.68,
+              11.7
+            ],
+            [
+              108.72,
+              11.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_lowland_terrace_1",
+        "name": "Thềm phù sa & Đồng bằng cao (15m - 150m)",
+        "min_elev": 15,
+        "max_elev": 150,
+        "color": "#76ff03"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.85,
+              11.45
+            ],
+            [
+              109.1,
+              11.48
+            ],
+            [
+              109.15,
+              12.6
+            ],
+            [
+              108.95,
+              12.62
+            ],
+            [
+              108.8,
+              11.55
+            ],
+            [
+              108.85,
+              11.45
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_plains_1",
+        "name": "Đồng bằng trũng ven sông (0m - 15m)",
+        "min_elev": 0,
+        "max_elev": 15,
+        "color": "#00e676"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.92,
+              11.35
+            ],
+            [
+              109.08,
+              11.38
+            ],
+            [
+              109.05,
+              11.65
+            ],
+            [
+              108.95,
+              11.62
+            ],
+            [
+              108.92,
+              11.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_plains_2",
+        "name": "Đồng bằng trũng ven sông (0m - 15m)",
+        "min_elev": 0,
+        "max_elev": 15,
+        "color": "#00e676"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.15
+            ],
+            [
+              109.22,
+              12.18
+            ],
+            [
+              109.2,
+              12.65
+            ],
+            [
+              109.08,
+              12.62
+            ],
+            [
+              109.05,
+              12.15
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "hypso_marine_coast_1",
+        "name": "Vịnh biển & Thềm lục địa Topobathy (-64m - 0m)",
+        "min_elev": -64,
+        "max_elev": 0,
+        "color": "#00d4ff"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.15,
+              11.3
+            ],
+            [
+              109.35,
+              11.3
+            ],
+            [
+              109.45,
+              12.85
+            ],
+            [
+              109.2,
+              12.85
+            ],
+            [
+              109.15,
+              11.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "contour_1500_1",
+        "name": "Đường đồng mức +1500m",
+        "elevation": 1500,
+        "feature_type": "contour_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.93,
+            12.115
+          ],
+          [
+            108.945,
+            12.125
+          ],
+          [
+            108.96,
+            12.12
+          ],
+          [
+            108.955,
+            12.105
+          ],
+          [
+            108.935,
+            12.11
+          ],
+          [
+            108.93,
+            12.115
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "contour_1000_2",
+        "name": "Đường đồng mức +1000m",
+        "elevation": 1000,
+        "feature_type": "contour_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.91,
+            12.1
+          ],
+          [
+            108.95,
+            12.14
+          ],
+          [
+            108.98,
+            12.13
+          ],
+          [
+            108.97,
+            12.09
+          ],
+          [
+            108.92,
+            12.095
+          ],
+          [
+            108.91,
+            12.1
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "contour_500_3",
+        "name": "Đường đồng mức +500m",
+        "elevation": 500,
+        "feature_type": "contour_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.88,
+            12.08
+          ],
+          [
+            108.96,
+            12.16
+          ],
+          [
+            109.02,
+            12.14
+          ],
+          [
+            108.99,
+            12.06
+          ],
+          [
+            108.9,
+            12.07
+          ],
+          [
+            108.88,
+            12.08
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "contour_1000_4",
+        "name": "Đường đồng mức +1000m",
+        "elevation": 1000,
+        "feature_type": "contour_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.62,
+            11.82
+          ],
+          [
+            108.645,
+            11.835
+          ],
+          [
+            108.66,
+            11.825
+          ],
+          [
+            108.645,
+            11.81
+          ],
+          [
+            108.62,
+            11.82
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "contour_500_5",
+        "name": "Đường đồng mức +500m",
+        "elevation": 500,
+        "feature_type": "contour_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.6,
+            11.8
+          ],
+          [
+            108.67,
+            11.85
+          ],
+          [
+            108.7,
+            11.83
+          ],
+          [
+            108.66,
+            11.78
+          ],
+          [
+            108.6,
+            11.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "contour_800_6",
+        "name": "Đường đồng mức +800m",
+        "elevation": 800,
+        "feature_type": "contour_line"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.12,
+            11.71
+          ],
+          [
+            109.14,
+            11.72
+          ],
+          [
+            109.145,
+            11.71
+          ],
+          [
+            109.13,
+            11.7
+          ],
+          [
+            109.12,
+            11.71
+          ]
+        ]
+      }
+    }
+  ]
+}

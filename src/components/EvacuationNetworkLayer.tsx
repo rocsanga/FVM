@@ -1,0 +1,232 @@
+/**
+ * EvacuationNetworkLayer.tsx
+ * Quản lý Mạng Lưới Tuyến Đường Sơ Tán An Toàn & Điểm Trú Ẩn Khẩn Cấp trên MapLibre GL
+ */
+
+import React, { useEffect, useRef } from 'react';
+import { Map as MapLibreMap } from 'maplibre-gl';
+
+export interface EmergencyShelter {
+  id: string;
+  name: string;
+  type: string;
+  capacity_people: number;
+  elevation_safe_m: number;
+  contact_phone: string;
+  address: string;
+  district: string;
+  province: string;
+  supplies: string;
+}
+
+export interface EvacuationRoute {
+  id: string;
+  name: string;
+  origin: string;
+  destination: string;
+  distance_km: number;
+  status: string;
+  priority: string;
+  elevation_profile: string;
+}
+
+export interface EvacuationNetworkLayerProps {
+  map: MapLibreMap | null;
+  isMapLoaded: boolean;
+  visible: boolean;
+  onSelectShelter?: (shelter: EmergencyShelter, coords: [number, number]) => void;
+  onSelectRoute?: (route: EvacuationRoute) => void;
+}
+
+const LAYER_IDS = {
+  SOURCE: 'fvm-evac-network-source',
+  ROUTES_GLOW: 'fvm-evac-routes-glow',
+  ROUTES_LINE: 'fvm-evac-routes-line',
+  ROUTES_LABEL: 'fvm-evac-routes-label',
+  SHELTERS_GLOW: 'fvm-evac-shelters-glow',
+  SHELTERS_CIRCLE: 'fvm-evac-shelters-circle',
+  SHELTERS_LABEL: 'fvm-evac-shelters-label',
+};
+
+export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
+  map,
+  isMapLoaded,
+  visible,
+  onSelectShelter,
+  onSelectRoute,
+}) => {
+  const isInitializedRef = useRef(false);
+
+  useEffect(() => {
+    if (!map || !isMapLoaded || isInitializedRef.current) return;
+
+    fetch('/data/evacuation_points_unified.json')
+      .then((res) => res.json())
+      .then((data) => {
+        if (map.getSource(LAYER_IDS.SOURCE)) return;
+
+        map.addSource(LAYER_IDS.SOURCE, {
+          type: 'geojson',
+          data: data,
+        });
+
+        // 1. TUYẾN ĐƯỜNG SƠ TÁN (LineStrings)
+        // Hào quang phát sáng bảo vệ (Glow)
+        map.addLayer({
+          id: LAYER_IDS.ROUTES_GLOW,
+          type: 'line',
+          source: LAYER_IDS.SOURCE,
+          filter: ['==', '$type', 'LineString'],
+          paint: {
+            'line-color': '#10b981',
+            'line-width': 7,
+            'line-opacity': 0.45,
+            'line-blur': 3,
+          },
+        });
+
+        // Đường chỉ hướng nét đứt
+        map.addLayer({
+          id: LAYER_IDS.ROUTES_LINE,
+          type: 'line',
+          source: LAYER_IDS.SOURCE,
+          filter: ['==', '$type', 'LineString'],
+          paint: {
+            'line-color': '#34d399',
+            'line-width': 3.5,
+            'line-dasharray': [3, 1.5],
+          },
+        });
+
+        // Nhãn tên tuyến
+        map.addLayer({
+          id: LAYER_IDS.ROUTES_LABEL,
+          type: 'symbol',
+          source: LAYER_IDS.SOURCE,
+          filter: ['==', '$type', 'LineString'],
+          layout: {
+            'symbol-placement': 'line',
+            'text-field': ['concat', '➔ ', ['get', 'name'], ' (', ['get', 'distance_km'], ' km)'],
+            'text-size': 10,
+            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-offset': [0, 1],
+            'text-allow-overlap': false,
+          },
+          paint: {
+            'text-color': '#a7f3d0',
+            'text-halo-color': '#064e3b',
+            'text-halo-width': 2,
+          },
+        });
+
+        // 2. ĐIỂM TRÚ ẨN AN TOÀN (Points)
+        // Vòng hào quang nhấp nháy an toàn
+        map.addLayer({
+          id: LAYER_IDS.SHELTERS_GLOW,
+          type: 'circle',
+          source: LAYER_IDS.SOURCE,
+          filter: ['==', '$type', 'Point'],
+          paint: {
+            'circle-radius': 14,
+            'circle-color': '#10b981',
+            'circle-opacity': 0.35,
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': '#34d399',
+          },
+        });
+
+        // Vòng tròn điểm trú ẩn chính
+        map.addLayer({
+          id: LAYER_IDS.SHELTERS_CIRCLE,
+          type: 'circle',
+          source: LAYER_IDS.SOURCE,
+          filter: ['==', '$type', 'Point'],
+          paint: {
+            'circle-radius': 8,
+            'circle-color': '#059669',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#ffffff',
+          },
+        });
+
+        // Nhãn điểm trú ẩn & sức chứa
+        map.addLayer({
+          id: LAYER_IDS.SHELTERS_LABEL,
+          type: 'symbol',
+          source: LAYER_IDS.SOURCE,
+          filter: ['==', '$type', 'Point'],
+          layout: {
+            'text-field': ['concat', '🛡️ ', ['get', 'name'], '\n[Sức chứa: ', ['to-string', ['get', 'capacity_people']], ' người]'],
+            'text-size': 11,
+            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-offset': [0, 1.8],
+            'text-anchor': 'top',
+            'text-allow-overlap': true,
+          },
+          paint: {
+            'text-color': '#6ee7b7',
+            'text-halo-color': '#022c22',
+            'text-halo-width': 2,
+          },
+        });
+
+        // 3. TƯƠNG TÁC SỰ KIỆN CLICK
+        // Click Shelter Point
+        map.on('click', LAYER_IDS.SHELTERS_CIRCLE, (e) => {
+          if (!e.features || e.features.length === 0) return;
+          const feat = e.features[0];
+          const coords = (feat.geometry as any).coordinates as [number, number];
+          if (onSelectShelter && feat.properties) {
+            onSelectShelter(feat.properties as unknown as EmergencyShelter, coords);
+          }
+        });
+
+        // Click Route Line
+        map.on('click', LAYER_IDS.ROUTES_LINE, (e) => {
+          if (!e.features || e.features.length === 0) return;
+          const feat = e.features[0];
+          if (onSelectRoute && feat.properties) {
+            onSelectRoute(feat.properties as unknown as EvacuationRoute);
+          }
+        });
+
+        // Hover cursor
+        const hoverLayers = [LAYER_IDS.SHELTERS_CIRCLE, LAYER_IDS.ROUTES_LINE];
+        hoverLayers.forEach((layerId) => {
+          map.on('mouseenter', layerId, () => {
+            map.getCanvas().style.cursor = 'pointer';
+          });
+          map.on('mouseleave', layerId, () => {
+            map.getCanvas().style.cursor = '';
+          });
+        });
+
+        isInitializedRef.current = true;
+      })
+      .catch((err) => console.warn('Không thể nạp dữ liệu mạng lưới sơ tán:', err));
+  }, [map, isMapLoaded, onSelectShelter, onSelectRoute]);
+
+  // Cập nhật visibility
+  useEffect(() => {
+    if (!map || !isMapLoaded || !isInitializedRef.current) return;
+
+    const allLayers = [
+      LAYER_IDS.ROUTES_GLOW,
+      LAYER_IDS.ROUTES_LINE,
+      LAYER_IDS.ROUTES_LABEL,
+      LAYER_IDS.SHELTERS_GLOW,
+      LAYER_IDS.SHELTERS_CIRCLE,
+      LAYER_IDS.SHELTERS_LABEL,
+    ];
+
+    const val = visible ? 'visible' : 'none';
+    allLayers.forEach((id) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', val);
+      }
+    });
+  }, [map, isMapLoaded, visible]);
+
+  return null;
+};
+

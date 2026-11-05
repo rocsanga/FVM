@@ -202,7 +202,7 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
           source: HYDRO_LAYER_IDS.RIVERS_SOURCE,
           layout: { visibility: visibility.showRivers ? 'visible' : 'none' },
           paint: {
-            'line-color': ['get', 'color'],
+            'line-color': '#38bdf8',
             'line-width': [
               'interpolate',
               ['linear'],
@@ -211,7 +211,7 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
               5, 7,
               6, 11,
             ],
-            'line-opacity': 0.35,
+            'line-opacity': 0.45,
             'line-blur': 2.5,
           },
         });
@@ -223,15 +223,15 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
           source: HYDRO_LAYER_IDS.RIVERS_SOURCE,
           layout: { visibility: visibility.showRivers ? 'visible' : 'none' },
           paint: {
-            'line-color': ['get', 'color'],
+            'line-color': '#0284c7',
             'line-width': [
               'interpolate',
               ['linear'],
               ['get', 'strahler_order'],
-              3, 1.8,
-              4, 2.8,
-              5, 4.0,
-              6, 5.5,
+              3, 2.0,
+              4, 3.0,
+              5, 4.5,
+              6, 6.0,
             ],
             'line-opacity': 0.95,
           },
@@ -252,9 +252,9 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
             'text-offset': [0, 0.8],
           },
           paint: {
-            'text-color': '#00f2fe',
-            'text-halo-color': '#020617',
-            'text-halo-width': 2,
+            'text-color': '#0369a1',
+            'text-halo-color': '#ffffff',
+            'text-halo-width': 2.5,
           },
         });
       }
@@ -323,7 +323,7 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
         });
       }
 
-      // --- E. Sentinel-1 SAR (Vết ngập thực tế) ---
+      // --- E. Sentinel-1 SAR (Vết ngập thực tế - Chuẩn xanh trong suốt Ảnh 2) ---
       if (!m.getSource(HYDRO_LAYER_IDS.SAR_SOURCE)) {
         m.addSource(HYDRO_LAYER_IDS.SAR_SOURCE, {
           type: 'geojson',
@@ -336,8 +336,8 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
           source: HYDRO_LAYER_IDS.SAR_SOURCE,
           layout: { visibility: visibility.showSentinel1SAR ? 'visible' : 'none' },
           paint: {
-            'fill-color': '#00f2fe',
-            'fill-opacity': 0.42,
+            'fill-color': '#0284c7',
+            'fill-opacity': 0.65,
           },
         });
 
@@ -347,13 +347,13 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
           source: HYDRO_LAYER_IDS.SAR_SOURCE,
           layout: { visibility: visibility.showSentinel1SAR ? 'visible' : 'none' },
           paint: {
-            'line-color': '#38bdf8',
-            'line-width': 2.5,
+            'line-color': '#0369a1',
+            'line-width': 2,
           },
         });
       }
 
-      // --- F. GloFAS Copernicus Forecast (Mô phỏng ngập tương lai) ---
+      // --- F. GloFAS Copernicus Forecast (Mô phỏng ngập tương lai - Chuẩn xanh đa tầng Ảnh 2) ---
       if (!m.getSource(HYDRO_LAYER_IDS.GLOFAS_SOURCE)) {
         // Tạo GeoJSON ban đầu theo ngày glofasDayOffset
         const dayData = resGlofas.timeline.find((t: any) => t.day === glofasDayOffset) || resGlofas.timeline[0];
@@ -370,8 +370,8 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
           source: HYDRO_LAYER_IDS.GLOFAS_SOURCE,
           layout: { visibility: visibility.showGloFASForecast ? 'visible' : 'none' },
           paint: {
-            'fill-color': '#ef4444',
-            'fill-opacity': 0.45,
+            'fill-color': '#0284c7',
+            'fill-opacity': 0.72,
           },
         });
 
@@ -381,9 +381,8 @@ export const HydroLayers: React.FC<HydroLayersProps> = ({
           source: HYDRO_LAYER_IDS.GLOFAS_SOURCE,
           layout: { visibility: visibility.showGloFASForecast ? 'visible' : 'none' },
           paint: {
-            'line-color': '#f97316',
+            'line-color': '#1e3a8a',
             'line-width': 2.5,
-            'line-dasharray': [2, 1],
           },
         });
       }

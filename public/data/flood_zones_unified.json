@@ -1,0 +1,502 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Bản Đồ Phân Vùng Rủi Ro Ngập Lụt Đa Chu Kỳ Khánh Hòa - Ninh Thuận",
+    "scenarios": [
+      "10_year",
+      "50_year",
+      "100_year"
+    ],
+    "depth_classes": {
+      "low": "< 0.5m",
+      "medium": "0.5 - 1.5m",
+      "high": "1.5 - 2.5m",
+      "extreme": "> 2.5m"
+    },
+    "total_zones": 10
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_10y_vinh_phuong",
+        "name": "Vùng trũng hạ lưu Sông Cái Nha Trang (Vĩnh Phương - Vĩnh Thạnh)",
+        "return_period": 10,
+        "probability_pct": 10,
+        "depth_class": "medium",
+        "depth_range_m": "0.5 - 1.2m",
+        "inundated_area_km2": 18.6,
+        "affected_population": 14200,
+        "basin": "Sông Cái Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#eab308"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.135,
+              12.26
+            ],
+            [
+              109.172,
+              12.265
+            ],
+            [
+              109.185,
+              12.29
+            ],
+            [
+              109.16,
+              12.305
+            ],
+            [
+              109.128,
+              12.285
+            ],
+            [
+              109.135,
+              12.26
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_10y_dien_khanh",
+        "name": "Vùng đồng trũng Diên An - Diên Toàn - Diên Lạc",
+        "return_period": 10,
+        "probability_pct": 10,
+        "depth_class": "low",
+        "depth_range_m": "0.3 - 0.7m",
+        "inundated_area_km2": 14.2,
+        "affected_population": 9800,
+        "basin": "Sông Cái Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#38bdf8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.08,
+              12.235
+            ],
+            [
+              109.125,
+              12.24
+            ],
+            [
+              109.13,
+              12.265
+            ],
+            [
+              109.095,
+              12.275
+            ],
+            [
+              109.075,
+              12.25
+            ],
+            [
+              109.08,
+              12.235
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_10y_ninh_hoa",
+        "name": "Hạ lưu Sông Dinh Ninh Hòa (Ninh Hiệp - Ninh Đa)",
+        "return_period": 10,
+        "probability_pct": 10,
+        "depth_class": "medium",
+        "depth_range_m": "0.6 - 1.4m",
+        "inundated_area_km2": 16.5,
+        "affected_population": 11500,
+        "basin": "Sông Dinh Ninh Hòa",
+        "region": "Khanh Hoa",
+        "color": "#eab308"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.11,
+              12.485
+            ],
+            [
+              109.155,
+              12.49
+            ],
+            [
+              109.175,
+              12.52
+            ],
+            [
+              109.14,
+              12.535
+            ],
+            [
+              109.105,
+              12.51
+            ],
+            [
+              109.11,
+              12.485
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_10y_phan_rang",
+        "name": "Vùng trũng hạ lưu Sông Cái Phan Rang (TP Phan Rang - Cầu Đạo Long)",
+        "return_period": 10,
+        "probability_pct": 10,
+        "depth_class": "medium",
+        "depth_range_m": "0.5 - 1.3m",
+        "inundated_area_km2": 21.4,
+        "affected_population": 22400,
+        "basin": "Sông Cái Phan Rang",
+        "region": "Ninh Thuan",
+        "color": "#eab308"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.965,
+              11.545
+            ],
+            [
+              109.015,
+              11.55
+            ],
+            [
+              109.03,
+              11.58
+            ],
+            [
+              108.995,
+              11.595
+            ],
+            [
+              108.96,
+              11.57
+            ],
+            [
+              108.965,
+              11.545
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_10y_song_lu",
+        "name": "Hành lang thoát lũ Sông Lu (Phước Nam - Phước Dân)",
+        "return_period": 10,
+        "probability_pct": 10,
+        "depth_class": "low",
+        "depth_range_m": "0.4 - 0.9m",
+        "inundated_area_km2": 15.8,
+        "affected_population": 8900,
+        "basin": "Sông Lu",
+        "region": "Ninh Thuan",
+        "color": "#38bdf8"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.905,
+              11.44
+            ],
+            [
+              108.955,
+              11.455
+            ],
+            [
+              108.965,
+              11.485
+            ],
+            [
+              108.93,
+              11.5
+            ],
+            [
+              108.895,
+              11.47
+            ],
+            [
+              108.905,
+              11.44
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_50y_song_cai_nha_trang",
+        "name": "Ngập diện rộng toàn lưu vực hạ du Sông Cái Nha Trang (50 năm)",
+        "return_period": 50,
+        "probability_pct": 2,
+        "depth_class": "high",
+        "depth_range_m": "1.5 - 2.8m",
+        "inundated_area_km2": 45.2,
+        "affected_population": 48500,
+        "basin": "Sông Cái Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#f97316"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.07,
+              12.22
+            ],
+            [
+              109.18,
+              12.235
+            ],
+            [
+              109.205,
+              12.295
+            ],
+            [
+              109.165,
+              12.33
+            ],
+            [
+              109.085,
+              12.31
+            ],
+            [
+              109.055,
+              12.255
+            ],
+            [
+              109.07,
+              12.22
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_50y_ninh_hoa",
+        "name": "Ngập sâu cánh đồng Ninh Hòa - Đầm Nha Phu (50 năm)",
+        "return_period": 50,
+        "probability_pct": 2,
+        "depth_class": "high",
+        "depth_range_m": "1.4 - 2.5m",
+        "inundated_area_km2": 38.7,
+        "affected_population": 32100,
+        "basin": "Sông Dinh Ninh Hòa",
+        "region": "Khanh Hoa",
+        "color": "#f97316"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.085,
+              12.46
+            ],
+            [
+              109.185,
+              12.47
+            ],
+            [
+              109.215,
+              12.54
+            ],
+            [
+              109.155,
+              12.565
+            ],
+            [
+              109.075,
+              12.53
+            ],
+            [
+              109.085,
+              12.46
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_50y_phan_rang",
+        "name": "Ngập sâu TP Phan Rang - Tháp Chàm & Ninh Hải - Ninh Phước (50 năm)",
+        "return_period": 50,
+        "probability_pct": 2,
+        "depth_class": "high",
+        "depth_range_m": "1.6 - 3.2m",
+        "inundated_area_km2": 52.8,
+        "affected_population": 65000,
+        "basin": "Sông Cái Phan Rang",
+        "region": "Ninh Thuan",
+        "color": "#f97316"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.93,
+              11.515
+            ],
+            [
+              109.04,
+              11.53
+            ],
+            [
+              109.065,
+              11.62
+            ],
+            [
+              108.985,
+              11.635
+            ],
+            [
+              108.915,
+              11.585
+            ],
+            [
+              108.93,
+              11.515
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_100y_khanh_hoa_mega",
+        "name": "Đại hồng thủy 100 năm: Lưu vực liên hoàn Khánh Hòa (Sông Cái - Sông Dinh - Cam Lâm)",
+        "return_period": 100,
+        "probability_pct": 1,
+        "depth_class": "extreme",
+        "depth_range_m": "2.5 - 4.5m",
+        "inundated_area_km2": 94.5,
+        "affected_population": 118000,
+        "basin": "Liên lưu vực Khánh Hòa",
+        "region": "Khanh Hoa",
+        "color": "#dc2626"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.18
+            ],
+            [
+              109.195,
+              12.2
+            ],
+            [
+              109.225,
+              12.34
+            ],
+            [
+              109.18,
+              12.58
+            ],
+            [
+              109.05,
+              12.56
+            ],
+            [
+              109.03,
+              12.35
+            ],
+            [
+              109.05,
+              12.18
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fz_100y_ninh_thuan_mega",
+        "name": "Đại hồng thủy 100 năm: Trũng Phan Rang - Ninh Hải - Sông Lu cực đoan",
+        "return_period": 100,
+        "probability_pct": 1,
+        "depth_class": "extreme",
+        "depth_range_m": "2.8 - 4.8m",
+        "inundated_area_km2": 88.6,
+        "affected_population": 104500,
+        "basin": "Liên lưu vực Sông Cái - Sông Lu",
+        "region": "Ninh Thuan",
+        "color": "#dc2626"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.88,
+              11.41
+            ],
+            [
+              109.06,
+              11.45
+            ],
+            [
+              109.085,
+              11.66
+            ],
+            [
+              108.97,
+              11.68
+            ],
+            [
+              108.89,
+              11.61
+            ],
+            [
+              108.86,
+              11.49
+            ],
+            [
+              108.88,
+              11.41
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
