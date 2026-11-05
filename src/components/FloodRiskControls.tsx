@@ -33,6 +33,7 @@ interface FloodRiskControlsProps {
   selectedRoute: EvacuationRoute | null;
   onCloseRoute: () => void;
   onFlyToCoordinates?: (coords: [number, number], zoom?: number) => void;
+  onClose?: () => void;
 }
 
 export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
@@ -52,6 +53,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
   selectedRoute,
   onCloseRoute,
   onFlyToCoordinates,
+  onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<'scenarios' | 'shelters'>('scenarios');
 
@@ -268,6 +270,15 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
               <p className="text-[10px] text-slate-400">Phân vùng chu kỳ 10y - 50y - 100y & Trú ẩn</p>
             </div>
           </div>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
+              title="Đóng bảng phân vùng ngập"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* 2 Switch Chính: Bật/Tắt Lớp Ngập & Tuyến Sơ Tán */}

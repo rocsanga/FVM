@@ -9,7 +9,7 @@ import {
   Info,
   Maximize2,
   SplitSquareVertical,
-  AlertTriangle
+  X
 } from 'lucide-react';
 import { HydroLayerVisibility } from './HydroLayers';
 
@@ -23,6 +23,7 @@ interface FloodForecastControlsProps {
   onCloseFeatureInfo: () => void;
   onOpenComparison?: () => void;
   isComparisonOpen?: boolean;
+  onClose?: () => void;
 }
 
 export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
@@ -35,6 +36,7 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
   onCloseFeatureInfo,
   onOpenComparison,
   isComparisonOpen = false,
+  onClose,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showDetailedStats, setShowDetailedStats] = useState(false);
@@ -66,8 +68,8 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
       severity: isPeak ? 'Đỉnh Lũ Cực Đại (BĐ3)' : isHigh ? 'Báo Động 3' : day <= 6 ? 'Báo Động 2' : 'Bình Thường',
       returnPeriod: isHigh ? 'Chu kỳ >20 năm (RP20)' : day <= 6 ? 'Chu kỳ 5 năm (RP5)' : 'Chu kỳ 2 năm (RP2)',
       totalAreaKm2: isPeak ? 107.1 : isHigh ? 98.5 : Math.round(82.4 * (1.1 - day * 0.07) * 10) / 10,
-      spillwayAlert: isHigh ? '4/4 Hồ Mở Cửa Xả Khẩn Cấp' : 'Vận hành hồ bình thường',
-      isHighAlert: isHigh
+      spillwayAlert: isHigh ? 'Lưu lượng đỉnh dự báo tăng' : 'Lưu lượng dự báo ổn định',
+      isHighAlert: false
     };
   };
 
@@ -115,22 +117,6 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
       {/* ── BẢNG ĐIỀU KHIỂN DỰ BÁO LŨ TƯƠNG LAI GLOFAS & SENTINEL-1 SAR (BOTTOM FLOATING) ── */}
       <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-4xl bg-slate-950/92 backdrop-blur-md border border-cyan-500/30 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3">
         
-        {/* Banner Tự Động Kích Hoạt Xả Lũ Khẩn Cấp Khi Dự Báo Vượt Ngưỡng (Dam Alert Auto-trigger) */}
-        {currentInfo.isHighAlert && (
-          <div className="bg-gradient-to-r from-red-950/90 via-red-900/80 to-amber-950/90 border border-red-500/70 rounded-2xl px-3.5 py-2 text-red-200 text-xs flex items-center justify-between gap-2 shadow-lg shadow-red-950 animate-pulse">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-              <div>
-                <span className="font-bold text-red-300">CẢNH BÁO LƯU LƯỢNG VỀ HỒ VƯỢT NGƯỠNG: </span>
-                <span>Hồ Sông Than (95.8%), Sông Sắt (96.2%), Đá Bàn (89.4%) đã tự động kích hoạt chế độ mở cửa xả lũ khẩn cấp trên bản đồ 3D!</span>
-              </div>
-            </div>
-            <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold uppercase shrink-0">
-              Auto-Triggered
-            </span>
-          </div>
-        )}
-
         {/* Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-2.5">
           <div className="flex items-center gap-2.5">
@@ -184,6 +170,15 @@ export const FloodForecastControls: React.FC<FloodForecastControlsProps> = ({
               <Waves className="w-3.5 h-3.5" />
               <span>Mặt Cắt 3D Lòng Sông</span>
             </button>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="p-1 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-400 hover:text-white transition"
+                title="Đóng thanh dự báo lũ"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 

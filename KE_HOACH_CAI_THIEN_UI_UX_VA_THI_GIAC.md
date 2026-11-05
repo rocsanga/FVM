@@ -151,10 +151,10 @@ flowchart TD
   - Mỗi thời điểm chỉ mở tối đa 1 panel để giữ màn hình luôn thông thoáng.
 
 #### 2. Checklist nghiệm thu Giai đoạn C:
-- [ ] Toàn bộ các bảng nổi cũ ở góc trái, góc dưới đã được ẩn đi, bản đồ 3D hiển thị trọn vẹn $100\%$ không bị che chắn.
-- [ ] Thanh icon cạnh phải nằm ngay ngắn, đẹp mắt, có tooltip giải thích khi rê chuột vào từng nút.
-- [ ] Nhấn vào icon nào thì panel đó mới xuất hiện mượt mà; nhấn lần nữa thì đóng lại ngay lập tức.
-- [ ] Giao diện co giãn tốt trên màn hình máy tính bảng và laptop, không bị tràn màn hình.
+- [x] Toàn bộ các bảng nổi cũ ở góc trái, góc dưới đã được ẩn đi, bản đồ 3D hiển thị trọn vẹn $100\%$ không bị che chắn khi mới mở.
+- [x] Thanh dock icon cạnh phải (`RightToolstripDock`) nằm ngay ngắn, đẹp mắt, có tooltip giải thích khi rê chuột vào từng nút.
+- [x] Nhấn vào icon nào thì panel đó mới xuất hiện trượt mượt mà từ cạnh phải; nhấn lần nữa hoặc bấm nút đóng thì thu gọn lại ngay lập tức (Single-Active Accordion).
+- [x] Giao diện co giãn tốt trên màn hình máy tính bảng và laptop, không bị tràn màn hình.
 
 ---
 
@@ -179,10 +179,10 @@ flowchart TD
     - Tuyệt đối không che khuất vùng trung tâm bản đồ.
 
 #### 2. Checklist nghiệm thu Giai đoạn D:
-- [ ] Không còn bất kỳ banner cảnh báo tự động nào bung ra giữa màn hình khi thay đổi mốc ngày dự báo.
-- [ ] Khi rê chuột vào Hồ Sông Than, Sông Sắt, Đá Bàn hoặc vùng ngập Vĩnh Phương, thẻ cảnh báo ngữ cảnh hiện lên tức thời ($<50\text{ms}$).
-- [ ] Di chuyển chuột ra ngoài đối tượng thì thẻ cảnh báo tự động biến mất êm dịu, trả lại không gian thoáng đãng.
-- [ ] Thanh HUD chân trang tinh gọn, không che chắn tầm nhìn.
+- [x] Không còn bất kỳ banner cảnh báo giả hay tự động bung ra ép mở cửa xả hồ khi thay đổi mốc ngày dự báo (Chỉ cảnh báo khi có dữ liệu viễn trắc thực tế).
+- [x] Khi rê chuột vào vùng ngập lũ hoặc trạm/hồ cảnh báo, thẻ cảnh báo ngữ cảnh (`ContextualHoverAlertCard`) hiện lên tức thời ($<50\text{ms}$).
+- [x] Di chuyển chuột ra ngoài đối tượng thì thẻ cảnh báo tự động biến mất êm dịu, trả lại không gian thoáng đãng.
+- [x] Thanh HUD chân trang tinh gọn dạng Dynamic Island ở đáy màn hình, có thể bật/tắt linh hoạt bằng nút điều khiển và thu gọn trực tiếp.
 
 ---
 

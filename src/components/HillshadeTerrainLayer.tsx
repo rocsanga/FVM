@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sun, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Sun, Eye, EyeOff, Sparkles, X } from 'lucide-react';
 
 export interface HillshadeSettings {
   enabled: boolean;
@@ -12,11 +12,13 @@ export interface HillshadeSettings {
 interface HillshadeTerrainLayerProps {
   settings: HillshadeSettings;
   onSettingsChange: (newSettings: HillshadeSettings) => void;
+  onClose?: () => void;
 }
 
 export const HillshadeTerrainLayer: React.FC<HillshadeTerrainLayerProps> = ({
   settings,
-  onSettingsChange
+  onSettingsChange,
+  onClose
 }) => {
   const toggleEnabled = () => {
     onSettingsChange({
@@ -48,26 +50,37 @@ export const HillshadeTerrainLayer: React.FC<HillshadeTerrainLayerProps> = ({
             Đổ Bóng Sườn Núi (Hillshade)
           </span>
         </div>
-        <button
-          onClick={toggleEnabled}
-          className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border transition ${
-            settings.enabled
-              ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
-              : 'bg-slate-900 text-slate-500 border-slate-800'
-          }`}
-        >
-          {settings.enabled ? (
-            <>
-              <Eye className="w-3 h-3 text-emerald-400" />
-              <span>BẬT</span>
-            </>
-          ) : (
-            <>
-              <EyeOff className="w-3 h-3 text-slate-500" />
-              <span>TẮT</span>
-            </>
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={toggleEnabled}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border transition ${
+              settings.enabled
+                ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
+                : 'bg-slate-900 text-slate-500 border-slate-800'
+            }`}
+          >
+            {settings.enabled ? (
+              <>
+                <Eye className="w-3 h-3 text-emerald-400" />
+                <span>BẬT</span>
+              </>
+            ) : (
+              <>
+                <EyeOff className="w-3 h-3 text-slate-500" />
+                <span>TẮT</span>
+              </>
+            )}
+          </button>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
+              title="Đóng bảng đổ bóng"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           )}
-        </button>
+        </div>
       </div>
 
       {settings.enabled && (

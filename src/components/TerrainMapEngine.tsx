@@ -5,18 +5,14 @@ import {
   Compass, 
   ZoomIn, 
   ZoomOut, 
-  Eye, 
-  MapPin, 
+  EyeOff,
   Activity, 
-  Layers, 
   Gauge, 
   Sparkles,
   KeyRound,
   CheckCircle2,
-  Satellite,
   Radio,
-  Filter,
-  CloudRain
+  Filter
 } from 'lucide-react';
 import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
@@ -34,14 +30,16 @@ import { RiverCorridor3DModal } from './RiverCorridor3DModal';
 // ── Sprint 5 & Giai đoạn 5: So Sánh Đối Soát Kép & GeoAI Workbench ───────
 import { FloodComparisonSlider } from './FloodComparisonSlider';
 import { GeoAIWorkbenchModal } from './GeoAIWorkbenchModal';
-import { SplitSquareVertical, Brain, ShieldAlert } from 'lucide-react';
 // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
 import { FloodHazardLayer, FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
 import { EvacuationNetworkLayer, EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
 import { FloodRiskControls } from './FloodRiskControls';
 // ── Giai đoạn A & B: Bản Đồ Sáng & Màu Núi 3D Hypsometric (Ảnh 1) ──────
 import { Hypsometric3DLayers } from './Hypsometric3DLayers';
-import { Mountain } from 'lucide-react';
+import { X } from 'lucide-react';
+// ── Giai đoạn C & D: Dock Icon Bên Phải & Thẻ Cảnh Báo Hover ───────────
+import { RightToolstripDock, ActiveToolType } from './RightToolstripDock';
+import { ContextualHoverAlertCard, HoverAlertData } from './ContextualHoverAlertCard';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -52,55 +50,6 @@ const DEFAULT_CENTER: [number, number] = [108.99, 12.00];
 const DEFAULT_ZOOM = 8.6;
 const DEFAULT_PITCH = 62;
 const DEFAULT_BEARING = -15;
-
-// Điểm bay chiến lược Giai đoạn 2
-const STRATEGIC_FLIGHT_POINTS = [
-  {
-    id: 'overview',
-    name: 'Toàn Cảnh KH - NT',
-    center: DEFAULT_CENTER,
-    zoom: 8.6,
-    pitch: 58,
-    bearing: -15,
-    tag: 'Tổng thể 8.500+ km²'
-  },
-  {
-    id: 'hon_ba',
-    name: 'Đỉnh Hòn Bà (1.578m)',
-    center: [108.9499, 12.1201] as [number, number],
-    zoom: 12.8,
-    pitch: 74,
-    bearing: 45,
-    tag: 'Núi cao Khánh Hòa'
-  },
-  {
-    id: 'nui_chua',
-    name: 'Dãy Núi Chúa (1.039m)',
-    center: [109.1330, 11.7160] as [number, number],
-    zoom: 12.2,
-    pitch: 70,
-    bearing: -35,
-    tag: 'Bán khô hạn ven biển'
-  },
-  {
-    id: 'ngoan_muc',
-    name: 'Đèo Ngoạn Mục',
-    center: [108.6400, 11.8300] as [number, number],
-    zoom: 12.4,
-    pitch: 76,
-    bearing: 85,
-    tag: 'Dốc đứng Đơn Dương - Ninh Sơn'
-  },
-  {
-    id: 'phuoc_binh',
-    name: 'VQG Phước Bình (>2.000m)',
-    center: [108.6621, 12.0910] as [number, number],
-    zoom: 12.2,
-    pitch: 72,
-    bearing: 20,
-    tag: 'Đỉnh cao nhất toàn vùng'
-  }
-];
 
 // Định dạng nguồn gạch bản đồ nền (Giai đoạn A: Mặc định Light)
 type BasemapType = 'light' | 'satellite' | 'streets';
@@ -124,7 +73,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [currentPitch, setCurrentPitch] = useState(DEFAULT_PITCH);
   const [currentBearing, setCurrentBearing] = useState(DEFAULT_BEARING);
   const [currentZoom, setCurrentZoom] = useState(DEFAULT_ZOOM);
-  const [activePreset, setActivePreset] = useState('overview');
+  const [showElevationHUD, setShowElevationHUD] = useState<boolean>(true);
   const [basemapType, setBasemapType] = useState<BasemapType>('light');
   const [customKey, setCustomKey] = useState(API_CONFIG.apiKey);
   const [showKeyModal, setShowKeyModal] = useState(false);
@@ -156,9 +105,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const zoomRef = useRef(DEFAULT_ZOOM);
   const cameraSyncRafRef = useRef<number | null>(null);
 
-  // Panel điều khiển hiển thị
-  const [showTerrainPanel, setShowTerrainPanel] = useState(true);
-  const [showHillshadePanel, setShowHillshadePanel] = useState(false);
+  // ── Giai đoạn C & D: Quản lý công cụ độc quyền qua Right Toolstrip Dock ──
+  const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
+  const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
 
   // ── Giai đoạn 3 & 4: State phân hệ biểu tượng nổi & thân neo ─────────────
   const [hydroGeojson, setHydroGeojson] = useState<HydrologyFeatureCollection | null>(null);
@@ -166,7 +115,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showAnchorStems, setShowAnchorStems] = useState(true);
   const [selectedFeature, setSelectedFeature] = useState<HydrologyFeature | null>(null);
   const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
-  const [showSymbolControlPanel, setShowSymbolControlPanel] = useState(false);
   const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
 
   // ── Kế Hoạch Tính Năng Thủy Văn Chuyên Sâu 6 Trụ Cột (HydroSHEDS/OSM/GEBCO/SAR/GloFAS) ──
@@ -181,12 +129,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [glofasDayOffset, setGlofasDayOffset] = useState<number>(3); // Mặc định ngày 3: Đỉnh lũ
   const [showCorridorModal, setShowCorridorModal] = useState<boolean>(false);
   const [selectedFeatureInfo, setSelectedFeatureInfo] = useState<{ title: string; info: Record<string, string | number> } | null>(null);
-  const [showFloodForecastBar, setShowFloodForecastBar] = useState<boolean>(true);
-  const [showComparisonSlider, setShowComparisonSlider] = useState<boolean>(false);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
 
   // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
-  const [showFloodRiskPanel, setShowFloodRiskPanel] = useState<boolean>(false);
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(true);
   const [showEvacNetworkLayer, setShowEvacNetworkLayer] = useState<boolean>(true);
   const [floodScenario, setFloodScenario] = useState<FloodScenario>('all');
@@ -195,16 +140,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [selectedEmergencyShelter, setSelectedEmergencyShelter] = useState<EmergencyShelter | null>(null);
   const [selectedShelterCoords, setSelectedShelterCoords] = useState<[number, number] | null>(null);
   const [selectedEvacRoute, setSelectedEvacRoute] = useState<EvacuationRoute | null>(null);
-
-  // ── Sprint 5: Tự động kích hoạt xả lũ khẩn cấp khi GloFAS dự báo đỉnh lũ T+2..T+4 ─
-  useEffect(() => {
-    const telemetryService = TelemetryStreamService.getInstance();
-    if (glofasDayOffset >= 2 && glofasDayOffset <= 4) {
-      telemetryService.triggerEmergencyFloodSimulation();
-    } else {
-      telemetryService.resetToNormalBaseline();
-    }
-  }, [glofasDayOffset]);
 
   const handleComparisonOpacity = useCallback((sarOpacity: number, glofasOpacity: number) => {
     if (!mapRef.current) return;
@@ -434,6 +369,98 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           const result = elevationService.getElevationAt(lng, lat);
           setCursorElevation(result);
         }
+
+        // Giai đoạn D: Thẻ Cảnh Báo Ngữ Cảnh Khi Rê Chuột Vào Đối Tượng Có Cảnh Báo
+        const candidateLayers = [
+          'fvm-flood-hazard-fill',
+          'fvm-hydro-symbols-circle',
+          'fvm-sentinel1-fill',
+          'fvm-glofas-fill'
+        ].filter((id) => map.getLayer(id));
+
+        if (candidateLayers.length > 0) {
+          const hitFeatures = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
+          if (hitFeatures && hitFeatures.length > 0) {
+            const feat = hitFeatures[0];
+            const p = feat.properties || {};
+            const layerId = feat.layer?.id || '';
+
+            if (layerId === 'fvm-flood-hazard-fill') {
+              const isCrit = p.return_period?.includes('100') || p.evacuation_priority === 'KHẨN CẤP';
+              const isHigh = p.return_period?.includes('50') || p.evacuation_priority === 'CAO';
+              setHoverAlertData({
+                type: 'hazard',
+                title: p.zone_name || 'Vùng Rủi Ro Ngập Lụt',
+                severity: isCrit ? 'critical' : isHigh ? 'high' : 'moderate',
+                metrics: [
+                  { label: 'Mức ngập', value: p.depth_range || '---', highlight: true },
+                  { label: 'Chu kỳ lặp', value: p.return_period || '---' },
+                  { label: 'Dân số ảnh hưởng', value: p.population_affected ? `${Number(p.population_affected).toLocaleString()} ng` : '---' },
+                  { label: 'Ưu tiên sơ tán', value: p.evacuation_priority || '---', highlight: isCrit }
+                ],
+                warningMessage: p.description || 'Khu vực có nguy cơ ngập sâu khi lưu lượng thoát lũ dâng cao.',
+                screenPos: { x: e.point.x, y: e.point.y }
+              });
+            } else if (layerId === 'fvm-hydro-symbols-circle') {
+              const hasAlert = p.alert_status === 'alert3' || p.alert_status === 'alert2' || (p.discharge_rate_m3s && Number(p.discharge_rate_m3s) > 0) || (p.storage_percent && Number(p.storage_percent) >= 80);
+              if (hasAlert) {
+                const isCrit = p.alert_status === 'alert3' || (p.storage_percent && Number(p.storage_percent) >= 95);
+                setHoverAlertData({
+                  type: p.type === 'reservoir' ? 'reservoir' : 'station',
+                  title: p.name || 'Công Trình Thủy Văn',
+                  severity: isCrit ? 'critical' : 'high',
+                  metrics: [
+                    { label: 'Trạng thái', value: isCrit ? 'Báo Động 3 (Cực kỳ nguy hiểm)' : 'Báo Động 2 (Mực nước cao)', highlight: true },
+                    { label: 'Dung tích hồ', value: p.storage_percent ? `${p.storage_percent}%` : '---' },
+                    { label: 'Lưu lượng xả', value: p.discharge_rate_m3s ? `${p.discharge_rate_m3s} m³/s` : '---', highlight: Boolean(p.discharge_rate_m3s && Number(p.discharge_rate_m3s) > 0) },
+                    { label: 'Cửa xả đang mở', value: p.spillway_open_gates ? `${p.spillway_open_gates}/${p.max_gates || 4} cửa` : '---' }
+                  ],
+                  warningMessage: isCrit
+                    ? 'Hồ đang mở cửa xả lũ khẩn cấp. Vùng hạ du khẩn trương di dời tài sản lên cao.'
+                    : 'Mực nước hồ đang dâng cao, vùng hạ du cần chủ động phòng chống ngập úng.',
+                  screenPos: { x: e.point.x, y: e.point.y }
+                });
+              } else {
+                setHoverAlertData(null);
+              }
+            } else if (layerId === 'fvm-sentinel1-fill') {
+              setHoverAlertData({
+                type: 'sar',
+                title: p.zone_name || 'Vết Ngập Viễn Thám Sentinel-1 SAR',
+                severity: 'high',
+                metrics: [
+                  { label: 'Diện tích ngập', value: p.inundated_area_km2 ? `${p.inundated_area_km2} km²` : '---', highlight: true },
+                  { label: 'Độ sâu TB', value: p.avg_water_depth_m ? `${p.avg_water_depth_m} m` : '---' },
+                  { label: 'Độ sâu max', value: p.max_water_depth_m ? `${p.max_water_depth_m} m` : '---' },
+                  { label: 'Vệ tinh', value: 'Sentinel-1 C-band SAR' }
+                ],
+                warningMessage: 'Dữ liệu ảnh radar khẩu độ tổng hợp ghi nhận thực tế từ quỹ đạo Trái Đất.',
+                screenPos: { x: e.point.x, y: e.point.y }
+              });
+            } else if (layerId === 'fvm-glofas-fill') {
+              setHoverAlertData({
+                type: 'glofas',
+                title: p.zone_name || 'Dự Báo Lũ Tương Lai GloFAS',
+                severity: 'moderate',
+                metrics: [
+                  { label: 'Dự báo ngập', value: p.inundated_area_km2 ? `${p.inundated_area_km2} km²` : '---', highlight: true },
+                  { label: 'Chu kỳ lặp', value: p.return_period || 'RP5' },
+                  { label: 'Mô hình', value: 'Copernicus LISFLOOD' },
+                  { label: 'Độ tin cậy', value: 'Ensemble 51 mem' }
+                ],
+                warningMessage: 'Mô phỏng thủy văn dự báo rủi ro ngập lũ tương lai T+1 đến T+10.',
+                screenPos: { x: e.point.x, y: e.point.y }
+              });
+            } else {
+              setHoverAlertData(null);
+            }
+          } else {
+            setHoverAlertData(null);
+          }
+        } else {
+          setHoverAlertData(null);
+        }
+
         rafCursorRef.current = null;
       });
     });
@@ -445,6 +472,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       }
       setCursorCoords(null);
       setCursorElevation(null);
+      setHoverAlertData(null);
     });
 
     return () => {
@@ -547,20 +575,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     mapRef.current.easeTo({ bearing: 0, duration: 800 });
   };
 
-  // Bay đến điểm chiến lược
-  const flyToStrategicPoint = (point: typeof STRATEGIC_FLIGHT_POINTS[0]) => {
-    if (!mapRef.current) return;
-    setActivePreset(point.id);
-    mapRef.current.flyTo({
-      center: point.center,
-      zoom: point.zoom,
-      pitch: point.pitch,
-      bearing: point.bearing,
-      essential: true,
-      duration: 2500
-    });
-  };
-
   return (
     <div className="relative w-full h-[840px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-slate-950" style={{ contain: 'layout style paint', willChange: 'transform' }}>
       {/* Container bản đồ MapLibre */}
@@ -616,192 +630,73 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       </div>
 
-      {/* Top Right: Basemap Selector & Strategic Flight Viewpoints */}
-      <div className="absolute top-4 right-4 z-20 flex flex-col items-end gap-2">
-        {/* Basemap Switcher Buttons (Giai đoạn A: Mặc định Light Basemap) */}
-        <div className="glass-panel p-1.5 rounded-2xl border-white/10 flex items-center gap-1">
-          <button
-            onClick={() => switchBasemap('light')}
-            className={`px-3 py-1 rounded-xl text-xs font-semibold transition ${
-              basemapType === 'light'
-                ? 'bg-sky-600 text-white font-bold shadow-md shadow-sky-600/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Bản Đồ Sáng (Light)
-          </button>
-          <button
-            onClick={() => switchBasemap('satellite')}
-            className={`px-3 py-1 rounded-xl text-xs font-medium flex items-center gap-1 transition ${
-              basemapType === 'satellite'
-                ? 'bg-emerald-600 text-white font-bold shadow-md shadow-emerald-600/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Satellite className="w-3.5 h-3.5" />
-            <span>Vệ Tinh 3D</span>
-          </button>
-          <button
-            onClick={() => switchBasemap('streets')}
-            className={`px-3 py-1 rounded-xl text-xs font-medium transition ${
-              basemapType === 'streets'
-                ? 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/30'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Đường Phố (OSM)
-          </button>
-        </div>
+      {/* ════════ GIAI ĐOẠN C: RIGHT TOOLSTRIP DOCK (THANH DOCK BÊN PHẢI) ════════ */}
+      <RightToolstripDock
+        activeTool={activeTool}
+        onToggleTool={(tool) => {
+          if (tool === 'geoai') {
+            setShowGeoAIModal(true);
+            setActiveTool(null);
+          } else {
+            setActiveTool(tool);
+          }
+        }}
+        showHypsometric={showHypsometricBands}
+        onToggleHypsometric={() => setShowHypsometricBands(!showHypsometricBands)}
+        showHUD={showElevationHUD}
+        onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
+        basemapType={basemapType}
+        onChangeBasemap={switchBasemap}
+        is3DMode={is3DMode}
+        onToggle3DMode={toggle2D3D}
+        onResetNorth={resetNorth}
+      />
 
-        {/* Strategic Points */}
-        <div className="glass-panel p-2 rounded-2xl border-white/10 flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5 text-cyan-400 ml-1 mr-0.5" />
-          <span className="text-xs font-bold text-slate-300 mr-1">Bay 3D:</span>
-          {STRATEGIC_FLIGHT_POINTS.map((pt) => {
-            const isCurrent = activePreset === pt.id;
-            return (
-              <button
-                key={pt.id}
-                onClick={() => flyToStrategicPoint(pt)}
-                className={`px-2.5 py-1 rounded-xl text-xs font-medium transition ${
-                  isCurrent
-                    ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold shadow-md shadow-cyan-500/20'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80'
-                }`}
-                title={pt.tag}
-              >
-                {pt.name}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Layer Toggle Pills */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowTerrainPanel(!showTerrainPanel)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium glass-pill flex items-center gap-1.5 transition ${
-              showTerrainPanel ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' : 'text-slate-400'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Phóng Đại ({exaggeration}x)</span>
-          </button>
-
-          <button
-            onClick={() => setShowHillshadePanel(!showHillshadePanel)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium glass-pill flex items-center gap-1.5 transition ${
-              showHillshadePanel ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'text-slate-400'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Đổ Bóng ({hillshadeSettings.enabled ? 'Bật' : 'Tắt'})</span>
-          </button>
-
-          {/* Giai đoạn 3 - Toggle Biểu Tượng Thủy Văn */}
-          <button
-            onClick={() => setShowSymbolControlPanel(!showSymbolControlPanel)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium glass-pill flex items-center gap-1.5 transition ${
-              showSymbolsLayer ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'text-slate-400'
-            }`}
-          >
-            <Radio className="w-3.5 h-3.5" />
-            <span>Trạm & Hồ Đập ({hydroGeojson?.features.length ?? 0})</span>
-          </button>
-
-          {/* Phân hệ Thủy Văn Chuyên Sâu 6 Trụ Cột (GloFAS & SAR) */}
-          <button
-            onClick={() => setShowFloodForecastBar(!showFloodForecastBar)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold glass-pill flex items-center gap-1.5 transition ${
-              showFloodForecastBar
-                ? 'bg-gradient-to-r from-cyan-500/30 to-blue-600/30 text-cyan-200 border-cyan-400 shadow-md shadow-cyan-950'
-                : 'text-slate-400'
-            }`}
-          >
-            <CloudRain className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Dự Báo Lũ GloFAS & SAR</span>
-          </button>
-
-          {/* Sprint 5: So Sánh Đối Soát Kép (SAR vs GloFAS) */}
-          <button
-            onClick={() => setShowComparisonSlider(!showComparisonSlider)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold glass-pill flex items-center gap-1.5 transition ${
-              showComparisonSlider
-                ? 'bg-gradient-to-r from-cyan-500/30 to-red-600/30 text-cyan-200 border-cyan-400 shadow-md shadow-cyan-950 font-bold'
-                : 'text-slate-400 hover:text-cyan-300'
-            }`}
-          >
-            <SplitSquareVertical className="w-3.5 h-3.5 text-cyan-400" />
-            <span>So Sánh Đối Soát</span>
-          </button>
-
-          {/* Giai đoạn 5: Phân Hệ GeoAI Workbench 500 Cây */}
-          <button
-            onClick={() => setShowGeoAIModal(true)}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold glass-pill flex items-center gap-1.5 transition bg-gradient-to-r from-indigo-500/25 to-purple-600/25 border-indigo-400/50 text-indigo-200 hover:border-indigo-400 shadow-lg shadow-indigo-950"
-          >
-            <Brain className="w-3.5 h-3.5 text-indigo-300 animate-pulse" />
-            <span>GeoAI (500 Cây)</span>
-          </button>
-
-          {/* Giai đoạn B: Phối Màu Núi 3D Hypsometric Tinting (Ảnh 1) */}
-          <button
-            onClick={() => setShowHypsometricBands(!showHypsometricBands)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold glass-pill flex items-center gap-1.5 transition ${
-              showHypsometricBands
-                ? 'bg-gradient-to-r from-amber-500/30 via-orange-500/30 to-red-600/30 text-amber-200 border-amber-400 shadow-md shadow-amber-950 font-bold'
-                : 'text-slate-400 hover:text-amber-300'
-            }`}
-          >
-            <Mountain className="w-3.5 h-3.5 text-amber-400" />
-            <span>Màu Núi 3D (Ảnh 1)</span>
-          </button>
-
-          {/* Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán */}
-          <button
-            onClick={() => setShowFloodRiskPanel(!showFloodRiskPanel)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold glass-pill flex items-center gap-1.5 transition ${
-              showFloodRiskPanel
-                ? 'bg-gradient-to-r from-amber-500/30 to-emerald-600/30 text-emerald-200 border-emerald-400 shadow-md shadow-emerald-950 font-bold'
-                : 'text-slate-400 hover:text-emerald-300'
-            }`}
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
-            <span>Ngập Lụt & Sơ Tán (GĐ6)</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Floating Control Panels (Left Side) */}
-      <div className="absolute top-20 left-4 z-20 space-y-3">
-        {showTerrainPanel && (
+      {/* ── Slide-in Panels khi click icon trên Right Toolstrip Dock ── */}
+      {activeTool === 'terrain' && (
+        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <TerrainExaggerationControls
             currentExaggeration={exaggeration}
             onExaggerationChange={handleExaggerationChange}
+            onClose={() => setActiveTool(null)}
           />
-        )}
+        </div>
+      )}
 
-        {showHillshadePanel && (
+      {activeTool === 'hillshade' && (
+        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <HillshadeTerrainLayer
             settings={hillshadeSettings}
             onSettingsChange={handleHillshadeChange}
+            onClose={() => setActiveTool(null)}
           />
-        )}
+        </div>
+      )}
 
-        {/* Giai đoạn 3: Symbol & Stem Control Panel */}
-        {showSymbolControlPanel && (
+      {/* Giai đoạn 3: Symbol & Stem Control Panel */}
+      {activeTool === 'symbols' && (
+        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <div
-            className="glass-panel p-4 rounded-2xl border-emerald-500/30 space-y-3 w-60 shadow-2xl shadow-emerald-900/30"
-            style={{ background: 'rgba(2,15,10,0.88)', backdropFilter: 'blur(14px)' }}
+            className="glass-panel p-4 rounded-2xl border-emerald-500/30 space-y-3 w-64 shadow-2xl shadow-emerald-900/30"
+            style={{ background: 'rgba(2,15,10,0.92)', backdropFilter: 'blur(16px)' }}
           >
-            <div className="flex items-center gap-2 pb-1 border-b border-emerald-900/60">
-              <div className="p-1.5 rounded-lg bg-emerald-900/60 border border-emerald-700/60">
-                <Radio className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center justify-between pb-1 border-b border-emerald-900/60">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 rounded-lg bg-emerald-900/60 border border-emerald-700/60">
+                  <Radio className="w-3.5 h-3.5 text-emerald-400" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-emerald-300">Biểu Tượng Thủy Văn</div>
+                  <div className="text-[10px] text-slate-400">Anchor Stems & Cảnh Báo</div>
+                </div>
               </div>
-              <div>
-                <div className="text-xs font-bold text-emerald-300">Phân Hệ Biểu Tượng Nổi</div>
-                <div className="text-[10px] text-slate-500">Giai Đoạn 3 - Anchor Stems</div>
-              </div>
+              <button
+                onClick={() => setActiveTool(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                title="Đóng bảng trạm thủy văn"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             {/* Toggle biểu tượng */}
@@ -873,8 +768,37 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               </div>
             )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán */}
+      {activeTool === 'hazard' && (
+        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
+          <FloodRiskControls
+            showFloodHazard={showFloodHazardLayer}
+            onToggleFloodHazard={() => setShowFloodHazardLayer(!showFloodHazardLayer)}
+            showEvacNetwork={showEvacNetworkLayer}
+            onToggleEvacNetwork={() => setShowEvacNetworkLayer(!showEvacNetworkLayer)}
+            scenario={floodScenario}
+            onScenarioChange={setFloodScenario}
+            depthClass={floodDepthClass}
+            onDepthClassChange={setFloodDepthClass}
+            selectedZone={selectedFloodZone}
+            onCloseZone={() => setSelectedFloodZone(null)}
+            selectedShelter={selectedEmergencyShelter}
+            selectedShelterCoords={selectedShelterCoords}
+            onCloseShelter={() => setSelectedEmergencyShelter(null)}
+            selectedRoute={selectedEvacRoute}
+            onCloseRoute={() => setSelectedEvacRoute(null)}
+            onFlyToCoordinates={(coords, zoom) => {
+              if (mapRef.current) {
+                mapRef.current.flyTo({ center: coords, zoom: zoom || 13, pitch: 65, duration: 2000 });
+              }
+            }}
+            onClose={() => setActiveTool(null)}
+          />
+        </div>
+      )}
 
       {/* Right Side: 3D Camera & Orientation Controls */}
       <div className="absolute bottom-20 right-4 z-20 flex flex-col gap-2">
@@ -943,32 +867,24 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       </div>
 
-      {/* Bottom Floating Bar: Real-time Cursor Elevation HUD (Giai đoạn 8: Glassmorphism & Topobathy) */}
-      <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="glass-panel-glow px-4 py-2.5 rounded-2xl border-cyan-500/40 flex items-center gap-5 pointer-events-auto shadow-2xl backdrop-blur-xl bg-slate-950/90">
-          {/* Cao độ AMSL */}
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-cyan-950 to-blue-950 border border-cyan-700/70 text-cyan-400">
-              <Activity className="w-4 h-4 animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">
-                  Cao Độ Thực Tế (AMSL)
-                </span>
-                <span className="text-[9px] px-1 py-0.2 rounded bg-cyan-950 text-cyan-300 font-mono border border-cyan-800">
-                  NASADEM 30m
-                </span>
+      {/* Bottom Floating Bar: Real-time Cursor Elevation HUD (Dynamic Island Giai đoạn D) */}
+      {showElevationHUD ? (
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none animate-in fade-in slide-in-from-bottom-2 duration-200 max-w-[92vw]">
+          <div className="glass-panel-glow px-4 py-2 rounded-full border-cyan-500/40 flex items-center gap-4 pointer-events-auto shadow-2xl backdrop-blur-xl bg-slate-950/90 text-xs">
+            {/* Cao độ AMSL */}
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 rounded-full bg-gradient-to-br from-cyan-950 to-blue-950 border border-cyan-700/70 text-cyan-400">
+                <Activity className="w-3.5 h-3.5 animate-pulse" />
               </div>
               <div className="flex items-baseline gap-1">
-                <span className="text-xl font-black text-white font-mono tracking-tight">
+                <span className="text-base font-black text-white font-mono tracking-tight">
                   {cursorElevation
                     ? (cursorElevation.elevation > 0 ? `+${cursorElevation.elevation.toFixed(1)}` : cursorElevation.elevation.toFixed(1))
                     : '---'}
                 </span>
-                <span className="text-xs font-bold text-cyan-400">m</span>
+                <span className="text-[11px] font-bold text-cyan-400">m</span>
                 {cursorElevation && (
-                  <span className={`ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                  <span className={`ml-2 text-[10px] font-semibold px-2 py-0.2 rounded-full border hidden sm:inline-block ${
                     cursorElevation.elevation <= 0
                       ? 'bg-cyan-950/90 text-cyan-300 border-cyan-700'
                       : cursorElevation.elevation <= 15
@@ -980,53 +896,58 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
                             : 'bg-red-950/90 text-red-300 border-red-700'
                   }`}>
                     {cursorElevation.elevation <= 0
-                      ? 'Vịnh & Thềm Lục Địa (Topobathy)'
+                      ? 'Vịnh & Biển'
                       : cursorElevation.elevation <= 15
-                        ? 'Đồng Bằng Trũng Lũ Hạ Du'
+                        ? 'Đồng Bằng Trũng Lũ'
                         : cursorElevation.elevation <= 300
                           ? 'Đồi Bán Sơn Địa'
-                          : cursorElevation.elevation <= 1000
-                            ? 'Núi Dốc Trung Bình'
-                            : 'Khối Núi Cao (>1000m)'}
+                          : 'Núi Cao'}
                   </span>
                 )}
               </div>
             </div>
-          </div>
 
-          <div className="h-8 w-px bg-slate-800 hidden sm:block" />
+            <div className="h-4 w-px bg-slate-800 hidden sm:block" />
 
-          {/* Coordinate Readout */}
-          <div className="text-xs font-mono space-y-0.5 hidden sm:block">
-            <div className="text-slate-400 flex items-center gap-1.5">
-              <span>Kinh độ:</span>
-              <span className="text-slate-100 font-bold">{cursorCoords ? `${cursorCoords.lon.toFixed(4)}°E` : '---'}</span>
+            {/* Coordinate Readout */}
+            <div className="text-xs font-mono hidden sm:flex items-center gap-2 text-slate-300">
+              <span>{cursorCoords ? `${cursorCoords.lat.toFixed(4)}°N, ${cursorCoords.lon.toFixed(4)}°E` : '---'}</span>
             </div>
-            <div className="text-slate-400 flex items-center gap-1.5">
-              <span>Vĩ độ:</span>
-              <span className="text-slate-100 font-bold">{cursorCoords ? `${cursorCoords.lat.toFixed(4)}°N` : '---'}</span>
-            </div>
-          </div>
 
-          <div className="h-8 w-px bg-slate-800 hidden md:block" />
+            <div className="h-4 w-px bg-slate-800 hidden md:block" />
 
-          {/* Zoom & Camera State */}
-          <div className="text-xs font-mono space-y-0.5 hidden md:block">
-            <div className="text-slate-400">
-              Thu phóng: <span className="text-cyan-300 font-bold">z{currentZoom}</span>
+            {/* Zoom & Camera State */}
+            <div className="text-xs font-mono space-y-0.5 hidden md:flex items-center gap-2 text-slate-400">
+              <span>z<span className="text-cyan-300 font-bold">{currentZoom}</span></span>
+              <span>•</span>
+              <span><span className="text-cyan-300 font-bold">{currentPitch}°</span> nghiêng</span>
             </div>
-            <div className="text-slate-400">
-              Góc nghiêng: <span className="text-cyan-300 font-bold">{currentPitch}°</span> (Xoay: {currentBearing}°)
-            </div>
+
+            <div className="h-4 w-px bg-slate-800" />
+
+            {/* Nút Ẩn / Thu gọn HUD */}
+            <button
+              onClick={() => setShowElevationHUD(false)}
+              className="p-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
+              title="Ẩn thanh HUD cao độ"
+            >
+              <EyeOff className="w-3.5 h-3.5 text-slate-400 hover:text-cyan-300" />
+            </button>
           </div>
         </div>
-
-        {/* Legend Hint Glassmorphism */}
-        <div className="glass-panel px-3.5 py-2 rounded-2xl border-white/10 text-xs text-slate-300 pointer-events-auto flex items-center gap-2 backdrop-blur-md bg-slate-950/80 shadow-lg">
-          <div className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-          <span className="text-[11px]">Giữ chuột phải để xoay 3D • Di chuột để đọc cao độ m AMSL tức thời (&lt;0.05ms)</span>
+      ) : (
+        /* Nút Khôi Phục HUD khi đang ẩn */
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200">
+          <button
+            onClick={() => setShowElevationHUD(true)}
+            className="glass-panel px-3.5 py-1.5 rounded-full border-white/10 hover:border-cyan-500/40 text-xs font-medium text-slate-300 hover:text-cyan-300 flex items-center gap-2 shadow-2xl backdrop-blur-md transition group"
+            title="Hiện thanh HUD cao độ & tọa độ"
+          >
+            <Activity className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition" />
+            <span>Hiện HUD Cao Độ</span>
+          </button>
         </div>
-      </div>
+      )}
       {/* ════════ GIAI ĐOẠN 3: Biểu Tượng Nổi 3D & Thân Neo Thủy Văn ════════ */}
 
       {/* Lớp biểu tượng nổi 3D toàn bộ trạm & hồ đập */}
@@ -1106,8 +1027,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onOpenCorridorModal={() => setShowCorridorModal(true)}
       />
 
-      {/* Bảng điều khiển dự báo lũ GloFAS & Vết ngập Sentinel-1 SAR */}
-      {showFloodForecastBar && (
+      {/* Bảng điều khiển dự báo lũ GloFAS & Vết ngập Sentinel-1 SAR (Chỉ mở khi click icon trên dock) */}
+      {activeTool === 'forecast' && (
         <FloodForecastControls
           currentDayOffset={glofasDayOffset}
           onDayChange={(d) => setGlofasDayOffset(d)}
@@ -1116,15 +1037,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           onOpenCorridorModal={() => setShowCorridorModal(true)}
           selectedFeatureInfo={selectedFeatureInfo}
           onCloseFeatureInfo={() => setSelectedFeatureInfo(null)}
-          onOpenComparison={() => setShowComparisonSlider(!showComparisonSlider)}
-          isComparisonOpen={showComparisonSlider}
+          onOpenComparison={() => setActiveTool('comparison')}
+          isComparisonOpen={false}
+          onClose={() => setActiveTool(null)}
         />
       )}
 
       {/* Sprint 5: Thanh Trượt Phân Đôi So Sánh Đối Soát Kép (SAR vs GloFAS) */}
       <FloodComparisonSlider
-        isOpen={showComparisonSlider}
-        onClose={() => setShowComparisonSlider(false)}
+        isOpen={activeTool === 'comparison'}
+        onClose={() => setActiveTool(null)}
         glofasDayOffset={glofasDayOffset}
         onOpacityChange={handleComparisonOpacity}
       />
@@ -1166,40 +1088,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         }}
         onSelectRoute={(route) => setSelectedEvacRoute(route)}
       />
-
-      {showFloodRiskPanel && (
-        <FloodRiskControls
-          showFloodHazard={showFloodHazardLayer}
-          onToggleFloodHazard={() => setShowFloodHazardLayer(!showFloodHazardLayer)}
-          showEvacNetwork={showEvacNetworkLayer}
-          onToggleEvacNetwork={() => setShowEvacNetworkLayer(!showEvacNetworkLayer)}
-          scenario={floodScenario}
-          onScenarioChange={(s) => setFloodScenario(s)}
-          depthClass={floodDepthClass}
-          onDepthClassChange={(d) => setFloodDepthClass(d)}
-          selectedZone={selectedFloodZone}
-          onCloseZone={() => setSelectedFloodZone(null)}
-          selectedShelter={selectedEmergencyShelter}
-          selectedShelterCoords={selectedShelterCoords}
-          onCloseShelter={() => {
-            setSelectedEmergencyShelter(null);
-            setSelectedShelterCoords(null);
-          }}
-          selectedRoute={selectedEvacRoute}
-          onCloseRoute={() => setSelectedEvacRoute(null)}
-          onFlyToCoordinates={(coords, zoom = 13.5) => {
-            if (mapRef.current) {
-              mapRef.current.flyTo({
-                center: coords,
-                zoom,
-                pitch: 68,
-                bearing: 20,
-                duration: 2200,
-              });
-            }
-          }}
-        />
-      )}
 
       {/* Hộp thoại Mặt cắt 3D Lòng Sông & Hành lang thoát lũ Qgis2threejs */}
       {showCorridorModal && (
@@ -1268,6 +1156,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           </div>
         </div>
       )}
+
+      {/* ── Giai đoạn D: Thẻ Cảnh Báo Ngữ Cảnh Khi Rê Chuột (Contextual Hover Popover Card) ── */}
+      <ContextualHoverAlertCard
+        data={hoverAlertData}
+        containerWidth={mapContainerRef.current?.clientWidth || 1200}
+        containerHeight={mapContainerRef.current?.clientHeight || 840}
+      />
     </div>
   );
 };

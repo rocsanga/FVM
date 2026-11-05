@@ -1,9 +1,10 @@
 import React from 'react';
-import { Mountain } from 'lucide-react';
+import { Mountain, X } from 'lucide-react';
 
 interface TerrainExaggerationControlsProps {
   currentExaggeration: number;
   onExaggerationChange: (val: number) => void;
+  onClose?: () => void;
 }
 
 export const EXAGGERATION_PRESETS = [
@@ -35,7 +36,8 @@ export const EXAGGERATION_PRESETS = [
 
 export const TerrainExaggerationControls: React.FC<TerrainExaggerationControlsProps> = ({
   currentExaggeration,
-  onExaggerationChange
+  onExaggerationChange,
+  onClose
 }) => {
   return (
     <div className="glass-panel p-3.5 rounded-2xl border-white/10 space-y-3 w-72 shadow-2xl">
@@ -46,9 +48,20 @@ export const TerrainExaggerationControls: React.FC<TerrainExaggerationControlsPr
             Phóng Đại Địa Hình 3D
           </span>
         </div>
-        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
-          x{currentExaggeration.toFixed(1)}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
+            x{currentExaggeration.toFixed(1)}
+          </span>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
+              title="Đóng bảng phóng đại"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Preset Buttons */}
