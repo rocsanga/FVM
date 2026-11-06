@@ -56,8 +56,8 @@ const DEFAULT_ZOOM = 8.6;
 const DEFAULT_PITCH = 62;
 const DEFAULT_BEARING = -15;
 
-// Định dạng nguồn gạch bản đồ nền (Giai đoạn A: Mặc định Light)
-type BasemapType = 'light' | 'satellite' | 'streets';
+// Định dạng nguồn gạch bản đồ nền: Vệ tinh ESRI (mặc định) & Đường phố OSM
+type BasemapType = 'satellite' | 'streets';
 
 export interface TerrainMapEngineProps {
   targetCoordinates?: { coords: [number, number]; name?: string } | null;
@@ -79,7 +79,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [currentBearing, setCurrentBearing] = useState(DEFAULT_BEARING);
   const [currentZoom, setCurrentZoom] = useState(DEFAULT_ZOOM);
   const [showElevationHUD, setShowElevationHUD] = useState<boolean>(true);
-  const [basemapType, setBasemapType] = useState<BasemapType>('light');
+  const [basemapType, setBasemapType] = useState<BasemapType>('satellite');
   const [customKey, setCustomKey] = useState(API_CONFIG.apiKey);
   const [showKeyModal, setShowKeyModal] = useState(false);
 
@@ -239,15 +239,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
   }, []);
 
-  // Hàm tạo Style Specification cho MapLibre GL (Giai đoạn A: Nền sáng Light Minimal)
+  // Hàm tạo Style Specification cho MapLibre GL: Vệ tinh ESRI (Mặc định) hoặc Đường phố OSM
   const createMapStyle = useCallback((type: BasemapType): StyleSpecification => {
-    let rasterTileUrl = 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png';
-    let attribution = '© CARTO, © OpenStreetMap contributors';
+    let rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    let attribution = '© Esri, Maxar, Earthstar Geographics';
 
-    if (type === 'satellite') {
-      rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-      attribution = '© Esri, Maxar, Earthstar Geographics';
-    } else if (type === 'streets') {
+    if (type === 'streets') {
       rasterTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
       attribution = '© OpenStreetMap contributors';
     }
@@ -342,13 +339,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           exaggeration: 1.5
         });
 
-        // Thêm bầu trời & sương mù 3D sáng thanh lịch (Giai đoạn A)
+        // Thêm bầu trời & sương mù 3D cho bản đồ vệ tinh thực tế
         map.setSky({
-          'sky-color': '#e0f2fe',
+          'sky-color': '#38bdf8',
           'sky-horizon-blend': 0.6,
           'horizon-color': '#bae6fd',
           'horizon-fog-blend': 0.8,
-          'fog-color': '#f8fafc',
+          'fog-color': '#0f172a',
           'fog-ground-blend': 0.5
         });
       } catch (err) {
@@ -528,11 +525,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           exaggeration
         });
         map.setSky({
-          'sky-color': newType === 'satellite' ? '#38bdf8' : '#e0f2fe',
+          'sky-color': newType === 'satellite' ? '#38bdf8' : '#60a5fa',
           'sky-horizon-blend': 0.6,
           'horizon-color': '#bae6fd',
           'horizon-fog-blend': 0.8,
-          'fog-color': newType === 'satellite' ? '#0f172a' : '#f8fafc',
+          'fog-color': newType === 'satellite' ? '#0f172a' : '#1e293b',
           'fog-ground-blend': 0.5
         });
       } catch (err) {

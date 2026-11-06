@@ -149,14 +149,14 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           },
         });
 
-        // Nhãn điểm trú ẩn & sức chứa
+        // Nhãn tên khu vực / điểm tiếp nhận sơ tán (Chỉ giữ tên, loại bỏ thông số sức chứa thừa)
         map.addLayer({
           id: LAYER_IDS.SHELTERS_LABEL,
           type: 'symbol',
           source: LAYER_IDS.SOURCE,
           filter: ['==', '$type', 'Point'],
           layout: {
-            'text-field': ['concat', '🛡️ ', ['get', 'name'], '\n[Sức chứa: ', ['to-string', ['get', 'capacity_people']], ' người]'],
+            'text-field': ['concat', '🛡️ ', ['get', 'name']],
             'text-size': 11,
             'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
             'text-offset': [0, 1.8],

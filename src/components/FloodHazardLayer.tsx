@@ -104,13 +104,13 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
           },
         });
 
-        // Layer Nhãn tên vùng ngập
+        // Layer Nhãn tên vùng ngập (Chỉ hiển thị tên địa phương / khu vực)
         map.addLayer({
           id: LAYER_IDS.LABEL,
           type: 'symbol',
           source: LAYER_IDS.SOURCE,
           layout: {
-            'text-field': ['concat', ['get', 'name'], '\n(Ngập: ', ['get', 'depth_range_m'], ')'],
+            'text-field': ['get', 'name'],
             'text-size': 11,
             'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
             'text-offset': [0, 0],

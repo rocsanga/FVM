@@ -40,8 +40,8 @@ interface RightToolstripDockProps {
   onToggleHUD: () => void;
   realtimeSolar: boolean;
   onToggleRealtimeSolar: () => void;
-  basemapType: 'light' | 'satellite' | 'streets';
-  onChangeBasemap: (type: 'light' | 'satellite' | 'streets') => void;
+  basemapType: 'satellite' | 'streets';
+  onChangeBasemap: (type: 'satellite' | 'streets') => void;
   is3DMode: boolean;
   onToggle3DMode: () => void;
   onResetNorth: () => void;
@@ -135,20 +135,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pt-1 pb-0.5 border-b border-slate-800">
             Bản Đồ Nền
           </div>
-          <button
-            onClick={() => {
-              onChangeBasemap('light');
-              setShowBasemapSubmenu(false);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
-              basemapType === 'light'
-                ? 'bg-sky-600 text-white font-bold shadow-md shadow-sky-600/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
-          >
-            <span>Bản Đồ Sáng (Light)</span>
-            {basemapType === 'light' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-          </button>
           <button
             onClick={() => {
               onChangeBasemap('satellite');
