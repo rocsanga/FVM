@@ -11,7 +11,11 @@ import {
   Layers,
   Activity,
   Satellite,
-  Compass
+  Compass,
+  TrendingDown,
+  FileText,
+  Waves,
+  Clock
 } from 'lucide-react';
 
 export type ActiveToolType =
@@ -23,7 +27,9 @@ export type ActiveToolType =
   | 'comparison'
   | 'hazard'
   | 'geoai'
-  | 'basemap';
+  | 'basemap'
+  | 'cross_section'
+  | 'sitrep';
 
 interface RightToolstripDockProps {
   activeTool: ActiveToolType;
@@ -33,6 +39,10 @@ interface RightToolstripDockProps {
   onToggleHypsometric: () => void;
   showHUD: boolean;
   onToggleHUD: () => void;
+  showParticleFlow: boolean;
+  onToggleParticleFlow: () => void;
+  realtimeSolar: boolean;
+  onToggleRealtimeSolar: () => void;
   basemapType: 'light' | 'satellite' | 'streets';
   onChangeBasemap: (type: 'light' | 'satellite' | 'streets') => void;
   is3DMode: boolean;
@@ -47,6 +57,10 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
   onToggleHypsometric,
   showHUD,
   onToggleHUD,
+  showParticleFlow,
+  onToggleParticleFlow,
+  realtimeSolar,
+  onToggleRealtimeSolar,
   basemapType,
   onChangeBasemap,
   is3DMode,
@@ -101,6 +115,20 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       label: 'Trí Tuệ Nhân Tạo GeoAI (500 Cây)',
       shortcut: 'Random Forest',
       badge: 'AI'
+    },
+    {
+      id: 'cross_section' as const,
+      icon: TrendingDown,
+      label: 'Mặt Cắt Địa Hình 3D & Mực Lũ',
+      shortcut: 'Cross Section',
+      badge: 'GĐ E'
+    },
+    {
+      id: 'sitrep' as const,
+      icon: FileText,
+      label: 'Báo Cáo Tình Huống SitRep',
+      shortcut: 'SitRep Export',
+      badge: 'GĐ E'
     }
   ];
 
@@ -183,7 +211,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
 
         <div className="w-6 h-px bg-slate-800/80 my-0.5" />
 
-        {/* Danh sách 7 Công Cụ Chính (Single-Active Accordion) */}
+        {/* Danh sách các Công Cụ Chính (Single-Active Accordion) */}
         {tools.map((t) => {
           const isActive = activeTool === t.id;
           const Icon = t.icon;
@@ -214,6 +242,42 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
         })}
 
         <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
+        {/* Nút Dòng Chảy Hạt Thủy Lực 3D (Giai đoạn E) */}
+        <div className="relative group">
+          <button
+            onClick={onToggleParticleFlow}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+              showParticleFlow
+                ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/40 ring-2 ring-cyan-300'
+                : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800/80'
+            }`}
+            title="Dòng chảy hạt thủy lực 3D (Giai đoạn E)"
+          >
+            <Waves className="w-4 h-4" />
+          </button>
+          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+            Dòng Hạt Thủy Lực: <span className={showParticleFlow ? 'text-cyan-300 font-bold' : 'text-slate-400'}>{showParticleFlow ? 'Bật' : 'Tắt'}</span>
+          </div>
+        </div>
+
+        {/* Nút Chu Kỳ Ánh Sáng Mặt Trời Theo Giờ Thực (Giai đoạn F) */}
+        <div className="relative group">
+          <button
+            onClick={onToggleRealtimeSolar}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+              realtimeSolar
+                ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/40 ring-2 ring-amber-300'
+                : 'text-slate-400 hover:text-amber-300 hover:bg-slate-800/80'
+            }`}
+            title="Chiếu sáng mặt trời thời gian thực (Giai đoạn F)"
+          >
+            <Clock className="w-4 h-4" />
+          </button>
+          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+            Ánh Sáng Mặt Trời Giờ Thực: <span className={realtimeSolar ? 'text-amber-300 font-bold' : 'text-slate-400'}>{realtimeSolar ? 'Bật' : 'Tắt'}</span>
+          </div>
+        </div>
 
         {/* Nút Màu Núi 3D (Ảnh 1) */}
         <div className="relative group">

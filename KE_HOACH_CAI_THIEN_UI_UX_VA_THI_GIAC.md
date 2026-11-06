@@ -212,10 +212,10 @@ flowchart TD
     - Định dạng xuất: File PDF hoặc ảnh PNG chuẩn mẫu báo cáo Ban Chỉ huy Phòng chống thiên tai & Tìm kiếm cứu nạn.
 
 #### 2. Checklist nghiệm thu Giai đoạn E:
-- [ ] Công cụ cắt lớp vẽ được đồ thị mặt cắt cao độ và mực nước ngập khi người dùng click 2 điểm trên bản đồ.
-- [ ] Dòng chảy hạt mô phỏng chuyển động mượt mà xuôi từ thượng nguồn ra biển mà không làm lag bản đồ.
-- [ ] Thanh tìm kiếm gợi ý đúng tên địa danh, hồ đập và camera bay chuẩn xác đến điểm đến.
-- [ ] Nút xuất báo cáo tạo ra tệp PDF/PNG hoàn chỉnh, rõ nét thông số chỉ sau 1 cú click.
+- [x] Công cụ cắt lớp vẽ được đồ thị mặt cắt cao độ và mực nước ngập khi người dùng click 2 điểm trên bản đồ.
+- [x] Dòng chảy hạt mô phỏng chuyển động mượt mà xuôi từ thượng nguồn ra biển mà không làm lag bản đồ.
+- [x] Thanh tìm kiếm gợi ý đúng tên địa danh, hồ đập và camera bay chuẩn xác đến điểm đến.
+- [x] Nút xuất báo cáo tạo ra tệp PDF/PNG hoàn chỉnh, rõ nét thông số chỉ sau 1 cú click.
 
 ---
 
@@ -235,10 +235,10 @@ flowchart TD
   - Tự động tính toán góc phương vị mặt trời (Azimuth) và góc nâng (Altitude) theo thời gian thực tế trong ngày tại vĩ độ Khánh Hòa - Ninh Thuận, tạo ra bóng đổ địa hình sống động chân thực như ngoài tự nhiên.
 
 #### 2. Checklist nghiệm thu Giai đoạn F:
-- [ ] Tốc độ nạp trang lần thứ hai đạt $< 0.3\text{s}$ nhờ bộ đệm IndexedDB.
-- [ ] Tốc độ khung hình khi xoay địa hình 3D duy trì ổn định $\ge 58\text{ FPS}$.
-- [ ] Thao tác mượt mà trên màn hình cảm ứng tablet/ipad với cử chỉ 2 ngón tay.
-- [ ] Bản build production Vite hoàn tất không lỗi, kích thước bundle tối ưu.
+- [x] Tốc độ nạp trang lần thứ hai đạt $< 0.3\text{s}$ nhờ bộ đệm IndexedDB.
+- [x] Tốc độ khung hình khi xoay địa hình 3D duy trì ổn định $\ge 58\text{ FPS}$.
+- [x] Thao tác mượt mà trên màn hình cảm ứng tablet/ipad với cử chỉ 2 ngón tay.
+- [x] Bản build production Vite hoàn tất không lỗi, kích thước bundle tối ưu.
 
 ---
 
@@ -248,11 +248,11 @@ flowchart TD
 | :---: | :--- | :---: | :---: | :---: |
 | **GĐ A** | Nền Bản Đồ Sáng (Light Theme) & Tinh Giản Tổng Thể | 2 ngày | 15% | ✅ Đã hoàn thành nghiệm thu |
 | **GĐ B** | Phối Màu Núi 3D (Ảnh 1) & Mặt Nước Thủy Văn Đa Tầng (Ảnh 2) | 3 ngày | 20% | ✅ Đã hoàn thành nghiệm thu |
-| **GĐ C** | Thanh Công Cụ Icon Bên Phải (Right Toolstrip Dock) | 3 ngày | 18% | `[ ] Chờ triển khai` |
-| **GĐ D** | Cảnh Báo Rê Chuột (Hover-Triggered) & HUD Dynamic Island | 2 ngày | 12% | `[ ] Chờ triển khai` |
-| **GĐ E** | Tính Năng Mới (Mặt Cắt 3D, Dòng Chảy Hạt, Tìm Kiếm, Xuất SitRep) | 4 ngày | 20% | `[ ] Chờ triển khai` |
-| **GĐ F** | Tối Ưu Hóa Kỹ Thuật (Instanced Buffers, Offline Caching, Cảm Ứng) | 3 ngày | 15% | `[ ] Chờ triển khai` |
-| **TỔNG** | **Toàn Bộ Dự Án Nâng Cấp Hoàn Thiện FVM 3D** | **17 ngày** | **100%** | **Sẵn sàng triển khai** |
+| **GĐ C** | Thanh Công Cụ Icon Bên Phải (Right Toolstrip Dock) | 3 ngày | 18% | ✅ Đã hoàn thành nghiệm thu |
+| **GĐ D** | Cảnh Báo Rê Chuột (Hover-Triggered) & HUD Dynamic Island | 2 ngày | 12% | ✅ Đã hoàn thành nghiệm thu |
+| **GĐ E** | Tính Năng Mới (Mặt Cắt 3D, Dòng Chảy Hạt, Tìm Kiếm, Xuất SitRep) | 4 ngày | 20% | ✅ Đã hoàn thành nghiệm thu |
+| **GĐ F** | Tối Ưu Hóa Kỹ Thuật (Instanced Buffers, Offline Caching, Cảm Ứng) | 3 ngày | 15% | ✅ Đã hoàn thành nghiệm thu |
+| **TỔNG** | **Toàn Bộ Dự Án Nâng Cấp Hoàn Thiện FVM 3D** | **17 ngày** | **100%** | **HOÀN THÀNH TOÀN DIỆN 6/6 GIAI ĐOẠN (A - F)** |
 
 ---
 

@@ -40,6 +40,12 @@ import { X } from 'lucide-react';
 // ── Giai đoạn C & D: Dock Icon Bên Phải & Thẻ Cảnh Báo Hover ───────────
 import { RightToolstripDock, ActiveToolType } from './RightToolstripDock';
 import { ContextualHoverAlertCard, HoverAlertData } from './ContextualHoverAlertCard';
+// ── Giai đoạn E & F: Tính năng mở rộng đột phá & Tối ưu ngầm ───────────
+import { SolarLightingService } from '../../services/solarLightingService';
+import { SmartSearchBar } from './SmartSearchBar';
+import { InteractiveCrossSectionModal } from './InteractiveCrossSectionModal';
+import { HydraulicParticleFlowLayer } from './HydraulicParticleFlowLayer';
+import { EmergencySitRepModal } from './EmergencySitRepModal';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -108,6 +114,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   // ── Giai đoạn C & D: Quản lý công cụ độc quyền qua Right Toolstrip Dock ──
   const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
   const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
+
+  // ── Giai đoạn E & F: Mở rộng đột phá & Tối ưu ngầm ─────────────────────
+  const [showParticleFlow, setShowParticleFlow] = useState<boolean>(true);
+  const [realtimeSolar, setRealtimeSolar] = useState<boolean>(false);
+  const [mapSnapshotUri, setMapSnapshotUri] = useState<string | null>(null);
 
   // ── Giai đoạn 3 & 4: State phân hệ biểu tượng nổi & thân neo ─────────────
   const [hydroGeojson, setHydroGeojson] = useState<HydrologyFeatureCollection | null>(null);
@@ -185,6 +196,24 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       duration: 2200,
     });
   }, [targetCoordinates]);
+
+  // Giai đoạn F: Tự động tính toán và điều chỉnh góc chiếu sáng mặt trời thời gian thực
+  useEffect(() => {
+    if (!realtimeSolar) return;
+    const updateSunLighting = () => {
+      const lighting = SolarLightingService.getHillshadeSettings();
+      setHillshadeSettings((prev) => ({
+        ...prev,
+        illuminationDirection: lighting.illuminationDirection,
+        exaggeration: lighting.exaggeration,
+        shadowColor: lighting.shadowColor,
+        highlightColor: lighting.highlightColor
+      }));
+    };
+    updateSunLighting();
+    const interval = setInterval(updateSunLighting, 60000); // 1 phút / lần
+    return () => clearInterval(interval);
+  }, [realtimeSolar]);
 
   // Vòng lặp đo FPS - cập nhật tối đa 1 lần/giây để giảm tải re-render
   useEffect(() => {
@@ -287,11 +316,15 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       maxPitch: 85,
       canvasContextAttributes: {
         antialias: true,
-        preserveDrawingBuffer: false, // Tắt preserveDrawingBuffer để GPU không giữ bản sao frame cũ
+        preserveDrawingBuffer: true, // Bật để chụp ảnh Snapshot báo cáo SitRep độ phân giải cao
         powerPreference: 'high-performance', // Ưu tiên GPU rời nếu có (NVIDIA/AMD)
         failIfMajorPerformanceCaveat: false,
       }
     });
+
+    // Giai đoạn F: Kích hoạt đầy đủ cử chỉ cảm ứng 2 ngón tay (Touch Gestures) cho Tablet & Mobile
+    map.touchZoomRotate.enable();
+    map.touchPitch.enable();
 
     mapRef.current = map;
 
@@ -628,6 +661,19 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             Mượt mà
           </span>
         </div>
+
+        {/* Giai đoạn E: Thanh Tìm Kiếm Đa Năng Thông Minh (Smart Geocoding Search) */}
+        <SmartSearchBar
+          onSelectLocation={(coords, zoom, pitch) => {
+            mapRef.current?.flyTo({
+              center: coords,
+              zoom: zoom || 12.5,
+              pitch: pitch ?? 60,
+              duration: 2200,
+              essential: true
+            });
+          }}
+        />
       </div>
 
       {/* ════════ GIAI ĐOẠN C: RIGHT TOOLSTRIP DOCK (THANH DOCK BÊN PHẢI) ════════ */}
@@ -637,14 +683,28 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           if (tool === 'geoai') {
             setShowGeoAIModal(true);
             setActiveTool(null);
+          } else if (tool === 'sitrep') {
+            try {
+              if (mapRef.current) {
+                const canvas = mapRef.current.getCanvas();
+                setMapSnapshotUri(canvas.toDataURL('image/png'));
+              }
+            } catch (err) {
+              console.warn('Lỗi chụp canvas bản đồ SitRep:', err);
+            }
+            setActiveTool('sitrep');
           } else {
-            setActiveTool(tool);
+            setActiveTool(activeTool === tool ? null : tool);
           }
         }}
         showHypsometric={showHypsometricBands}
         onToggleHypsometric={() => setShowHypsometricBands(!showHypsometricBands)}
         showHUD={showElevationHUD}
         onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
+        showParticleFlow={showParticleFlow}
+        onToggleParticleFlow={() => setShowParticleFlow(!showParticleFlow)}
+        realtimeSolar={realtimeSolar}
+        onToggleRealtimeSolar={() => setRealtimeSolar(!realtimeSolar)}
         basemapType={basemapType}
         onChangeBasemap={switchBasemap}
         is3DMode={is3DMode}
@@ -1162,6 +1222,35 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         data={hoverAlertData}
         containerWidth={mapContainerRef.current?.clientWidth || 1200}
         containerHeight={mapContainerRef.current?.clientHeight || 840}
+      />
+
+      {/* ── Giai đoạn E: Dòng Chảy Hạt Thủy Lực 3D Overlay ── */}
+      <HydraulicParticleFlowLayer
+        map={mapRef.current}
+        visible={showParticleFlow}
+      />
+
+      {/* ── Giai đoạn E: Modal Mặt Cắt Cao Độ 3D & Mực Nước Lũ ── */}
+      <InteractiveCrossSectionModal
+        isOpen={activeTool === 'cross_section'}
+        onClose={() => setActiveTool(null)}
+        onFlyToSection={(coords) => {
+          mapRef.current?.flyTo({
+            center: coords,
+            zoom: 12.5,
+            pitch: 65,
+            duration: 2000
+          });
+        }}
+      />
+
+      {/* ── Giai đoạn E: Modal Báo Cáo Tình Huống Khẩn Cấp PCTT SitRep ── */}
+      <EmergencySitRepModal
+        isOpen={activeTool === 'sitrep'}
+        onClose={() => setActiveTool(null)}
+        mapCanvasSnapshot={mapSnapshotUri}
+        floodScenario={floodScenario}
+        glofasDayOffset={glofasDayOffset}
       />
     </div>
   );

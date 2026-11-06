@@ -1,3 +1,5 @@
+import { OfflineCacheService } from './offlineCacheService';
+
 /**
  * Module trích xuất lưới độ cao siêu nhanh (FVM Elevation Service)
  * Phục vụ Giai đoạn 1 & toàn bộ hệ thống FVM 3D Khánh Hòa - Ninh Thuận.
@@ -116,16 +118,22 @@ export class ElevationService {
   }
 
   /**
-   * Tải tệp lưới cao độ qua HTTP Fetch (cho môi trường Web Client)
+   * Tải tệp lưới cao độ qua HTTP Fetch (tối ưu hóa với IndexedDB Offline Cache)
    */
   public async loadGrid(url = '/data/khanhhoa_ninhthuan_dem_grid.json'): Promise<void> {
     if (this.isLoaded) return;
     try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`Không thể nạp lưới cao độ từ ${url} (HTTP ${response.status})`);
-      }
-      const data: DemGridPayload = await response.json();
+      const data = await OfflineCacheService.getOrFetch<DemGridPayload>(
+        'fvm_dem_grid_30m',
+        async () => {
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`Không thể nạp lưới cao độ từ ${url} (HTTP ${response.status})`);
+          }
+          return response.json();
+        },
+        7 * 24 * 60 * 60 * 1000 // Cache 7 ngày
+      );
       this.initializeFromData(data);
     } catch (err) {
       console.error('Lỗi khi tải dữ liệu địa hình FVM:', err);
@@ -349,5 +357,49 @@ export class ElevationService {
       maxzoom: 14,
       encoding: 'mapbox' as const
     };
+  }
+
+  /**
+   * Trích xuất chuỗi điểm cao độ theo mặt cắt địa hình giữa 2 điểm tọa độ (Giai đoạn E)
+   * Trả về mảng các điểm kèm cự ly lũy kế (km) và cao độ nội suy (m)
+   */
+  public getElevationProfile(
+    start: [number, number],
+    end: [number, number],
+    samples: number = 60
+  ): { distanceKm: number; elevation: number; lon: number; lat: number }[] {
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const [startLon, startLat] = start;
+    const [endLon, endLat] = end;
+
+    // Khoảng cách Haversine (km)
+    const R = 6371;
+    const dLat = toRad(endLat - startLat);
+    const dLon = toRad(endLon - startLon);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(startLat)) * Math.cos(toRad(endLat)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const totalDistKm = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    const points: { distanceKm: number; elevation: number; lon: number; lat: number }[] = [];
+    const count = Math.max(2, samples);
+
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const lon = startLon + t * (endLon - startLon);
+      const lat = startLat + t * (endLat - startLat);
+      const res = this.getElevationAt(lon, lat);
+      const elevation = res ? res.elevation : 0;
+      const distanceKm = Math.round(t * totalDistKm * 100) / 100;
+
+      points.push({
+        distanceKm,
+        elevation: Math.round(elevation * 10) / 10,
+        lon: Math.round(lon * 100000) / 100000,
+        lat: Math.round(lat * 100000) / 100000,
+      });
+    }
+
+    return points;
   }
 }
