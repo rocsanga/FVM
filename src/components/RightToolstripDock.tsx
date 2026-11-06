@@ -14,7 +14,6 @@ import {
   Compass,
   TrendingDown,
   FileText,
-  Waves,
   Clock
 } from 'lucide-react';
 
@@ -39,8 +38,6 @@ interface RightToolstripDockProps {
   onToggleHypsometric: () => void;
   showHUD: boolean;
   onToggleHUD: () => void;
-  showParticleFlow: boolean;
-  onToggleParticleFlow: () => void;
   realtimeSolar: boolean;
   onToggleRealtimeSolar: () => void;
   basemapType: 'light' | 'satellite' | 'streets';
@@ -57,8 +54,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
   onToggleHypsometric,
   showHUD,
   onToggleHUD,
-  showParticleFlow,
-  onToggleParticleFlow,
   realtimeSolar,
   onToggleRealtimeSolar,
   basemapType,
@@ -242,24 +237,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
         })}
 
         <div className="w-6 h-px bg-slate-800/80 my-0.5" />
-
-        {/* Nút Dòng Chảy Hạt Thủy Lực 3D (Giai đoạn E) */}
-        <div className="relative group">
-          <button
-            onClick={onToggleParticleFlow}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              showParticleFlow
-                ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/40 ring-2 ring-cyan-300'
-                : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800/80'
-            }`}
-            title="Dòng chảy hạt thủy lực 3D (Giai đoạn E)"
-          >
-            <Waves className="w-4 h-4" />
-          </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Dòng Hạt Thủy Lực: <span className={showParticleFlow ? 'text-cyan-300 font-bold' : 'text-slate-400'}>{showParticleFlow ? 'Bật' : 'Tắt'}</span>
-          </div>
-        </div>
 
         {/* Nút Chu Kỳ Ánh Sáng Mặt Trời Theo Giờ Thực (Giai đoạn F) */}
         <div className="relative group">

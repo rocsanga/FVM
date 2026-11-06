@@ -44,7 +44,6 @@ import { ContextualHoverAlertCard, HoverAlertData } from './ContextualHoverAlert
 import { SolarLightingService } from '../../services/solarLightingService';
 import { SmartSearchBar } from './SmartSearchBar';
 import { InteractiveCrossSectionModal } from './InteractiveCrossSectionModal';
-import { HydraulicParticleFlowLayer } from './HydraulicParticleFlowLayer';
 import { EmergencySitRepModal } from './EmergencySitRepModal';
 
 const ReservoirDetailModal = React.lazy(() =>
@@ -116,7 +115,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
 
   // ── Giai đoạn E & F: Mở rộng đột phá & Tối ưu ngầm ─────────────────────
-  const [showParticleFlow, setShowParticleFlow] = useState<boolean>(true);
   const [realtimeSolar, setRealtimeSolar] = useState<boolean>(false);
   const [mapSnapshotUri, setMapSnapshotUri] = useState<string | null>(null);
 
@@ -701,8 +699,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onToggleHypsometric={() => setShowHypsometricBands(!showHypsometricBands)}
         showHUD={showElevationHUD}
         onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
-        showParticleFlow={showParticleFlow}
-        onToggleParticleFlow={() => setShowParticleFlow(!showParticleFlow)}
         realtimeSolar={realtimeSolar}
         onToggleRealtimeSolar={() => setRealtimeSolar(!realtimeSolar)}
         basemapType={basemapType}
@@ -1222,12 +1218,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         data={hoverAlertData}
         containerWidth={mapContainerRef.current?.clientWidth || 1200}
         containerHeight={mapContainerRef.current?.clientHeight || 840}
-      />
-
-      {/* ── Giai đoạn E: Dòng Chảy Hạt Thủy Lực 3D Overlay ── */}
-      <HydraulicParticleFlowLayer
-        map={mapRef.current}
-        visible={showParticleFlow}
       />
 
       {/* ── Giai đoạn E: Modal Mặt Cắt Cao Độ 3D & Mực Nước Lũ ── */}
