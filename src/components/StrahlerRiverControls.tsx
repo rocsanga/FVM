@@ -1,21 +1,49 @@
-import React from 'react';
+/**
+ * StrahlerRiverControls.tsx
+ * Bộ Điều Khiển Hệ Thống Thủy Văn Chuyên Sâu 6 Tầng (KE_HOACH_THUY_VAN_MOI.md):
+ * - Quản lý 6 Tầng: L2 (Tim sông 3D), L3 (Bờ sông), L4 (Mặt nước PBR), L5 (Bathymetry đáy sông), L6 (Độ sâu ngập HEC-RAS 2D)
+ * - Tương tác trực quan, chuyển kịch bản ngập lũ RP10, RP50, RP100
+ * - Mở Modal xem trắc ngang hình học lòng sông SVG
+ */
+
+import React, { useState } from 'react';
 import {
   Waves,
   X,
   Navigation,
   Activity,
-  Layers,
-  Info
+  Droplets,
+  BarChart2,
+  Maximize2
 } from 'lucide-react';
 import { StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
 
-interface StrahlerRiverControlsProps {
+export interface StrahlerRiverControlsProps {
+  // L2: Tim sông
   visible: boolean;
   onToggleVisible: () => void;
   filterMode: StrahlerFilterType;
   onFilterChange: (mode: StrahlerFilterType) => void;
+  // L3: Bờ sông & Đê kè
+  showBanks?: boolean;
+  onToggleBanks?: () => void;
+  // L4: Mặt nước PBR
+  showWaterSurface?: boolean;
+  onToggleWaterSurface?: () => void;
+  // L5: Bathymetry
+  showBathymetry?: boolean;
+  onToggleBathymetry?: () => void;
+  onOpenCrossSectionModal?: () => void;
+  // L6: HEC-RAS Flood Depth
+  showFloodDepth?: boolean;
+  onToggleFloodDepth?: () => void;
+  floodScenario?: 'all' | 'RP10' | 'RP50' | 'RP100';
+  onFloodScenarioChange?: (sc: 'all' | 'RP10' | 'RP50' | 'RP100') => void;
+  // Thẻ thông tin
   selectedRiver: StrahlerRiverProperties | null;
   onCloseSelectedRiver: () => void;
+  selectedFloodZone?: any | null;
+  onCloseSelectedFloodZone?: () => void;
   onFlyToRiver?: (river: StrahlerRiverProperties) => void;
   onClose: () => void;
 }
@@ -25,15 +53,30 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   onToggleVisible,
   filterMode,
   onFilterChange,
+  showBanks = true,
+  onToggleBanks,
+  showWaterSurface = true,
+  onToggleWaterSurface,
+  showBathymetry = true,
+  onToggleBathymetry,
+  onOpenCrossSectionModal,
+  showFloodDepth = true,
+  onToggleFloodDepth,
+  floodScenario = 'all',
+  onFloodScenarioChange,
   selectedRiver,
   onCloseSelectedRiver,
+  selectedFloodZone,
+  onCloseSelectedFloodZone,
   onFlyToRiver,
   onClose,
 }) => {
+  const [activeTab, setActiveTab] = useState<'network' | 'flood' | 'bathymetry'>('network');
+
   return (
     <div
-      className="glass-panel p-4 rounded-3xl border-cyan-500/30 space-y-4 w-80 md:w-88 shadow-2xl text-white select-none animate-in fade-in slide-in-from-right-3 duration-200"
-      style={{ background: 'rgba(2, 12, 27, 0.94)', backdropFilter: 'blur(20px)' }}
+      className="glass-panel p-4 rounded-3xl border-cyan-500/30 space-y-4 w-84 md:w-92 shadow-2xl text-white select-none animate-in fade-in slide-in-from-right-3 duration-200"
+      style={{ background: 'rgba(2, 12, 27, 0.95)', backdropFilter: 'blur(22px)' }}
     >
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-cyan-900/60">
@@ -43,10 +86,10 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
           </div>
           <div>
             <div className="text-xs font-bold text-cyan-200 uppercase tracking-wide">
-              Mạng Thủy Hệ Strahler 3D
+              Thủy Văn Chuyên Sâu 3D
             </div>
             <div className="text-[10px] text-slate-400">
-              QGIS + GRASS GIS r.stream.extract
+              QGIS • GRASS GIS • HEC-RAS 2D
             </div>
           </div>
         </div>
@@ -59,90 +102,286 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
         </button>
       </div>
 
-      {/* Toggle Bật/Tắt Layer */}
-      <div className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-        <div className="flex items-center gap-2">
-          <Layers className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="text-xs text-slate-200 font-medium">Lớp Tim Sông 3D</span>
-        </div>
+      {/* Tabs Chuyển Tác Vụ */}
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 text-[11px] font-medium">
         <button
-          onClick={onToggleVisible}
-          className={`relative w-11 h-6 rounded-full transition-colors ${
-            visible ? 'bg-cyan-600' : 'bg-slate-700'
+          onClick={() => setActiveTab('network')}
+          className={`py-1.5 px-2 rounded-xl transition text-center ${
+            activeTab === 'network'
+              ? 'bg-cyan-600 text-white font-bold shadow'
+              : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <div
-            className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-              visible ? 'translate-x-5' : 'translate-x-0.5'
-            }`}
-          />
+          Mạng Sông
+        </button>
+        <button
+          onClick={() => setActiveTab('flood')}
+          className={`py-1.5 px-2 rounded-xl transition text-center ${
+            activeTab === 'flood'
+              ? 'bg-cyan-600 text-white font-bold shadow'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Ngập HEC-RAS
+        </button>
+        <button
+          onClick={() => setActiveTab('bathymetry')}
+          className={`py-1.5 px-2 rounded-xl transition text-center ${
+            activeTab === 'bathymetry'
+              ? 'bg-cyan-600 text-white font-bold shadow'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Trắc Ngang Đáy
         </button>
       </div>
 
-      {/* Bộ Lọc Theo Cấp Bậc Strahler Order (1 - 7) */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-slate-300">
-          <span className="font-semibold flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-cyan-400" />
-            Phân Cấp Strahler Order:
-          </span>
-          <span className="text-[10px] font-mono text-cyan-400">Cấp 1 - 7</span>
+      {/* TAB 1: MẠNG SÔNG & BỜ SÔNG (L2, L3, L4) */}
+      {activeTab === 'network' && (
+        <div className="space-y-3 animate-in fade-in duration-150">
+          {/* Toggles 3 Lớp Mạng Thủy Hệ */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+              <span className="flex items-center gap-1.5 text-slate-200">
+                <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Layer 2: Tim Sông 3D (Strahler)
+              </span>
+              <button
+                onClick={onToggleVisible}
+                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                  visible ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {visible ? 'BẬT' : 'TẮT'}
+              </button>
+            </div>
+
+            {onToggleBanks && (
+              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                <span className="flex items-center gap-1.5 text-slate-200">
+                  <span className="w-2 h-2 rounded-full bg-sky-300"></span>
+                  Layer 3: Bờ Sông & Đê Kè
+                </span>
+                <button
+                  onClick={onToggleBanks}
+                  className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                    showBanks ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {showBanks ? 'BẬT' : 'TẮT'}
+                </button>
+              </div>
+            )}
+
+            {onToggleWaterSurface && (
+              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                <span className="flex items-center gap-1.5 text-slate-200">
+                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                  Layer 4: Mặt Nước PBR & Hồ Đập
+                </span>
+                <button
+                  onClick={onToggleWaterSurface}
+                  className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                    showWaterSurface ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {showWaterSurface ? 'BẬT' : 'TẮT'}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Phân cấp Strahler */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs text-slate-300">
+              <span className="font-semibold flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-cyan-400" /> Phân Cấp Strahler Order:
+              </span>
+              <span className="text-[10px] font-mono text-cyan-400">1 - 7</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-xs">
+              <button
+                onClick={() => onFilterChange('all')}
+                className={`px-2 py-1.5 rounded-xl text-left border transition ${
+                  filterMode === 'all'
+                    ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-cyan-300">Tất Cả Mạng Sông</div>
+                <div className="text-[9px] text-slate-400">Toàn bộ 18 nhánh</div>
+              </button>
+
+              <button
+                onClick={() => onFilterChange('major')}
+                className={`px-2 py-1.5 rounded-xl text-left border transition ${
+                  filterMode === 'major'
+                    ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-blue-300">Trục Sông Chính</div>
+                <div className="text-[9px] text-slate-400">Strahler Cấp 5 - 7</div>
+              </button>
+
+              <button
+                onClick={() => onFilterChange('medium')}
+                className={`px-2 py-1.5 rounded-xl text-left border transition ${
+                  filterMode === 'medium'
+                    ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-sky-300">Phụ Lưu Sông Nhánh</div>
+                <div className="text-[9px] text-slate-400">Strahler Cấp 3 - 4</div>
+              </button>
+
+              <button
+                onClick={() => onFilterChange('minor')}
+                className={`px-2 py-1.5 rounded-xl text-left border transition ${
+                  filterMode === 'minor'
+                    ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-cyan-200">Suối Rừng Nguồn</div>
+                <div className="text-[9px] text-slate-400">Strahler Cấp 1 - 2</div>
+              </button>
+            </div>
+          </div>
         </div>
+      )}
 
-        <div className="grid grid-cols-2 gap-1.5 text-xs">
-          <button
-            onClick={() => onFilterChange('all')}
-            className={`px-2.5 py-2 rounded-xl text-left border transition ${
-              filterMode === 'all'
-                ? 'bg-cyan-950 border-cyan-400 text-white font-bold shadow-md shadow-cyan-950/50'
-                : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700'
-            }`}
-          >
-            <div className="text-[11px] font-bold text-cyan-300">Tất Cả Mạng Sông</div>
-            <div className="text-[9px] text-slate-400">18 nhánh (263 km)</div>
-          </button>
+      {/* TAB 2: NGẬP LỤT HEC-RAS 2D (L6) */}
+      {activeTab === 'flood' && (
+        <div className="space-y-3 animate-in fade-in duration-150">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+            <span className="flex items-center gap-1.5 text-slate-200 font-semibold">
+              <Droplets className="w-3.5 h-3.5 text-cyan-400" />
+              Layer 6: Độ Sâu Ngập HEC-RAS
+            </span>
+            {onToggleFloodDepth && (
+              <button
+                onClick={onToggleFloodDepth}
+                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                  showFloodDepth ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {showFloodDepth ? 'BẬT' : 'TẮT'}
+              </button>
+            )}
+          </div>
 
-          <button
-            onClick={() => onFilterChange('major')}
-            className={`px-2.5 py-2 rounded-xl text-left border transition ${
-              filterMode === 'major'
-                ? 'bg-cyan-950 border-cyan-400 text-white font-bold shadow-md shadow-cyan-950/50'
-                : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700'
-            }`}
-          >
-            <div className="text-[11px] font-bold text-blue-300">Trục Sông Chính</div>
-            <div className="text-[9px] text-slate-400">Strahler Cấp 5 - 7</div>
-          </button>
+          {/* Kịch bản chu kỳ ngập RP */}
+          <div className="space-y-1.5">
+            <div className="text-xs text-slate-300 font-semibold flex items-center justify-between">
+              <span>Kịch Bản Chu Kỳ Lũ:</span>
+              <span className="text-[10px] text-cyan-400 font-mono">Unsteady 2D</span>
+            </div>
 
-          <button
-            onClick={() => onFilterChange('medium')}
-            className={`px-2.5 py-2 rounded-xl text-left border transition ${
-              filterMode === 'medium'
-                ? 'bg-cyan-950 border-cyan-400 text-white font-bold shadow-md shadow-cyan-950/50'
-                : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700'
-            }`}
-          >
-            <div className="text-[11px] font-bold text-sky-300">Phụ Lưu Sông Nhánh</div>
-            <div className="text-[9px] text-slate-400">Strahler Cấp 3 - 4</div>
-          </button>
+            <div className="grid grid-cols-2 gap-1.5 text-xs">
+              {(['all', 'RP10', 'RP50', 'RP100'] as const).map((sc) => (
+                <button
+                  key={sc}
+                  onClick={() => onFloodScenarioChange && onFloodScenarioChange(sc)}
+                  className={`p-2 rounded-xl border text-left transition ${
+                    floodScenario === sc
+                      ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
+                      : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  <div className="font-bold text-cyan-200">
+                    {sc === 'all'
+                      ? 'Tất Cả Kịch Bản'
+                      : sc === 'RP10'
+                      ? 'Chu kỳ 10 Năm'
+                      : sc === 'RP50'
+                      ? 'Chu kỳ 50 Năm'
+                      : 'Lũ Lịch Sử 100N'}
+                  </div>
+                  <div className="text-[9px] text-slate-400">
+                    {sc === 'all'
+                      ? 'Đa chu kỳ'
+                      : sc === 'RP10'
+                      ? '0.3 - 0.8m'
+                      : sc === 'RP50'
+                      ? '1.0 - 2.2m'
+                      : '> 2.5 - 3.8m'}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
 
-          <button
-            onClick={() => onFilterChange('minor')}
-            className={`px-2.5 py-2 rounded-xl text-left border transition ${
-              filterMode === 'minor'
-                ? 'bg-cyan-950 border-cyan-400 text-white font-bold shadow-md shadow-cyan-950/50'
-                : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:border-slate-700'
-            }`}
-          >
-            <div className="text-[11px] font-bold text-cyan-200">Suối Rừng Đầu Nguồn</div>
-            <div className="text-[9px] text-slate-400">Strahler Cấp 1 - 2</div>
-          </button>
+          {/* Chú giải độ sâu ngập */}
+          <div className="p-2.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[10px] space-y-1">
+            <div className="text-slate-400 font-semibold uppercase tracking-wider">
+              Thang Màu Độ Sâu Ngập HEC-RAS:
+            </div>
+            <div className="grid grid-cols-2 gap-1 text-slate-300">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
+                <span>&lt; 0.8m (Nông)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>
+                <span>0.8 - 2.0m (Sâu)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#1e3a8a]"></span>
+                <span>&gt; 2.0m (Khẩn cấp)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#f43f5e]"></span>
+                <span>Vỡ đập / Báo động 3</span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Thông Tin Nhánh Sông Được Chọn (Inspector Card) */}
-      {selectedRiver ? (
-        <div className="p-3 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 space-y-2.5 animate-in fade-in duration-150">
+      {/* TAB 3: TRẮC DIỆN ĐÁY SÔNG & BATHYMETRY (L5) */}
+      {activeTab === 'bathymetry' && (
+        <div className="space-y-3 animate-in fade-in duration-150">
+          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+            <span className="flex items-center gap-1.5 text-slate-200 font-semibold">
+              <BarChart2 className="w-3.5 h-3.5 text-rose-400" />
+              Layer 5: Trạm Trắc Diện Đáy Sông
+            </span>
+            {onToggleBathymetry && (
+              <button
+                onClick={onToggleBathymetry}
+                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                  showBathymetry ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {showBathymetry ? 'BẬT' : 'TẮT'}
+              </button>
+            )}
+          </div>
+
+          <div className="p-3 rounded-2xl bg-cyan-950/40 border border-cyan-800/40 text-xs text-slate-300 leading-relaxed">
+            <p className="font-semibold text-cyan-200 mb-1">Mô Hình Đáy Sông Âm (Bathymetry):</p>
+            Hiển thị 5 trạm thủy đạc trắc ngang then chốt dọc Sông Cái Nha Trang & Sông Dinh Phan Rang với
+            độ sâu đáy âm dưới mực nước biển.
+          </div>
+
+          {onOpenCrossSectionModal && (
+            <button
+              onClick={onOpenCrossSectionModal}
+              className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-xs font-bold text-white transition flex items-center justify-center gap-2 shadow-lg shadow-rose-950"
+            >
+              <Maximize2 className="w-4 h-4" />
+              Mở Biểu Đồ Trắc Ngang Lòng Sông SVG
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* THẺ THÔNG TIN NHÁNH SÔNG (KHI CLICK TRÊN BẢN ĐỒ) */}
+      {selectedRiver && (
+        <div className="p-3 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 space-y-2 animate-in fade-in duration-150">
           <div className="flex items-start justify-between">
             <div>
               <div className="text-xs font-bold text-cyan-200">{selectedRiver.name}</div>
@@ -161,54 +400,74 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
           <div className="grid grid-cols-2 gap-1.5 text-[11px]">
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Cấp Strahler:</span>
-              <span className="font-bold text-cyan-400 font-mono">
-                Cấp {selectedRiver.strahler} / 7
-              </span>
+              <span className="font-bold text-cyan-400 font-mono">Cấp {selectedRiver.strahler} / 7</span>
             </div>
-
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Chiều dài:</span>
-              <span className="font-bold text-emerald-400 font-mono">
-                {selectedRiver.length_km} km
-              </span>
+              <span className="font-bold text-emerald-400 font-mono">{selectedRiver.length_km} km</span>
             </div>
-
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Lưu lượng TB:</span>
-              <span className="font-bold text-cyan-300 font-mono">
-                {selectedRiver.dis_av_cms} m³/s
-              </span>
+              <span className="font-bold text-cyan-300 font-mono">{selectedRiver.dis_av_cms} m³/s</span>
             </div>
-
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Bề rộng lòng sông:</span>
-              <span className="font-bold text-amber-300 font-mono">
-                {selectedRiver.width_m} m
-              </span>
-            </div>
-
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800 col-span-2 flex justify-between items-center">
-              <span className="text-[10px] text-slate-400">Cao độ đáy sông (Bathymetry):</span>
-              <span className="font-bold text-sky-300 font-mono">
-                {selectedRiver.bed_elevation_m} m
-              </span>
+              <span className="text-[10px] text-slate-400 block">Bề rộng lòng:</span>
+              <span className="font-bold text-amber-300 font-mono">{selectedRiver.width_m} m</span>
             </div>
           </div>
 
           {onFlyToRiver && (
             <button
               onClick={() => onFlyToRiver(selectedRiver)}
-              className="w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-xs font-bold text-white transition flex items-center justify-center gap-1.5 shadow-md shadow-cyan-950"
+              className="w-full py-1.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white transition flex items-center justify-center gap-1.5"
             >
               <Navigation className="w-3.5 h-3.5" />
-              Bay 3D Tới Nhánh Sông Này
+              Bay 3D Tới Nhánh Sông
             </button>
           )}
         </div>
-      ) : (
-        <div className="p-2.5 rounded-2xl bg-slate-900/50 border border-slate-800/80 text-[11px] text-slate-400 flex items-center gap-2">
-          <Info className="w-4 h-4 text-cyan-400 shrink-0" />
-          <span>Click vào bất kỳ nhánh sông nào trên bản đồ để xem chi tiết thủy văn và lòng dẫn.</span>
+      )}
+
+      {/* THẺ THÔNG TIN VÙNG NGẬP HEC-RAS (KHI CLICK TRÊN BẢN ĐỒ) */}
+      {selectedFloodZone && (
+        <div className="p-3 rounded-2xl bg-blue-950/70 border border-blue-500/50 space-y-2 animate-in fade-in duration-150">
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="text-xs font-bold text-blue-200">{selectedFloodZone.zone_name}</div>
+              <div className="text-[10px] text-slate-400">
+                {selectedFloodZone.district} • {selectedFloodZone.province}
+              </div>
+            </div>
+            {onCloseSelectedFloodZone && (
+              <button
+                onClick={onCloseSelectedFloodZone}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Kịch bản lũ:</span>
+              <span className="font-bold text-cyan-300">{selectedFloodZone.scenario}</span>
+            </div>
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Độ sâu trung bình:</span>
+              <span className="font-bold text-rose-300 font-mono">{selectedFloodZone.water_depth_mean_m} m</span>
+            </div>
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Dân cư ảnh hưởng:</span>
+              <span className="font-bold text-amber-300 font-mono">
+                {Number(selectedFloodZone.affected_people).toLocaleString()} người
+              </span>
+            </div>
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Mức độ sơ tán:</span>
+              <span className="font-bold text-rose-400">{selectedFloodZone.evacuation_priority}</span>
+            </div>
+          </div>
         </div>
       )}
     </div>

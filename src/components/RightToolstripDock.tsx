@@ -80,9 +80,9 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
     {
       id: 'strahler_rivers' as const,
       icon: Waves,
-      label: 'Mạng Thủy Hệ Strahler 3D',
-      shortcut: 'QGIS + GRASS',
-      badge: 'GĐ 2'
+      label: 'Thủy Văn 6 Tầng & Ngập HEC-RAS',
+      shortcut: 'GRASS • RAS 2D',
+      badge: 'Thủy Văn'
     },
     {
       id: 'hazard' as const,

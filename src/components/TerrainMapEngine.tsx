@@ -23,9 +23,11 @@ import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } fr
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
-// ── Kế Hoạch Thủy Văn Mới Giai đoạn 2: Mạng Sông Strahler 3D (QGIS + GRASS GIS) ──
-import { StrahlerRiverNetworkLayer, StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
+// ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Kiến Trúc 6 Tầng Thủy Văn Chuyên Sâu ──
+import { StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
+import { Hydro3DEngineLayers, FloodDepthProperties } from './Hydro3DEngineLayers';
 import { StrahlerRiverControls } from './StrahlerRiverControls';
+import { RiverCrossSectionModal } from './RiverCrossSectionModal';
 // ── Sprint 5 & Giai đoạn 5: GeoAI Workbench ─────────────────────────────
 import { GeoAIWorkbenchModal } from './GeoAIWorkbenchModal';
 // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
@@ -119,10 +121,18 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
 
-  // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2: Mạng Sông Strahler Order (1-7) ──
+  // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Mạng Sông 6 Lớp Đa Tầng ──
   const [showStrahlerRivers, setShowStrahlerRivers] = useState<boolean>(true);
   const [strahlerFilterMode, setStrahlerFilterMode] = useState<StrahlerFilterType>('all');
   const [selectedStrahlerRiver, setSelectedStrahlerRiver] = useState<StrahlerRiverProperties | null>(null);
+  const [showHydroBanks, setShowHydroBanks] = useState<boolean>(true);
+  const [showHydroWaterSurface, setShowHydroWaterSurface] = useState<boolean>(true);
+  const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(true);
+  const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(true);
+  const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
+  const [selectedHydroFloodZone, setSelectedHydroFloodZone] = useState<FloodDepthProperties | null>(null);
+  const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);
+  const [showCrossSectionModal, setShowCrossSectionModal] = useState<boolean>(false);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
 
   // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
@@ -1034,16 +1044,26 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </React.Suspense>
       )}
 
-      {/* ════════ KẾ HOẠCH THỦY VĂN MỚI GIAI ĐOẠN 2: MẠNG SÔNG STRAHLER 3D ════════ */}
-      <StrahlerRiverNetworkLayer
+      {/* ════════ KẾ HOẠCH THỦY VĂN MỚI GIAI ĐOẠN 2 - 6: 6 LỚP THỦY VĂN CHUYÊN SÂU ════════ */}
+      <Hydro3DEngineLayers
         map={mapRef.current}
         isMapLoaded={isLoaded}
-        visible={showStrahlerRivers}
-        filterMode={strahlerFilterMode}
+        showCenterlines={showStrahlerRivers}
+        showBanks={showHydroBanks}
+        showWaterSurface={showHydroWaterSurface}
+        showBathymetry={showHydroBathymetry}
+        showFloodDepth={showHydroFloodDepth}
+        strahlerFilter={strahlerFilterMode}
+        floodScenario={hydroFloodScenario}
         onSelectRiver={(river) => setSelectedStrahlerRiver(river)}
+        onSelectStation={(stId) => {
+          setSelectedBathymetryStationId(stId);
+          setShowCrossSectionModal(true);
+        }}
+        onSelectFloodZone={(zone) => setSelectedHydroFloodZone(zone)}
       />
 
-      {/* Bảng điều khiển Mạng Thủy Hệ Strahler 3D (QGIS + GRASS GIS r.stream.extract) */}
+      {/* Bảng điều khiển Hệ Thống Thủy Văn Chuyên Sâu 3D */}
       {activeTool === 'strahler_rivers' && (
         <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <StrahlerRiverControls
@@ -1051,8 +1071,21 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             onToggleVisible={() => setShowStrahlerRivers(!showStrahlerRivers)}
             filterMode={strahlerFilterMode}
             onFilterChange={(m) => setStrahlerFilterMode(m)}
+            showBanks={showHydroBanks}
+            onToggleBanks={() => setShowHydroBanks(!showHydroBanks)}
+            showWaterSurface={showHydroWaterSurface}
+            onToggleWaterSurface={() => setShowHydroWaterSurface(!showHydroWaterSurface)}
+            showBathymetry={showHydroBathymetry}
+            onToggleBathymetry={() => setShowHydroBathymetry(!showHydroBathymetry)}
+            onOpenCrossSectionModal={() => setShowCrossSectionModal(true)}
+            showFloodDepth={showHydroFloodDepth}
+            onToggleFloodDepth={() => setShowHydroFloodDepth(!showHydroFloodDepth)}
+            floodScenario={hydroFloodScenario}
+            onFloodScenarioChange={(sc) => setHydroFloodScenario(sc)}
             selectedRiver={selectedStrahlerRiver}
             onCloseSelectedRiver={() => setSelectedStrahlerRiver(null)}
+            selectedFloodZone={selectedHydroFloodZone}
+            onCloseSelectedFloodZone={() => setSelectedHydroFloodZone(null)}
             onFlyToRiver={(river) => {
               if (mapRef.current) {
                 const isKhanhHoa = river.province.includes('Khánh Hòa');
@@ -1069,6 +1102,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           />
         </div>
       )}
+
+      {/* Modal Trắc Ngang Hình Học Đáy Sông & Bathymetry SVG */}
+      <RiverCrossSectionModal
+        isOpen={showCrossSectionModal}
+        onClose={() => setShowCrossSectionModal(false)}
+        selectedStationId={selectedBathymetryStationId}
+      />
 
       {/* Giai đoạn 5: Modal Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench (500 Cây) */}
       <GeoAIWorkbenchModal

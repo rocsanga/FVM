@@ -1,0 +1,1230 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Hệ thống Bờ Sông & Đê Thoát Lũ (Layer 3 - FVM)",
+    "region": "Khánh Hòa & Ninh Thuận",
+    "total_banks": 30
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.08521,
+            12.26879,
+            10.0
+          ],
+          [
+            109.11223,
+            12.26178,
+            7.7
+          ],
+          [
+            109.13521,
+            12.25479,
+            6.3
+          ],
+          [
+            109.15814,
+            12.2498,
+            4.7
+          ],
+          [
+            109.18213,
+            12.2468,
+            3.3
+          ],
+          [
+            109.19867,
+            12.2433,
+            1.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_main_01_bank_left",
+        "river_id": "riv_cai_nt_main_01",
+        "river_name": "Sông Cái Nha Trang (Hạ Lưu)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 7,
+        "crest_elevation_m": 10.3,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.08479,
+            12.26721,
+            10.0
+          ],
+          [
+            109.11177,
+            12.26022,
+            7.7
+          ],
+          [
+            109.13479,
+            12.25321,
+            6.3
+          ],
+          [
+            109.15786,
+            12.2482,
+            4.7
+          ],
+          [
+            109.18187,
+            12.2452,
+            3.3
+          ],
+          [
+            109.19833,
+            12.2417,
+            1.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_main_01_bank_right",
+        "river_id": "riv_cai_nt_main_01",
+        "river_name": "Sông Cái Nha Trang (Hạ Lưu)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 7,
+        "crest_elevation_m": 10.3,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.97512,
+            12.28553,
+            46.5
+          ],
+          [
+            109.00811,
+            12.27853,
+            33.5
+          ],
+          [
+            109.03509,
+            12.27353,
+            26.0
+          ],
+          [
+            109.06206,
+            12.26954,
+            17.3
+          ],
+          [
+            109.08502,
+            12.26854,
+            10.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_mid_02_bank_left",
+        "river_id": "riv_cai_nt_mid_02",
+        "river_name": "Sông Cái Nha Trang (Trung Lưu Diên Khánh)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 6,
+        "crest_elevation_m": 46.8,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.97488,
+            12.28447,
+            46.5
+          ],
+          [
+            109.00789,
+            12.27747,
+            33.5
+          ],
+          [
+            109.03491,
+            12.27247,
+            26.0
+          ],
+          [
+            109.06194,
+            12.26846,
+            17.3
+          ],
+          [
+            109.08498,
+            12.26746,
+            10.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_mid_02_bank_right",
+        "river_id": "riv_cai_nt_mid_02",
+        "river_name": "Sông Cái Nha Trang (Trung Lưu Diên Khánh)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 6,
+        "crest_elevation_m": 46.8,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.84511,
+            12.31232,
+            186.5
+          ],
+          [
+            108.87509,
+            12.30233,
+            129.5
+          ],
+          [
+            108.91006,
+            12.29533,
+            89.5
+          ],
+          [
+            108.94505,
+            12.28934,
+            63.5
+          ],
+          [
+            108.97505,
+            12.28534,
+            46.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_upper_03_bank_left",
+        "river_id": "riv_cai_nt_upper_03",
+        "river_name": "Sông Cái Nha Trang (Thượng Lưu Khánh Vĩnh)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 5,
+        "crest_elevation_m": 186.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.84489,
+            12.31168,
+            186.5
+          ],
+          [
+            108.87491,
+            12.30167,
+            129.5
+          ],
+          [
+            108.90994,
+            12.29467,
+            89.5
+          ],
+          [
+            108.94495,
+            12.28866,
+            63.5
+          ],
+          [
+            108.97495,
+            12.28466,
+            46.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_upper_03_bank_right",
+        "river_id": "riv_cai_nt_upper_03",
+        "river_name": "Sông Cái Nha Trang (Thượng Lưu Khánh Vĩnh)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 5,
+        "crest_elevation_m": 186.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.88216,
+            12.42012,
+            311.5
+          ],
+          [
+            108.91517,
+            12.37812,
+            196.5
+          ],
+          [
+            108.94217,
+            12.33511,
+            123.5
+          ],
+          [
+            108.97517,
+            12.28511,
+            46.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cho_01_bank_left",
+        "river_id": "riv_cho_01",
+        "river_name": "Sông Chò",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 4,
+        "crest_elevation_m": 311.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.88184,
+            12.41988,
+            311.5
+          ],
+          [
+            108.91483,
+            12.37788,
+            196.5
+          ],
+          [
+            108.94183,
+            12.33489,
+            123.5
+          ],
+          [
+            108.97483,
+            12.28489,
+            46.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cho_01_bank_right",
+        "river_id": "riv_cho_01",
+        "river_name": "Sông Chò",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 4,
+        "crest_elevation_m": 311.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.73491,
+            12.24515,
+            851.5
+          ],
+          [
+            108.77491,
+            12.26815,
+            521.5
+          ],
+          [
+            108.81491,
+            12.29014,
+            291.5
+          ],
+          [
+            108.8449,
+            12.31214,
+            186.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_giang_01_bank_left",
+        "river_id": "riv_giang_01",
+        "river_name": "Sông Giang (Thượng Nguồn Đèo Hòn Giao)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 4,
+        "crest_elevation_m": 851.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.73509,
+            12.24485,
+            851.5
+          ],
+          [
+            108.77509,
+            12.26785,
+            521.5
+          ],
+          [
+            108.81509,
+            12.28986,
+            291.5
+          ],
+          [
+            108.8451,
+            12.31186,
+            186.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_giang_01_bank_right",
+        "river_id": "riv_giang_01",
+        "river_name": "Sông Giang (Thượng Nguồn Đèo Hòn Giao)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 4,
+        "crest_elevation_m": 851.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.96491,
+            12.14009,
+            381.5
+          ],
+          [
+            108.99791,
+            12.17509,
+            111.5
+          ],
+          [
+            109.02989,
+            12.20507,
+            49.5
+          ],
+          [
+            109.06188,
+            12.26906,
+            17.3
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_chan_suoidau_01_bank_left",
+        "river_id": "riv_chan_suoidau_01",
+        "river_name": "Sông Suối Dầu (Lưu vực Hồ Suối Dầu)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 3,
+        "crest_elevation_m": 381.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.96509,
+            12.13991,
+            381.5
+          ],
+          [
+            108.99809,
+            12.17491,
+            111.5
+          ],
+          [
+            109.03011,
+            12.20493,
+            49.5
+          ],
+          [
+            109.06212,
+            12.26894,
+            17.3
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_chan_suoidau_01_bank_right",
+        "river_id": "riv_chan_suoidau_01",
+        "river_name": "Sông Suối Dầu (Lưu vực Hồ Suối Dầu)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 3,
+        "crest_elevation_m": 381.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.91994,
+            12.21508,
+            261.5
+          ],
+          [
+            108.95994,
+            12.24208,
+            131.5
+          ],
+          [
+            109.00794,
+            12.27808,
+            33.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_khe_01_bank_left",
+        "river_id": "riv_khe_01",
+        "river_name": "Sông Khế",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 3,
+        "crest_elevation_m": 261.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.92006,
+            12.21492,
+            261.5
+          ],
+          [
+            108.96006,
+            12.24192,
+            131.5
+          ],
+          [
+            109.00806,
+            12.27792,
+            33.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_khe_01_bank_right",
+        "river_id": "riv_khe_01",
+        "river_name": "Sông Khế",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 3,
+        "crest_elevation_m": 261.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.06531,
+            12.59523,
+            69.5
+          ],
+          [
+            109.0953,
+            12.55524,
+            39.5
+          ],
+          [
+            109.12828,
+            12.51827,
+            17.5
+          ],
+          [
+            109.15521,
+            12.49532,
+            8.0
+          ],
+          [
+            109.19217,
+            12.47835,
+            1.9
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_daban_ninhhoa_01_bank_left",
+        "river_id": "riv_daban_ninhhoa_01",
+        "river_name": "Sông Dinh Ninh Hòa (Thoát lũ Hồ Đá Bàn)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 5,
+        "crest_elevation_m": 69.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.06469,
+            12.59477,
+            69.5
+          ],
+          [
+            109.0947,
+            12.55476,
+            39.5
+          ],
+          [
+            109.12772,
+            12.51773,
+            17.5
+          ],
+          [
+            109.15479,
+            12.49468,
+            8.0
+          ],
+          [
+            109.19183,
+            12.47765,
+            1.9
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_daban_ninhhoa_01_bank_right",
+        "river_id": "riv_daban_ninhhoa_01",
+        "river_name": "Sông Dinh Ninh Hòa (Thoát lũ Hồ Đá Bàn)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 5,
+        "crest_elevation_m": 69.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.94545,
+            11.60557,
+            16.0
+          ],
+          [
+            108.97543,
+            11.58259,
+            11.3
+          ],
+          [
+            109.00537,
+            11.56262,
+            6.7
+          ],
+          [
+            109.02835,
+            11.55163,
+            3.6
+          ],
+          [
+            109.0424,
+            11.54261,
+            1.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_main_01_bank_left",
+        "river_id": "riv_dinh_pr_main_01",
+        "river_name": "Sông Dinh Phan Rang (Hạ Lưu)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 7,
+        "crest_elevation_m": 16.3,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.94455,
+            11.60443,
+            16.0
+          ],
+          [
+            108.97457,
+            11.58141,
+            11.3
+          ],
+          [
+            109.00463,
+            11.56138,
+            6.7
+          ],
+          [
+            109.02765,
+            11.55037,
+            3.6
+          ],
+          [
+            109.0416,
+            11.54139,
+            1.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_main_01_bank_right",
+        "river_id": "riv_dinh_pr_main_01",
+        "river_name": "Sông Dinh Phan Rang (Hạ Lưu)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 7,
+        "crest_elevation_m": 16.3,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.84539,
+            11.71531,
+            59.5
+          ],
+          [
+            108.87839,
+            11.67532,
+            40.5
+          ],
+          [
+            108.91037,
+            11.63834,
+            26.5
+          ],
+          [
+            108.94535,
+            11.60536,
+            16.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_mid_02_bank_left",
+        "river_id": "riv_dinh_pr_mid_02",
+        "river_name": "Sông Dinh (Trung Lưu Đập Đô Vinh)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 6,
+        "crest_elevation_m": 59.8,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.84461,
+            11.71469,
+            59.5
+          ],
+          [
+            108.87761,
+            11.67468,
+            40.5
+          ],
+          [
+            108.90963,
+            11.63766,
+            26.5
+          ],
+          [
+            108.94465,
+            11.60464,
+            16.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_mid_02_bank_right",
+        "river_id": "riv_dinh_pr_mid_02",
+        "river_name": "Sông Dinh (Trung Lưu Đập Đô Vinh)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 6,
+        "crest_elevation_m": 59.8,
+        "dyke_type": "Đê kè bê tông / Mái đê kiên cố",
+        "protection_level": "Cấp III"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.68019,
+            11.83526,
+            681.5
+          ],
+          [
+            108.73019,
+            11.80025,
+            341.5
+          ],
+          [
+            108.78519,
+            11.75825,
+            141.5
+          ],
+          [
+            108.84519,
+            11.71526,
+            59.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_upper_03_bank_left",
+        "river_id": "riv_dinh_pr_upper_03",
+        "river_name": "Sông Pha - Đa Nhim (Thượng Lưu Ninh Sơn)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 5,
+        "crest_elevation_m": 681.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.67981,
+            11.83474,
+            681.5
+          ],
+          [
+            108.72981,
+            11.79975,
+            341.5
+          ],
+          [
+            108.78481,
+            11.75775,
+            141.5
+          ],
+          [
+            108.84481,
+            11.71474,
+            59.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_upper_03_bank_right",
+        "river_id": "riv_dinh_pr_upper_03",
+        "river_name": "Sông Pha - Đa Nhim (Thượng Lưu Ninh Sơn)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 5,
+        "crest_elevation_m": 681.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.81018,
+            11.84006,
+            246.5
+          ],
+          [
+            108.82517,
+            11.79508,
+            161.5
+          ],
+          [
+            108.85018,
+            11.75508,
+            96.5
+          ],
+          [
+            108.87818,
+            11.67506,
+            40.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_sat_01_bank_left",
+        "river_id": "riv_song_sat_01",
+        "river_name": "Sông Sắt (Điều tiết Hồ Sông Sắt)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 4,
+        "crest_elevation_m": 246.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.80982,
+            11.83994,
+            246.5
+          ],
+          [
+            108.82483,
+            11.79492,
+            161.5
+          ],
+          [
+            108.84982,
+            11.75492,
+            96.5
+          ],
+          [
+            108.87782,
+            11.67494,
+            40.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_sat_01_bank_right",
+        "river_id": "riv_song_sat_01",
+        "river_name": "Sông Sắt (Điều tiết Hồ Sông Sắt)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 4,
+        "crest_elevation_m": 246.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.98515,
+            11.78503,
+            186.5
+          ],
+          [
+            108.99515,
+            11.73502,
+            86.5
+          ],
+          [
+            109.00216,
+            11.66501,
+            43.5
+          ],
+          [
+            109.00516,
+            11.562,
+            6.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_trau_01_bank_left",
+        "river_id": "riv_song_trau_01",
+        "river_name": "Sông Trâu (Lưu vực Hồ Sông Trâu)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 4,
+        "crest_elevation_m": 186.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.98485,
+            11.78497,
+            186.5
+          ],
+          [
+            108.99485,
+            11.73498,
+            86.5
+          ],
+          [
+            109.00184,
+            11.66499,
+            43.5
+          ],
+          [
+            109.00484,
+            11.562,
+            6.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_trau_01_bank_right",
+        "river_id": "riv_song_trau_01",
+        "river_name": "Sông Trâu (Lưu vực Hồ Sông Trâu)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 4,
+        "crest_elevation_m": 186.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.86486,
+            11.48521,
+            116.5
+          ],
+          [
+            108.90987,
+            11.51521,
+            49.5
+          ],
+          [
+            108.95489,
+            11.53822,
+            20.5
+          ],
+          [
+            109.00489,
+            11.56222,
+            6.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_lu_01_bank_left",
+        "river_id": "riv_song_lu_01",
+        "river_name": "Sông Lu (Trục Thoát Lũ Ninh Phước)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 5,
+        "crest_elevation_m": 116.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.86514,
+            11.48479,
+            116.5
+          ],
+          [
+            108.91013,
+            11.51479,
+            49.5
+          ],
+          [
+            108.95511,
+            11.53778,
+            20.5
+          ],
+          [
+            109.00511,
+            11.56178,
+            6.7
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_lu_01_bank_right",
+        "river_id": "riv_song_lu_01",
+        "river_name": "Sông Lu (Trục Thoát Lũ Ninh Phước)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 5,
+        "crest_elevation_m": 116.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.82494,
+            11.4151,
+            221.5
+          ],
+          [
+            108.86495,
+            11.4401,
+            89.5
+          ],
+          [
+            108.91002,
+            11.45511,
+            33.5
+          ],
+          [
+            108.96506,
+            11.4251,
+            5.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_tan_giang_01_bank_left",
+        "river_id": "riv_tan_giang_01",
+        "river_name": "Suối Tân Giang (Hồ Tân Giang)",
+        "bank_side": "left",
+        "bank_side_vn": "Bờ Tả",
+        "strahler": 3,
+        "crest_elevation_m": 221.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.82506,
+            11.4149,
+            221.5
+          ],
+          [
+            108.86505,
+            11.4399,
+            89.5
+          ],
+          [
+            108.90998,
+            11.45489,
+            33.5
+          ],
+          [
+            108.96494,
+            11.4249,
+            5.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_tan_giang_01_bank_right",
+        "river_id": "riv_tan_giang_01",
+        "river_name": "Suối Tân Giang (Hồ Tân Giang)",
+        "bank_side": "right",
+        "bank_side_vn": "Bờ Hữu",
+        "strahler": 3,
+        "crest_elevation_m": 221.8,
+        "dyke_type": "Bờ tự nhiên gia cố rọ đá",
+        "protection_level": "Cấp IV"
+      }
+    }
+  ]
+}
