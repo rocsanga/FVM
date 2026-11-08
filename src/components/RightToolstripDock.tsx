@@ -3,18 +3,16 @@ import {
   Mountain,
   Sun,
   Radio,
-  CloudRain,
-  SplitSquareVertical,
   ShieldAlert,
   Brain,
-  Palette,
   Layers,
   Activity,
   Satellite,
   Compass,
   TrendingDown,
   FileText,
-  Clock
+  Clock,
+  Waves
 } from 'lucide-react';
 
 export type ActiveToolType =
@@ -22,8 +20,7 @@ export type ActiveToolType =
   | 'terrain'
   | 'hillshade'
   | 'symbols'
-  | 'forecast'
-  | 'comparison'
+  | 'strahler_rivers'
   | 'hazard'
   | 'geoai'
   | 'basemap'
@@ -34,8 +31,6 @@ interface RightToolstripDockProps {
   activeTool: ActiveToolType;
   onToggleTool: (tool: ActiveToolType) => void;
   // Trạng thái độc lập
-  showHypsometric: boolean;
-  onToggleHypsometric: () => void;
   showHUD: boolean;
   onToggleHUD: () => void;
   realtimeSolar: boolean;
@@ -50,8 +45,6 @@ interface RightToolstripDockProps {
 export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
   activeTool,
   onToggleTool,
-  showHypsometric,
-  onToggleHypsometric,
   showHUD,
   onToggleHUD,
   realtimeSolar,
@@ -85,17 +78,11 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       shortcut: 'Telemetry'
     },
     {
-      id: 'forecast' as const,
-      icon: CloudRain,
-      label: 'Dự Báo Lũ GloFAS & SAR',
-      shortcut: 'T+1..T+10',
-      badge: 'Copernicus'
-    },
-    {
-      id: 'comparison' as const,
-      icon: SplitSquareVertical,
-      label: 'So Sánh Đối Soát SAR vs GloFAS',
-      shortcut: 'Dual View'
+      id: 'strahler_rivers' as const,
+      icon: Waves,
+      label: 'Mạng Thủy Hệ Strahler 3D',
+      shortcut: 'QGIS + GRASS',
+      badge: 'GĐ 2'
     },
     {
       id: 'hazard' as const,
@@ -239,24 +226,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
           </button>
           <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Ánh Sáng Mặt Trời Giờ Thực: <span className={realtimeSolar ? 'text-amber-300 font-bold' : 'text-slate-400'}>{realtimeSolar ? 'Bật' : 'Tắt'}</span>
-          </div>
-        </div>
-
-        {/* Nút Màu Núi 3D (Ảnh 1) */}
-        <div className="relative group">
-          <button
-            onClick={onToggleHypsometric}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              showHypsometric
-                ? 'bg-amber-600 text-white shadow-lg shadow-amber-600/30 ring-2 ring-amber-400'
-                : 'text-slate-400 hover:text-amber-300 hover:bg-slate-800/80'
-            }`}
-            title="Màu Núi 3D Hypsometric (Ảnh 1)"
-          >
-            <Palette className="w-4 h-4" />
-          </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Màu Núi 3D (Ảnh 1): <span className={showHypsometric ? 'text-amber-300 font-bold' : 'text-slate-400'}>{showHypsometric ? 'Bật' : 'Tắt'}</span>
           </div>
         </div>
 

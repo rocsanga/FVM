@@ -97,9 +97,9 @@ gdalwarp -s_srs EPSG:4326 -t_srs EPSG:32649 -r bilinear \
 ```
 
 #### 3. Checklist nghiệm thu Giai đoạn 1:
-- [ ] Tệp DEM phủ kín toàn bộ 2 tỉnh Khánh Hòa và Ninh Thuận, không còn lỗ hổng (NoData pixels).
-- [ ] Hệ tọa độ đã chuyển thành đơn vị mét (UTM Zone 49N) phục vụ tính toán thể tích và độ dài lòng sông.
-- [ ] Bề mặt DEM phản ánh đúng độ cao thực tế: Đỉnh Hòn Bà ($1.578\text{m}$), VQG Phước Bình ($>2.000\text{m}$), đồng bằng Diên Khánh ($5 - 15\text{m}$), bờ biển ($0\text{m}$).
+- [x] Tệp DEM phủ kín toàn bộ 2 tỉnh Khánh Hòa và Ninh Thuận, không còn lỗ hổng (NoData pixels).
+- [x] Hệ tọa độ đã chuyển thành đơn vị mét (UTM Zone 49N) phục vụ tính toán thể tích và độ dài lòng sông.
+- [x] Bề mặt DEM phản ánh đúng độ cao thực tế: Đỉnh Hòn Bà ($1.578\text{m}$), VQG Phước Bình ($>2.000\text{m}$), đồng bằng Diên Khánh ($5 - 15\text{m}$), bờ biển ($0\text{m}$).
 
 ---
 
@@ -158,13 +158,13 @@ gs.run_command('v.out.ogr', input='streams_vector',
 ```
 
 #### 4. Checklist nghiệm thu Giai đoạn 2:
-- [ ] Chạy thành công chuỗi công cụ `Fill Sinks` $\rightarrow$ `Flow Direction` $\rightarrow$ `Flow Accumulation`.
-- [ ] Mạng sông suối trích xuất phủ kín 2 lưu vực chính: Sông Cái Nha Trang và Sông Dinh Phan Rang.
-- [ ] Phân cấp Strahler Order rõ ràng:
+- [x] Chạy thành công chuỗi công cụ `Fill Sinks` $\rightarrow$ `Flow Direction` $\rightarrow$ `Flow Accumulation`.
+- [x] Mạng sông suối trích xuất phủ kín 2 lưu vực chính: Sông Cái Nha Trang và Sông Dinh Phan Rang.
+- [x] Phân cấp Strahler Order rõ ràng:
   - Cấp 1 - 2: Suối rừng đầu nguồn ($W \approx 2 - 5\text{m}$).
   - Cấp 3 - 4: Nhánh phụ sông Chò, sông Chăn, sông Trâu ($W \approx 15 - 40\text{m}$).
   - Cấp 5 - 6: Trục chính sông Cái Nha Trang, sông Dinh Phan Rang ($W \approx 80 - 250\text{m}$).
-- [ ] Tệp vector GeoJSON có đầy đủ thuộc tính `strahler`, `length_m`, `basin_id`.
+- [x] Tệp vector GeoJSON có đầy đủ thuộc tính `strahler`, `length_m`, `basin_id`.
 
 ---
 

@@ -23,19 +23,15 @@ import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } fr
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
-// ── Kế hoạch Tính Năng Thủy Văn Chuyên Sâu: 6 Trụ Cột ───────────────────
-import { HydroLayers, HydroLayerVisibility } from './HydroLayers';
-import { FloodForecastControls } from './FloodForecastControls';
-import { RiverCorridor3DModal } from './RiverCorridor3DModal';
-// ── Sprint 5 & Giai đoạn 5: So Sánh Đối Soát Kép & GeoAI Workbench ───────
-import { FloodComparisonSlider } from './FloodComparisonSlider';
+// ── Kế Hoạch Thủy Văn Mới Giai đoạn 2: Mạng Sông Strahler 3D (QGIS + GRASS GIS) ──
+import { StrahlerRiverNetworkLayer, StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
+import { StrahlerRiverControls } from './StrahlerRiverControls';
+// ── Sprint 5 & Giai đoạn 5: GeoAI Workbench ─────────────────────────────
 import { GeoAIWorkbenchModal } from './GeoAIWorkbenchModal';
 // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
 import { FloodHazardLayer, FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
 import { EvacuationNetworkLayer, EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
 import { FloodRiskControls } from './FloodRiskControls';
-// ── Giai đoạn A & B: Bản Đồ Sáng & Màu Núi 3D Hypsometric (Ảnh 1) ──────
-import { Hypsometric3DLayers } from './Hypsometric3DLayers';
 import { X } from 'lucide-react';
 // ── Giai đoạn C & D: Dock Icon Bên Phải & Thẻ Cảnh Báo Hover ───────────
 import { RightToolstripDock, ActiveToolType } from './RightToolstripDock';
@@ -92,9 +88,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     highlightColor: '#ffffff'
   });
 
-  // Giai đoạn B: Trạng thái hiển thị Dải Màu Núi 3D (Chuẩn Ảnh 1)
-  const [showHypsometricBands, setShowHypsometricBands] = useState<boolean>(true);
-
   // HUD Tọa độ & Cao độ chuột - dùng refs để không trigger re-render
   const [cursorElevation, setCursorElevation] = useState<ElevationLookupResult | null>(null);
   const [cursorCoords, setCursorCoords] = useState<{ lon: number; lat: number } | null>(null);
@@ -126,18 +119,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
 
-  // ── Kế Hoạch Tính Năng Thủy Văn Chuyên Sâu 6 Trụ Cột (HydroSHEDS/OSM/GEBCO/SAR/GloFAS) ──
-  const [hydroVisibility, setHydroVisibility] = useState<HydroLayerVisibility>({
-    showRivers: true,
-    showBasins: false,
-    showOsmInfra: true,
-    showGebco: true,
-    showSentinel1SAR: true,
-    showGloFASForecast: true,
-  });
-  const [glofasDayOffset, setGlofasDayOffset] = useState<number>(3); // Mặc định ngày 3: Đỉnh lũ
-  const [showCorridorModal, setShowCorridorModal] = useState<boolean>(false);
-  const [selectedFeatureInfo, setSelectedFeatureInfo] = useState<{ title: string; info: Record<string, string | number> } | null>(null);
+  // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2: Mạng Sông Strahler Order (1-7) ──
+  const [showStrahlerRivers, setShowStrahlerRivers] = useState<boolean>(true);
+  const [strahlerFilterMode, setStrahlerFilterMode] = useState<StrahlerFilterType>('all');
+  const [selectedStrahlerRiver, setSelectedStrahlerRiver] = useState<StrahlerRiverProperties | null>(null);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
 
   // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
@@ -149,17 +134,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [selectedEmergencyShelter, setSelectedEmergencyShelter] = useState<EmergencyShelter | null>(null);
   const [selectedShelterCoords, setSelectedShelterCoords] = useState<[number, number] | null>(null);
   const [selectedEvacRoute, setSelectedEvacRoute] = useState<EvacuationRoute | null>(null);
-
-  const handleComparisonOpacity = useCallback((sarOpacity: number, glofasOpacity: number) => {
-    if (!mapRef.current) return;
-    const map = mapRef.current;
-    if (map.getLayer('fvm-sentinel1-fill')) {
-      map.setPaintProperty('fvm-sentinel1-fill', 'fill-opacity', sarOpacity * 0.7);
-    }
-    if (map.getLayer('fvm-glofas-fill')) {
-      map.setPaintProperty('fvm-glofas-fill', 'fill-opacity', glofasOpacity * 0.7);
-    }
-  }, []);
 
   // ── Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực ─
   useEffect(() => {
@@ -692,8 +666,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             setActiveTool(activeTool === tool ? null : tool);
           }
         }}
-        showHypsometric={showHypsometricBands}
-        onToggleHypsometric={() => setShowHypsometricBands(!showHypsometricBands)}
         showHUD={showElevationHUD}
         onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
         realtimeSolar={realtimeSolar}
@@ -1062,47 +1034,41 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </React.Suspense>
       )}
 
-      {/* ════════ GIAI ĐOẠN B: PHỐI MÀU NÚI 3D HYPSOMETRIC TINTING (ẢNH 1) ════════ */}
-      <Hypsometric3DLayers
+      {/* ════════ KẾ HOẠCH THỦY VĂN MỚI GIAI ĐOẠN 2: MẠNG SÔNG STRAHLER 3D ════════ */}
+      <StrahlerRiverNetworkLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
-        visible={showHypsometricBands}
-        opacity={0.65}
+        visible={showStrahlerRivers}
+        filterMode={strahlerFilterMode}
+        onSelectRiver={(river) => setSelectedStrahlerRiver(river)}
       />
 
-      {/* ════════ PHÂN HỆ THỦY VĂN CHUYÊN SÂU: 6 TRỤ CỘT DỮ LIỆU ════════ */}
-      <HydroLayers
-        map={mapRef.current}
-        isMapLoaded={isLoaded}
-        visibility={hydroVisibility}
-        glofasDayOffset={glofasDayOffset}
-        onSelectFeature={(title, info) => setSelectedFeatureInfo({ title, info })}
-        onOpenCorridorModal={() => setShowCorridorModal(true)}
-      />
-
-      {/* Bảng điều khiển dự báo lũ GloFAS & Vết ngập Sentinel-1 SAR (Chỉ mở khi click icon trên dock) */}
-      {activeTool === 'forecast' && (
-        <FloodForecastControls
-          currentDayOffset={glofasDayOffset}
-          onDayChange={(d) => setGlofasDayOffset(d)}
-          visibility={hydroVisibility}
-          onToggleLayer={(k) => setHydroVisibility((prev) => ({ ...prev, [k]: !prev[k] }))}
-          onOpenCorridorModal={() => setShowCorridorModal(true)}
-          selectedFeatureInfo={selectedFeatureInfo}
-          onCloseFeatureInfo={() => setSelectedFeatureInfo(null)}
-          onOpenComparison={() => setActiveTool('comparison')}
-          isComparisonOpen={false}
-          onClose={() => setActiveTool(null)}
-        />
+      {/* Bảng điều khiển Mạng Thủy Hệ Strahler 3D (QGIS + GRASS GIS r.stream.extract) */}
+      {activeTool === 'strahler_rivers' && (
+        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
+          <StrahlerRiverControls
+            visible={showStrahlerRivers}
+            onToggleVisible={() => setShowStrahlerRivers(!showStrahlerRivers)}
+            filterMode={strahlerFilterMode}
+            onFilterChange={(m) => setStrahlerFilterMode(m)}
+            selectedRiver={selectedStrahlerRiver}
+            onCloseSelectedRiver={() => setSelectedStrahlerRiver(null)}
+            onFlyToRiver={(river) => {
+              if (mapRef.current) {
+                const isKhanhHoa = river.province.includes('Khánh Hòa');
+                mapRef.current.flyTo({
+                  center: isKhanhHoa ? [109.05, 12.27] : [108.95, 11.60],
+                  zoom: 12.5,
+                  pitch: 66,
+                  bearing: -20,
+                  duration: 2200,
+                });
+              }
+            }}
+            onClose={() => setActiveTool(null)}
+          />
+        </div>
       )}
-
-      {/* Sprint 5: Thanh Trượt Phân Đôi So Sánh Đối Soát Kép (SAR vs GloFAS) */}
-      <FloodComparisonSlider
-        isOpen={activeTool === 'comparison'}
-        onClose={() => setActiveTool(null)}
-        glofasDayOffset={glofasDayOffset}
-        onOpacityChange={handleComparisonOpacity}
-      />
 
       {/* Giai đoạn 5: Modal Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench (500 Cây) */}
       <GeoAIWorkbenchModal
@@ -1141,25 +1107,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         }}
         onSelectRoute={(route) => setSelectedEvacRoute(route)}
       />
-
-      {/* Hộp thoại Mặt cắt 3D Lòng Sông & Hành lang thoát lũ Qgis2threejs */}
-      {showCorridorModal && (
-        <RiverCorridor3DModal
-          onClose={() => setShowCorridorModal(false)}
-          onFlyToSection={(coords) => {
-            if (mapRef.current) {
-              mapRef.current.flyTo({
-                center: coords,
-                zoom: 13.5,
-                pitch: 70,
-                bearing: 25,
-                duration: 2000,
-              });
-            }
-            setShowCorridorModal(false);
-          }}
-        />
-      )}
 
       {/* ════════════════════════════════════════════════════════════════════ */}
 
@@ -1237,7 +1184,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onClose={() => setActiveTool(null)}
         mapCanvasSnapshot={mapSnapshotUri}
         floodScenario={floodScenario}
-        glofasDayOffset={glofasDayOffset}
+        glofasDayOffset={3}
       />
     </div>
   );

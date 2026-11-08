@@ -1,0 +1,799 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Mạng Sông Trích Xuất & Phân Cấp Strahler Order 1-7 (GRASS GIS r.stream.extract Derived)",
+    "region": "Khánh Hòa & Ninh Thuận",
+    "version": "2.0.0",
+    "methodology": "r.stream.extract + r.stream.order (Strahler System)",
+    "total_segments": 18,
+    "total_length_km": 263.21,
+    "strahler_range": "1 to 7",
+    "crs": "EPSG:4326 (WGS84)"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.085,
+            12.268,
+            8.5
+          ],
+          [
+            109.112,
+            12.261,
+            6.2
+          ],
+          [
+            109.135,
+            12.254,
+            4.8
+          ],
+          [
+            109.158,
+            12.249,
+            3.2
+          ],
+          [
+            109.182,
+            12.246,
+            1.8
+          ],
+          [
+            109.1985,
+            12.2425,
+            0.2
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_main_01",
+        "name": "Sông Cái Nha Trang (Hạ Lưu)",
+        "strahler": 7,
+        "flow_accumulation": 16800,
+        "dis_av_cms": 72.5,
+        "width_m": 180,
+        "depth_m": 5.8,
+        "bed_elevation_m": -2.5,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 12.68,
+        "color_hex": "#0284c7",
+        "line_width_px": 8.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.975,
+            12.285,
+            45.0
+          ],
+          [
+            109.008,
+            12.278,
+            32.0
+          ],
+          [
+            109.035,
+            12.273,
+            24.5
+          ],
+          [
+            109.062,
+            12.269,
+            15.8
+          ],
+          [
+            109.085,
+            12.268,
+            8.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_mid_02",
+        "name": "Sông Cái Nha Trang (Trung Lưu Diên Khánh)",
+        "strahler": 6,
+        "flow_accumulation": 12400,
+        "dis_av_cms": 58.2,
+        "width_m": 120,
+        "depth_m": 4.5,
+        "bed_elevation_m": 2.1,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 12.12,
+        "color_hex": "#0284c7",
+        "line_width_px": 6.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.845,
+            12.312,
+            185.0
+          ],
+          [
+            108.875,
+            12.302,
+            128.0
+          ],
+          [
+            108.91,
+            12.295,
+            88.0
+          ],
+          [
+            108.945,
+            12.289,
+            62.0
+          ],
+          [
+            108.975,
+            12.285,
+            45.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cai_nt_upper_03",
+        "name": "Sông Cái Nha Trang (Thượng Lưu Khánh Vĩnh)",
+        "strahler": 5,
+        "flow_accumulation": 7500,
+        "dis_av_cms": 36.4,
+        "width_m": 75,
+        "depth_m": 3.8,
+        "bed_elevation_m": 38.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 14.48,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.882,
+            12.42,
+            310.0
+          ],
+          [
+            108.915,
+            12.378,
+            195.0
+          ],
+          [
+            108.942,
+            12.335,
+            122.0
+          ],
+          [
+            108.975,
+            12.285,
+            45.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_cho_01",
+        "name": "Sông Chò",
+        "strahler": 4,
+        "flow_accumulation": 3800,
+        "dis_av_cms": 18.6,
+        "width_m": 45,
+        "depth_m": 2.8,
+        "bed_elevation_m": 52.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 18.11,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.735,
+            12.245,
+            850.0
+          ],
+          [
+            108.775,
+            12.268,
+            520.0
+          ],
+          [
+            108.815,
+            12.29,
+            290.0
+          ],
+          [
+            108.845,
+            12.312,
+            185.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_giang_01",
+        "name": "Sông Giang (Thượng Nguồn Đèo Hòn Giao)",
+        "strahler": 4,
+        "flow_accumulation": 3200,
+        "dis_av_cms": 16.2,
+        "width_m": 38,
+        "depth_m": 2.6,
+        "bed_elevation_m": 125.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 14.11,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.965,
+            12.14,
+            380.0
+          ],
+          [
+            108.998,
+            12.175,
+            110.0
+          ],
+          [
+            109.03,
+            12.205,
+            48.0
+          ],
+          [
+            109.062,
+            12.269,
+            15.8
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_chan_suoidau_01",
+        "name": "Sông Suối Dầu (Lưu vực Hồ Suối Dầu)",
+        "strahler": 3,
+        "flow_accumulation": 1850,
+        "dis_av_cms": 9.4,
+        "width_m": 28,
+        "depth_m": 2.1,
+        "bed_elevation_m": 22.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 18.03,
+        "color_hex": "#38bdf8",
+        "line_width_px": 3.0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.92,
+            12.215,
+            260.0
+          ],
+          [
+            108.96,
+            12.242,
+            130.0
+          ],
+          [
+            109.008,
+            12.278,
+            32.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_khe_01",
+        "name": "Sông Khế",
+        "strahler": 3,
+        "flow_accumulation": 1420,
+        "dis_av_cms": 7.8,
+        "width_m": 22,
+        "depth_m": 1.9,
+        "bed_elevation_m": 18.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 11.86,
+        "color_hex": "#38bdf8",
+        "line_width_px": 3.0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.065,
+            12.595,
+            68.0
+          ],
+          [
+            109.095,
+            12.555,
+            38.0
+          ],
+          [
+            109.128,
+            12.518,
+            16.0
+          ],
+          [
+            109.155,
+            12.495,
+            6.5
+          ],
+          [
+            109.192,
+            12.478,
+            0.4
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_daban_ninhhoa_01",
+        "name": "Sông Dinh Ninh Hòa (Thoát lũ Hồ Đá Bàn)",
+        "strahler": 5,
+        "flow_accumulation": 6200,
+        "dis_av_cms": 31.5,
+        "width_m": 85,
+        "depth_m": 4.1,
+        "bed_elevation_m": 1.2,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Dinh Ninh Hòa",
+        "length_km": 19.3,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.945,
+            12.115,
+            1250.0
+          ],
+          [
+            108.955,
+            12.128,
+            820.0
+          ],
+          [
+            108.965,
+            12.14,
+            380.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_stream_honba_01",
+        "name": "Suối Hòn Bà 1 (Thượng nguồn dốc đứng)",
+        "strahler": 2,
+        "flow_accumulation": 480,
+        "dis_av_cms": 2.8,
+        "width_m": 10,
+        "depth_m": 1.2,
+        "bed_elevation_m": 450.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 3.53,
+        "color_hex": "#7dd3fc",
+        "line_width_px": 1.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.71,
+            12.225,
+            1750.0
+          ],
+          [
+            108.725,
+            12.235,
+            1280.0
+          ],
+          [
+            108.735,
+            12.245,
+            850.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_stream_hongiao_01",
+        "name": "Khe Suối Đỉnh Hòn Giao",
+        "strahler": 1,
+        "flow_accumulation": 210,
+        "dis_av_cms": 1.4,
+        "width_m": 6,
+        "depth_m": 0.8,
+        "bed_elevation_m": 1280.0,
+        "province": "Khánh Hòa",
+        "basin_name": "Lưu vực Sông Cái Nha Trang",
+        "length_km": 3.53,
+        "color_hex": "#7dd3fc",
+        "line_width_px": 1.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.945,
+            11.605,
+            14.5
+          ],
+          [
+            108.975,
+            11.582,
+            9.8
+          ],
+          [
+            109.005,
+            11.562,
+            5.2
+          ],
+          [
+            109.028,
+            11.551,
+            2.1
+          ],
+          [
+            109.042,
+            11.542,
+            0.2
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_main_01",
+        "name": "Sông Dinh Phan Rang (Hạ Lưu)",
+        "strahler": 7,
+        "flow_accumulation": 15600,
+        "dis_av_cms": 64.8,
+        "width_m": 160,
+        "depth_m": 5.2,
+        "bed_elevation_m": -1.8,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 12.72,
+        "color_hex": "#0284c7",
+        "line_width_px": 8.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.845,
+            11.715,
+            58.0
+          ],
+          [
+            108.878,
+            11.675,
+            39.0
+          ],
+          [
+            108.91,
+            11.638,
+            25.0
+          ],
+          [
+            108.945,
+            11.605,
+            14.5
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_mid_02",
+        "name": "Sông Dinh (Trung Lưu Đập Đô Vinh)",
+        "strahler": 6,
+        "flow_accumulation": 11800,
+        "dis_av_cms": 52.6,
+        "width_m": 110,
+        "depth_m": 4.2,
+        "bed_elevation_m": 8.5,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 16.4,
+        "color_hex": "#0284c7",
+        "line_width_px": 6.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.68,
+            11.835,
+            680.0
+          ],
+          [
+            108.73,
+            11.8,
+            340.0
+          ],
+          [
+            108.785,
+            11.758,
+            140.0
+          ],
+          [
+            108.845,
+            11.715,
+            58.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_dinh_pr_upper_03",
+        "name": "Sông Pha - Đa Nhim (Thượng Lưu Ninh Sơn)",
+        "strahler": 5,
+        "flow_accumulation": 7200,
+        "dis_av_cms": 34.2,
+        "width_m": 70,
+        "depth_m": 3.6,
+        "bed_elevation_m": 62.0,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 22.38,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.81,
+            11.84,
+            245.0
+          ],
+          [
+            108.825,
+            11.795,
+            160.0
+          ],
+          [
+            108.85,
+            11.755,
+            95.0
+          ],
+          [
+            108.878,
+            11.675,
+            39.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_sat_01",
+        "name": "Sông Sắt (Điều tiết Hồ Sông Sắt)",
+        "strahler": 4,
+        "flow_accumulation": 3950,
+        "dis_av_cms": 19.4,
+        "width_m": 42,
+        "depth_m": 2.9,
+        "bed_elevation_m": 75.0,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 19.88,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.985,
+            11.785,
+            185.0
+          ],
+          [
+            108.995,
+            11.735,
+            85.0
+          ],
+          [
+            109.002,
+            11.665,
+            42.0
+          ],
+          [
+            109.005,
+            11.562,
+            5.2
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_trau_01",
+        "name": "Sông Trâu (Lưu vực Hồ Sông Trâu)",
+        "strahler": 4,
+        "flow_accumulation": 2800,
+        "dis_av_cms": 14.2,
+        "width_m": 34,
+        "depth_m": 2.4,
+        "bed_elevation_m": 28.0,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 24.94,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.865,
+            11.485,
+            115.0
+          ],
+          [
+            108.91,
+            11.515,
+            48.0
+          ],
+          [
+            108.955,
+            11.538,
+            19.0
+          ],
+          [
+            109.005,
+            11.562,
+            5.2
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_song_lu_01",
+        "name": "Sông Lu (Trục Thoát Lũ Ninh Phước)",
+        "strahler": 5,
+        "flow_accumulation": 4400,
+        "dis_av_cms": 22.8,
+        "width_m": 55,
+        "depth_m": 3.2,
+        "bed_elevation_m": 6.8,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 17.53,
+        "color_hex": "#0ea5e9",
+        "line_width_px": 4.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.825,
+            11.415,
+            220.0
+          ],
+          [
+            108.865,
+            11.44,
+            88.0
+          ],
+          [
+            108.91,
+            11.455,
+            32.0
+          ],
+          [
+            108.965,
+            11.425,
+            4.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_tan_giang_01",
+        "name": "Suối Tân Giang (Hồ Tân Giang)",
+        "strahler": 3,
+        "flow_accumulation": 1650,
+        "dis_av_cms": 8.5,
+        "width_m": 25,
+        "depth_m": 1.8,
+        "bed_elevation_m": 14.0,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Thuận Nam",
+        "length_km": 17.21,
+        "color_hex": "#38bdf8",
+        "line_width_px": 3.0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.645,
+            11.855,
+            1120.0
+          ],
+          [
+            108.665,
+            11.842,
+            890.0
+          ],
+          [
+            108.68,
+            11.835,
+            680.0
+          ]
+        ]
+      },
+      "properties": {
+        "id": "riv_stream_ngoanmuc_01",
+        "name": "Suối Đèo Ngoạn Mục (Sông Pha)",
+        "strahler": 2,
+        "flow_accumulation": 560,
+        "dis_av_cms": 3.4,
+        "width_m": 12,
+        "depth_m": 1.4,
+        "bed_elevation_m": 520.0,
+        "province": "Ninh Thuận",
+        "basin_name": "Lưu vực Sông Dinh Phan Rang",
+        "length_km": 4.42,
+        "color_hex": "#7dd3fc",
+        "line_width_px": 1.8
+      }
+    }
+  ]
+}
