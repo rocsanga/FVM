@@ -52,6 +52,27 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
   const [isOpen, setIsOpen] = useState(false);
   const [results, setResults] = useState<SearchItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Phím tắt Ctrl + K hoặc / để focus tìm kiếm nhanh
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setIsOpen(true);
+      } else if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setIsOpen(true);
+      } else if (e.key === 'Escape') {
+        setIsOpen(false);
+        inputRef.current?.blur();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Parse tọa độ GPS khi người dùng nhập ví dụ "12.24, 109.19" hoặc "109.19, 12.24"
   const parseCoordinates = (input: string): [number, number] | null => {
@@ -123,6 +144,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
       <div className="glass-panel rounded-2xl border-white/10 px-3 py-1.5 flex items-center gap-2 w-72 md:w-80 shadow-xl transition-all focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/20">
         <Search className="w-4 h-4 text-cyan-400 shrink-0" />
         <input
+          ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => {
@@ -133,6 +155,11 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
           placeholder="Tìm huyện, hồ chứa hoặc tọa độ..."
           className="bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none w-full"
         />
+        {!query && (
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-800/80 text-[10px] text-slate-400 font-mono border border-slate-700/60 shrink-0">
+            Ctrl K
+          </kbd>
+        )}
         {query && (
           <button
             onClick={() => {

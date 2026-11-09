@@ -71,7 +71,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
     <>
       {/* ── CARD CHI TIẾT ĐIỂM TRÚ ẨN (KHI CLICK SHELTER) ── */}
       {selectedShelter && (
-        <div className="absolute top-20 right-4 z-30 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-right duration-200">
+        <div className="absolute bottom-20 left-4 z-30 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
@@ -157,7 +157,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
       {/* ── CARD CHI TIẾT VÙNG NGẬP (KHI CLICK VÙNG NGẬP) ── */}
       {selectedZone && (
-        <div className="absolute top-20 right-4 z-30 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-amber-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-right duration-200">
+        <div className="absolute bottom-20 left-4 z-30 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-amber-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400">
@@ -209,7 +209,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
       {/* ── CARD CHI TIẾT TUYẾN ĐƯỜNG SƠ TÁN ── */}
       {selectedRoute && (
-        <div className="absolute top-20 right-4 z-30 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-right duration-200">
+        <div className="absolute bottom-20 left-4 z-30 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200">
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Navigation className="w-5 h-5 text-cyan-400" />

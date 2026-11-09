@@ -8,7 +8,6 @@ import {
   Layers,
   Activity,
   Satellite,
-  Compass,
   TrendingDown,
   FileText,
   Clock,
@@ -37,9 +36,6 @@ interface RightToolstripDockProps {
   onToggleRealtimeSolar: () => void;
   basemapType: 'satellite' | 'streets';
   onChangeBasemap: (type: 'satellite' | 'streets') => void;
-  is3DMode: boolean;
-  onToggle3DMode: () => void;
-  onResetNorth: () => void;
 }
 
 export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
@@ -50,10 +46,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
   realtimeSolar,
   onToggleRealtimeSolar,
   basemapType,
-  onChangeBasemap,
-  is3DMode,
-  onToggle3DMode,
-  onResetNorth
+  onChangeBasemap
 }) => {
   const [showBasemapSubmenu, setShowBasemapSubmenu] = React.useState(false);
 
@@ -244,38 +237,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
           </button>
           <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Thanh HUD Cao Độ: <span className={showHUD ? 'text-cyan-300 font-bold' : 'text-slate-400'}>{showHUD ? 'Bật' : 'Tắt'}</span>
-          </div>
-        </div>
-
-        {/* Nút Chuyển 2D / 3D */}
-        <div className="relative group">
-          <button
-            onClick={onToggle3DMode}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              is3DMode
-                ? 'bg-cyan-950/90 text-cyan-300 border border-cyan-700/60 font-bold'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium'
-            }`}
-            title="Chuyển đổi góc nhìn 2D (thẳng) / 3D (nghiêng)"
-          >
-            <span className="text-[11px] font-extrabold font-mono">{is3DMode ? '3D' : '2D'}</span>
-          </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Góc nhìn: <span className="text-cyan-300 font-bold">{is3DMode ? '3D Nghiêng' : '2D Mặt Phẳng'}</span>
-          </div>
-        </div>
-
-        {/* Nút Reset Hướng Bắc */}
-        <div className="relative group">
-          <button
-            onClick={onResetNorth}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
-            title="Đặt lại hướng Bắc (0°)"
-          >
-            <Compass className="w-4 h-4 text-cyan-400" />
-          </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Đặt Lại Hướng Bắc
           </div>
         </div>
       </div>

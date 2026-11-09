@@ -8,11 +8,12 @@ import {
   EyeOff,
   Activity, 
   Gauge, 
-  Sparkles,
   KeyRound,
   CheckCircle2,
   Radio,
-  Filter
+  Filter,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
@@ -587,61 +588,49 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     mapRef.current.easeTo({ bearing: 0, duration: 800 });
   };
 
+  // Toàn màn hình (Fullscreen)
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+    } else {
+      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+    }
+  };
+
+  // Bổ sung phím tắt bàn phím điều hướng tác chiến (N: Bắc, 3: 2D/3D, +/-: Zoom, F: Fullscreen)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (['INPUT', 'TEXTAREA'].includes(tag)) return;
+      if (e.key === 'n' || e.key === 'N') {
+        resetNorth();
+      } else if (e.key === '3') {
+        toggle2D3D();
+      } else if (e.key === '+' || e.key === '=') {
+        mapRef.current?.zoomIn();
+      } else if (e.key === '-' || e.key === '_') {
+        mapRef.current?.zoomOut();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      } else if (e.key === 'Escape') {
+        if (activeTool) setActiveTool(null);
+        if (selectedFeature) setSelectedFeature(null);
+        if (showKeyModal) setShowKeyModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [is3DMode, isFullscreen, activeTool, selectedFeature, showKeyModal]);
+
   return (
-    <div className="relative w-full h-[840px] rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-slate-950" style={{ contain: 'layout style paint', willChange: 'transform' }}>
+    <div className="relative w-full h-full overflow-hidden bg-slate-950" style={{ contain: 'layout style paint', willChange: 'transform' }}>
       {/* Container bản đồ MapLibre */}
       <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" style={{ transform: 'translateZ(0)' }} />
 
-      {/* Top Floating Bar: Tên vùng & Chỉ số FPS & API Key Badge */}
-      <div className="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-3">
-        <div className="glass-panel px-4 py-2 rounded-2xl border-white/10 flex items-center gap-3">
-          <div className="p-1.5 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600">
-            <Sparkles className="w-4 h-4 text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white tracking-wide uppercase">
-                3D Terrain Mesh Engine
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 font-mono border border-emerald-800">
-                Sẵn Sàng
-              </span>
-            </div>
-            <span className="text-[11px] text-slate-400">
-              Khánh Hòa - Ninh Thuận (8.500+ km²)
-            </span>
-          </div>
-        </div>
-
-        {/* API Key Status Pill */}
-        <button
-          onClick={() => setShowKeyModal(true)}
-          className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center gap-2 hover:border-amber-500/40 transition group"
-          title="Xem & Cập nhật API Key hệ thống"
-        >
-          <KeyRound className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition" />
-          <div className="text-xs font-mono">
-            <span className="text-slate-400">API Key: </span>
-            <span className="font-bold text-amber-300">{customKey}</span>
-          </div>
-          <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-700">
-            Kích hoạt
-          </span>
-        </button>
-
-        {/* FPS Counter Badge */}
-        <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center gap-2">
-          <Gauge className="w-4 h-4 text-emerald-400" />
-          <div className="text-xs font-mono">
-            <span className="text-slate-400">FPS: </span>
-            <span className="font-bold text-emerald-400">{fps}</span>
-          </div>
-          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700">
-            Mượt mà
-          </span>
-        </div>
-
-        {/* Giai đoạn E: Thanh Tìm Kiếm Đa Năng Thông Minh (Smart Geocoding Search) */}
+      {/* Top Floating Bar: SmartSearchBar + Quick Action Hotspot Chips + Settings Pill */}
+      <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100vw-80px)] pointer-events-auto">
+        {/* Smart Geocoding Search */}
         <SmartSearchBar
           onSelectLocation={(coords, zoom, pitch) => {
             mapRef.current?.flyTo({
@@ -653,6 +642,50 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             });
           }}
         />
+
+        {/* Quick Action Hotspot Chips */}
+        <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5">
+          {[
+            { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
+            { label: 'Phan Rang', coords: [108.9950, 11.5650] as [number, number], zoom: 13.0, pitch: 56 },
+            { label: 'Diên Khánh', coords: [109.0944, 12.2611] as [number, number], zoom: 12.5, pitch: 60 },
+            { label: 'Hồ Đá Bàn', coords: [109.0833, 12.5667] as [number, number], zoom: 13.5, pitch: 65 },
+            { label: 'Hồ Sông Sắt', coords: [108.8167, 11.7667] as [number, number], zoom: 13.5, pitch: 65 },
+          ].map((chip) => (
+            <button
+              key={chip.label}
+              onClick={() => {
+                mapRef.current?.flyTo({
+                  center: chip.coords,
+                  zoom: chip.zoom,
+                  pitch: chip.pitch,
+                  duration: 2000,
+                  essential: true
+                });
+              }}
+              className="px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-medium text-slate-300 hover:text-cyan-300 hover:border-cyan-500/50 hover:bg-slate-900/90 transition shadow-sm whitespace-nowrap"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+
+        {/* System Info / Settings Compact Pill */}
+        <button
+          onClick={() => setShowKeyModal(true)}
+          className="glass-panel px-3 py-1.5 rounded-xl border-white/10 hover:border-cyan-500/40 text-xs font-mono text-slate-300 hover:text-cyan-300 flex items-center gap-2 shadow-md transition ml-auto"
+          title="Thông số hệ thống & Cấu hình API Key"
+        >
+          <div className="flex items-center gap-1">
+            <Gauge className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-[11px] font-bold text-emerald-400">{fps} FPS</span>
+          </div>
+          <span className="text-slate-600">•</span>
+          <div className="flex items-center gap-1 text-amber-300">
+            <KeyRound className="w-3 h-3 text-amber-400" />
+            <span className="text-[10px]">Cài đặt</span>
+          </div>
+        </button>
       </div>
 
       {/* ════════ GIAI ĐOẠN C: RIGHT TOOLSTRIP DOCK (THANH DOCK BÊN PHẢI) ════════ */}
@@ -682,9 +715,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onToggleRealtimeSolar={() => setRealtimeSolar(!realtimeSolar)}
         basemapType={basemapType}
         onChangeBasemap={switchBasemap}
-        is3DMode={is3DMode}
-        onToggle3DMode={toggle2D3D}
-        onResetNorth={resetNorth}
       />
 
       {/* ── Slide-in Panels khi click icon trên Right Toolstrip Dock ── */}
@@ -835,71 +865,96 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
-      {/* Right Side: 3D Camera & Orientation Controls */}
-      <div className="absolute bottom-20 right-4 z-20 flex flex-col gap-2">
-        {/* 2D / 3D Switcher Button */}
-        <button
-          onClick={toggle2D3D}
-          className={`p-3 rounded-2xl glass-panel border flex flex-col items-center justify-center gap-1 shadow-xl transition-all duration-300 hover:scale-105 ${
-            is3DMode
-              ? 'border-cyan-500/50 bg-cyan-950/80 text-cyan-300 shadow-cyan-500/20'
-              : 'border-white/10 bg-slate-900/80 text-slate-400'
-          }`}
-          title="Chuyển đổi góc nhìn 2D (nhìn thẳng) / 3D (nghiêng 65 độ)"
-        >
-          <span className="text-xs font-extrabold font-mono">{is3DMode ? '3D' : '2D'}</span>
-          <span className="text-[9px] uppercase tracking-wider">{is3DMode ? 'Địa Hình' : 'Mặt Phẳng'}</span>
-        </button>
-
+      {/* ── CỤM ĐIỀU HƯỚNG TÁC CHIẾN THỐNG NHẤT (UNIFIED CAMERA CLUSTER) ── */}
+      <div className="absolute bottom-16 right-4 z-20 flex flex-col items-center gap-1.5 glass-panel p-1.5 rounded-2xl border-white/10 shadow-2xl backdrop-blur-xl bg-slate-950/85">
         {/* Reset North Compass Button */}
         <button
           onClick={resetNorth}
-          className="p-3 rounded-2xl glass-panel border border-white/10 text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40 flex flex-col items-center justify-center gap-1 shadow-xl transition hover:scale-105"
-          title="Khóa và đưa về hướng Bắc (Bearing: 0°)"
+          className="w-10 h-10 rounded-xl flex flex-col items-center justify-center text-slate-300 hover:text-cyan-300 hover:bg-slate-800/80 transition relative group"
+          title="Đặt lại hướng Bắc (Phím tắt: N)"
         >
           <Compass 
-            className="w-5 h-5 text-cyan-400 transition-transform duration-300"
+            className="w-4 h-4 text-cyan-400 transition-transform duration-300"
             style={{ transform: `rotate(${-currentBearing}deg)` }}
           />
-          <span className="text-[9px] font-mono font-bold text-slate-400">{currentBearing}°</span>
+          <span className="text-[8px] font-mono font-bold text-slate-400 leading-none">{currentBearing}°</span>
+          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+            Hướng Bắc (N)
+          </div>
         </button>
 
+        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
+        {/* 2D / 3D Switcher Button */}
+        <button
+          onClick={toggle2D3D}
+          className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all relative group ${
+            is3DMode
+              ? 'bg-cyan-950/90 text-cyan-300 border border-cyan-700/60 font-bold shadow-md shadow-cyan-950'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium'
+          }`}
+          title="Chuyển đổi góc nhìn 2D / 3D (Phím tắt: 3)"
+        >
+          <span className="text-[11px] font-extrabold font-mono">{is3DMode ? '3D' : '2D'}</span>
+          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+            Góc nhìn: <span className="text-cyan-300 font-bold">{is3DMode ? '3D Sa Bàn' : '2D Mặt Phẳng'}</span> (3)
+          </div>
+        </button>
+
+        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
         {/* Pitch Angle Stepper Buttons */}
-        <div className="glass-panel p-1.5 rounded-2xl border-white/10 flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-0.5">
           <button
             onClick={() => handlePitchChange(Math.min(85, currentPitch + 15))}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition text-xs font-bold"
-            title="Tăng góc nghiêng nhìn ngang sườn núi"
+            className="w-10 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[10px] font-bold flex items-center justify-center"
+            title="Tăng góc nghiêng nhìn ngang"
           >
             +Tilt
           </button>
-          <span className="text-[10px] font-mono text-cyan-300 font-bold">{currentPitch}°</span>
+          <span className="text-[9px] font-mono text-cyan-300 font-bold leading-none py-0.5">{currentPitch}°</span>
           <button
             onClick={() => handlePitchChange(Math.max(0, currentPitch - 15))}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition text-xs font-bold"
-            title="Giảm góc nghiêng nhìn từ trên cao xuống"
+            className="w-10 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[10px] font-bold flex items-center justify-center"
+            title="Giảm góc nghiêng nhìn từ trên cao"
           >
             -Tilt
           </button>
         </div>
 
+        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
         {/* Zoom Controls */}
-        <div className="glass-panel p-1.5 rounded-2xl border-white/10 flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1">
           <button
             onClick={() => mapRef.current?.zoomIn()}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            title="Phóng to"
+            className="w-10 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center"
+            title="Phóng to (+)"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
           <button
             onClick={() => mapRef.current?.zoomOut()}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            title="Thu nhỏ"
+            className="w-10 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center"
+            title="Thu nhỏ (-)"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
         </div>
+
+        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
+        {/* Fullscreen Toggle */}
+        <button
+          onClick={toggleFullscreen}
+          className="w-10 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center relative group"
+          title={isFullscreen ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)'}
+        >
+          {isFullscreen ? <Minimize2 className="w-4 h-4 text-cyan-400" /> : <Maximize2 className="w-4 h-4 text-slate-400" />}
+          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+            {isFullscreen ? 'Thoát Toàn Màn Hình' : 'Toàn Màn Hình (F)'}
+          </div>
+        </button>
       </div>
 
       {/* Bottom Floating Bar: Real-time Cursor Elevation HUD (Dynamic Island Giai đoạn D) */}
@@ -1150,22 +1205,42 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* ════════════════════════════════════════════════════════════════════ */}
 
-      {/* API Key Modal Dialog */}
+      {/* Settings & API Key Modal Dialog */}
       {showKeyModal && (
         <div className="absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-panel p-6 rounded-3xl border-cyan-500/40 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-amber-500/20 rounded-xl border border-amber-500/40">
-                <KeyRound className="w-5 h-5 text-amber-400" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-amber-500/20 rounded-xl border border-amber-500/40">
+                  <KeyRound className="w-5 h-5 text-amber-400" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">Cài Đặt & Thông Số Kỹ Thuật</h3>
+                  <span className="text-xs text-slate-400">FVM 3D Engine • Khánh Hòa - Ninh Thuận</span>
+                </div>
               </div>
-              <div>
-                <h3 className="text-base font-bold text-white">Cấu Hình API Key Hệ Thống</h3>
-                <span className="text-xs text-slate-400">Đã lưu trong tệp: d:\projects\FVM\.env</span>
+              <button
+                onClick={() => setShowKeyModal(false)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* System Specs Overview */}
+            <div className="grid grid-cols-2 gap-2 text-center text-xs">
+              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Tốc độ khung hình</span>
+                <span className="text-sm font-bold font-mono text-emerald-400">{fps} FPS (Mượt mà)</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Lưới dữ liệu DEM</span>
+                <span className="text-sm font-bold font-mono text-cyan-300">362.781 điểm (15 ĐVHC)</span>
               </div>
             </div>
 
             <p className="text-xs text-slate-300 leading-relaxed">
-              Khóa API của bạn hiện đang được áp dụng cho toàn bộ các phân hệ của dự án:
+              Khóa API hiện đang cấu hình trong tệp môi trường <code className="text-cyan-300">.env</code>:
             </p>
 
             <div className="space-y-2">
