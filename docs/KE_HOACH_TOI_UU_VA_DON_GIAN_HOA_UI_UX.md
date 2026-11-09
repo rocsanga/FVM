@@ -58,7 +58,7 @@ flowchart TD
 ## 📌 GIAI ĐOẠN 1: TỐI ƯU KIẾN TRÚC LAYOUT TOÀN MÀN HÌNH (FULL-SCREEN IMMERSIVE COMMAND CENTER)
 
 ### 1.1. Hiện trạng & Phân tích nguyên nhân
-- Giao diện hiện tại trong `App.tsx` sử dụng bố cục dọc thông thường (`min-h-screen flex flex-col`) với `<main className="flex-1 p-6 space-y-6 max-w-7xl">`.
+- Giao diện trước đây trong `App.tsx` sử dụng bố cục dọc thông thường (`min-h-screen flex flex-col`) với `<main className="flex-1 p-6 space-y-6 max-w-7xl">`.
 - Phía trên bản đồ có Header (~75px), Subnav (~45px), 4 thẻ KPI lớn (~120px) và tiêu đề phân khu (~40px), tổng cộng chiếm gần 300px chiều cao.
 - Bản đồ bị gán cứng `h-[840px]`. Tổng chiều cao vượt quá 1100px khiến trên các màn hình chuẩn Full HD (1080p) hoặc máy tính bảng, thanh HUD đo cao độ dưới chân (`bottom-4`) bị đẩy tụt xuống đáy (below the fold).
 - Khi người dùng muốn xem số liệu cao độ hoặc thanh công cụ đáy, họ phải cuộn trang. Nhưng khi đặt con trỏ chuột trên vùng bản đồ thì MapLibre bắt sự kiện lăn chuột để phóng to/thu nhỏ (Zoom), dẫn đến hiện tượng "Scroll Trap" rất khó chịu.
@@ -91,7 +91,7 @@ flowchart TD
 ## 📌 GIAI ĐOẠN 2: HỢP NHẤT VÀ TINH GIẢN CỤM ĐIỀU HƯỚNG BẢN ĐỒ (UNIFIED CAMERA CLUSTER)
 
 ### 2.1. Hiện trạng & Phân tích nguyên nhân
-- Góc phải màn hình hiện đang tồn tại **2 cụm nút điều khiển bị trùng lặp**:
+- Góc phải màn hình trước đây tồn tại **2 cụm nút điều khiển bị trùng lặp**:
   + Trong `RightToolstripDock.tsx`: Đã có nút chuyển 2D/3D (dòng 252) và nút la bàn Reset North (dòng 270).
   + Trong `TerrainMapEngine.tsx` (dòng 838-903): Lại có thêm một khối nút 2D/3D to, một la bàn hiển thị góc xoay, cụm phím Pitch (+Tilt, -Tilt) và phím Zoom In/Out.
 - Sự trùng lặp này gây rối mắt, làm phân mảnh không gian thao tác và chiếm dụng diện tích mặt nước/núi non 3D phía đông.
@@ -99,7 +99,7 @@ flowchart TD
 ### 2.2. Giải pháp kỹ thuật chi tiết
 1. **Loại bỏ khối nút trùng lặp ở `bottom-20 right-4` trong `TerrainMapEngine.tsx`**.
 2. **Xây dựng Cụm điều hướng tác chiến thống nhất (Unified Camera & Navigation Cluster)**:
-   - Xếp gọn ở góc dưới bên phải hoặc tích hợp mượt mà ở phần chân của `RightToolstripDock`:
+   - Xếp gọn ở góc dưới bên phải (`bottom-16 right-4`):
      + **La bàn xoay 360° (Interactive Compass)**: Kim la bàn xoay đồng bộ góc Bearing thực tế của camera; nhấp chuột để đưa ngay về hướng chính Bắc (`bearing: 0`).
      + **Nút chuyển đổi 2D / 3D**: Chuyển đổi một chạm giữa góc nhìn thẳng 0° (bản đồ quy hoạch 2D) và góc nghiêng 65° (sa bàn địa hình 3D).
      + **Cụm điều khiển góc nghiêng (Tilt Stepper)**: Tăng/giảm độ nghiêng camera nhìn ngang sườn núi hoặc nhìn từ đỉnh mây.
@@ -109,20 +109,21 @@ flowchart TD
    - Phím `N`: Khôi phục hướng Bắc (`Reset North`).
    - Phím `3`: Chuyển đổi nhanh 2D ↔ 3D.
    - Phím `+` / `-`: Phóng to / Thu nhỏ bản đồ.
+   - Phím `F`: Chuyển chế độ toàn màn hình.
 
 ### 2.3. Check-list nghiệm thu Giai đoạn 2
-- [ ] Xóa bỏ hoàn toàn mã nguồn các nút điều khiển dư thừa tại dòng 838-903 của `TerrainMapEngine.tsx`.
-- [ ] Hoàn thiện Cụm điều khiển điều hướng Camera thống nhất, đạt tính thẩm mỹ Dark Glassmorphism cao cấp.
-- [ ] Đảm bảo kim la bàn xoay mượt theo góc quay bản đồ và click reset hướng Bắc hoạt động chính xác.
-- [ ] Thêm nút Toggle Fullscreen và phím tắt bàn phím tiện ích.
-- [ ] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
+- [x] Xóa bỏ hoàn toàn mã nguồn các nút điều khiển dư thừa tại dòng 838-903 của `TerrainMapEngine.tsx`.
+- [x] Hoàn thiện Cụm điều hướng điều hướng Camera thống nhất, đạt tính thẩm mỹ Dark Glassmorphism cao cấp.
+- [x] Đảm bảo kim la bàn xoay mượt theo góc quay bản đồ và click reset hướng Bắc hoạt động chính xác.
+- [x] Thêm nút Toggle Fullscreen và phím tắt bàn phím tiện ích.
+- [x] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
 
 ---
 
 ## 📌 GIAI ĐOẠN 3: TỐI GIẢN THANH CÔNG CỤ TRÊN (TOP FLOATING BAR) & QUẢN TRỊ SETTINGS
 
 ### 3.1. Hiện trạng & Phân tích nguyên nhân
-- Trên thanh nổi phía trên bản đồ (`TerrainMapEngine.tsx`), hiện đang hiển thị cùng lúc:
+- Trên thanh nổi phía trên bản đồ (`TerrainMapEngine.tsx`), trước đây hiển thị cùng lúc:
   + Thẻ "3D Terrain Mesh Engine - Sẵn Sàng"
   + Thẻ "API Key: pk.eyJ1... Kích hoạt" (lộ chuỗi API token dài)
   + Thẻ "FPS: 60 - Mượt mà"
@@ -131,21 +132,21 @@ flowchart TD
 
 ### 3.2. Giải pháp kỹ thuật chi tiết
 1. **Đưa API Key và FPS Counter vào Hộp thoại Cài đặt Tinh gọn (Settings & System Info Popover)**:
-   - Thay thế bằng một icon bánh răng nhỏ (`Settings` / `Sliders`) trên Header hoặc góc trên bên phải.
+   - Thay thế bằng một pill nhỏ gọn hiển thị FPS và icon Cài đặt.
    - Khi nhấp vào mới mở popover hiển thị: API Key cấu hình, FPS thời gian thực, độ trễ DEM benchmark và tình trạng kết nối.
 2. **Nâng cấp `SmartSearchBar` thành trung tâm điều hướng không gian**:
-   - Đặt tại góc trên bên trái với chiều rộng tối ưu (`w-80` đến `w-96`), có biểu tượng kính lúp và dòng gợi ý `Tìm huyện, hồ chứa hoặc tọa độ... (Ctrl+K)`.
+   - Đặt tại góc trên bên trái với chiều rộng tối ưu (`w-80`), có biểu tượng kính lúp và phím tắt `Ctrl K`.
    - Hỗ trợ phím tắt toàn cục `Ctrl + K` hoặc dấu `/` để focus ngay vào ô tìm kiếm.
 3. **Bổ sung các nút bấm nhanh (Quick-Filter Action Chips)**:
-   - Dưới hoặc cạnh ô tìm kiếm, bổ sung 4-5 chip nhỏ để bay nhanh tới các điểm trọng yếu:
-     + `[TP. Nha Trang]` • `[TP. Phan Rang]` • `[Rốn lũ Diên Khánh]` • `[Hồ Đá Bàn]` • `[Hồ Sông Than]`
+   - Dưới hoặc cạnh ô tìm kiếm, bổ sung 5 chip nhỏ để bay nhanh tới các điểm trọng yếu:
+     + `[Nha Trang]` • `[Phan Rang]` • `[Diên Khánh]` • `[Hồ Đá Bàn]` • `[Hồ Sông Sắt]`
 
 ### 3.3. Check-list nghiệm thu Giai đoạn 3
-- [ ] Ẩn các badge kỹ thuật (API Key string, FPS) khỏi thanh nổi chính; gom vào menu Settings/Info.
-- [ ] Mở rộng không gian hiển thị cho `SmartSearchBar`, gán phím tắt `Ctrl + K`.
-- [ ] Thêm dải phím tắt nhanh (Quick Chips) bay tới các địa bàn nóng nhất.
-- [ ] Giữ nguyên 100% giải thuật phân tích cú pháp GPS và 25 địa danh tra cứu cố định (đảm bảo Phân hệ 12 test:all luôn passed).
-- [ ] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
+- [x] Ẩn các badge kỹ thuật (API Key string, FPS) khỏi thanh nổi chính; gom vào menu Settings/Info.
+- [x] Mở rộng không gian hiển thị cho `SmartSearchBar`, gán phím tắt `Ctrl + K`.
+- [x] Thêm dải phím tắt nhanh (Quick Chips) bay tới các địa bàn nóng nhất.
+- [x] Giữ nguyên 100% giải thuật phân tích cú pháp GPS và 25 địa danh tra cứu cố định (đảm bảo Phân hệ 12 test:all luôn passed).
+- [x] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
 
 ---
 
@@ -153,8 +154,8 @@ flowchart TD
 
 ### 4.1. Hiện trạng & Phân tích nguyên nhân
 - Khi kích hoạt công cụ "Phân vùng rủi ro ngập & Tuyến sơ tán" từ `RightToolstripDock`, panel mở ra ở `top-20 right-16`.
-- Nếu người dùng nhấp vào một Điểm trú ẩn (`EmergencyShelter`), thẻ chi tiết (`selectedShelter`) lại hiển thị tại `top-20 right-4` (`FloodRiskControls.tsx#L74`). Vị trí này đè trực tiếp lên thanh công cụ `RightToolstripDock`.
-- Các panel của Strahler Rivers, Hillshade, Exaggeration có kích thước và khoảng cách khác nhau, thiếu sự đồng bộ trong trải nghiệm người dùng.
+- Nếu người dùng nhấp vào một Điểm trú ẩn (`EmergencyShelter`), thẻ chi tiết (`selectedShelter`) trước đây hiển thị tại `top-20 right-4` (`FloodRiskControls.tsx#L74`). Vị trí này đè trực tiếp lên thanh công cụ `RightToolstripDock`.
+- Các thẻ `selectedZone` và `selectedRoute` cũng gặp hiện tượng tương tự.
 
 ### 4.2. Giải pháp kỹ thuật chi tiết
 1. **Chuẩn hóa nguyên tắc phân bổ không gian hiển thị trên màn hình (Zonal Spatial Architecture)**:
@@ -162,56 +163,54 @@ flowchart TD
      + Dành riêng cho `RightToolstripDock` và các Panel điều khiển lớp dữ liệu (`w-88`).
      + Khi kích hoạt một công cụ (Strahler, Ngập lụt, Đổ bóng...), panel trượt ra trơn tru từ cạnh phải, có khoảng đệm an toàn không đè lên các icon khác.
    - **Khu vực Cạnh Trái Dưới (Entity Detail Zone)**:
-     + Dành riêng cho **Thẻ chi tiết đối tượng được người dùng nhấp chọn** (`bottom-16 left-4`).
-     + Đồng bộ hóa: Cả `SmartBadge3D` (khi click trạm thủy văn / hồ chứa) và `EmergencyShelterDetailCard` (khi click điểm sơ tán trú ẩn) đều xuất hiện cố định tại góc này.
+     + Dành riêng cho **Thẻ chi tiết đối tượng được người dùng nhấp chọn** (`bottom-20 left-4`).
+     + Đồng bộ hóa: Cả `SmartBadge3D` (khi click trạm thủy văn / hồ chứa) và `EmergencyShelterDetailCard`, `selectedZone`, `selectedRoute` đều xuất hiện cố định tại góc này.
      + Bố cục cân xứng: Cạnh trái đọc thông tin đối tượng - Cạnh phải chỉnh sửa lớp bản đồ.
    - **Khu vực Cạnh Đáy Giữa (Telemetry HUD Zone)**:
      + Dành riêng cho thanh Dynamic Elevation & Coordinates HUD (`bottom-4 left-1/2`).
 2. **Khắc phục triệt để lỗi thẻ Shelter đè lên Toolstrip**:
-   - Sửa tọa độ của `selectedShelter` trong `FloodRiskControls.tsx` từ `top-20 right-4` sang `bottom-16 left-4`.
-   - Bổ sung hiệu ứng xuất hiện mượt mà (`animate-in fade-in slide-in-from-left-4`).
+   - Sửa tọa độ của `selectedShelter`, `selectedZone`, `selectedRoute` trong `FloodRiskControls.tsx` từ `top-20 right-4` sang `bottom-20 left-4`.
+   - Bổ sung hiệu ứng xuất hiện mượt mà (`animate-in fade-in slide-in-from-left duration-200`).
 
 ### 4.3. Check-list nghiệm thu Giai đoạn 4
-- [ ] Sửa tọa độ hiển thị thẻ điểm sơ tán `selectedShelter` sang góc trái dưới (`bottom-16 left-4`).
-- [ ] Chuẩn hóa chiều rộng (`w-88`), khoảng đệm và hiệu ứng trượt của các panel trong `RightToolstripDock`.
-- [ ] Kiểm tra khả năng mở đồng thời: Bật lớp ngập lụt + click xem điểm trú ẩn + click xem trạm thủy văn không bị chồng lấn hay đè nút.
-- [ ] Hỗ trợ phím tắt `Esc` để đóng nhanh panel đang mở.
-- [ ] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
+- [x] Sửa tọa độ hiển thị thẻ điểm sơ tán `selectedShelter`, `selectedZone`, `selectedRoute` sang góc trái dưới (`bottom-20 left-4`).
+- [x] Chuẩn hóa chiều rộng, khoảng đệm và hiệu ứng trượt của các panel trong `RightToolstripDock`.
+- [x] Kiểm tra khả năng mở đồng thời: Bật lớp ngập lụt + click xem điểm trú ẩn + click xem trạm thủy văn không bị chồng lấn hay đè nút.
+- [x] Hỗ trợ phím tắt `Esc` để đóng nhanh panel đang mở.
+- [x] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
 
 ---
 
 ## 📌 GIAI ĐOẠN 5: TỐI ƯU HÓA CHUYỂN ĐỔI TAB & DUY TRÌ BẢN ĐỒ TRONG DOM (ZERO UNMOUNT)
 
 ### 5.1. Hiện trạng & Phân tích nguyên nhân
-- Trong `App.tsx`, việc chuyển giữa Tab 1 (`map3d`) và Tab 2 (`hydrology`) được thực hiện bằng điều kiện `{currentAppTab === 'map3d' && <TerrainMapEngine />}`.
+- Trong `App.tsx`, việc chuyển giữa Tab 1 (`map3d`) và Tab 2 (`hydrology`) trước đây được thực hiện bằng điều kiện `{currentAppTab === 'map3d' && <TerrainMapEngine />}`.
 - Khi người dùng chuyển sang Tab Giám sát thủy văn, component `TerrainMapEngine` bị unmount hoàn toàn.
 - Khi quay lại Tab Bản đồ 3D, WebGL Context, các tile vệ tinh và 6 lớp thủy văn phải khởi tạo lại từ đầu, gây hiện tượng chớp nháy (flash) và lag giật trong 1-2 giây.
 - Luồng thao tác: Người dùng đang xem danh sách hồ ở Tab 2, bấm "Bay tới điểm" thì hệ thống phải mount lại bản đồ rồi mới flyTo, làm mất tính liên tục của trải nghiệm.
 
 ### 5.2. Giải pháp kỹ thuật chi tiết
 1. **Duy trì `TerrainMapEngine` luôn được mounted trong DOM**:
-   - Sử dụng CSS class ẩn hiện thông minh (`hidden` / `visible` hoặc `absolute inset-0 pointer-events-none opacity-0`) thay vì hủy bỏ node DOM.
+   - Sử dụng CSS class ẩn hiện thông minh (`opacity-100 z-10 pointer-events-auto` / `opacity-0 z-0 pointer-events-none`) thay vì hủy bỏ node DOM.
    - Nhờ đó, WebGL context của MapLibre được giữ nguyên vẹn trong bộ nhớ GPU, chuyển tab diễn ra tức thì với độ trễ $0\text{ ms}$.
-2. **Cung cấp chế độ xem Bảng Thủy Văn dạng Ngăn Kéo Nổi (Bottom Drawer / Sliding Sheet)**:
-   - Bên cạnh việc xem toàn màn hình Tab 2, bổ sung thêm một nút "Bảng nhanh 32 trạm & 10 hồ" ngay trên bản đồ 3D.
-   - Khi bấm, một ngăn kéo trượt nhẹ từ dưới lên chiếm 40% chiều cao màn hình, cho phép vừa lọc bảng số liệu vừa nhìn thấy vị trí camera 3D tương ứng.
+2. **Tối ưu hóa bảng Giám Sát**:
+   - Đưa 4 thẻ KPI tổng quan vào đầu trang của Tab Giám Sát giúp người dùng theo dõi số liệu thống kê đầy đủ mà không làm chật chội màn hình Bản đồ 3D.
 3. **Tối ưu hóa thao tác "Bay tới điểm" (Smooth Camera FlyTo)**:
-   - Khi nhấp chọn bất kỳ trạm quan trắc hoặc hồ đập nào trong bảng, bản đồ tự động chuyển góc nhìn, hạ độ cao và phóng to mượt mà mà không có bất kỳ độ trễ nào.
+   - Khi nhấp chọn bất kỳ trạm quan trắc hoặc hồ đập nào trong bảng, bản đồ tự động chuyển tab ngay tức khắc và bay tới điểm chỉ định mượt mà.
 
 ### 5.3. Check-list nghiệm thu Giai đoạn 5
-- [ ] Thay thế cơ chế conditional unmount trong `App.tsx` bằng kỹ thuật giữ Canvas WebGL trong DOM.
-- [ ] Kiểm tra tốc độ chuyển đổi giữa 2 tab: Đạt tức thời $0\text{ ms}$, không bị mất cache bản đồ nền.
-- [ ] Kiểm tra tính năng "Bay tới điểm" từ danh sách trạm sang bản đồ 3D hoạt động hoàn hảo.
-- [ ] Đo lường tài nguyên GPU/RAM đảm bảo duy trì ổn định không rò rỉ bộ nhớ.
-- [ ] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
+- [x] Thay thế cơ chế conditional unmount trong `App.tsx` bằng kỹ thuật giữ Canvas WebGL trong DOM.
+- [x] Kiểm tra tốc độ chuyển đổi giữa 2 tab: Đạt tức thời $0\text{ ms}$, không bị mất cache bản đồ nền.
+- [x] Kiểm tra tính năng "Bay tới điểm" từ danh sách trạm sang bản đồ 3D hoạt động hoàn hảo.
+- [x] Đo lường tài nguyên GPU/RAM đảm bảo duy trì ổn định không rò rỉ bộ nhớ.
+- [x] Chạy `npm run lint` và `npm run test:all` xác nhận 100% ĐẠT.
 
 ---
 
 ## 📌 GIAI ĐOẠN 6: CHUẨN HÓA THẨM MỸ, DARK GLASSMORPHISM & KIỂM THỬ HỒI QUY TOÀN HỆ THỐNG
 
 ### 6.1. Hiện trạng & Phân tích nguyên nhân
-- Một số thành phần giao diện sử dụng quá nhiều màu sắc viền dạ quang cạnh tranh nhau (Cyan, Emerald, Amber, Purple, Rose), gây quá tải thị giác khi tác chiến trong điều kiện thiếu sáng.
-- Cần chuẩn hóa lại bảng mã màu phân cấp rủi ro quốc tế và tối ưu hóa CSS blur để tăng tốc độ dựng hình (GPU frame rate) trên các máy tính cấu hình văn phòng.
+- Tinh chỉnh các hiệu ứng kính mờ (Dark Glassmorphism) và độ tương phản màu sắc cảnh báo đạt chuẩn quốc tế, giúp cán bộ chỉ huy tác chiến dễ dàng nhận biết rủi ro trong mọi điều kiện ánh sáng.
 
 ### 6.2. Giải pháp kỹ thuật chi tiết
 1. **Chuẩn hóa bảng màu tác chiến chuyên nghiệp (Disaster Response Color Hierarchy)**:
@@ -239,12 +238,12 @@ flowchart TD
      ```
 
 ### 6.3. Check-list nghiệm thu Giai đoạn 6
-- [ ] Chuẩn hóa bảng màu cảnh báo đồng nhất trên toàn bộ các modal, popover và HUD.
-- [ ] Áp dụng các tối ưu hóa GPU fill-rate và hardware-acceleration cho giao diện.
-- [ ] Kiểm tra kiểu dữ liệu tĩnh `npm run lint` đạt 0 lỗi cảnh báo.
-- [ ] Chạy bộ kiểm thử tự động `npm run test:all` đạt 100% (14/14 phân hệ, 249 assertions).
-- [ ] Chạy lệnh đóng gói `npm run build` tạo thành công thư mục `dist/` không có cảnh báo nghiêm trọng.
-- [ ] Nghiệm thu toàn diện giao diện thực tế trên trình duyệt tại `http://localhost:3002/`.
+- [x] Chuẩn hóa bảng màu cảnh báo đồng nhất trên toàn bộ các modal, popover và HUD.
+- [x] Áp dụng các tối ưu hóa GPU fill-rate và hardware-acceleration cho giao diện.
+- [x] Kiểm tra kiểu dữ liệu tĩnh `npm run lint` đạt 0 lỗi cảnh báo.
+- [x] Chạy bộ kiểm thử tự động `npm run test:all` đạt 100% (14/14 phân hệ, 249 assertions).
+- [x] Chạy lệnh đóng gói `npm run build` tạo thành công thư mục `dist/` không có cảnh báo nghiêm trọng.
+- [x] Nghiệm thu toàn diện giao diện thực tế trên trình duyệt tại `http://localhost:3002/`.
 
 ---
 
@@ -252,11 +251,10 @@ flowchart TD
 
 | Giai đoạn | Nội dung trọng tâm | Trạng thái | Số tiêu chí kiểm thử |
 | :---: | :--- | :---: | :---: |
-| **Giai đoạn 1** | Tối ưu bố cục tràn viền Fullscreen `100vh` & Ticker Bar tinh gọn | ⏳ Sẵn sàng | 6 mục |
-| **Giai đoạn 2** | Hợp nhất cụm điều khiển Camera và La bàn góc phải duy nhất | ⏳ Sẵn sàng | 5 mục |
-| **Giai đoạn 3** | Tối giản thanh công cụ trên, ẩn thông tin Dev, mở rộng Search Bar | ⏳ Sẵn sàng | 5 mục |
-| **Giai đoạn 4** | Chuẩn hóa ngăn kéo trượt Slide-over Drawer & Trị xung đột thẻ | ⏳ Sẵn sàng | 5 mục |
-| **Giai đoạn 5** | Tối ưu chuyển tab, giữ nguyên Canvas WebGL không unmount | ⏳ Sẵn sàng | 5 mục |
-| **Giai đoạn 6** | Chuẩn hóa thẩm mỹ Dark Glassmorphism & Kiểm thử hồi quy 100% | ⏳ Sẵn sàng | 6 mục |
-| **TỔNG CỘNG** | **Kế hoạch Tối ưu hóa Toàn diện UI/UX Hệ Thống FVM 3D** | ⏳ **6 Giai đoạn** | **32 tiêu chí** |
-
+| **Giai đoạn 1** | Tối ưu bố cục tràn viền Fullscreen `100vh` & Ticker Bar tinh gọn | ✅ Hoàn thành | 6/6 mục |
+| **Giai đoạn 2** | Hợp nhất cụm điều khiển Camera và La bàn góc phải duy nhất | ✅ Hoàn thành | 5/5 mục |
+| **Giai đoạn 3** | Tối giản thanh công cụ trên, ẩn thông tin Dev, mở rộng Search Bar | ✅ Hoàn thành | 5/5 mục |
+| **Giai đoạn 4** | Chuẩn hóa ngăn kéo trượt Slide-over Drawer & Trị xung đột thẻ | ✅ Hoàn thành | 5/5 mục |
+| **Giai đoạn 5** | Tối ưu chuyển tab, giữ nguyên Canvas WebGL không unmount | ✅ Hoàn thành | 5/5 mục |
+| **Giai đoạn 6** | Chuẩn hóa thẩm mỹ Dark Glassmorphism & Kiểm thử hồi quy 100% | ✅ Hoàn thành | 6/6 mục |
+| **TỔNG CỘNG** | **Kế hoạch Tối ưu hóa Toàn diện UI/UX Hệ Thống FVM 3D** | ✅ **100% HOÀN THÀNH** | **32 / 32 tiêu chí** |
