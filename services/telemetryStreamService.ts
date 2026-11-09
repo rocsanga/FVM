@@ -193,6 +193,31 @@ export class TelemetryStreamService {
     }
   }
 
+  /**
+   * Khởi tạo trực tiếp từ dữ liệu bộ nhớ (hỗ trợ kiểm thử tự động & SSR)
+   */
+  public initializeFromData(
+    stations: HydrologyStationTelemetry[],
+    reservoirs: ReservoirTelemetry[],
+    rainStations: RainStationTelemetry[]
+  ): void {
+    const timeStr = new Date().toLocaleTimeString('vi-VN');
+    this.stations = (stations || []).map((s) => ({
+      ...s,
+      lastUpdated: timeStr,
+    }));
+    this.reservoirs = (reservoirs || []).map((r) => ({
+      ...r,
+      lastUpdated: timeStr,
+    }));
+    this.rainStations = (rainStations || []).map((rain) => ({
+      ...rain,
+      lastUpdated: timeStr,
+    }));
+    this.isInitialized = true;
+    this.notifyListeners();
+  }
+
   public subscribe(listener: TelemetryListener): () => void {
     this.listeners.add(listener);
     if (this.isInitialized) {
@@ -248,9 +273,10 @@ export class TelemetryStreamService {
     if (this.isLiveStreaming) return;
     this.isLiveStreaming = true;
 
-    this.timerId = window.setInterval(() => {
+    const intervalFn = typeof window !== 'undefined' ? window.setInterval : setInterval;
+    this.timerId = intervalFn(() => {
       this.stepLiveFluctuation();
-    }, intervalMs);
+    }, intervalMs) as unknown as number;
 
     this.notifyListeners();
   }

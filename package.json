@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "process:dem": "python scripts/process_dem_matrix.py",
-    "test:elevation": "tsx scripts/test_elevation.ts"
+    "test:elevation": "tsx scripts/test_elevation.ts",
+    "test:all": "tsx scripts/test_all_features.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.0.0",
