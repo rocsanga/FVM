@@ -1,0 +1,82 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "🚀 1. Chạy Dev Server (npm run dev)",
+            "type": "shell",
+            "command": "npm.cmd run dev",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "📦 2. Đóng gói Production (npm run build)",
+            "type": "shell",
+            "command": "npm.cmd run build",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true
+            },
+            "problemMatcher": [
+                "$tsc"
+            ]
+        },
+        {
+            "label": "👁️ 3. Xem trước bản Build (npm run preview)",
+            "type": "shell",
+            "command": "npm.cmd run preview",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "focus": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "🔍 4. Kiểm tra lỗi kiểu & Lint (npm run lint)",
+            "type": "shell",
+            "command": "npm.cmd run lint",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true
+            },
+            "problemMatcher": [
+                "$tsc"
+            ]
+        },
+        {
+            "label": "⚡ 5. Chạy Benchmark Cao Độ DEM (npm run test:elevation)",
+            "type": "shell",
+            "command": "npm.cmd run test:elevation",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "🗺️ 6. Xử lý Ma Trận Lưới DEM (npm run process:dem)",
+            "type": "shell",
+            "command": "npm.cmd run process:dem",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}
