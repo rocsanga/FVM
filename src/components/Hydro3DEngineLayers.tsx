@@ -11,7 +11,23 @@
 
 import React, { useEffect, useCallback } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
+
+export interface StrahlerRiverProperties {
+  id: string;
+  name: string;
+  strahler: number;
+  flow_accumulation: number;
+  dis_av_cms: number;
+  width_m: number;
+  depth_m: number;
+  bed_elevation_m: number;
+  province: string;
+  basin_name: string;
+  length_km: number;
+  color_hex?: string;
+}
+
+export type StrahlerFilterType = 'all' | 'major' | 'medium' | 'minor' | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface FloodDepthProperties {
   id: string;

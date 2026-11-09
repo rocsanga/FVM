@@ -24,8 +24,7 @@ import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
 // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Kiến Trúc 6 Tầng Thủy Văn Chuyên Sâu ──
-import { StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
-import { Hydro3DEngineLayers, FloodDepthProperties } from './Hydro3DEngineLayers';
+import { Hydro3DEngineLayers, FloodDepthProperties, StrahlerRiverProperties, StrahlerFilterType } from './Hydro3DEngineLayers';
 import { StrahlerRiverControls } from './StrahlerRiverControls';
 import { RiverCrossSectionModal } from './RiverCrossSectionModal';
 // ── Sprint 5 & Giai đoạn 5: GeoAI Workbench ─────────────────────────────
@@ -128,7 +127,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showHydroBanks, setShowHydroBanks] = useState<boolean>(true);
   const [showHydroWaterSurface, setShowHydroWaterSurface] = useState<boolean>(true);
   const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(true);
-  const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(true);
+  // L6 trong Hydro3DEngineLayers mặc định tắt để nhường toàn quyền cho FloodHazardLayer (tránh z-fighting chồng lấn)
+  const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(false);
   const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
   const [selectedHydroFloodZone, setSelectedHydroFloodZone] = useState<FloodDepthProperties | null>(null);
   const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);

@@ -16,7 +16,7 @@ import {
   BarChart2,
   Maximize2
 } from 'lucide-react';
-import { StrahlerRiverProperties, StrahlerFilterType } from './StrahlerRiverNetworkLayer';
+import { StrahlerRiverProperties, StrahlerFilterType } from './Hydro3DEngineLayers';
 
 export interface StrahlerRiverControlsProps {
   // L2: Tim sông

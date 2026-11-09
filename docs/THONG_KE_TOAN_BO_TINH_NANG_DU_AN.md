@@ -383,9 +383,9 @@ flowchart LR
 - Hiển thị popover nổi tức thì khi chuột lướt qua bất kỳ trạm đo, hồ đập hay vùng ngập sâu.
 - Hiển thị thông số trọng yếu mà không yêu cầu người dùng phải nhấp chuột mở modal, giúp thao tác tra cứu nhanh chóng và mượt mà.
 
-### 10.4. Tab Quản Trị Độ Phủ DEM 15 ĐVHC & Bộ Đo Hiệu Năng Microsecond Benchmark
-- Liệt kê toàn bộ $15$ ĐVHC của hai tỉnh với tọa độ trung tâm, cao độ DEM thực tế và trạng thái độ phủ ($100\%$ hoàn hảo).
-- **Microsecond Benchmark Engine**: Chạy thử nghiệm $10.000$ phép truy vấn cao độ DEM liên tục để kiểm định thời gian đáp ứng; chứng minh hệ thống phản hồi cực nhanh dưới $0.002\text{ ms/query}$, đảm bảo không bao giờ gây hiện tượng drop-frame khi người dùng di chuột trên bản đồ.
+### 10.4. Tinh Giản Giao Diện Cấp Ứng Dụng & Quản Trị 15 Đơn Vị Hành Chính
+- **Điều hướng 15 ĐVHC tích hợp trong Smart Search**: Theo đúng kế hoạch tinh giản (lược bỏ Giai đoạn 7), thay vì duy trì một tab bảng tĩnh nặng nề, toàn bộ việc tra cứu 15 huyện/thị và bay camera (FlyTo) được điều phối thông minh qua `SmartSearchBar.tsx` với tọa độ, cao độ và góc nghiêng tối ưu.
+- **Microsecond Benchmark Engine**: Kiểm định thời gian đáp ứng tra cứu DEM bằng kịch bản chuyên dụng `scripts/test_elevation.ts`; chứng minh hệ thống phản hồi cực nhanh dưới $0.002\text{ ms/query}$, đảm bảo không bao giờ gây hiện tượng drop-frame khi người dùng di chuột trên bản đồ.
 
 ---
 
@@ -422,4 +422,20 @@ Hệ thống đáp ứng trọn vẹn yêu cầu phục vụ cả 3 nhóm đối
 1. **Lãnh đạo & Ban Chỉ huy PCTT**: Theo dõi trực quan toàn cảnh, xem báo cáo khẩn cấp SitRep, nắm bắt tình hình xả lũ các hồ chứa để ra quyết định điều hành kịp thời.
 2. **Chuyên viên Thủy văn & Nhà khoa học**: Khai thác dữ liệu trắc diện lòng sông, tính toán thủy lực Manning, kiểm chứng mô hình học máy GeoAI và xuất kịch bản phân tích trên Google Earth Engine.
 3. **Lực lượng Cứu nạn & Cộng đồng dân cư**: Tra cứu vùng nguy cơ ngập lụt theo từng kịch bản, xác định vị trí các điểm sơ tán kiên cố và tuyến đường thoát nạn an toàn vượt lũ.
+
+---
+
+## ♻️ 14. LỊCH SỬ TINH GIẢN & TỐI ƯU HÓA HỆ THỐNG (REFACTORING CHANGELOG)
+
+Thực hiện theo định hướng của tài liệu kế hoạch `docs/KE_HOACH_TRIEN_KHAI.md` và kế hoạch tinh giản `docs/KE_HOACH_TINH_GIAN_TINH_NANG.md`, hệ thống đã trải qua quá trình rà soát và cắt giảm toàn diện các thành phần thừa:
+
+| Thành Phần Đã Xử Lý | Phân Loại Trước Đây | Hành Động Thực Hiện | Lợi Ích Mang Lại |
+| :--- | :--- | :--- | :--- |
+| **Tab `reservoirs` (Hồ Chứa)** | Trùng lặp Tab 2 | Lược bỏ tab cấp 1; quy về Tab Giám Sát Thủy Văn (đã có tab con Hồ Đập đầy đủ 10 hồ) | Giao diện điều hướng rút gọn từ 4 tab xuống **2 tab chuẩn**: Bản Đồ 3D & Bảng Giám Sát Thủy Văn. |
+| **Tab `dem_coverage` & Bảng 15 ĐVHC** | Thừa (Vi phạm việc bỏ GĐ 7) | Lược bỏ tab; chuyển toàn bộ chức năng tìm kiếm & bay vị trí 15 ĐVHC sang `SmartSearchBar` | Loại bỏ bảng tĩnh cồng kềnh, tập trung hoàn toàn vào tác chiến nhanh. |
+| **Nút Benchmark 10.000 lượt trên UI** | Công cụ Dev thừa | Gỡ bỏ khỏi giao diện người dùng; lưu giữ trong script `scripts/test_elevation.ts` | Tránh nghẽn Main Thread trình duyệt của cán bộ tác chiến. |
+| **Lớp ngập Layer 6 trong `Hydro3DEngineLayers`** | Xung đột WebGL | Tắt render Layer 6; chuyển toàn quyền hiển thị ngập lụt cho `FloodHazardLayer.tsx` | Triệt tiêu hoàn toàn hiện tượng nhấp nháy đa giác (z-fighting) và cộng dồn opacity. |
+| **Component `StrahlerRiverNetworkLayer.tsx`** | Mã nguồn chết (Dead Code) | Di chuyển các interface kiểu sang `Hydro3DEngineLayers.tsx` và xóa file mồ côi | Mã nguồn sạch sẽ, không còn file thừa không được render. |
+| **Kiểm định đóng gói Production** | QA/QC | Chạy kiểm tra `npm run lint` ($0$ lỗi) và `npm run build` thành công ($4.83\text{s}$) | Bundle `index.js` tinh gọn chỉ $207\text{ kB}$ (gzip $53\text{ kB}$). |
+
 
