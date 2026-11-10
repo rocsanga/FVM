@@ -22,6 +22,7 @@ import { API_CONFIG } from '../config/apiConfig';
 // ── Giai đoạn 3 & 4: Biểu Tượng Nổi 3D, Thân Neo & Viễn Trắc Thủy Văn ───
 import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } from './ElevatedSymbolsLayer';
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
+import { MajorLandmarksLayer } from './MajorLandmarksLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
 // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Kiến Trúc 6 Tầng Thủy Văn Chuyên Sâu ──
@@ -149,16 +150,14 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   // ── Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực ─
   useEffect(() => {
     const telemetryService = TelemetryStreamService.getInstance();
-    telemetryService.initialize();
 
-    // Nạp ban đầu từ file JSON
-    fetch('/data/hydrology_stations_phase3.json')
-      .then((r) => r.json())
-      .then((data: HydrologyFeatureCollection) => setHydroGeojson(data))
-      .catch((err) => console.warn('Không thể nạp dữ liệu thủy văn GĐ3:', err));
-
-    // Đăng ký nhận cập nhật stream thời gian thực
+    // Đăng ký nhận cập nhật stream viễn trắc thời gian thực
     const unsubscribe = telemetryService.subscribe(() => {
+      setHydroGeojson(telemetryService.toGeoJson());
+    });
+
+    // Khởi tạo nạp dữ liệu thống nhất từ 3 bộ trạm quan trắc (Thủy văn, Hồ chứa, Đo mưa)
+    telemetryService.initialize().then(() => {
       setHydroGeojson(telemetryService.toGeoJson());
     });
 
@@ -646,6 +645,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         {/* Quick Action Hotspot Chips */}
         <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5">
           {[
+            { label: '🌐 Toàn cảnh', coords: DEFAULT_CENTER, zoom: DEFAULT_ZOOM, pitch: DEFAULT_PITCH },
             { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
             { label: 'Phan Rang', coords: [108.9950, 11.5650] as [number, number], zoom: 13.0, pitch: 56 },
             { label: 'Diên Khánh', coords: [109.0944, 12.2611] as [number, number], zoom: 12.5, pitch: 60 },
@@ -1040,7 +1040,23 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       )}
       {/* ════════ GIAI ĐOẠN 3: Biểu Tượng Nổi 3D & Thân Neo Thủy Văn ════════ */}
 
-      {/* Lớp biểu tượng nổi 3D toàn bộ trạm & hồ đập */}
+      {/* Lớp chỉ báo địa danh trọng điểm ở góc nhìn vĩ mô (chỉ hiện khi zoom < 11.2) */}
+      <MajorLandmarksLayer
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        visible={true}
+        onSelectLandmark={(coords, zoom, pitch) => {
+          mapRef.current?.flyTo({
+            center: coords,
+            zoom: zoom || 12.5,
+            pitch: pitch || 58,
+            duration: 2000,
+            essential: true,
+          });
+        }}
+      />
+
+      {/* Lớp biểu tượng nổi 3D toàn bộ trạm & hồ đập (chỉ hiện khi zoom >= 11.0) */}
       <ElevatedSymbolsLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
@@ -1050,13 +1066,14 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         regionFilter={symbolRegionFilter}
       />
 
-      {/* Thân neo phát sáng 3D động */}
+      {/* Thân neo phát sáng 3D động (chỉ hiện khi zoom >= 11.2 và trong khung nhìn) */}
       <DynamicAnchorStemsLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
         geojsonData={hydroGeojson}
         visible={showAnchorStems}
         regionFilter={symbolRegionFilter}
+        minZoomThreshold={11.2}
         onFeatureClick={(f) => setSelectedFeature(f)}
         stemConfig={{ enablePulse: true }}
       />

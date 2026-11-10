@@ -35,6 +35,7 @@ export interface DynamicAnchorStemsLayerProps {
   visible?: boolean;
   stemConfig?: Partial<AnchorStemConfig>;
   regionFilter?: 'all' | 'Khanh Hoa' | 'Ninh Thuan';
+  minZoomThreshold?: number;
   onFeatureClick?: (feature: HydrologyFeature) => void;
 }
 
@@ -197,6 +198,7 @@ function injectStemCSS() {
     }
     .fvm-stem-container {
       z-index: 10;
+      transition: opacity 0.2s ease-out;
     }
   `;
   document.head.appendChild(style);
@@ -237,12 +239,15 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
   visible = true,
   stemConfig = {},
   regionFilter = 'all',
+  minZoomThreshold = 11.2,
   onFeatureClick,
 }) => {
   // Pool marker: key = feature id, value = marker instance đang dùng
   const markerPoolRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   // Giữ lại mảng cũ để tương thích với clearMarkers
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  // Cờ camera đang bay (in-flight transition)
+  const isTransitioningRef = useRef(false);
 
   const config: AnchorStemConfig = {
     stemHeightPx: stemConfig.stemHeightPx ?? 52,
@@ -264,19 +269,31 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
     markersRef.current = [];
   }, []);
 
-  // ── Tạo/cập nhật markers dùng Object Pool ────────────────────────────────
+  // ── Tạo/cập nhật markers dùng Object Pool & Viewport Frustum Culling ─────
   const addStemMarkers = useCallback(
     (m: MapLibreMap, features: HydrologyFeature[]) => {
       injectStemCSS();
 
       const currentZoom = m.getZoom();
-      if (currentZoom < 8) {
-        // Ẩn tất cả markers thay vì xóa (giữ pool, tránh tạo mới khi zoom lại)
-        markerPoolRef.current.forEach((marker) => {
-          marker.getElement().style.display = 'none';
-        });
+      // LOD CULLING: Ẩn hoàn toàn khi ở góc nhìn toàn cảnh (zoom < minZoomThreshold)
+      // hoặc khi camera đang chuyển động bay tốc độ cao
+      if (currentZoom < minZoomThreshold || isTransitioningRef.current) {
+        clearMarkers();
         return;
       }
+
+      // VIEWPORT FRUSTUM CULLING: Chỉ giữ những điểm nằm trong viewport + 15% padding
+      const bounds = m.getBounds();
+      const padLng = (bounds.getEast() - bounds.getWest()) * 0.15;
+      const padLat = (bounds.getNorth() - bounds.getSouth()) * 0.15;
+      const west = bounds.getWest() - padLng;
+      const east = bounds.getEast() + padLng;
+      const south = bounds.getSouth() - padLat;
+      const north = bounds.getNorth() + padLat;
+
+      const isInViewport = (lng: number, lat: number) => {
+        return lng >= west && lng <= east && lat >= south && lat <= north;
+      };
 
       const featureIds = new Set(features.map((f) => f.properties.id));
 
@@ -287,19 +304,26 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
         }
       });
 
-      // Cập nhật hoặc tạo mới marker
+      // Cập nhật hoặc tạo mới marker theo viewport
       features.forEach((feature) => {
         const fid = feature.properties.id;
         const [lng, lat] = feature.geometry.coordinates;
         const status = feature.properties.alert_status;
+        const inView = isInViewport(lng, lat);
+        const existingMarker = markerPoolRef.current.get(fid);
 
-        const zoomScale = Math.max(0.5, Math.min(1.5, (currentZoom - 8) / 4));
+        if (!inView) {
+          if (existingMarker) {
+            existingMarker.getElement().style.display = 'none';
+          }
+          return;
+        }
+
+        const zoomScale = Math.max(0.6, Math.min(1.4, (currentZoom - 10) / 4));
         const scaledConfig: AnchorStemConfig = {
           ...config,
           stemHeightPx: Math.round((STEM_HEIGHTS[status] ?? config.stemHeightPx) * zoomScale),
         };
-
-        const existingMarker = markerPoolRef.current.get(fid);
 
         if (existingMarker) {
           // Tái sử dụng marker cũ: chỉ cập nhật vị trí và nội dung badge
@@ -307,7 +331,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
           existingMarker.getElement().style.display = '';
           updateBadgeText(existingMarker, feature);
         } else {
-          // Lần đầu tạo marker mới cho feature này
+          // Lần đầu tạo marker mới cho feature này trong tầm nhìn
           const { container } = createStemElement(feature, scaledConfig, onFeatureClick);
 
           const marker = new maplibregl.Marker({
@@ -323,7 +347,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
         }
       });
     },
-    [config, onFeatureClick]
+    [config, minZoomThreshold, onFeatureClick, clearMarkers]
   );
 
   // ── Lọc features theo region ─────────────────────────────────────────────
@@ -343,12 +367,12 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
       return;
     }
     const zoom = map.getZoom();
-    if (zoom < 8) {
+    if (zoom < minZoomThreshold || isTransitioningRef.current) {
       clearMarkers();
     } else {
       addStemMarkers(map, features);
     }
-  }, [map, isMapLoaded, visible, getFilteredFeatures, clearMarkers, addStemMarkers]);
+  }, [map, isMapLoaded, visible, minZoomThreshold, getFilteredFeatures, clearMarkers, addStemMarkers]);
 
   // ── Effect: mount / unmount ───────────────────────────────────────────────
   useEffect(() => {
@@ -362,18 +386,31 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
     const features = getFilteredFeatures();
     addStemMarkers(map, features);
 
+    const onMoveStart = () => {
+      // Khi bắt đầu chuyển động camera, ẩn nhanh các thanh nổi để tối ưu hóa GPU / 60 FPS
+      isTransitioningRef.current = true;
+      clearMarkers();
+    };
+
+    const onMoveEnd = () => {
+      isTransitioningRef.current = false;
+      onMapMove();
+    };
+
     // Cập nhật khi di chuyển bản đồ
-    map.on('moveend', onMapMove);
+    map.on('movestart', onMoveStart);
+    map.on('moveend', onMoveEnd);
     map.on('zoomend', onMapMove);
     map.on('pitchend', onMapMove);
 
     return () => {
-      map.off('moveend', onMapMove);
+      map.off('movestart', onMoveStart);
+      map.off('moveend', onMoveEnd);
       map.off('zoomend', onMapMove);
       map.off('pitchend', onMapMove);
       destroyAllMarkers(); // Khi unmount thật sự mới xóa hẳn DOM
     };
-  }, [map, isMapLoaded, geojsonData, visible, regionFilter, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove]);
+  }, [map, isMapLoaded, geojsonData, visible, regionFilter, minZoomThreshold, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove, destroyAllMarkers]);
 
   return null;
 };

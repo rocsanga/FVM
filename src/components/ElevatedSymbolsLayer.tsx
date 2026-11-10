@@ -210,17 +210,17 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
       tolerance: 0.375, // Simplification tolerance để giảm vertex count
     });
 
-    // Lớp 1: Halo pulse ngoài cùng (glow hào quang)
+    // Lớp 1: Halo pulse ngoài cùng (glow hào quang) - chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
     m.addLayer({
       id: LAYER_IDS.HALO,
       type: 'circle',
       source: LAYER_IDS.SOURCE,
+      minzoom: 11.0,
       layout: { visibility: visible ? 'visible' : 'none' },
       paint: {
         'circle-radius': [
           'interpolate', ['linear'], ['zoom'],
-          7, 16,
-          10, 26,
+          11, 20,
           14, 42,
         ],
         'circle-color': [
@@ -241,17 +241,17 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
       },
     });
 
-    // Lớp 2: Vòng tròn trung tâm biểu tượng
+    // Lớp 2: Vòng tròn trung tâm biểu tượng (chỉ hiện khi zoom cận cảnh zoom >= 11.0)
     m.addLayer({
       id: LAYER_IDS.CIRCLE,
       type: 'circle',
       source: LAYER_IDS.SOURCE,
+      minzoom: 11.0,
       layout: { visibility: visible ? 'visible' : 'none' },
       paint: {
         'circle-radius': [
           'interpolate', ['linear'], ['zoom'],
-          7, 7,
-          10, 11,
+          11, 10,
           14, 18,
         ],
         'circle-color': [
@@ -275,7 +275,7 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
       id: LAYER_IDS.ICON_TEXT,
       type: 'symbol',
       source: LAYER_IDS.SOURCE,
-      minzoom: 9,
+      minzoom: 11.2,
       layout: {
         visibility: visible ? 'visible' : 'none',
         'icon-image': [
@@ -287,9 +287,9 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
         ],
         'icon-size': [
           'interpolate', ['linear'], ['zoom'],
-          9, 0.8,
-          12, 1.0,
-          14, 1.3,
+          11.2, 0.9,
+          13, 1.1,
+          15, 1.3,
         ],
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
@@ -312,18 +312,18 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
       },
     });
 
-    // Lớp 4: Nhãn tên trạm (hiển thị khi zoom >= 10)
+    // Lớp 4: Nhãn tên trạm (hiển thị khi zoom >= 11.5)
     m.addLayer({
       id: LAYER_IDS.LABEL,
       type: 'symbol',
       source: LAYER_IDS.SOURCE,
-      minzoom: 10,
+      minzoom: 11.5,
       layout: {
         visibility: visible ? 'visible' : 'none',
         'text-field': ['get', 'shortName'],
         'text-size': [
           'interpolate', ['linear'], ['zoom'],
-          10, 10,
+          11.5, 11,
           13, 12,
           15, 14,
         ],
@@ -342,8 +342,8 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
         'text-halo-blur': 1,
         'text-opacity': [
           'interpolate', ['linear'], ['zoom'],
-          10, 0,
-          10.5, 1,
+          11.5, 0,
+          12.0, 1,
         ],
       },
     });

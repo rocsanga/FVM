@@ -104,11 +104,12 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
           },
         });
 
-        // Layer Nhãn tên vùng ngập (Chỉ hiển thị tên địa phương / khu vực)
+        // Layer Nhãn tên vùng ngập (Chỉ hiển thị tên địa phương / khu vực khi zoom >= 11.0)
         map.addLayer({
           id: LAYER_IDS.LABEL,
           type: 'symbol',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.0,
           layout: {
             'text-field': ['get', 'name'],
             'text-size': 11,

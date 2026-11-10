@@ -70,12 +70,13 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           data: data,
         });
 
-        // 1. TUYẾN ĐƯỜNG SƠ TÁN (LineStrings)
+        // 1. TUYẾN ĐƯỜNG SƠ TÁN (LineStrings) - Chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
         // Hào quang phát sáng bảo vệ (Glow)
         map.addLayer({
           id: LAYER_IDS.ROUTES_GLOW,
           type: 'line',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.0,
           filter: ['==', '$type', 'LineString'],
           paint: {
             'line-color': '#10b981',
@@ -90,6 +91,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           id: LAYER_IDS.ROUTES_LINE,
           type: 'line',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.0,
           filter: ['==', '$type', 'LineString'],
           paint: {
             'line-color': '#34d399',
@@ -103,6 +105,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           id: LAYER_IDS.ROUTES_LABEL,
           type: 'symbol',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.5,
           filter: ['==', '$type', 'LineString'],
           layout: {
             'symbol-placement': 'line',
@@ -119,12 +122,13 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           },
         });
 
-        // 2. ĐIỂM TRÚ ẨN AN TOÀN (Points)
+        // 2. ĐIỂM TRÚ ẨN AN TOÀN (Points) - Chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
         // Vòng hào quang nhấp nháy an toàn
         map.addLayer({
           id: LAYER_IDS.SHELTERS_GLOW,
           type: 'circle',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.0,
           filter: ['==', '$type', 'Point'],
           paint: {
             'circle-radius': 14,
@@ -140,6 +144,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           id: LAYER_IDS.SHELTERS_CIRCLE,
           type: 'circle',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.0,
           filter: ['==', '$type', 'Point'],
           paint: {
             'circle-radius': 8,
@@ -154,6 +159,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           id: LAYER_IDS.SHELTERS_LABEL,
           type: 'symbol',
           source: LAYER_IDS.SOURCE,
+          minzoom: 11.5,
           filter: ['==', '$type', 'Point'],
           layout: {
             'text-field': ['concat', '🛡️ ', ['get', 'name']],
@@ -161,7 +167,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
             'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
             'text-offset': [0, 1.8],
             'text-anchor': 'top',
-            'text-allow-overlap': true,
+            'text-allow-overlap': false,
           },
           paint: {
             'text-color': '#6ee7b7',
