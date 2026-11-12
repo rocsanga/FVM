@@ -166,6 +166,8 @@ def generate_water_surface_polygons(rivers_path):
             ring = left_coords + list(reversed(right_coords))
             ring.append(left_coords[0])
 
+            mean_ele = round(sum(c[2] for c in coords)/len(coords), 1)
+            depth = props.get('depth_m', 4.5)
             poly_features.append({
                 "type": "Feature",
                 "geometry": {
@@ -178,75 +180,167 @@ def generate_water_surface_polygons(rivers_path):
                     "water_body_type": "Dòng sông chính (MNDWI > 0)",
                     "strahler": strahler,
                     "avg_width_m": width,
-                    "mean_surface_ele_m": round(sum(c[2] for c in coords)/len(coords), 1),
+                    "depth_m": depth,
+                    "bed_ele_m": round(mean_ele - depth, 1),
+                    "bank_crest_m": round(mean_ele + 1.8, 1),
+                    "mean_surface_ele_m": mean_ele,
+                    "is_carved_water_body": True,
                     "color_hex": "#0284c7",
                     "opacity": 0.85
                 }
             })
 
-    # 2. Bổ sung các Hồ chứa thủy lợi và Vịnh đầm phá lớn (Đá Bàn, Suối Dầu, Sông Sắt, Sông Trâu, Đầm Nha Phu, v.v.)
+    # 2. Bổ sung trọn vẹn 10 Hồ chứa thủy lợi lớn (khớp reservoirs_unified.json), Đầm Nha Phu & Cửa Biển Đông Hải
     water_bodies = [
+        # KH-HO-01: Hồ Đá Bàn (TX. Ninh Hòa)
         {
             "id": "lake_daban",
+            "reservoir_code": "KH-HO-01",
             "name": "Hồ Đá Bàn (Ninh Hòa)",
-            "type": "Hồ chứa thủy lợi lớn",
-            "capacity_mil_m3": 75.0,
-            "surface_ele_m": 68.0,
+            "type": "Hồ chứa thủy lợi lớn nhất Bắc Khánh Hòa",
+            "capacity_mil_m3": 81.0,
+            "surface_ele_m": 42.3,
+            "depth_m": 18.5,
             "coords": [
-                [109.040, 12.605], [109.060, 12.620], [109.078, 12.612],
-                [109.072, 12.590], [109.055, 12.585], [109.040, 12.605]
+                [109.095, 12.445], [109.115, 12.470], [109.130, 12.465],
+                [109.125, 12.440], [109.105, 12.435], [109.095, 12.445]
             ]
         },
+        # KH-HO-02: Hồ Suối Dầu (Cam Lâm)
         {
             "id": "lake_suoidau",
+            "reservoir_code": "KH-HO-02",
             "name": "Hồ Suối Dầu (Cam Lâm)",
             "type": "Hồ chứa nước sinh hoạt & thủy lợi",
-            "capacity_mil_m3": 33.2,
-            "surface_ele_m": 42.0,
+            "capacity_mil_m3": 33.3,
+            "surface_ele_m": 28.6,
+            "depth_m": 12.4,
             "coords": [
-                [109.015, 12.180], [109.030, 12.195], [109.042, 12.188],
-                [109.035, 12.170], [109.020, 12.168], [109.015, 12.180]
+                [108.995, 11.980], [109.018, 12.005], [109.025, 11.995],
+                [109.015, 11.975], [108.995, 11.980]
             ]
         },
+        # KH-HO-03: Hồ Cam Ranh (Cam Lâm)
+        {
+            "id": "lake_camranh",
+            "reservoir_code": "KH-HO-03",
+            "name": "Hồ Cam Ranh (Suối Hành Cam Lâm)",
+            "type": "Hồ cấp nước công nghiệp & đô thị",
+            "capacity_mil_m3": 22.1,
+            "surface_ele_m": 26.5,
+            "depth_m": 10.2,
+            "coords": [
+                [109.070, 11.940], [109.095, 11.960], [109.100, 11.948],
+                [109.080, 11.935], [109.070, 11.940]
+            ]
+        },
+        # KH-HO-04: Hồ Hoa Sơn (Vạn Ninh)
+        {
+            "id": "lake_hoason",
+            "reservoir_code": "KH-HO-04",
+            "name": "Hồ Hoa Sơn (Vạn Ninh)",
+            "type": "Hồ điều tiết thủy lợi Bắc Vạn Giã",
+            "capacity_mil_m3": 22.0,
+            "surface_ele_m": 32.0,
+            "depth_m": 11.0,
+            "coords": [
+                [109.170, 12.740], [109.195, 12.765], [109.202, 12.755],
+                [109.185, 12.735], [109.170, 12.740]
+            ]
+        },
+        # KH-HO-05: Hồ Am Chúa (Diên Khánh)
         {
             "id": "lake_amchua",
+            "reservoir_code": "KH-HO-05",
             "name": "Hồ Am Chúa (Diên Khánh)",
             "type": "Hồ chứa điều tiết lũ Diên Khánh",
             "capacity_mil_m3": 14.8,
             "surface_ele_m": 35.0,
+            "depth_m": 9.5,
             "coords": [
-                [109.065, 12.285], [109.075, 12.298], [109.088, 12.292],
-                [109.080, 12.278], [109.065, 12.285]
+                [109.055, 12.275], [109.075, 12.295], [109.085, 12.285],
+                [109.070, 12.268], [109.055, 12.275]
             ]
         },
+        # NT-HO-01: Hồ Sông Sắt (Bác Ái)
         {
             "id": "lake_songsat",
+            "reservoir_code": "NT-HO-01",
             "name": "Hồ Sông Sắt (Bác Ái)",
-            "type": "Hồ chứa điều tiết liên tỉnh lớn nhất Ninh Thuận",
+            "type": "Hồ chứa điều tiết lớn nhất Ninh Thuận",
             "capacity_mil_m3": 69.3,
             "surface_ele_m": 165.0,
+            "depth_m": 22.0,
             "coords": [
-                [108.815, 11.830], [108.835, 11.850], [108.850, 11.842],
-                [108.845, 11.820], [108.825, 11.815], [108.815, 11.830]
+                [108.815, 11.820], [108.845, 11.848], [108.855, 11.838],
+                [108.840, 11.815], [108.815, 11.820]
             ]
         },
+        # NT-HO-02: Hồ Sông Than (Ninh Sơn)
         {
-            "id": "lake_songtrau",
-            "name": "Hồ Sông Trâu (Thuận Bắc)",
-            "type": "Hồ chứa thủy lợi khu vực Bắc Ninh Thuận",
-            "capacity_mil_m3": 31.5,
-            "surface_ele_m": 88.0,
+            "id": "lake_songthan",
+            "reservoir_code": "NT-HO-02",
+            "name": "Hồ Sông Than (Ninh Sơn)",
+            "type": "Hồ thủy lợi đa mục tiêu trọng điểm Ninh Thuận",
+            "capacity_mil_m3": 85.0,
+            "surface_ele_m": 110.0,
+            "depth_m": 24.5,
             "coords": [
-                [108.980, 11.750], [108.995, 11.765], [109.008, 11.758],
-                [109.000, 11.740], [108.980, 11.750]
+                [108.750, 11.735], [108.780, 11.765], [108.790, 11.752],
+                [108.770, 11.730], [108.750, 11.735]
             ]
         },
+        # NT-HO-03: Hồ Trà Co (Bác Ái)
+        {
+            "id": "lake_traco",
+            "reservoir_code": "NT-HO-03",
+            "name": "Hồ Trà Co (Bác Ái)",
+            "type": "Hồ trữ nước vùng hạn Bác Ái",
+            "capacity_mil_m3": 10.1,
+            "surface_ele_m": 145.0,
+            "depth_m": 8.5,
+            "coords": [
+                [108.905, 11.905], [108.928, 11.928], [108.935, 11.918],
+                [108.918, 11.900], [108.905, 11.905]
+            ]
+        },
+        # NT-HO-04: Hồ Suối Hành (Thuận Bắc)
+        {
+            "id": "lake_suoihanh",
+            "reservoir_code": "NT-HO-04",
+            "name": "Hồ Suối Hành (Thuận Bắc)",
+            "type": "Hồ chống hạn khu vực Bắc Ninh Thuận",
+            "capacity_mil_m3": 9.5,
+            "surface_ele_m": 62.0,
+            "depth_m": 7.8,
+            "coords": [
+                [109.020, 11.770], [109.045, 11.795], [109.052, 11.785],
+                [109.035, 11.765], [109.020, 11.770]
+            ]
+        },
+        # NT-HO-05: Hồ Tân Giang (Thuận Nam)
+        {
+            "id": "lake_tangiang",
+            "reservoir_code": "NT-HO-05",
+            "name": "Hồ Tân Giang (Thuận Nam)",
+            "type": "Hồ thủy lợi điều tiết vùng khô hạn Thuận Nam",
+            "capacity_mil_m3": 13.4,
+            "surface_ele_m": 58.0,
+            "depth_m": 9.2,
+            "coords": [
+                [108.870, 11.405], [108.895, 11.430], [108.902, 11.420],
+                [108.885, 11.400], [108.870, 11.405]
+            ]
+        },
+        # Đầm phá & Cửa biển
         {
             "id": "lagoon_nhaphu",
+            "reservoir_code": "KH-DP-01",
             "name": "Đầm Nha Phu (Cửa thoát lũ Ninh Hòa)",
             "type": "Đầm phá ven biển & Cửa thoát lũ",
             "capacity_mil_m3": 180.0,
             "surface_ele_m": 0.5,
+            "depth_m": 4.5,
             "coords": [
                 [109.185, 12.485], [109.215, 12.515], [109.245, 12.495],
                 [109.230, 12.455], [109.195, 12.460], [109.185, 12.485]
@@ -254,10 +348,12 @@ def generate_water_surface_polygons(rivers_path):
         },
         {
             "id": "bay_donghai",
+            "reservoir_code": "NT-CB-01",
             "name": "Vũng Cửa Biển Đông Hải (Cửa Sông Dinh)",
             "type": "Cửa thoát lũ chính ra Biển Đông",
             "capacity_mil_m3": 95.0,
             "surface_ele_m": 0.2,
+            "depth_m": 5.8,
             "coords": [
                 [109.035, 11.545], [109.055, 11.555], [109.068, 11.538],
                 [109.045, 11.530], [109.035, 11.545]
@@ -266,6 +362,8 @@ def generate_water_surface_polygons(rivers_path):
     ]
 
     for wb in water_bodies:
+        surf = wb["surface_ele_m"]
+        depth = wb.get("depth_m", 12.0)
         poly_features.append({
             "type": "Feature",
             "geometry": {
@@ -275,9 +373,14 @@ def generate_water_surface_polygons(rivers_path):
             "properties": {
                 "id": wb["id"],
                 "name": wb["name"],
+                "reservoir_code": wb.get("reservoir_code", ""),
                 "water_body_type": wb["type"],
                 "capacity_mil_m3": wb["capacity_mil_m3"],
-                "mean_surface_ele_m": wb["surface_ele_m"],
+                "depth_m": depth,
+                "bed_ele_m": round(surf - depth, 1),
+                "bank_crest_m": round(surf + 1.8, 1),
+                "mean_surface_ele_m": surf,
+                "is_carved_water_body": True,
                 "color_hex": "#0ea5e9",
                 "opacity": 0.88
             }
@@ -461,6 +564,9 @@ def generate_flood_depth_hecras():
                     "evacuation_priority": evac_priority,
                     "affected_people": cfg["pop"],
                     "inundation_area_ha": cfg["area_ha"],
+                    "residential_zone": True,
+                    "residential_area_label": f"Khu dân cư {spot['name']}",
+                    "depth_m": cfg["depth_mean"],
                     "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
                 }
             })

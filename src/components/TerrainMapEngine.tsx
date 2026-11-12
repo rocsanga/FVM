@@ -44,6 +44,7 @@ import { SolarLightingService } from '../../services/solarLightingService';
 import { SmartSearchBar } from './SmartSearchBar';
 import { InteractiveCrossSectionModal } from './InteractiveCrossSectionModal';
 import { EmergencySitRepModal } from './EmergencySitRepModal';
+import { FutureTimelineBar } from './FutureTimelineBar';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -136,6 +137,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);
   const [showCrossSectionModal, setShowCrossSectionModal] = useState<boolean>(false);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
+
+  // ── Tính năng Mới: Dòng Thời Gian Lũ Tương Lai & Đối Chiếu Vệ Tinh Sentinel-1 SAR ──
+  const [timelineHour, setTimelineHour] = useState<number>(0);
+  const [timelinePlaying, setTimelinePlaying] = useState<boolean>(false);
+  const [timelineSpeed, setTimelineSpeed] = useState<1 | 2 | 5>(1);
+  const [showSatelliteCompare, setShowSatelliteCompare] = useState<boolean>(false);
 
   // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(true);
@@ -1125,6 +1132,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showWaterSurface={showHydroWaterSurface}
         showBathymetry={showHydroBathymetry}
         showFloodDepth={showHydroFloodDepth}
+        timelineHour={timelineHour}
+        showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
         floodScenario={hydroFloodScenario}
         onSelectRiver={(river) => setSelectedStrahlerRiver(river)}
@@ -1134,6 +1143,24 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         }}
         onSelectFloodZone={(zone) => setSelectedHydroFloodZone(zone)}
       />
+
+      {/* ════════ THANH CÔNG CỤ THỜI GIAN TƯƠNG LAI THU GỌN ════════ */}
+      {activeTool === 'timeline' && (
+        <FutureTimelineBar
+          currentHour={timelineHour}
+          onChangeHour={(h) => setTimelineHour(h)}
+          isPlaying={timelinePlaying}
+          onTogglePlay={() => setTimelinePlaying(!timelinePlaying)}
+          playSpeed={timelineSpeed}
+          onChangeSpeed={(spd) => setTimelineSpeed(spd)}
+          showSatelliteCompare={showSatelliteCompare}
+          onToggleSatelliteCompare={() => setShowSatelliteCompare(!showSatelliteCompare)}
+          onClose={() => {
+            setTimelinePlaying(false);
+            setActiveTool(null);
+          }}
+        />
+      )}
 
       {/* Bảng điều khiển Hệ Thống Thủy Văn Chuyên Sâu 3D */}
       {activeTool === 'strahler_rivers' && (
@@ -1158,6 +1185,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             onCloseSelectedRiver={() => setSelectedStrahlerRiver(null)}
             selectedFloodZone={selectedHydroFloodZone}
             onCloseSelectedFloodZone={() => setSelectedHydroFloodZone(null)}
+            onOpenTimeline={() => setActiveTool('timeline')}
             onFlyToRiver={(river) => {
               if (mapRef.current) {
                 const isKhanhHoa = river.province.includes('Khánh Hòa');

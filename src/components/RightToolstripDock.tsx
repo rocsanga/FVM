@@ -20,6 +20,7 @@ export type ActiveToolType =
   | 'hillshade'
   | 'symbols'
   | 'strahler_rivers'
+  | 'timeline'
   | 'hazard'
   | 'geoai'
   | 'basemap'
@@ -73,9 +74,16 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
     {
       id: 'strahler_rivers' as const,
       icon: Waves,
-      label: 'Thủy Văn 6 Tầng & Ngập HEC-RAS',
+      label: 'Thủy Văn 6 Tầng & Khuyết Lòng',
       shortcut: 'GRASS • RAS 2D',
       badge: 'Thủy Văn'
+    },
+    {
+      id: 'timeline' as const,
+      icon: Clock,
+      label: 'Dòng Thời Gian Lũ Tương Lai',
+      shortcut: 'T0 -> +72h',
+      badge: 'Dự Báo'
     },
     {
       id: 'hazard' as const,

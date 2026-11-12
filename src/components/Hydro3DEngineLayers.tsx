@@ -59,6 +59,9 @@ export interface Hydro3DEngineLayersProps {
   showWaterSurface?: boolean;// L4
   showBathymetry?: boolean;  // L5
   showFloodDepth?: boolean;  // L6
+  // Dòng thời gian & Vệ tinh
+  timelineHour?: number;
+  showSatelliteCompare?: boolean;
   // Bộ lọc
   strahlerFilter?: StrahlerFilterType;
   floodScenario?: 'all' | 'RP10' | 'RP50' | 'RP100';
@@ -74,9 +77,13 @@ const SOURCES = {
   WATER_POLY: 'fvm-hydro-water-poly-src',
   FLOOD_DEPTH: 'fvm-hydro-flood-depth-src',
   BATHYMETRY: 'fvm-hydro-bathymetry-src',
+  SATELLITE_SAR: 'fvm-hydro-satellite-sar-src',
 };
 
 const LAYERS = {
+  // L0: Lòng dẫn khuyết sâu (Hydro-Carved Trench)
+  RIVER_TRENCH: 'fvm-hydro-river-trench',
+  BANK_SHADOW: 'fvm-hydro-bank-shadow',
   // L2: Rivers Centerline
   RIVER_GLOW: 'fvm-hydro-river-glow',
   RIVER_LINE: 'fvm-hydro-river-line',
@@ -91,6 +98,10 @@ const LAYERS = {
   FLOOD_FILL: 'fvm-hydro-flood-fill',
   FLOOD_LINE: 'fvm-hydro-flood-line',
   FLOOD_LABEL: 'fvm-hydro-flood-label',
+  // Vệ tinh Radar Sentinel-1 SAR thực tế
+  SAR_FILL: 'fvm-hydro-sar-fill',
+  SAR_LINE: 'fvm-hydro-sar-line',
+  SAR_LABEL: 'fvm-hydro-sar-label',
   // L5: Bathymetry Cross Section Stations
   BATHY_CIRCLES: 'fvm-hydro-bathy-circles',
   BATHY_LABELS: 'fvm-hydro-bathy-labels',
@@ -104,6 +115,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   showWaterSurface = true,
   showBathymetry = true,
   showFloodDepth = true,
+  timelineHour = 0,
+  showSatelliteCompare = false,
   strahlerFilter = 'all',
   floodScenario = 'all',
   onSelectRiver,
@@ -114,11 +127,30 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   const setupLayers = useCallback(() => {
     if (!map || !map.isStyleLoaded()) return;
 
-    // 1. Source & Layers: L2 (Tim sông Strahler)
+    // 1. Source & Layers: L2 (Tim sông Strahler) & Lòng dẫn Khuyết Sâu
     if (!map.getSource(SOURCES.RIVERS)) {
       map.addSource(SOURCES.RIVERS, {
         type: 'geojson',
         data: '/data/hydrology/khanhhoa_ninhthuan_rivers_strahler.geojson',
+      });
+    }
+
+    // L0: Lòng dẫn khuyết sâu (Sunken Hydro-Carved Riverbed Trench)
+    if (!map.getLayer(LAYERS.RIVER_TRENCH)) {
+      map.addLayer({
+        id: LAYERS.RIVER_TRENCH,
+        type: 'line',
+        source: SOURCES.RIVERS,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#01121d',
+          'line-opacity': 0.88,
+          'line-width': [
+            'interpolate', ['linear'], ['get', 'strahler'],
+            1, 3.5, 2, 5.0, 3, 7.5, 4, 11.0, 5, 15.0, 6, 20.0, 7, 26.0
+          ],
+          'line-blur': 3,
+        },
       });
     }
 
@@ -192,6 +224,21 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       map.addSource(SOURCES.BANKS, {
         type: 'geojson',
         data: '/data/hydrology/khanhhoa_ninhthuan_river_banks.geojson',
+      });
+    }
+
+    if (!map.getLayer(LAYERS.BANK_SHADOW)) {
+      map.addLayer({
+        id: LAYERS.BANK_SHADOW,
+        type: 'line',
+        source: SOURCES.BANKS,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#02182b',
+          'line-width': 3.2,
+          'line-opacity': 0.70,
+          'line-blur': 1.5,
+        },
       });
     }
 
@@ -340,6 +387,62 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       });
     }
 
+    // 5. Source & Layers: Vệ tinh Radar Sentinel-1 SAR thực tế
+    if (!map.getSource(SOURCES.SATELLITE_SAR)) {
+      map.addSource(SOURCES.SATELLITE_SAR, {
+        type: 'geojson',
+        data: '/data/hydro/sentinel1_flood_extent.json',
+      });
+    }
+
+    if (!map.getLayer(LAYERS.SAR_FILL)) {
+      map.addLayer({
+        id: LAYERS.SAR_FILL,
+        type: 'fill',
+        source: SOURCES.SATELLITE_SAR,
+        layout: { visibility: 'none' },
+        paint: {
+          'fill-color': '#06b6d4',
+          'fill-opacity': 0.45,
+        },
+      });
+    }
+
+    if (!map.getLayer(LAYERS.SAR_LINE)) {
+      map.addLayer({
+        id: LAYERS.SAR_LINE,
+        type: 'line',
+        source: SOURCES.SATELLITE_SAR,
+        layout: { visibility: 'none', 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#22d3ee',
+          'line-width': 2.2,
+          'line-dasharray': [4, 2],
+          'line-opacity': 0.95,
+        },
+      });
+    }
+
+    if (!map.getLayer(LAYERS.SAR_LABEL)) {
+      map.addLayer({
+        id: LAYERS.SAR_LABEL,
+        type: 'symbol',
+        source: SOURCES.SATELLITE_SAR,
+        layout: {
+          visibility: 'none',
+          'text-field': ['concat', '🛰️ Radar Sentinel-1: ', ['get', 'zone_name']],
+          'text-size': 11,
+          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': '#a5f3fc',
+          'text-halo-color': '#083344',
+          'text-halo-width': 2,
+        },
+      });
+    }
+
     // 5. Source & Layers: L5 (Trạm trắc diện Bathymetry)
     fetch('/data/hydrology/khanhhoa_ninhthuan_river_bathymetry.json')
       .then((res) => res.json())
@@ -455,8 +558,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
-    // L2: Tim Sông
-    [LAYERS.RIVER_GLOW, LAYERS.RIVER_LINE, LAYERS.RIVER_LABEL].forEach((id) => {
+    // L2: Tim Sông & Lòng dẫn Khuyết Sâu
+    [LAYERS.RIVER_TRENCH, LAYERS.RIVER_GLOW, LAYERS.RIVER_LINE, LAYERS.RIVER_LABEL].forEach((id) => {
       if (map.getLayer(id)) {
         map.setLayoutProperty(id, 'visibility', showCenterlines ? 'visible' : 'none');
       }
@@ -473,15 +576,17 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       } else if (typeof strahlerFilter === 'number') {
         riverFilter = ['==', ['get', 'strahler'], strahlerFilter];
       }
-      [LAYERS.RIVER_GLOW, LAYERS.RIVER_LINE, LAYERS.RIVER_LABEL].forEach((id) => {
+      [LAYERS.RIVER_TRENCH, LAYERS.RIVER_GLOW, LAYERS.RIVER_LINE, LAYERS.RIVER_LABEL].forEach((id) => {
         if (map.getLayer(id)) map.setFilter(id, riverFilter as any);
       });
     }
 
-    // L3: Bờ Sông
-    if (map.getLayer(LAYERS.BANK_LINE)) {
-      map.setLayoutProperty(LAYERS.BANK_LINE, 'visibility', showBanks ? 'visible' : 'none');
-    }
+    // L3: Bờ Sông & Đê thoát lũ
+    [LAYERS.BANK_SHADOW, LAYERS.BANK_LINE].forEach((id) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', showBanks ? 'visible' : 'none');
+      }
+    });
 
     // L4: Mặt Nước
     [LAYERS.WATER_POLY_FILL, LAYERS.WATER_POLY_LINE, LAYERS.WATER_POLY_LABEL].forEach((id) => {
@@ -497,19 +602,28 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       }
     });
 
-    // L6: Độ sâu ngập HEC-RAS
+    // L6: Độ sâu ngập HEC-RAS (Hiển thị khi bật showFloodDepth HOẶC khi timelineHour >= 6)
+    const isFloodActive = showFloodDepth || (timelineHour !== undefined && timelineHour >= 6);
     [LAYERS.FLOOD_FILL, LAYERS.FLOOD_LINE, LAYERS.FLOOD_LABEL].forEach((id) => {
       if (map.getLayer(id)) {
-        map.setLayoutProperty(id, 'visibility', showFloodDepth ? 'visible' : 'none');
+        map.setLayoutProperty(id, 'visibility', isFloodActive ? 'visible' : 'none');
       }
     });
 
-    if (showFloodDepth) {
+    if (isFloodActive) {
       const floodFilter: any = floodScenario === 'all' ? null : ['==', ['get', 'scenario'], floodScenario];
       [LAYERS.FLOOD_FILL, LAYERS.FLOOD_LINE, LAYERS.FLOOD_LABEL].forEach((id) => {
         if (map.getLayer(id)) map.setFilter(id, floodFilter);
       });
     }
+
+    // Vệ tinh Radar Sentinel-1 SAR
+    const sarVis = showSatelliteCompare ? 'visible' : 'none';
+    [LAYERS.SAR_FILL, LAYERS.SAR_LINE, LAYERS.SAR_LABEL].forEach((id) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', sarVis);
+      }
+    });
   }, [
     map,
     isMapLoaded,
@@ -520,7 +634,84 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     showFloodDepth,
     strahlerFilter,
     floodScenario,
+    showSatelliteCompare,
+    timelineHour,
   ]);
+
+  // ── Đồng bộ Thay đổi Mực Nước Dâng/Hạ theo Dòng Thời Gian Tương Lai (Dynamic Hydrology) ──
+  useEffect(() => {
+    if (!map || !isMapLoaded) return;
+
+    // Tính toán độ dâng nước dựa trên timelineHour (m)
+    let waterRise = 0.0;
+    if (timelineHour !== undefined) {
+      if (timelineHour <= 0) waterRise = 0.0;
+      else if (timelineHour <= 3) waterRise = 0.8;
+      else if (timelineHour <= 6) waterRise = 1.6;
+      else if (timelineHour <= 12) waterRise = 2.7;
+      else if (timelineHour <= 24) waterRise = 4.2;
+      else if (timelineHour <= 36) waterRise = 3.3;
+      else if (timelineHour <= 48) waterRise = 1.9;
+      else waterRise = 0.3;
+    }
+
+    const scaleFactor = 1.0 + (waterRise * 0.22);
+
+    // Cập nhật độ rộng dòng sông khi nước dâng
+    if (map.getLayer(LAYERS.RIVER_LINE)) {
+      map.setPaintProperty(LAYERS.RIVER_LINE, 'line-width', [
+        'interpolate', ['linear'], ['get', 'strahler'],
+        1, 1.8 * scaleFactor,
+        2, 2.5 * scaleFactor,
+        3, 3.8 * scaleFactor,
+        4, 5.0 * scaleFactor,
+        5, 6.8 * scaleFactor,
+        6, 8.5 * scaleFactor,
+        7, 11.0 * scaleFactor
+      ]);
+
+      // Nước đổi màu khi có lũ lớn (đục phù sa ngà hoặc xanh biển sâu)
+      if (waterRise >= 2.5) {
+        map.setPaintProperty(LAYERS.RIVER_LINE, 'line-color', [
+          'interpolate', ['linear'], ['get', 'strahler'],
+          1, '#bae6fd',
+          3, '#38bdf8',
+          5, '#0284c7',
+          7, '#1e3a8a'
+        ]);
+      } else {
+        map.setPaintProperty(LAYERS.RIVER_LINE, 'line-color', [
+          'interpolate', ['linear'], ['get', 'strahler'],
+          1, '#a5f3fc',
+          2, '#67e8f9',
+          3, '#38bdf8',
+          4, '#0ea5e9',
+          5, '#0284c7',
+          6, '#0369a1',
+          7, '#082f49'
+        ]);
+      }
+    }
+
+    // Cập nhật độ đầy của mặt nước 3D
+    if (map.getLayer(LAYERS.WATER_POLY_FILL)) {
+      const polyOpacity = Math.min(0.96, 0.82 + (waterRise * 0.035));
+      map.setPaintProperty(LAYERS.WATER_POLY_FILL, 'fill-opacity', polyOpacity);
+      map.setPaintProperty(
+        LAYERS.WATER_POLY_FILL,
+        'fill-color',
+        waterRise >= 2.5 ? '#1d4ed8' : '#0284c7'
+      );
+    }
+
+    // Tự động mở rộng vùng ngập HEC-RAS khi có bão lũ tương lai
+    if (map.getLayer(LAYERS.FLOOD_FILL)) {
+      if (timelineHour !== undefined && timelineHour >= 6) {
+        const floodOpacity = Math.min(0.92, 0.45 + (waterRise / 4.2) * 0.45);
+        map.setPaintProperty(LAYERS.FLOOD_FILL, 'fill-opacity', floodOpacity);
+      }
+    }
+  }, [map, isMapLoaded, timelineHour]);
 
   return null;
 };

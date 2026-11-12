@@ -14,7 +14,8 @@ import {
   Activity,
   Droplets,
   BarChart2,
-  Maximize2
+  Maximize2,
+  Clock
 } from 'lucide-react';
 import { StrahlerRiverProperties, StrahlerFilterType } from './Hydro3DEngineLayers';
 
@@ -39,6 +40,8 @@ export interface StrahlerRiverControlsProps {
   onToggleFloodDepth?: () => void;
   floodScenario?: 'all' | 'RP10' | 'RP50' | 'RP100';
   onFloodScenarioChange?: (sc: 'all' | 'RP10' | 'RP50' | 'RP100') => void;
+  // Dòng thời gian tương lai
+  onOpenTimeline?: () => void;
   // Thẻ thông tin
   selectedRiver: StrahlerRiverProperties | null;
   onCloseSelectedRiver: () => void;
@@ -69,6 +72,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   selectedFloodZone,
   onCloseSelectedFloodZone,
   onFlyToRiver,
+  onOpenTimeline,
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<'network' | 'flood' | 'bathymetry'>('network');
@@ -177,7 +181,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
               <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-200">
                   <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                  Layer 4: Mặt Nước PBR & Hồ Đập
+                  Layer 4: Mặt Nước 3D & Hồ Đập
                 </span>
                 <button
                   onClick={onToggleWaterSurface}
@@ -188,6 +192,16 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                   {showWaterSurface ? 'BẬT' : 'TẮT'}
                 </button>
               </div>
+            )}
+
+            {onOpenTimeline && (
+              <button
+                onClick={onOpenTimeline}
+                className="w-full mt-1.5 py-2 px-3 rounded-xl bg-gradient-to-r from-sky-600/90 to-cyan-600/90 hover:from-sky-500 hover:to-cyan-500 text-white font-bold text-xs flex items-center justify-center gap-2 border border-sky-400/40 shadow-lg transition"
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>Mở Dòng Thời Gian Lũ (+72h)</span>
+              </button>
             )}
           </div>
 

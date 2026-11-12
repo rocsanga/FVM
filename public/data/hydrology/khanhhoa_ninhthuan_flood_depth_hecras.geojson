@@ -106,6 +106,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 6800,
         "inundation_area_ha": 380,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Rốn Lũ Xã Vĩnh Phương (Sông Cái Nha Trang)",
+        "depth_m": 0.55,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -204,6 +207,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 5200,
         "inundation_area_ha": 260,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Khu Vực Trũng Vĩnh Ngọc - Vĩnh Thạnh",
+        "depth_m": 0.4,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -302,6 +308,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 7900,
         "inundation_area_ha": 420,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Thị Trấn Diên Khánh - Cánh Đồng Diên Điền",
+        "depth_m": 0.65,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -400,6 +409,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 6100,
         "inundation_area_ha": 390,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Đồng Bằng Trũng TX Ninh Hòa (Hạ Lưu Sông Dinh)",
+        "depth_m": 0.5,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -498,6 +510,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 8200,
         "inundation_area_ha": 440,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Rốn Lũ Phước Sơn - Phước Hậu (Sông Dinh)",
+        "depth_m": 0.55,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -596,6 +611,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 7100,
         "inundation_area_ha": 350,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Vùng Ngập Cửa Sông An Hải - TP. Phan Rang",
+        "depth_m": 0.45,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -694,6 +712,9 @@
         "evacuation_priority": "THEO DÕI",
         "affected_people": 3400,
         "inundation_area_ha": 290,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Hành Lang Lũ Sông Pha (Ninh Sơn)",
+        "depth_m": 0.65,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -792,6 +813,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 14500,
         "inundation_area_ha": 620,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Rốn Lũ Xã Vĩnh Phương (Sông Cái Nha Trang)",
+        "depth_m": 1.55,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -890,6 +914,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 12800,
         "inundation_area_ha": 480,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Khu Vực Trũng Vĩnh Ngọc - Vĩnh Thạnh",
+        "depth_m": 1.2,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -988,6 +1015,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 16400,
         "inundation_area_ha": 850,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Thị Trấn Diên Khánh - Cánh Đồng Diên Điền",
+        "depth_m": 1.75,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1086,6 +1116,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 13900,
         "inundation_area_ha": 780,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Đồng Bằng Trũng TX Ninh Hòa (Hạ Lưu Sông Dinh)",
+        "depth_m": 1.35,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1184,6 +1217,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 17200,
         "inundation_area_ha": 890,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Rốn Lũ Phước Sơn - Phước Hậu (Sông Dinh)",
+        "depth_m": 1.65,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1282,6 +1318,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 15600,
         "inundation_area_ha": 720,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Vùng Ngập Cửa Sông An Hải - TP. Phan Rang",
+        "depth_m": 1.3,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1380,6 +1419,9 @@
         "evacuation_priority": "CHUẨN BỊ DI DỜI",
         "affected_people": 7500,
         "inundation_area_ha": 580,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Hành Lang Lũ Sông Pha (Ninh Sơn)",
+        "depth_m": 1.55,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1478,6 +1520,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 23000,
         "inundation_area_ha": 940,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Rốn Lũ Xã Vĩnh Phương (Sông Cái Nha Trang)",
+        "depth_m": 2.85,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1576,6 +1621,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 21500,
         "inundation_area_ha": 710,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Khu Vực Trũng Vĩnh Ngọc - Vĩnh Thạnh",
+        "depth_m": 2.45,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1674,6 +1722,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 28000,
         "inundation_area_ha": 1350,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Thị Trấn Diên Khánh - Cánh Đồng Diên Điền",
+        "depth_m": 3.1,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1772,6 +1823,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 24000,
         "inundation_area_ha": 1180,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Đồng Bằng Trũng TX Ninh Hòa (Hạ Lưu Sông Dinh)",
+        "depth_m": 2.55,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1870,6 +1924,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 29500,
         "inundation_area_ha": 1420,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Rốn Lũ Phước Sơn - Phước Hậu (Sông Dinh)",
+        "depth_m": 2.95,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -1968,6 +2025,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 26800,
         "inundation_area_ha": 1150,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Vùng Ngập Cửa Sông An Hải - TP. Phan Rang",
+        "depth_m": 2.55,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     },
@@ -2066,6 +2126,9 @@
         "evacuation_priority": "SƠ TÁN KHẨN CẤP",
         "affected_people": 12800,
         "inundation_area_ha": 890,
+        "residential_zone": true,
+        "residential_area_label": "Khu dân cư Hành Lang Lũ Sông Pha (Ninh Sơn)",
+        "depth_m": 2.75,
         "simulation_model": "HEC-RAS 2D Unsteady Flow Hydraulic Analysis"
       }
     }

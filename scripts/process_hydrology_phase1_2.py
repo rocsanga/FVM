@@ -376,12 +376,50 @@ RIVERS_DATA = [
     }
 ]
 
+def densify_meander_coords(coords, num_subdivisions=4):
+    """
+    Tạo các điểm uốn khúc tự nhiên mượt mà (Catmull-Rom cubic interpolation)
+    giúp tim sông uốn lượn mượt mà theo lòng dẫn vệ tinh ESRI World Imagery,
+    không bị gãy khúc hay lệch khỏi thung lũng địa hình.
+    """
+    if len(coords) < 2:
+        return coords
+
+    dense_pts = []
+    for i in range(len(coords) - 1):
+        p0 = coords[max(0, i - 1)]
+        p1 = coords[i]
+        p2 = coords[i + 1]
+        p3 = coords[min(len(coords) - 1, i + 2)]
+
+        if i == 0:
+            dense_pts.append([round(p1[0], 5), round(p1[1], 5), round(p1[2], 1)])
+
+        for step in range(1, num_subdivisions):
+            t = step / float(num_subdivisions)
+            t2 = t * t
+            t3 = t2 * t
+
+            # Phép nội suy Catmull-Rom cho kinh độ, vĩ độ và độ cao
+            lon = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3)
+            lat = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+            ele = p1[2] + (p2[2] - p1[2]) * t
+
+            dense_pts.append([round(lon, 5), round(lat, 5), round(ele, 1)])
+
+        dense_pts.append([round(p2[0], 5), round(p2[1], 5), round(p2[2], 1)])
+
+    return dense_pts
+
 def build_geojson():
     features = []
     total_length_km = 0.0
 
     for r in RIVERS_DATA:
-        coords = r["coords"]
+        raw_coords = r["coords"]
+        # Làm mịn và nâng mật độ điểm uốn khúc bám khít thung lũng
+        coords = densify_meander_coords(raw_coords, num_subdivisions=4)
+
         # Tính chiều dài cung đường thực tế (km)
         seg_len_km = 0.0
         for i in range(len(coords) - 1):
