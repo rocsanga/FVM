@@ -48,6 +48,7 @@ Mỗi tệp dữ liệu thực tế đang tồn tại trong dự án FVM đượ
 | **18** | [`18_gebco_bathymetry_zones.ipynb`](./18_gebco_bathymetry_zones.ipynb) | `public/data/hydro/gebco_bathymetry_zones.json` | 4.7 KB | 5 vùng đo sâu thềm lục địa GEBCO; đối chiếu điều kiện biên triều cường & sóng dâng |
 | **19** | [`19_quickosm_infrastructure.ipynb`](./19_quickosm_infrastructure.ipynb) | `public/data/hydro/quickosm_infrastructure.json` | 6.5 KB | 9 công trình cầu cống, bệnh viện OSM; kiểm tra tĩnh không thông thuyền & ngập cầu |
 | **20** | [`20_river_corridors_3d.ipynb`](./20_river_corridors_3d.ipynb) | `public/data/hydro/river_corridors_3d.json` | 4.4 KB | 2 hành lang thoát lũ chiến lược (108km); kiểm chứng với module cắt trắc diện DEM động |
+| **21** | [`21_hydrology_synthesis_and_bathymetry.ipynb`](./21_hydrology_synthesis_and_bathymetry.ipynb) | Hợp nhất 4 nguồn: OSM, HydroSHEDS, Copernicus DEM, Đo sâu | ~2.0 MB | Nghiên cứu & Trực quan hóa tổng hợp: Mạng lưới sông, Hồ chứa, Ranh giới lưu vực, Địa hình DEM và Đo sâu trắc diện đáy sông (Bathymetry) |
 
 ---
 
@@ -81,6 +82,11 @@ Tất cả biểu đồ minh họa độc lập được xuất ra định dạn
 - `18_gebco_bathymetry_zones.png`
 - `19_quickosm_infrastructure.png`
 - `20_river_corridors_3d.png`
+- `21_figure1_river_stream_network.png` (Mạng lưới sông suối & Ranh giới lưu vực)
+- `21_figure2_lakes_reservoirs_polygons.png` (Hồ chứa & Đa giác mặt nước)
+- `21_figure3_copernicus_dem_overlay.png` (Chồng lớp Copernicus DEM 30m & Trắc dọc sông)
+- `21_figure4_river_bathymetry_sections.png` (5 Trắc diện đo sâu đáy sông thực tế)
+- `21_figure5_hydraulic_geometry_depth.png` (Tương quan Thủy lực & Đánh giá độ hoàn chỉnh)
 
 ---
 *Bản quyền dữ liệu và mô hình: FVM 3D Hydrology & Flood Simulation - Khánh Hòa & Ninh Thuận*
