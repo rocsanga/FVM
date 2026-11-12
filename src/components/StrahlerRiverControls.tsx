@@ -34,6 +34,8 @@ export interface StrahlerRiverControlsProps {
   // L5: Bathymetry
   showBathymetry?: boolean;
   onToggleBathymetry?: () => void;
+  showCoastalBathymetry?: boolean;
+  onToggleCoastalBathymetry?: () => void;
   onOpenCrossSectionModal?: () => void;
   // L6: HEC-RAS Flood Depth
   showFloodDepth?: boolean;
@@ -62,6 +64,8 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   onToggleWaterSurface,
   showBathymetry = true,
   onToggleBathymetry,
+  showCoastalBathymetry = true,
+  onToggleCoastalBathymetry,
   onOpenCrossSectionModal,
   showFloodDepth = true,
   onToggleFloodDepth,
@@ -224,7 +228,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                 }`}
               >
                 <div className="text-[11px] font-bold text-cyan-300">Tất Cả Mạng Sông</div>
-                <div className="text-[9px] text-slate-400">Toàn bộ 18 nhánh</div>
+                <div className="text-[9px] text-slate-400">Toàn bộ 34 tuyến</div>
               </button>
 
               <button
@@ -252,15 +256,17 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
               </button>
 
               <button
-                onClick={() => onFilterChange('minor')}
+                onClick={() => onFilterChange('anabranches')}
                 className={`px-2 py-1.5 rounded-xl text-left border transition ${
-                  filterMode === 'minor'
-                    ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
-                    : 'bg-slate-900/70 border-slate-800 text-slate-400'
+                  filterMode === 'anabranches'
+                    ? 'bg-amber-950/80 border-amber-400 text-amber-200 font-bold'
+                    : 'bg-slate-900/70 border-slate-800 text-amber-400/80'
                 }`}
               >
-                <div className="text-[11px] font-bold text-cyan-200">Suối Rừng Nguồn</div>
-                <div className="text-[9px] text-slate-400">Strahler Cấp 1 - 2</div>
+                <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1">
+                  <span>Phân Lưu Thoát Lũ</span>
+                </div>
+                <div className="text-[9px] text-amber-400/70">S.Tắc, Quán Trường, S.Lu</div>
               </button>
             </div>
           </div>
@@ -381,6 +387,23 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
             độ sâu đáy âm dưới mực nước biển.
           </div>
 
+          {onToggleCoastalBathymetry && (
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+              <span className="flex items-center gap-1.5 text-slate-200 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                Đo Sâu Vịnh & Cửa Biển (GEBCO)
+              </span>
+              <button
+                onClick={onToggleCoastalBathymetry}
+                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                  showCoastalBathymetry ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {showCoastalBathymetry ? 'BẬT' : 'TẮT'}
+              </button>
+            </div>
+          )}
+
           {onOpenCrossSectionModal && (
             <button
               onClick={onOpenCrossSectionModal}
@@ -395,12 +418,28 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
 
       {/* THẺ THÔNG TIN NHÁNH SÔNG (KHI CLICK TRÊN BẢN ĐỒ) */}
       {selectedRiver && (
-        <div className="p-3 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 space-y-2 animate-in fade-in duration-150">
+        <div className="p-3 rounded-2xl bg-cyan-950/70 border border-cyan-500/50 space-y-2.5 animate-in fade-in duration-150">
           <div className="flex items-start justify-between">
             <div>
               <div className="text-xs font-bold text-cyan-200">{selectedRiver.name}</div>
               <div className="text-[10px] text-slate-400">
                 {selectedRiver.basin_name} • {selectedRiver.province}
+              </div>
+              <div className="flex items-center gap-1.5 mt-1">
+                {selectedRiver.is_anabranch_or_canal ? (
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-950/90 border border-amber-500 text-amber-300">
+                    PHÂN LƯU THOÁT LŨ
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-950/90 border border-cyan-600 text-cyan-300">
+                    TRỤC SÔNG TỰ NHIÊN
+                  </span>
+                )}
+                {selectedRiver.points_count && (
+                  <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono bg-slate-900 border border-slate-700 text-slate-300">
+                    {selectedRiver.points_count} điểm uốn
+                  </span>
+                )}
               </div>
             </div>
             <button
@@ -421,19 +460,43 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
               <span className="font-bold text-emerald-400 font-mono">{selectedRiver.length_km} km</span>
             </div>
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Lưu lượng TB:</span>
-              <span className="font-bold text-cyan-300 font-mono">{selectedRiver.dis_av_cms} m³/s</span>
-            </div>
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Bề rộng lòng:</span>
+              <span className="text-[10px] text-slate-400 block">Bề rộng lòng sông W:</span>
               <span className="font-bold text-amber-300 font-mono">{selectedRiver.width_m} m</span>
             </div>
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Độ sâu dòng chảy D:</span>
+              <span className="font-bold text-sky-300 font-mono">{selectedRiver.depth_m} m</span>
+            </div>
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Cao độ đáy lòng dẫn:</span>
+              <span className="font-bold text-rose-300 font-mono">{selectedRiver.bed_elevation_m} m MSL</span>
+            </div>
+            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <span className="text-[10px] text-slate-400 block">Lưu lượng trung bình Q:</span>
+              <span className="font-bold text-cyan-300 font-mono">{selectedRiver.dis_av_cms} m³/s</span>
+            </div>
+          </div>
+
+          {/* Biểu đồ Mini Trắc Ngang Lòng Dẫn SVG Trực Quan */}
+          <div className="p-2 rounded-xl bg-slate-950/90 border border-cyan-900/60 text-[10px] space-y-1">
+            <div className="flex items-center justify-between text-slate-400 font-semibold">
+              <span>Mặt Cắt Ngang Giả Lập (W={selectedRiver.width_m}m × D={selectedRiver.depth_m}m):</span>
+              <span className="text-cyan-300 font-mono">Đáy: {selectedRiver.bed_elevation_m}m</span>
+            </div>
+            <svg viewBox="0 0 200 42" className="w-full h-10 rounded-lg bg-slate-900/60 overflow-hidden">
+              <polygon points="10,6 35,34 165,34 190,6 190,40 10,40" fill="#451a03" opacity="0.6" />
+              <polygon points="25,18 35,34 165,34 175,18" fill="#0284c7" opacity="0.75" />
+              <line x1="20" y1="18" x2="180" y2="18" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" />
+              <text x="100" y="28" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="bold">
+                Lớp nước {selectedRiver.depth_m}m
+              </text>
+            </svg>
           </div>
 
           {onFlyToRiver && (
             <button
               onClick={() => onFlyToRiver(selectedRiver)}
-              className="w-full py-1.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white transition flex items-center justify-center gap-1.5"
+              className="w-full py-1.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white transition flex items-center justify-center gap-1.5 shadow"
             >
               <Navigation className="w-3.5 h-3.5" />
               Bay 3D Tới Nhánh Sông

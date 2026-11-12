@@ -25,9 +25,11 @@ export interface StrahlerRiverProperties {
   basin_name: string;
   length_km: number;
   color_hex?: string;
+  points_count?: number;
+  is_anabranch_or_canal?: boolean;
 }
 
-export type StrahlerFilterType = 'all' | 'major' | 'medium' | 'minor' | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type StrahlerFilterType = 'all' | 'major' | 'medium' | 'minor' | 'anabranches' | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface FloodDepthProperties {
   id: string;
@@ -58,6 +60,7 @@ export interface Hydro3DEngineLayersProps {
   showBanks?: boolean;       // L3
   showWaterSurface?: boolean;// L4
   showBathymetry?: boolean;  // L5
+  showCoastalBathymetry?: boolean; // GEBCO Coastal Bathymetry
   showFloodDepth?: boolean;  // L6
   // Dòng thời gian & Vệ tinh
   timelineHour?: number;
@@ -78,6 +81,7 @@ const SOURCES = {
   FLOOD_DEPTH: 'fvm-hydro-flood-depth-src',
   BATHYMETRY: 'fvm-hydro-bathymetry-src',
   SATELLITE_SAR: 'fvm-hydro-satellite-sar-src',
+  GEBCO: 'fvm-hydro-gebco-src',
 };
 
 const LAYERS = {
@@ -105,6 +109,10 @@ const LAYERS = {
   // L5: Bathymetry Cross Section Stations
   BATHY_CIRCLES: 'fvm-hydro-bathy-circles',
   BATHY_LABELS: 'fvm-hydro-bathy-labels',
+  // GEBCO Đo sâu Thềm lục địa & Cửa vịnh
+  GEBCO_FILL: 'fvm-hydro-gebco-fill',
+  GEBCO_LINE: 'fvm-hydro-gebco-line',
+  GEBCO_LABEL: 'fvm-hydro-gebco-label',
 };
 
 export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
@@ -114,6 +122,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   showBanks = true,
   showWaterSurface = true,
   showBathymetry = true,
+  showCoastalBathymetry = true,
   showFloodDepth = true,
   timelineHour = 0,
   showSatelliteCompare = false,
@@ -180,18 +189,26 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': [
-            'interpolate', ['linear'], ['get', 'strahler'],
-            1, '#a5f3fc',
-            2, '#67e8f9',
-            3, '#38bdf8',
-            4, '#0ea5e9',
-            5, '#0284c7',
-            6, '#0369a1',
-            7, '#082f49'
+            'case',
+            ['==', ['get', 'is_anabranch_or_canal'], true], '#f59e0b',
+            [
+              'interpolate', ['linear'], ['get', 'strahler'],
+              1, '#a5f3fc',
+              2, '#67e8f9',
+              3, '#38bdf8',
+              4, '#0ea5e9',
+              5, '#0284c7',
+              6, '#0369a1',
+              7, '#082f49'
+            ]
           ],
           'line-width': [
-            'interpolate', ['linear'], ['get', 'strahler'],
-            1, 1.8, 2, 2.5, 3, 3.8, 4, 5.0, 5, 6.8, 6, 8.5, 7, 11.0
+            'case',
+            ['==', ['get', 'is_anabranch_or_canal'], true], 5.5,
+            [
+              'interpolate', ['linear'], ['get', 'strahler'],
+              1, 1.8, 2, 2.5, 3, 3.8, 4, 5.0, 5, 6.8, 6, 8.5, 7, 11.0
+            ]
           ],
           'line-opacity': 0.95,
         },
@@ -443,6 +460,71 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       });
     }
 
+    // 6. Source & Layers: GEBCO 2023 Đo Sâu Cửa Biển & Thềm Lục Địa
+    if (!map.getSource(SOURCES.GEBCO)) {
+      map.addSource(SOURCES.GEBCO, {
+        type: 'geojson',
+        data: '/data/hydro/gebco_bathymetry_zones.json',
+      });
+    }
+
+    if (!map.getLayer(LAYERS.GEBCO_FILL)) {
+      map.addLayer({
+        id: LAYERS.GEBCO_FILL,
+        type: 'fill',
+        source: SOURCES.GEBCO,
+        paint: {
+          'fill-color': [
+            'interpolate', ['linear'], ['get', 'depth_mean_m'],
+            -35, '#0c1a40',
+            -20, '#102a71',
+            -10, '#1d4ed8',
+            -5, '#0284c7'
+          ],
+          'fill-opacity': 0.55,
+        },
+      });
+    }
+
+    if (!map.getLayer(LAYERS.GEBCO_LINE)) {
+      map.addLayer({
+        id: LAYERS.GEBCO_LINE,
+        type: 'line',
+        source: SOURCES.GEBCO,
+        paint: {
+          'line-color': '#60a5fa',
+          'line-width': 1.8,
+          'line-dasharray': [3, 2],
+          'line-opacity': 0.85,
+        },
+      });
+    }
+
+    if (!map.getLayer(LAYERS.GEBCO_LABEL)) {
+      map.addLayer({
+        id: LAYERS.GEBCO_LABEL,
+        type: 'symbol',
+        source: SOURCES.GEBCO,
+        layout: {
+          'text-field': [
+            'concat',
+            ['get', 'name'],
+            '\nĐo sâu: ',
+            ['to-string', ['get', 'depth_mean_m']],
+            'm'
+          ],
+          'text-size': 11,
+          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': '#e0f2fe',
+          'text-halo-color': '#0f172a',
+          'text-halo-width': 2,
+        },
+      });
+    }
+
     // 5. Source & Layers: L5 (Trạm trắc diện Bathymetry)
     fetch('/data/hydrology/khanhhoa_ninhthuan_river_bathymetry.json')
       .then((res) => res.json())
@@ -573,6 +655,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
         riverFilter = ['all', ['>=', ['get', 'strahler'], 3], ['<=', ['get', 'strahler'], 4]];
       } else if (strahlerFilter === 'minor') {
         riverFilter = ['<=', ['get', 'strahler'], 2];
+      } else if (strahlerFilter === 'anabranches') {
+        riverFilter = ['==', ['get', 'is_anabranch_or_canal'], true];
       } else if (typeof strahlerFilter === 'number') {
         riverFilter = ['==', ['get', 'strahler'], strahlerFilter];
       }
@@ -617,6 +701,13 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       });
     }
 
+    // GEBCO Đo sâu Cửa biển & Thềm lục địa
+    [LAYERS.GEBCO_FILL, LAYERS.GEBCO_LINE, LAYERS.GEBCO_LABEL].forEach((id) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', showCoastalBathymetry ? 'visible' : 'none');
+      }
+    });
+
     // Vệ tinh Radar Sentinel-1 SAR
     const sarVis = showSatelliteCompare ? 'visible' : 'none';
     [LAYERS.SAR_FILL, LAYERS.SAR_LINE, LAYERS.SAR_LABEL].forEach((id) => {
@@ -631,6 +722,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     showBanks,
     showWaterSurface,
     showBathymetry,
+    showCoastalBathymetry,
     showFloodDepth,
     strahlerFilter,
     floodScenario,

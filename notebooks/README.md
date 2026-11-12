@@ -50,6 +50,7 @@ Mỗi tệp dữ liệu thực tế đang tồn tại trong dự án FVM đượ
 | **20** | [`20_river_corridors_3d.ipynb`](./20_river_corridors_3d.ipynb) | `public/data/hydro/river_corridors_3d.json` | 4.4 KB | 2 hành lang thoát lũ chiến lược (108km); kiểm chứng với module cắt trắc diện DEM động |
 | **21** | [`21_hydrology_synthesis_and_bathymetry.ipynb`](./21_hydrology_synthesis_and_bathymetry.ipynb) | Hợp nhất 4 nguồn: OSM, HydroSHEDS, Copernicus DEM, Đo sâu | ~2.0 MB | Nghiên cứu & Trực quan hóa tổng hợp: Mạng lưới sông, Hồ chứa, Ranh giới lưu vực, Địa hình DEM và Đo sâu trắc diện đáy sông (Bathymetry) |
 | **22** | [`22_free_hydrology_data_sources_and_gap_filling.ipynb`](./22_free_hydrology_data_sources_and_gap_filling.ipynb) | Danh mục nguồn mở: FABDEM, MERIT Hydro, GEBCO, GeoDAR, SoilGrids, SWOT | ~1.4 MB | Bù đắp 6 khoảng trống dữ liệu thủy văn bằng các nguồn dữ liệu mở miễn phí toàn cầu & giải thuật hình thái thủy lực |
+| **23** | [`23_high_precision_river_network.ipynb`](./23_high_precision_river_network.ipynb) | Mạng lưới sông uốn lượn Catmull-Rom Spline qua DEM 30m | ~1.1 MB | Tối ưu hóa mạng sông suối chuẩn xác cao: Tăng lên 34 nhánh, 1.736 điểm, bổ sung phân lưu Sông Tắc, Quán Trường, Sông Lu |
 
 ---
 
@@ -93,6 +94,9 @@ Tất cả biểu đồ minh họa độc lập được xuất ra định dạn
 - `22_figure3_hydraulic_geometry_bathymetry.png` (Giải thuật tính độ sâu đáy sông Leopold-Maddock)
 - `22_figure4_gebco_nearshore_bathymetry.png` (Đo sâu thềm lục địa & Cửa vịnh GEBCO 2023)
 - `22_figure5_soilgrids_infiltration_cn.png` (Đặc tính thấm thổ nhưỡng SoilGrids & Đường cong lũ SCS-CN)
+- `23_figure1_before_after_rivers.png` (So sánh mạng lưới thô cũ 242 điểm vs mạng chuẩn mới 1.736 điểm)
+- `23_figure2_nha_trang_flood_diversion.png` (Cận cảnh phân lưu thoát lũ Sông Tắc & Sông Quán Trường)
+- `23_figure3_sinuosity_and_hydraulics.png` (Phân tích chỉ số uốn khúc Sinuosity Index và mật độ điểm)
 
 ---
 *Bản quyền dữ liệu và mô hình: FVM 3D Hydrology & Flood Simulation - Khánh Hòa & Ninh Thuận*

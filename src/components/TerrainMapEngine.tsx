@@ -130,6 +130,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showHydroBanks, setShowHydroBanks] = useState<boolean>(true);
   const [showHydroWaterSurface, setShowHydroWaterSurface] = useState<boolean>(true);
   const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(true);
+  const [showHydroCoastalBathymetry, setShowHydroCoastalBathymetry] = useState<boolean>(true);
   // L6 trong Hydro3DEngineLayers mặc định tắt để nhường toàn quyền cho FloodHazardLayer (tránh z-fighting chồng lấn)
   const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(false);
   const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
@@ -1131,6 +1132,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showBanks={showHydroBanks}
         showWaterSurface={showHydroWaterSurface}
         showBathymetry={showHydroBathymetry}
+        showCoastalBathymetry={showHydroCoastalBathymetry}
         showFloodDepth={showHydroFloodDepth}
         timelineHour={timelineHour}
         showSatelliteCompare={showSatelliteCompare}
@@ -1176,6 +1178,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             onToggleWaterSurface={() => setShowHydroWaterSurface(!showHydroWaterSurface)}
             showBathymetry={showHydroBathymetry}
             onToggleBathymetry={() => setShowHydroBathymetry(!showHydroBathymetry)}
+            showCoastalBathymetry={showHydroCoastalBathymetry}
+            onToggleCoastalBathymetry={() => setShowHydroCoastalBathymetry(!showHydroCoastalBathymetry)}
             onOpenCrossSectionModal={() => setShowCrossSectionModal(true)}
             showFloodDepth={showHydroFloodDepth}
             onToggleFloodDepth={() => setShowHydroFloodDepth(!showHydroFloodDepth)}
