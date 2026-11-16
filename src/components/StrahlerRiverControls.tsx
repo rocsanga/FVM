@@ -12,10 +12,10 @@ import {
   X,
   Navigation,
   Activity,
-  Droplets,
   BarChart2,
   Maximize2,
-  Clock
+  Clock,
+  ShieldAlert
 } from 'lucide-react';
 import { StrahlerRiverProperties, StrahlerFilterType } from './Hydro3DEngineLayers';
 
@@ -67,10 +67,10 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   showCoastalBathymetry = true,
   onToggleCoastalBathymetry,
   onOpenCrossSectionModal,
-  showFloodDepth = true,
-  onToggleFloodDepth,
-  floodScenario = 'all',
-  onFloodScenarioChange,
+  showFloodDepth: _showFloodDepth = true,
+  onToggleFloodDepth: _onToggleFloodDepth,
+  floodScenario: _floodScenario = 'all',
+  onFloodScenarioChange: _onFloodScenarioChange,
   selectedRiver,
   onCloseSelectedRiver,
   selectedFloodZone,
@@ -130,7 +130,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          Ngập HEC-RAS
+          Chỉ Huy Ngập
         </button>
         <button
           onClick={() => setActiveTab('bathymetry')}
@@ -271,88 +271,49 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
         </div>
       )}
 
-      {/* TAB 2: NGẬP LỤT HEC-RAS 2D (L6) */}
+      {/* TAB 2: CHỈ HUY TÁC CHIẾN NGẬP LỤT & HẠ TẦNG */}
       {activeTab === 'flood' && (
         <div className="space-y-3 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
-            <span className="flex items-center gap-1.5 text-slate-200 font-semibold">
-              <Droplets className="w-3.5 h-3.5 text-cyan-400" />
-              Layer 6: Độ Sâu Ngập HEC-RAS
-            </span>
-            {onToggleFloodDepth && (
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-cyan-950/80 to-blue-950/80 border border-cyan-500/40 space-y-2">
+            <div className="flex items-center gap-2 text-cyan-300 font-bold text-xs">
+              <ShieldAlert className="w-4 h-4 text-cyan-400" />
+              <span>Chỉ Huy Tác Chiến & Hạ Tầng Thiết Yếu</span>
+            </div>
+            <p className="text-[11px] text-slate-300 leading-relaxed">
+              Mô hình ngập nước tự nhiên bám sát lưu vực sông & đường phố đô thị kết hợp giám sát 14 cơ sở trọng yếu (Bệnh viện, trường học, tuyến QL1A bị chia cắt).
+            </p>
+            {onOpenTimeline && (
               <button
-                onClick={onToggleFloodDepth}
-                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
-                  showFloodDepth ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400'
-                }`}
+                onClick={onOpenTimeline}
+                className="w-full mt-1 py-2 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-950 transition"
               >
-                {showFloodDepth ? 'BẬT' : 'TẮT'}
+                <Clock className="w-3.5 h-3.5" />
+                <span>Mở Dòng Thời Gian Lũ & Hydrograph Q(t)</span>
               </button>
             )}
           </div>
 
-          {/* Kịch bản chu kỳ ngập RP */}
-          <div className="space-y-1.5">
-            <div className="text-xs text-slate-300 font-semibold flex items-center justify-between">
-              <span>Kịch Bản Chu Kỳ Lũ:</span>
-              <span className="text-[10px] text-cyan-400 font-mono">Unsteady 2D</span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-1.5 text-xs">
-              {(['all', 'RP10', 'RP50', 'RP100'] as const).map((sc) => (
-                <button
-                  key={sc}
-                  onClick={() => onFloodScenarioChange && onFloodScenarioChange(sc)}
-                  className={`p-2 rounded-xl border text-left transition ${
-                    floodScenario === sc
-                      ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-400'
-                  }`}
-                >
-                  <div className="font-bold text-cyan-200">
-                    {sc === 'all'
-                      ? 'Tất Cả Kịch Bản'
-                      : sc === 'RP10'
-                      ? 'Chu kỳ 10 Năm'
-                      : sc === 'RP50'
-                      ? 'Chu kỳ 50 Năm'
-                      : 'Lũ Lịch Sử 100N'}
-                  </div>
-                  <div className="text-[9px] text-slate-400">
-                    {sc === 'all'
-                      ? 'Đa chu kỳ'
-                      : sc === 'RP10'
-                      ? '0.3 - 0.8m'
-                      : sc === 'RP50'
-                      ? '1.0 - 2.2m'
-                      : '> 2.5 - 3.8m'}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Chú giải độ sâu ngập */}
-          <div className="p-2.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[10px] space-y-1">
+          {/* Chú giải độ sâu ngập bám sát địa hình */}
+          <div className="p-2.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[10px] space-y-1.5">
             <div className="text-slate-400 font-semibold uppercase tracking-wider">
-              Thang Màu Độ Sâu Ngập HEC-RAS:
+              Thang Màu Độ Sâu Ngập Tự Nhiên:
             </div>
-            <div className="grid grid-cols-2 gap-1 text-slate-300">
+            <div className="grid grid-cols-2 gap-1.5 text-slate-300">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
-                <span>&lt; 0.8m (Nông)</span>
+                <span>&lt; 0.5m (Ngập nông bãi tràn)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>
-                <span>0.8 - 2.0m (Sâu)</span>
+                <span>0.5 - 1.5m (Ngập sâu chia cắt)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#1e3a8a]"></span>
-                <span>&gt; 2.0m (Khẩn cấp)</span>
+                <span>1.5 - 3.0m (Vùng nguy hiểm)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#f43f5e]"></span>
-                <span>Vỡ đập / Báo động 3</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>
+                <span>&gt; 3.0m (Ngập lút mái nhà)</span>
               </div>
             </div>
           </div>

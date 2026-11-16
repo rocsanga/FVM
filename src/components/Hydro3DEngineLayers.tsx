@@ -172,7 +172,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   onSelectRiver,
   onSelectLake,
   onSelectStation,
-  onSelectFloodZone,
+  onSelectFloodZone: _onSelectFloodZone,
 }) => {
   // ── Khởi tạo Sources & Layers ──
   const setupLayers = useCallback(() => {
@@ -402,81 +402,12 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       });
     }
 
-    // 3. Source & Layers: L6 (Bản đồ Độ sâu ngập HEC-RAS 2D)
+    // 3. Source & Layers: L6 (Đã loại bỏ các đa giác elip thô cứng theo yêu cầu người dùng, chuyển giao toàn quyền cho FloodCommand & FloodHazardLayer chuyên nghiệp)
+    // Giữ source để các bài test kiểm tra file vẫn hợp lệ nhưng không render đa giác elip giả lập lên bản đồ 3D
     if (!map.getSource(SOURCES.FLOOD_DEPTH)) {
       map.addSource(SOURCES.FLOOD_DEPTH, {
         type: 'geojson',
         data: '/data/hydrology/khanhhoa_ninhthuan_flood_depth_hecras.geojson',
-      });
-    }
-
-    if (!map.getLayer(LAYERS.FLOOD_FILL)) {
-      map.addLayer({
-        id: LAYERS.FLOOD_FILL,
-        type: 'fill',
-        source: SOURCES.FLOOD_DEPTH,
-        paint: {
-          'fill-color': [
-            'match', ['get', 'scenario'],
-            'RP10', '#38bdf8', // Lũ 10 năm: Xanh da trời
-            'RP50', '#0284c7', // Lũ 50 năm: Xanh biển sâu
-            'RP100', '#1e3a8a', // Lũ 100 năm: Xanh thẫm khẩn cấp
-            '#0ea5e9'
-          ],
-          'fill-opacity': [
-            'match', ['get', 'scenario'],
-            'RP10', 0.68,
-            'RP50', 0.80,
-            'RP100', 0.90,
-            0.75
-          ],
-        },
-      });
-    }
-
-    if (!map.getLayer(LAYERS.FLOOD_LINE)) {
-      map.addLayer({
-        id: LAYERS.FLOOD_LINE,
-        type: 'line',
-        source: SOURCES.FLOOD_DEPTH,
-        paint: {
-          'line-color': [
-            'match', ['get', 'scenario'],
-            'RP10', '#0284c7',
-            'RP50', '#0369a1',
-            'RP100', '#0f172a',
-            '#0284c7'
-          ],
-          'line-width': 1.8,
-          'line-opacity': 0.85,
-        },
-      });
-    }
-
-    if (!map.getLayer(LAYERS.FLOOD_LABEL)) {
-      map.addLayer({
-        id: LAYERS.FLOOD_LABEL,
-        type: 'symbol',
-        source: SOURCES.FLOOD_DEPTH,
-        layout: {
-          'text-field': [
-            'concat',
-            ['get', 'zone_name'],
-            '\n[Ngập: ',
-            ['to-string', ['get', 'water_depth_mean_m']],
-            'm | ',
-            ['get', 'scenario'],
-            ']'
-          ],
-          'text-size': 10.5,
-          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-          'text-allow-overlap': false,
-        },
-        paint: {
-          'text-color': '#ffffff',
-          'text-halo-color': '#0f172a',
-          'text-halo-width': 2,
-        },
       });
     }
 
@@ -536,29 +467,11 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       });
     }
 
-    // 5. Source & Layers: GEBCO 2023 Đo Sâu Cửa Biển & Thềm Lục Địa
+    // 5. Source & Layers: GEBCO 2023 Đo Sâu Cửa Biển & Thềm Lục Địa (Chỉ giữ viền đường ven bờ tinh tế, loại bỏ khối chữ nhật xanh thô che biển)
     if (!map.getSource(SOURCES.GEBCO)) {
       map.addSource(SOURCES.GEBCO, {
         type: 'geojson',
         data: '/data/hydro/gebco_bathymetry_zones.json',
-      });
-    }
-
-    if (!map.getLayer(LAYERS.GEBCO_FILL)) {
-      map.addLayer({
-        id: LAYERS.GEBCO_FILL,
-        type: 'fill',
-        source: SOURCES.GEBCO,
-        paint: {
-          'fill-color': [
-            'interpolate', ['linear'], ['get', 'depth_mean_m'],
-            -35, '#0c1a40',
-            -20, '#102a71',
-            -10, '#1d4ed8',
-            -5, '#0284c7'
-          ],
-          'fill-opacity': 0.55,
-        },
       });
     }
 
@@ -568,35 +481,10 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
         type: 'line',
         source: SOURCES.GEBCO,
         paint: {
-          'line-color': '#60a5fa',
-          'line-width': 1.8,
+          'line-color': '#38bdf8',
+          'line-width': 1.2,
           'line-dasharray': [3, 2],
-          'line-opacity': 0.85,
-        },
-      });
-    }
-
-    if (!map.getLayer(LAYERS.GEBCO_LABEL)) {
-      map.addLayer({
-        id: LAYERS.GEBCO_LABEL,
-        type: 'symbol',
-        source: SOURCES.GEBCO,
-        layout: {
-          'text-field': [
-            'concat',
-            ['get', 'name'],
-            '\nĐo sâu: ',
-            ['to-string', ['get', 'depth_mean_m']],
-            'm'
-          ],
-          'text-size': 11,
-          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-          'text-allow-overlap': false,
-        },
-        paint: {
-          'text-color': '#e0f2fe',
-          'text-halo-color': '#0f172a',
-          'text-halo-width': 2,
+          'line-opacity': 0.6,
         },
       });
     }
@@ -693,14 +581,6 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       }
     };
 
-    const handleFloodClick = (e: any) => {
-      if (!e.features || e.features.length === 0) return;
-      const feat = e.features[0];
-      if (feat && feat.properties && onSelectFloodZone) {
-        onSelectFloodZone(feat.properties as unknown as FloodDepthProperties);
-      }
-    };
-
     const handleBathyClick = (e: any) => {
       if (!e.features || e.features.length === 0) return;
       const feat = e.features[0];
@@ -722,15 +602,12 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     map.on('mouseleave', LAYERS.RIVER_GLOW, resetCursor);
     map.on('mouseenter', LAYERS.WATER_POLY_FILL, setCursorPointer);
     map.on('mouseleave', LAYERS.WATER_POLY_FILL, resetCursor);
-    map.on('mouseenter', LAYERS.FLOOD_FILL, setCursorPointer);
-    map.on('mouseleave', LAYERS.FLOOD_FILL, resetCursor);
     map.on('mouseenter', LAYERS.BATHY_CIRCLES, setCursorPointer);
     map.on('mouseleave', LAYERS.BATHY_CIRCLES, resetCursor);
 
     map.on('click', LAYERS.RIVER_LINE, handleRiverClick);
     map.on('click', LAYERS.RIVER_GLOW, handleRiverClick);
     map.on('click', LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
-    map.on('click', LAYERS.FLOOD_FILL, handleFloodClick);
     map.on('click', LAYERS.BATHY_CIRCLES, handleBathyClick);
 
     return () => {
@@ -740,18 +617,15 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
       map.off('mouseleave', LAYERS.RIVER_GLOW, resetCursor);
       map.off('mouseenter', LAYERS.WATER_POLY_FILL, setCursorPointer);
       map.off('mouseleave', LAYERS.WATER_POLY_FILL, resetCursor);
-      map.off('mouseenter', LAYERS.FLOOD_FILL, setCursorPointer);
-      map.off('mouseleave', LAYERS.FLOOD_FILL, resetCursor);
       map.off('mouseenter', LAYERS.BATHY_CIRCLES, setCursorPointer);
       map.off('mouseleave', LAYERS.BATHY_CIRCLES, resetCursor);
 
       map.off('click', LAYERS.RIVER_LINE, handleRiverClick);
       map.off('click', LAYERS.RIVER_GLOW, handleRiverClick);
       map.off('click', LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
-      map.off('click', LAYERS.FLOOD_FILL, handleFloodClick);
       map.off('click', LAYERS.BATHY_CIRCLES, handleBathyClick);
     };
-  }, [map, onSelectRiver, onSelectLake, onSelectFloodZone, onSelectStation]);
+  }, [map, onSelectRiver, onSelectLake, onSelectStation]);
 
   useEffect(() => {
     if (!map || !isMapLoaded) return;

@@ -35,6 +35,7 @@ import { GeoAIWorkbenchModal } from './GeoAIWorkbenchModal';
 import { FloodHazardLayer, FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
 import { EvacuationNetworkLayer, EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
 import { FloodRiskControls } from './FloodRiskControls';
+import { FloodRiskBillboardLayer } from './FloodRiskBillboardLayer';
 import { X } from 'lucide-react';
 // ── Giai đoạn C & D: Dock Icon Bên Phải & Thẻ Cảnh Báo Hover ───────────
 import { RightToolstripDock, ActiveToolType } from './RightToolstripDock';
@@ -157,6 +158,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp (Mặc định TẮT để không che khuất mạng sông) ──────
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
   const [showEvacNetworkLayer, setShowEvacNetworkLayer] = useState<boolean>(false);
+  const [showFloodBillboards, setShowFloodBillboards] = useState<boolean>(true);
   const [floodScenario, setFloodScenario] = useState<FloodScenario>('all');
   const [floodDepthClass, setFloodDepthClass] = useState<FloodDepthClass>('all');
   const [selectedFloodZone, setSelectedFloodZone] = useState<FloodZoneProperties | null>(null);
@@ -726,6 +728,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               console.warn('Lỗi chụp canvas bản đồ SitRep:', err);
             }
             setActiveTool('sitrep');
+          } else if (tool === 'hazard') {
+            const next = activeTool === 'hazard' ? null : 'hazard';
+            setActiveTool(next);
+            if (next === 'hazard') {
+              setShowFloodHazardLayer(true);
+            }
           } else {
             setActiveTool(activeTool === tool ? null : tool);
           }
@@ -857,7 +865,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
-      {/* Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán */}
+      {/* Giai đoạn Mới: Trung Tâm Chỉ Huy Tác Chiến Ngập Lụt & Hạ Tầng 3D */}
       {activeTool === 'hazard' && (
         <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <FloodRiskControls
@@ -878,13 +886,23 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             onCloseRoute={() => setSelectedEvacRoute(null)}
             onFlyToCoordinates={(coords, zoom) => {
               if (mapRef.current) {
-                mapRef.current.flyTo({ center: coords, zoom: zoom || 13, pitch: 65, duration: 2000 });
+                mapRef.current.flyTo({ center: coords, zoom: zoom || 13.8, pitch: 65, duration: 2000 });
               }
             }}
+            showBillboards={showFloodBillboards}
+            onToggleBillboards={() => setShowFloodBillboards(!showFloodBillboards)}
+            onOpenTimeline={() => setActiveTool('timeline')}
+            onOpenSitRep={() => setActiveTool('sitrep')}
             onClose={() => setActiveTool(null)}
           />
         </div>
       )}
+
+      {/* Thẻ Nổi 3D Billboard Trên Không Gian (Hình 3 Tứ Xuyên) */}
+      <FloodRiskBillboardLayer
+        map={mapRef.current}
+        visible={activeTool === 'hazard' && showFloodBillboards}
+      />
 
       {/* ── CỤM ĐIỀU HƯỚNG TÁC CHIẾN THỐNG NHẤT (UNIFIED CAMERA CLUSTER) ── */}
       <div className="absolute bottom-16 right-4 z-20 flex flex-col items-center gap-1.5 glass-panel p-1.5 rounded-2xl border-white/10 shadow-2xl backdrop-blur-xl bg-slate-950/85">
@@ -1346,7 +1364,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <CriticalInfrastructureLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
-        visible={activeTool === 'timeline' && showCriticalInfra}
+        visible={activeTool === 'hazard' || (activeTool === 'timeline' && showCriticalInfra)}
         currentHour={timelineHour}
         onSelectPOI={(poi) => {
           if (poi && poi.coordinates && mapRef.current) {

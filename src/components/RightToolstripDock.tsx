@@ -96,9 +96,9 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
     {
       id: 'hazard' as const,
       icon: ShieldAlert,
-      label: 'Phân Vùng Ngập & Tuyến Sơ Tán',
-      shortcut: 'RP10/50/100y',
-      badge: 'GĐ6'
+      label: 'Chỉ Huy Ngập Lụt & Hạ Tầng 3D',
+      shortcut: 'GeoRED • Tác Chiến',
+      badge: 'MỚI'
     },
     {
       id: 'geoai' as const,
