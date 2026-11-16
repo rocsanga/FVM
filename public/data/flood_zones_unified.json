@@ -13,7 +13,7 @@
       "high": "1.5 - 2.5m",
       "extreme": "> 2.5m"
     },
-    "total_zones": 10
+    "total_zones": 8
   },
   "features": [
     {
@@ -391,108 +391,6 @@
             [
               108.93,
               11.515
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "fz_100y_khanh_hoa_mega",
-        "name": "Đại hồng thủy 100 năm: Lưu vực liên hoàn Khánh Hòa (Sông Cái - Sông Dinh - Cam Lâm)",
-        "return_period": 100,
-        "probability_pct": 1,
-        "depth_class": "extreme",
-        "depth_range_m": "2.5 - 4.5m",
-        "inundated_area_km2": 94.5,
-        "affected_population": 118000,
-        "basin": "Liên lưu vực Khánh Hòa",
-        "region": "Khanh Hoa",
-        "color": "#dc2626"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              109.05,
-              12.18
-            ],
-            [
-              109.195,
-              12.2
-            ],
-            [
-              109.225,
-              12.34
-            ],
-            [
-              109.18,
-              12.58
-            ],
-            [
-              109.05,
-              12.56
-            ],
-            [
-              109.03,
-              12.35
-            ],
-            [
-              109.05,
-              12.18
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "fz_100y_ninh_thuan_mega",
-        "name": "Đại hồng thủy 100 năm: Trũng Phan Rang - Ninh Hải - Sông Lu cực đoan",
-        "return_period": 100,
-        "probability_pct": 1,
-        "depth_class": "extreme",
-        "depth_range_m": "2.8 - 4.8m",
-        "inundated_area_km2": 88.6,
-        "affected_population": 104500,
-        "basin": "Liên lưu vực Sông Cái - Sông Lu",
-        "region": "Ninh Thuan",
-        "color": "#dc2626"
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              108.88,
-              11.41
-            ],
-            [
-              109.06,
-              11.45
-            ],
-            [
-              109.085,
-              11.66
-            ],
-            [
-              108.97,
-              11.68
-            ],
-            [
-              108.89,
-              11.61
-            ],
-            [
-              108.86,
-              11.49
-            ],
-            [
-              108.88,
-              11.41
             ]
           ]
         ]
