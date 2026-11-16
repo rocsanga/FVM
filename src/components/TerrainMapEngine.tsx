@@ -45,6 +45,10 @@ import { SmartSearchBar } from './SmartSearchBar';
 import { InteractiveCrossSectionModal } from './InteractiveCrossSectionModal';
 import { EmergencySitRepModal } from './EmergencySitRepModal';
 import { FutureTimelineBar } from './FutureTimelineBar';
+import { StreamflowVectorLayer } from './StreamflowVectorLayer';
+import { RainfallGridLayer } from './RainfallGridLayer';
+import { CriticalInfrastructureLayer } from './CriticalInfrastructureLayer';
+import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -144,6 +148,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [timelinePlaying, setTimelinePlaying] = useState<boolean>(false);
   const [timelineSpeed, setTimelineSpeed] = useState<1 | 2 | 5>(1);
   const [showSatelliteCompare, setShowSatelliteCompare] = useState<boolean>(false);
+  // ── Tính năng Mới: Mũi Tên Vector Dòng Chảy & Phân Tích Lũ Đa Tầng ──────────
+  const [showStreamflowVectors, setShowStreamflowVectors] = useState<boolean>(true);
+  const [showRainfallGrid, setShowRainfallGrid] = useState<boolean>(false);
+  const [showCriticalInfra, setShowCriticalInfra] = useState<boolean>(true);
+  const [showFloodForecastModal, setShowFloodForecastModal] = useState<boolean>(false);
 
   // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp (Mặc định TẮT để không che khuất mạng sông) ──────
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
@@ -701,7 +710,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <RightToolstripDock
         activeTool={activeTool}
         onToggleTool={(tool) => {
-          if (tool === 'geoai') {
+          if (tool === 'forecast') {
+            setShowFloodForecastModal(true);
+            setActiveTool('timeline');
+          } else if (tool === 'geoai') {
             setShowGeoAIModal(true);
             setActiveTool(null);
           } else if (tool === 'sitrep') {
@@ -1209,6 +1221,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           onChangeSpeed={(spd) => setTimelineSpeed(spd)}
           showSatelliteCompare={showSatelliteCompare}
           onToggleSatelliteCompare={() => setShowSatelliteCompare(!showSatelliteCompare)}
+          showVectors={showStreamflowVectors}
+          onToggleVectors={() => setShowStreamflowVectors(!showStreamflowVectors)}
+          showRainGrid={showRainfallGrid}
+          onToggleRainGrid={() => setShowRainfallGrid(!showRainfallGrid)}
+          showInfra={showCriticalInfra}
+          onToggleInfra={() => setShowCriticalInfra(!showCriticalInfra)}
+          onOpenForecastModal={() => setShowFloodForecastModal(true)}
           onClose={() => {
             setTimelinePlaying(false);
             setActiveTool(null);
@@ -1306,6 +1325,56 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           setSelectedShelterCoords(coords);
         }}
         onSelectRoute={(route) => setSelectedEvacRoute(route)}
+      />
+
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* ════════ TÍNH NĂNG MỚI: DỰ BÁO LŨ THEO GIAI ĐOẠN & DÒNG CHẢY ════════ */}
+      <StreamflowVectorLayer
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        visible={activeTool === 'timeline' && showStreamflowVectors}
+        currentHour={timelineHour}
+      />
+
+      <RainfallGridLayer
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        visible={activeTool === 'timeline' && showRainfallGrid}
+        currentHour={timelineHour}
+      />
+
+      <CriticalInfrastructureLayer
+        map={mapRef.current}
+        isMapLoaded={isLoaded}
+        visible={activeTool === 'timeline' && showCriticalInfra}
+        currentHour={timelineHour}
+        onSelectPOI={(poi) => {
+          if (poi && poi.coordinates && mapRef.current) {
+            mapRef.current.flyTo({
+              center: poi.coordinates,
+              zoom: 13.5,
+              pitch: 60,
+              duration: 1800,
+            });
+          }
+        }}
+      />
+
+      <DynamicFloodForecastModal
+        isOpen={showFloodForecastModal}
+        onClose={() => setShowFloodForecastModal(false)}
+        currentHour={timelineHour}
+        onSelectHour={(h) => setTimelineHour(h)}
+        onFlyToCoords={(coords) => {
+          if (mapRef.current) {
+            mapRef.current.flyTo({
+              center: coords,
+              zoom: 13.8,
+              pitch: 65,
+              duration: 2000,
+            });
+          }
+        }}
       />
 
       {/* ════════════════════════════════════════════════════════════════════ */}

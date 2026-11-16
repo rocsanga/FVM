@@ -32,6 +32,7 @@ import { GeoAIUnifiedService } from '../services/geoaiUnifiedService';
 import { GEEScriptGenerator } from '../services/geeScriptGenerator';
 import { SolarLightingService } from '../services/solarLightingService';
 import { OfflineCacheService } from '../services/offlineCacheService';
+import { floodForecastingService } from '../services/floodForecastingService';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -974,6 +975,7 @@ async function testModule14(): Promise<TestResult> {
       'geeScriptGenerator.ts',
       'solarLightingService.ts',
       'offlineCacheService.ts',
+      'floodForecastingService.ts',
     ];
     for (const f of serviceFiles) {
       assert(fs.existsSync(path.join(ROOT_DIR, 'services', f)), `services/${f} phải tồn tại`);
@@ -981,7 +983,7 @@ async function testModule14(): Promise<TestResult> {
     }
 
     details.push(`Cấu trúc mã nguồn TypeScript tuân thủ chuẩn strict typing`);
-    details.push(`Đầy đủ 6/6 dịch vụ cốt lõi và các components React 19`);
+    details.push(`Đầy đủ 7/7 dịch vụ cốt lõi và các components React 19`);
 
     return {
       moduleNumber: 14,
@@ -1005,12 +1007,119 @@ async function testModule14(): Promise<TestResult> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// PHÂN HỆ 15: DỰ BÁO LŨ LỤT THEO TỪNG GIAI ĐOẠN & ĐÁNH GIÁ TÁC ĐỘNG RỦI RO
+// ─────────────────────────────────────────────────────────────────────────────
+async function testModule15(): Promise<TestResult> {
+  const start = performance.now();
+  const details: string[] = [];
+  let assertions = 0;
+
+  try {
+    // 1. Kiểm tra 4 tệp dữ liệu không gian cốt lõi của tính năng mới
+    const stageDataPath = path.join(PUBLIC_DATA_DIR, 'flood_forecast_stages.json');
+    const rainDataPath = path.join(PUBLIC_DATA_DIR, 'rainfall_forecast_grid.json');
+    const poiDataPath = path.join(PUBLIC_DATA_DIR, 'critical_infrastructure_poi.json');
+    const shelterDataPath = path.join(PUBLIC_DATA_DIR, 'evacuation_shelters_verified.json');
+
+    assert(fs.existsSync(stageDataPath), 'Tệp flood_forecast_stages.json phải tồn tại');
+    assert(fs.existsSync(rainDataPath), 'Tệp rainfall_forecast_grid.json phải tồn tại');
+    assert(fs.existsSync(poiDataPath), 'Tệp critical_infrastructure_poi.json phải tồn tại');
+    assert(fs.existsSync(shelterDataPath), 'Tệp evacuation_shelters_verified.json phải tồn tại');
+    assertions += 4;
+
+    // 2. Thẩm định cấu trúc dữ liệu 5 mốc dự báo lũ
+    const stageGeo = JSON.parse(fs.readFileSync(stageDataPath, 'utf-8'));
+    assert(stageGeo.type === 'FeatureCollection', 'flood_forecast_stages.json phải là FeatureCollection');
+    assert(Array.isArray(stageGeo.features) && stageGeo.features.length >= 30, 'Phải có ít nhất 30 polygon ngập cho 5 mốc');
+    const expectedStages = ['T+1h', 'T+3h', 'T+6h', 'T+12h', 'T+24h'];
+    for (const st of expectedStages) {
+      assert(stageGeo.metadata.stages.includes(st), `Phải có mốc thời gian ${st}`);
+      assertions++;
+    }
+    assertions += 2;
+
+    // Kiểm tra đặc tính vật lý của từng feature (độ sâu, dòng chảy, thời gian bắt đầu & rút)
+    const sampleFeature = stageGeo.features[0];
+    assert(typeof sampleFeature.properties.depth_m === 'number', 'Feature phải có trường depth_m');
+    assert(typeof sampleFeature.properties.flow_velocity_mps === 'number', 'Feature phải có flow_velocity_mps');
+    assert(typeof sampleFeature.properties.flow_direction_deg === 'number', 'Feature phải có flow_direction_deg');
+    assert(sampleFeature.properties.t_start && sampleFeature.properties.t_drain, 'Feature phải có t_start và t_drain');
+    assertions += 4;
+
+    // 3. Thẩm định mô hình dòng chảy SCS-CN trong service
+    const scsResult = floodForecastingService.calculateSCSCNRunoff(120, 85);
+    assert(scsResult.runoff_mm > 0 && scsResult.runoff_mm < 120, 'Lượng dòng chảy SCS-CN phải hợp lệ');
+    assert(scsResult.runoff_ratio_pct > 50, 'Hệ số sinh dòng chảy CN=85 phải > 50%');
+    assertions += 2;
+
+    // 4. Thẩm định mô hình suy luận mực nước dâng H(t)
+    const risePred = floodForecastingService.predictWaterRise(6, 95, 450);
+    assert(risePred.predicted_rise_m > 1.0, 'Mực nước dâng tại T+6h phải > 1.0m');
+    assert(risePred.confidence_pct >= 80, 'Độ tin cậy dự báo phải >= 80%');
+    assertions += 2;
+
+    // 5. Thẩm định thuật toán tìm nơi sơ tán an toàn gần nhất
+    const nearestShelter = floodForecastingService.findNearestSafeHaven([109.155, 12.285]);
+    assert(nearestShelter.shelter && nearestShelter.distance_km > 0, 'Phải tìm thấy điểm sơ tán kiên cố gần nhất');
+    assert(nearestShelter.is_safe_above_flood === true, 'Điểm sơ tán phải có cao trình an toàn (> 20m)');
+    assert(nearestShelter.estimated_walk_min > 0, 'Phải tính được thời gian di chuyển dự kiến');
+    assertions += 3;
+
+    // 6. Thẩm định báo cáo tình huống khẩn cấp SitRep
+    const sitrep = floodForecastingService.generateForecastSitRep('T+6h');
+    assert(sitrep.stage_id === 'T+6h', 'SitRep phải đúng mốc T+6h');
+    assert(sitrep.total_affected_population > 20000, 'Số dân ảnh hưởng tại T+6h phải được thống kê');
+    assert(sitrep.severed_roads_count > 0, 'Phải phát hiện các tuyến đường bị chia cắt');
+    assertions += 3;
+
+    // 7. Thẩm định cảnh báo sớm lưu lượng dồn về hồ chứa chính (REQ-PRC-04)
+    const resAlerts = floodForecastingService.getReservoirInflowAlerts(6);
+    assert(Array.isArray(resAlerts) && resAlerts.length >= 8, 'Phải giám sát lưu lượng cho ít nhất 8 hồ thủy lợi chính');
+    const daBan = resAlerts.find(r => r.name === 'Hồ Đá Bàn');
+    assert(Boolean(daBan && daBan.inflow_surge_m3s > daBan.inflow_baseline_m3s), 'Lưu lượng lũ dồn về Đá Bàn phải tăng');
+    assert(Boolean(daBan && daBan.spillway_action.length > 5), 'Phải có phương án điều tiết xả lũ cho hồ');
+    assertions += 3;
+
+    // 8. Thẩm định đối chiếu vết lũ vệ tinh Radar Sentinel-1 SAR (REQ-EXT-04)
+    const satCompare = floodForecastingService.getSatelliteComparisonMetrics(12);
+    assert(satCompare.observed_extent_km2 > 50, 'Diện tích vết lũ radar Sentinel-1 phải > 50 km2');
+    assert(satCompare.intersection_over_union_pct > 0, 'Hệ số trùng khớp IoU phải được tính toán');
+    assert(satCompare.spatial_concordance_pct > 70, 'Độ tương đồng không gian phải > 70%');
+    assertions += 3;
+
+    details.push(`Xác thực 4 tệp dữ liệu không gian: 5 mốc ngập (+1h..+24h), Lưới mưa QPF, POI nguy hiểm, Điểm sơ tán`);
+    details.push(`Mô hình dòng chảy SCS-CN & Dự báo mực nước H(t): Độ tin cậy ${risePred.confidence_pct}%, Dòng sinh ${scsResult.runoff_ratio_pct}%`);
+    details.push(`Giám sát 8 hồ chứa: Đá Bàn (Qvề: +${daBan?.inflow_surge_m3s} m³/s) & Đối chiếu Sentinel-1 SAR: IoU ${satCompare.intersection_over_union_pct}%`);
+    details.push(`Thuật toán sơ tán: Tìm thấy ${nearestShelter.shelter.name} (${nearestShelter.distance_km} km) & Phát hiện ${sitrep.severed_roads_count} tuyến chia cắt`);
+
+    return {
+      moduleNumber: 15,
+      name: 'Dự báo lũ lụt theo từng giai đoạn & Đánh giá tác động rủi ro (Multi-Stage Flood Forecasting)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 15,
+      name: 'Dự báo lũ lụt theo từng giai đoạn & Đánh giá tác động rủi ro (Multi-Stage Flood Forecasting)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // ĐIỀU PHỐI VÀ IN BÁO CÁO TỔNG HỢP KIỂM THỬ
 // ─────────────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('\n================================================================================');
-  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (14 PHÂN HỆ CHỨC NĂNG)');
-  console.log('   Khu vực: Tỉnh Khánh Hòa (sau sáp nhập)');
+  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (15 PHÂN HỆ CHỨC NĂNG)');
+  console.log('   Khu vực: Tỉnh Khánh Hòa & Ninh Thuận (8.500+ km2)');
   console.log('================================================================================\n');
 
   const suiteStart = performance.now();
@@ -1030,6 +1139,7 @@ async function main() {
     testModule12,
     testModule13,
     testModule14,
+    testModule15,
   ];
 
   for (const fn of testFns) {
@@ -1055,7 +1165,7 @@ async function main() {
   console.log('================================================================================');
   console.log('📊 BÁO CÁO TỔNG KẾT KIỂM THỬ HỆ THỐNG FVM 3D:');
   console.log('================================================================================');
-  console.log(`- Tổng số phân hệ đã kiểm thử : 14 / 14 phân hệ`);
+  console.log(`- Tổng số phân hệ đã kiểm thử : 15 / 15 phân hệ`);
   console.log(`- Số phân hệ ĐẠT (PASSED)    : ${passedCount} phân hệ`);
   console.log(`- Số phân hệ HỎNG (FAILED)   : ${failedCount} phân hệ`);
   console.log(`- Tổng số khẳng định kiểm tra: ${totalAssertions} assertions`);
@@ -1066,7 +1176,7 @@ async function main() {
     console.error(`❌ CÓ ${failedCount} PHÂN HỆ KHÔNG VƯỢT QUA KIỂM THỬ!`);
     process.exit(1);
   } else {
-    console.log('🎉 TẤT CẢ 14 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
+    console.log('🎉 TẤT CẢ 15 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
     process.exit(0);
   }
 }

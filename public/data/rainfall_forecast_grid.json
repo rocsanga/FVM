@@ -1,0 +1,2562 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Lưới Dự Báo Lượng Mưa & Dòng Chảy SCS-CN Khánh Hòa - Ninh Thuận",
+    "resolution_deg": 0.15,
+    "total_cells": 50,
+    "source": "Open-Meteo & Radar GFS QPF Calibrated",
+    "generated_at": "2026-11-16T20:30:00Z"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_001",
+        "center": [
+          108.675,
+          11.375
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              11.3
+            ],
+            [
+              108.75,
+              11.3
+            ],
+            [
+              108.75,
+              11.45
+            ],
+            [
+              108.6,
+              11.45
+            ],
+            [
+              108.6,
+              11.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_002",
+        "center": [
+          108.825,
+          11.375
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              11.3
+            ],
+            [
+              108.9,
+              11.3
+            ],
+            [
+              108.9,
+              11.45
+            ],
+            [
+              108.75,
+              11.45
+            ],
+            [
+              108.75,
+              11.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_003",
+        "center": [
+          108.975,
+          11.375
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              11.3
+            ],
+            [
+              109.05,
+              11.3
+            ],
+            [
+              109.05,
+              11.45
+            ],
+            [
+              108.9,
+              11.45
+            ],
+            [
+              108.9,
+              11.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_004",
+        "center": [
+          109.125,
+          11.375
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              11.3
+            ],
+            [
+              109.2,
+              11.3
+            ],
+            [
+              109.2,
+              11.45
+            ],
+            [
+              109.05,
+              11.45
+            ],
+            [
+              109.05,
+              11.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_005",
+        "center": [
+          109.275,
+          11.375
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              11.3
+            ],
+            [
+              109.35,
+              11.3
+            ],
+            [
+              109.35,
+              11.45
+            ],
+            [
+              109.2,
+              11.45
+            ],
+            [
+              109.2,
+              11.3
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_006",
+        "center": [
+          108.675,
+          11.525
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              11.45
+            ],
+            [
+              108.75,
+              11.45
+            ],
+            [
+              108.75,
+              11.6
+            ],
+            [
+              108.6,
+              11.6
+            ],
+            [
+              108.6,
+              11.45
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_007",
+        "center": [
+          108.825,
+          11.525
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              11.45
+            ],
+            [
+              108.9,
+              11.45
+            ],
+            [
+              108.9,
+              11.6
+            ],
+            [
+              108.75,
+              11.6
+            ],
+            [
+              108.75,
+              11.45
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_008",
+        "center": [
+          108.975,
+          11.525
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              11.45
+            ],
+            [
+              109.05,
+              11.45
+            ],
+            [
+              109.05,
+              11.6
+            ],
+            [
+              108.9,
+              11.6
+            ],
+            [
+              108.9,
+              11.45
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_009",
+        "center": [
+          109.125,
+          11.525
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              11.45
+            ],
+            [
+              109.2,
+              11.45
+            ],
+            [
+              109.2,
+              11.6
+            ],
+            [
+              109.05,
+              11.6
+            ],
+            [
+              109.05,
+              11.45
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_010",
+        "center": [
+          109.275,
+          11.525
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              11.45
+            ],
+            [
+              109.35,
+              11.45
+            ],
+            [
+              109.35,
+              11.6
+            ],
+            [
+              109.2,
+              11.6
+            ],
+            [
+              109.2,
+              11.45
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_011",
+        "center": [
+          108.675,
+          11.675
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              11.6
+            ],
+            [
+              108.75,
+              11.6
+            ],
+            [
+              108.75,
+              11.75
+            ],
+            [
+              108.6,
+              11.75
+            ],
+            [
+              108.6,
+              11.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_012",
+        "center": [
+          108.825,
+          11.675
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              11.6
+            ],
+            [
+              108.9,
+              11.6
+            ],
+            [
+              108.9,
+              11.75
+            ],
+            [
+              108.75,
+              11.75
+            ],
+            [
+              108.75,
+              11.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_013",
+        "center": [
+          108.975,
+          11.675
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              11.6
+            ],
+            [
+              109.05,
+              11.6
+            ],
+            [
+              109.05,
+              11.75
+            ],
+            [
+              108.9,
+              11.75
+            ],
+            [
+              108.9,
+              11.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_014",
+        "center": [
+          109.125,
+          11.675
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              11.6
+            ],
+            [
+              109.2,
+              11.6
+            ],
+            [
+              109.2,
+              11.75
+            ],
+            [
+              109.05,
+              11.75
+            ],
+            [
+              109.05,
+              11.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_015",
+        "center": [
+          109.275,
+          11.675
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              11.6
+            ],
+            [
+              109.35,
+              11.6
+            ],
+            [
+              109.35,
+              11.75
+            ],
+            [
+              109.2,
+              11.75
+            ],
+            [
+              109.2,
+              11.6
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_016",
+        "center": [
+          108.675,
+          11.825
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              11.75
+            ],
+            [
+              108.75,
+              11.75
+            ],
+            [
+              108.75,
+              11.9
+            ],
+            [
+              108.6,
+              11.9
+            ],
+            [
+              108.6,
+              11.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_017",
+        "center": [
+          108.825,
+          11.825
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              11.75
+            ],
+            [
+              108.9,
+              11.75
+            ],
+            [
+              108.9,
+              11.9
+            ],
+            [
+              108.75,
+              11.9
+            ],
+            [
+              108.75,
+              11.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_018",
+        "center": [
+          108.975,
+          11.825
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              11.75
+            ],
+            [
+              109.05,
+              11.75
+            ],
+            [
+              109.05,
+              11.9
+            ],
+            [
+              108.9,
+              11.9
+            ],
+            [
+              108.9,
+              11.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_019",
+        "center": [
+          109.125,
+          11.825
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              11.75
+            ],
+            [
+              109.2,
+              11.75
+            ],
+            [
+              109.2,
+              11.9
+            ],
+            [
+              109.05,
+              11.9
+            ],
+            [
+              109.05,
+              11.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_020",
+        "center": [
+          109.275,
+          11.825
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              11.75
+            ],
+            [
+              109.35,
+              11.75
+            ],
+            [
+              109.35,
+              11.9
+            ],
+            [
+              109.2,
+              11.9
+            ],
+            [
+              109.2,
+              11.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_021",
+        "center": [
+          108.675,
+          11.975
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              11.9
+            ],
+            [
+              108.75,
+              11.9
+            ],
+            [
+              108.75,
+              12.05
+            ],
+            [
+              108.6,
+              12.05
+            ],
+            [
+              108.6,
+              11.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_022",
+        "center": [
+          108.825,
+          11.975
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              11.9
+            ],
+            [
+              108.9,
+              11.9
+            ],
+            [
+              108.9,
+              12.05
+            ],
+            [
+              108.75,
+              12.05
+            ],
+            [
+              108.75,
+              11.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_023",
+        "center": [
+          108.975,
+          11.975
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              11.9
+            ],
+            [
+              109.05,
+              11.9
+            ],
+            [
+              109.05,
+              12.05
+            ],
+            [
+              108.9,
+              12.05
+            ],
+            [
+              108.9,
+              11.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_024",
+        "center": [
+          109.125,
+          11.975
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              11.9
+            ],
+            [
+              109.2,
+              11.9
+            ],
+            [
+              109.2,
+              12.05
+            ],
+            [
+              109.05,
+              12.05
+            ],
+            [
+              109.05,
+              11.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_025",
+        "center": [
+          109.275,
+          11.975
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              11.9
+            ],
+            [
+              109.35,
+              11.9
+            ],
+            [
+              109.35,
+              12.05
+            ],
+            [
+              109.2,
+              12.05
+            ],
+            [
+              109.2,
+              11.9
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_026",
+        "center": [
+          108.675,
+          12.125
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              12.05
+            ],
+            [
+              108.75,
+              12.05
+            ],
+            [
+              108.75,
+              12.2
+            ],
+            [
+              108.6,
+              12.2
+            ],
+            [
+              108.6,
+              12.05
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_027",
+        "center": [
+          108.825,
+          12.125
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              12.05
+            ],
+            [
+              108.9,
+              12.05
+            ],
+            [
+              108.9,
+              12.2
+            ],
+            [
+              108.75,
+              12.2
+            ],
+            [
+              108.75,
+              12.05
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_028",
+        "center": [
+          108.975,
+          12.125
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              12.05
+            ],
+            [
+              109.05,
+              12.05
+            ],
+            [
+              109.05,
+              12.2
+            ],
+            [
+              108.9,
+              12.2
+            ],
+            [
+              108.9,
+              12.05
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_029",
+        "center": [
+          109.125,
+          12.125
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.05
+            ],
+            [
+              109.2,
+              12.05
+            ],
+            [
+              109.2,
+              12.2
+            ],
+            [
+              109.05,
+              12.2
+            ],
+            [
+              109.05,
+              12.05
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_030",
+        "center": [
+          109.275,
+          12.125
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              12.05
+            ],
+            [
+              109.35,
+              12.05
+            ],
+            [
+              109.35,
+              12.2
+            ],
+            [
+              109.2,
+              12.2
+            ],
+            [
+              109.2,
+              12.05
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_031",
+        "center": [
+          108.675,
+          12.275
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              12.2
+            ],
+            [
+              108.75,
+              12.2
+            ],
+            [
+              108.75,
+              12.35
+            ],
+            [
+              108.6,
+              12.35
+            ],
+            [
+              108.6,
+              12.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_032",
+        "center": [
+          108.825,
+          12.275
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              12.2
+            ],
+            [
+              108.9,
+              12.2
+            ],
+            [
+              108.9,
+              12.35
+            ],
+            [
+              108.75,
+              12.35
+            ],
+            [
+              108.75,
+              12.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_033",
+        "center": [
+          108.975,
+          12.275
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              12.2
+            ],
+            [
+              109.05,
+              12.2
+            ],
+            [
+              109.05,
+              12.35
+            ],
+            [
+              108.9,
+              12.35
+            ],
+            [
+              108.9,
+              12.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_034",
+        "center": [
+          109.125,
+          12.275
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.2
+            ],
+            [
+              109.2,
+              12.2
+            ],
+            [
+              109.2,
+              12.35
+            ],
+            [
+              109.05,
+              12.35
+            ],
+            [
+              109.05,
+              12.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_035",
+        "center": [
+          109.275,
+          12.275
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              12.2
+            ],
+            [
+              109.35,
+              12.2
+            ],
+            [
+              109.35,
+              12.35
+            ],
+            [
+              109.2,
+              12.35
+            ],
+            [
+              109.2,
+              12.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_036",
+        "center": [
+          108.675,
+          12.425
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              12.35
+            ],
+            [
+              108.75,
+              12.35
+            ],
+            [
+              108.75,
+              12.5
+            ],
+            [
+              108.6,
+              12.5
+            ],
+            [
+              108.6,
+              12.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_037",
+        "center": [
+          108.825,
+          12.425
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              12.35
+            ],
+            [
+              108.9,
+              12.35
+            ],
+            [
+              108.9,
+              12.5
+            ],
+            [
+              108.75,
+              12.5
+            ],
+            [
+              108.75,
+              12.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_038",
+        "center": [
+          108.975,
+          12.425
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              12.35
+            ],
+            [
+              109.05,
+              12.35
+            ],
+            [
+              109.05,
+              12.5
+            ],
+            [
+              108.9,
+              12.5
+            ],
+            [
+              108.9,
+              12.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_039",
+        "center": [
+          109.125,
+          12.425
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.35
+            ],
+            [
+              109.2,
+              12.35
+            ],
+            [
+              109.2,
+              12.5
+            ],
+            [
+              109.05,
+              12.5
+            ],
+            [
+              109.05,
+              12.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_040",
+        "center": [
+          109.275,
+          12.425
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              12.35
+            ],
+            [
+              109.35,
+              12.35
+            ],
+            [
+              109.35,
+              12.5
+            ],
+            [
+              109.2,
+              12.5
+            ],
+            [
+              109.2,
+              12.35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_041",
+        "center": [
+          108.675,
+          12.575
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              12.5
+            ],
+            [
+              108.75,
+              12.5
+            ],
+            [
+              108.75,
+              12.65
+            ],
+            [
+              108.6,
+              12.65
+            ],
+            [
+              108.6,
+              12.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_042",
+        "center": [
+          108.825,
+          12.575
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              12.5
+            ],
+            [
+              108.9,
+              12.5
+            ],
+            [
+              108.9,
+              12.65
+            ],
+            [
+              108.75,
+              12.65
+            ],
+            [
+              108.75,
+              12.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_043",
+        "center": [
+          108.975,
+          12.575
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              12.5
+            ],
+            [
+              109.05,
+              12.5
+            ],
+            [
+              109.05,
+              12.65
+            ],
+            [
+              108.9,
+              12.65
+            ],
+            [
+              108.9,
+              12.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_044",
+        "center": [
+          109.125,
+          12.575
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.5
+            ],
+            [
+              109.2,
+              12.5
+            ],
+            [
+              109.2,
+              12.65
+            ],
+            [
+              109.05,
+              12.65
+            ],
+            [
+              109.05,
+              12.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_045",
+        "center": [
+          109.275,
+          12.575
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              12.5
+            ],
+            [
+              109.35,
+              12.5
+            ],
+            [
+              109.35,
+              12.65
+            ],
+            [
+              109.2,
+              12.65
+            ],
+            [
+              109.2,
+              12.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_046",
+        "center": [
+          108.675,
+          12.725
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.6,
+              12.65
+            ],
+            [
+              108.75,
+              12.65
+            ],
+            [
+              108.75,
+              12.8
+            ],
+            [
+              108.6,
+              12.8
+            ],
+            [
+              108.6,
+              12.65
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_047",
+        "center": [
+          108.825,
+          12.725
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.75,
+              12.65
+            ],
+            [
+              108.9,
+              12.65
+            ],
+            [
+              108.9,
+              12.8
+            ],
+            [
+              108.75,
+              12.8
+            ],
+            [
+              108.75,
+              12.65
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_048",
+        "center": [
+          108.975,
+          12.725
+        ],
+        "terrain_type": "Vùng núi thượng nguồn",
+        "cn_curve_number": 78,
+        "rainfall_accum_mm": {
+          "h1": 24.3,
+          "h3": 60.8,
+          "h6": 114.8,
+          "h12": 195.8,
+          "h24": 310.5
+        },
+        "rainfall_rate_mmh": 24.3,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 238.5,
+        "surge_delta_q_m3s": 690.1,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9,
+              12.65
+            ],
+            [
+              109.05,
+              12.65
+            ],
+            [
+              109.05,
+              12.8
+            ],
+            [
+              108.9,
+              12.8
+            ],
+            [
+              108.9,
+              12.65
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_049",
+        "center": [
+          109.125,
+          12.725
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.05,
+              12.65
+            ],
+            [
+              109.2,
+              12.65
+            ],
+            [
+              109.2,
+              12.8
+            ],
+            [
+              109.05,
+              12.8
+            ],
+            [
+              109.05,
+              12.65
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "grid_id": "rain_cell_050",
+        "center": [
+          109.275,
+          12.725
+        ],
+        "terrain_type": "Đồng bằng / Duyên hải",
+        "cn_curve_number": 85,
+        "rainfall_accum_mm": {
+          "h1": 17.1,
+          "h3": 42.8,
+          "h6": 80.8,
+          "h12": 137.8,
+          "h24": 218.5
+        },
+        "rainfall_rate_mmh": 17.1,
+        "rain_alert_level": "Rất to (> 100mm/24h)",
+        "runoff_depth_24h_mm": 172.6,
+        "surge_delta_q_m3s": 499.4,
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.2,
+              12.65
+            ],
+            [
+              109.35,
+              12.65
+            ],
+            [
+              109.35,
+              12.8
+            ],
+            [
+              109.2,
+              12.8
+            ],
+            [
+              109.2,
+              12.65
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

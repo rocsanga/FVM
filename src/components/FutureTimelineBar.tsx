@@ -9,7 +9,7 @@
  * - Biểu đồ thủy văn Hydrograph mini
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Play,
   Pause,
@@ -19,7 +19,12 @@ import {
   Satellite,
   AlertTriangle,
   X,
-  Gauge
+  Gauge,
+  Navigation,
+  CloudRain,
+  ShieldAlert,
+  BarChart2,
+  Activity
 } from 'lucide-react';
 
 export interface TimelineDataPoint {
@@ -49,15 +54,27 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     color: '#38bdf8'
   },
   {
+    hour: 1,
+    label: '+1h',
+    stage: 'Nghẽn tiêu thoát đô thị',
+    discharge_m3s: 1220,
+    water_rise_m: 0.35,
+    is_overflow: false,
+    affected_pop: 450,
+    inundated_ha: 35,
+    status_vn: 'Nước dâng nhanh tại các điểm trũng đô thị Nha Trang, Phan Rang',
+    color: '#38bdf8'
+  },
+  {
     hour: 3,
     label: '+3h',
     stage: 'Mưa to thượng nguồn',
     discharge_m3s: 1380,
-    water_rise_m: 0.8,
+    water_rise_m: 0.85,
     is_overflow: false,
     affected_pop: 1200,
     inundated_ha: 95,
-    status_vn: 'Mực nước dâng nhanh trong lòng sông',
+    status_vn: 'Dòng lũ suối nhánh Khánh Vĩnh, Bác Ái đổ dồn về sông chính',
     color: '#0ea5e9'
   },
   {
@@ -65,11 +82,11 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     label: '+6h',
     stage: 'Đầy lòng dẫn (BĐ 1)',
     discharge_m3s: 1840,
-    water_rise_m: 1.6,
+    water_rise_m: 1.65,
     is_overflow: false,
     affected_pop: 4800,
     inundated_ha: 260,
-    status_vn: 'Mép nước chạm đỉnh gờ bờ kè, đầy lòng dẫn',
+    status_vn: 'Mép nước chạm đỉnh gờ bờ kè, đầy lòng dẫn, ngập ngầm tràn',
     color: '#eab308'
   },
   {
@@ -77,11 +94,11 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     label: '+12h',
     stage: 'Bắt đầu tràn đê (BĐ 2)',
     discharge_m3s: 2420,
-    water_rise_m: 2.7,
+    water_rise_m: 2.75,
     is_overflow: true,
     affected_pop: 24500,
     inundated_ha: 680,
-    status_vn: 'Nước tràn đê Diên Khánh & bãi bồi Vĩnh Phương',
+    status_vn: 'Nước tràn đê Diên Khánh & bãi bồi Vĩnh Phương, chia cắt đường',
     color: '#f97316'
   },
   {
@@ -89,11 +106,11 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     label: '+24h',
     stage: 'Đỉnh lũ lịch sử (BĐ 3+)',
     discharge_m3s: 3250,
-    water_rise_m: 4.2,
+    water_rise_m: 4.20,
     is_overflow: true,
     affected_pop: 142600,
     inundated_ha: 2150,
-    status_vn: 'Lũ tràn sâu vào khu dân cư Vĩnh Phương, Chợ Đầm, Phan Rang',
+    status_vn: 'Đỉnh lũ toàn diện kết hợp triều cường vùng cửa biển',
     color: '#ef4444'
   },
   {
@@ -144,6 +161,14 @@ export interface FutureTimelineBarProps {
   showSatelliteCompare: boolean;
   onToggleSatelliteCompare: () => void;
   onClose: () => void;
+  // Mở rộng Sprint 2
+  showVectors?: boolean;
+  onToggleVectors?: () => void;
+  showRainGrid?: boolean;
+  onToggleRainGrid?: () => void;
+  showInfra?: boolean;
+  onToggleInfra?: () => void;
+  onOpenForecastModal?: () => void;
 }
 
 export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
@@ -155,8 +180,17 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
   onChangeSpeed,
   showSatelliteCompare,
   onToggleSatelliteCompare,
-  onClose
+  onClose,
+  showVectors = true,
+  onToggleVectors,
+  showRainGrid = false,
+  onToggleRainGrid,
+  showInfra = true,
+  onToggleInfra,
+  onOpenForecastModal,
 }) => {
+  const [showHydrograph, setShowHydrograph] = useState<boolean>(true);
+
   // Tìm mốc gần nhất hoặc nội suy
   const currentStage = TIMELINE_STAGES.reduce((prev, curr) => {
     return Math.abs(curr.hour - currentHour) < Math.abs(prev.hour - currentHour) ? curr : prev;
@@ -241,15 +275,98 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
             )}
           </div>
 
-          {/* Nút đóng */}
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            title="Thu gọn thanh thời gian"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {/* Nút bật/tắt Biểu đồ thủy văn & Nút đóng */}
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setShowHydrograph(!showHydrograph)}
+              className={`p-1.5 rounded-xl border text-xs font-semibold transition flex items-center gap-1.5 ${
+                showHydrograph
+                  ? 'bg-sky-950/90 border-sky-400 text-sky-200'
+                  : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+              title="Bật/tắt đường cong lưu lượng Thủy văn Q(t)"
+            >
+              <Activity className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="hidden md:inline text-[11px]">Đường Cong Q(t)</span>
+            </button>
+
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              title="Thu gọn thanh thời gian"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
+
+        {/* Biểu đồ Thủy văn mini (Mini Hydrograph Q(t) SVG) */}
+        {showHydrograph && (
+          <div className="pt-2 pb-1 border-b border-sky-950/60 relative">
+            <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span className="flex items-center gap-1 font-semibold text-sky-300">
+                <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                Đường cong Lưu lượng Thủy văn Q(t) Toàn Lưu Vực
+              </span>
+              <div className="flex items-center gap-3 text-[10px]">
+                <span className="text-amber-400 font-medium">BĐ 1: 1.800 m³/s</span>
+                <span className="text-orange-400 font-medium">BĐ 2: 2.400 m³/s</span>
+                <span className="text-red-400 font-medium">BĐ 3: 3.000 m³/s</span>
+              </div>
+            </div>
+
+            <div className="w-full h-14 relative bg-slate-950/40 rounded-xl overflow-hidden border border-slate-800/80">
+              <svg className="w-full h-full" viewBox="0 0 720 60" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="hydroGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0284c7" stopOpacity="0.45" />
+                    <stop offset="100%" stopColor="#0284c7" stopOpacity="0.02" />
+                  </linearGradient>
+                </defs>
+
+                {/* Đường mức Báo động */}
+                <line x1="0" y1="38" x2="720" y2="38" stroke="#eab308" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+                <line x1="0" y1="26" x2="720" y2="26" stroke="#f97316" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+                <line x1="0" y1="12" x2="720" y2="12" stroke="#ef4444" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+
+                {/* Vùng diện tích tích lũy */}
+                <path
+                  d={`M 10,60 L ${TIMELINE_STAGES.map((pt) => `${(pt.hour / 72) * 700 + 10},${55 - ((pt.discharge_m3s - 1000) / 2300) * 45}`).join(' L ')} L 710,60 Z`}
+                  fill="url(#hydroGrad)"
+                />
+
+                {/* Đường cong lưu lượng Q(t) */}
+                <path
+                  d={`M ${TIMELINE_STAGES.map((pt) => `${(pt.hour / 72) * 700 + 10},${55 - ((pt.discharge_m3s - 1000) / 2300) * 45}`).join(' L ')}`}
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="2.2"
+                />
+
+                {/* Vạch chỉ báo thời gian hiện tại */}
+                <line
+                  x1={(currentHour / 72) * 700 + 10}
+                  y1="0"
+                  x2={(currentHour / 72) * 700 + 10}
+                  y2="60"
+                  stroke="#ffffff"
+                  strokeWidth="1.5"
+                  strokeDasharray="2 2"
+                />
+
+                {/* Điểm nút hiện tại */}
+                <circle
+                  cx={(currentHour / 72) * 700 + 10}
+                  cy={55 - ((currentStage.discharge_m3s - 1000) / 2300) * 45}
+                  r="4.5"
+                  fill={currentStage.color}
+                  stroke="#ffffff"
+                  strokeWidth="1.5"
+                />
+              </svg>
+            </div>
+          </div>
+        )}
 
         {/* Thanh trượt thời gian & Trực quan hóa */}
         <div className="py-3 space-y-2">
@@ -346,11 +463,68 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
             </div>
           </div>
 
-          {/* Nút bật/tắt chế độ đối chiếu Vệ tinh Sentinel-1 SAR */}
-          <div className="flex items-center gap-2">
+          {/* Các công tắc trực quan 3D bổ trợ */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {onToggleVectors && (
+              <button
+                onClick={onToggleVectors}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition ${
+                  showVectors
+                    ? 'bg-sky-950/90 border-sky-400 text-sky-200'
+                    : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+                title="Bật/tắt mũi tên Vector hướng dòng chảy"
+              >
+                <Navigation className={`w-3 h-3 ${showVectors ? 'text-sky-400 rotate-45' : ''}`} />
+                <span>Vector Dòng Chảy</span>
+              </button>
+            )}
+
+            {onToggleRainGrid && (
+              <button
+                onClick={onToggleRainGrid}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition ${
+                  showRainGrid
+                    ? 'bg-blue-950/90 border-blue-400 text-blue-200'
+                    : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+                title="Bật/tắt lớp nhiệt lượng mưa QPF ô cờ"
+              >
+                <CloudRain className={`w-3 h-3 ${showRainGrid ? 'text-blue-400' : ''}`} />
+                <span>Lưới Mưa QPF</span>
+              </button>
+            )}
+
+            {onToggleInfra && (
+              <button
+                onClick={onToggleInfra}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition ${
+                  showInfra
+                    ? 'bg-amber-950/90 border-amber-400 text-amber-200'
+                    : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                }`}
+                title="Bật/tắt điểm trường học, bệnh viện, đường chia cắt"
+              >
+                <ShieldAlert className={`w-3 h-3 ${showInfra ? 'text-amber-400' : ''}`} />
+                <span>Hạ Tầng Rủi Ro</span>
+              </button>
+            )}
+
+            {onOpenForecastModal && (
+              <button
+                onClick={onOpenForecastModal}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-[11px] shadow-lg transition"
+                title="Mở Bảng Điều Khiển Chi Tiết Dự Báo & Cứu Nạn"
+              >
+                <BarChart2 className="w-3.5 h-3.5" />
+                <span>Báo Cáo Chi Tiết</span>
+              </button>
+            )}
+
+            {/* Nút bật/tắt chế độ đối chiếu Vệ tinh Sentinel-1 SAR */}
             <button
               onClick={onToggleSatelliteCompare}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition ${
                 showSatelliteCompare
                   ? 'bg-cyan-950/90 border-cyan-400 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.35)]'
                   : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
@@ -358,9 +532,9 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
               title="So sánh với dữ liệu viễn thám Radar Sentinel-1 SAR thực tế"
             >
               <Satellite className={`w-3.5 h-3.5 ${showSatelliteCompare ? 'text-cyan-400' : ''}`} />
-              <span>Đối Chiếu Vệ Tinh Sentinel-1 SAR</span>
+              <span>Sentinel-1 SAR</span>
               {showSatelliteCompare && (
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
               )}
             </button>
           </div>

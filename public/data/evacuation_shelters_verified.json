@@ -1,0 +1,217 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "Mạng Lưới Điểm Trú Ẩn An Toàn & Tuyến Thoát Lũ Đã Thẩm Định",
+    "total_shelters": 5,
+    "total_capacity_people": 16500,
+    "total_safe_routes": 3,
+    "generated_at": "2026-11-16T20:30:00Z"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_sh_01",
+        "name": "Khu Đồi Đại Học Nha Trang (Lasan)",
+        "shelter_type": "Khu Giảng Đường Cao Tầng",
+        "safe_elevation_m": 42.0,
+        "capacity_people": 4500,
+        "contact_phone": "0258.3831149",
+        "address": "Số 02 Nguyễn Đình Chiểu, P. Vĩnh Thọ, Nha Trang",
+        "district": "TP. Nha Trang",
+        "region": "Khanh Hoa",
+        "supplies_ready": "Máy phát điện 250kVA, Nước sạch 50m3, Trạm y tế lưu động",
+        "safe_route_from": "Vĩnh Phương & Vĩnh Hải via QL1C",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.202,
+          12.268
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_sh_02",
+        "name": "Trụ sở UBND Huyện Diên Khánh Mới",
+        "shelter_type": "Trụ Sở Cơ Quan Kiên Cố",
+        "safe_elevation_m": 24.5,
+        "capacity_people": 2200,
+        "contact_phone": "0258.3850234",
+        "address": "TT. Diên Khánh, Huyện Diên Khánh",
+        "district": "Huyện Diên Khánh",
+        "region": "Khanh Hoa",
+        "supplies_ready": "Kho lương thực 10 tấn, 6 xuồng cứu hộ gắn máy",
+        "safe_route_from": "Diên An, Diên Toàn via Đường 23/10",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.095,
+          12.258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_sh_03",
+        "name": "Trung Tâm Văn Hóa Thể Thao TX. Ninh Hòa",
+        "shelter_type": "Nhà Thi Đấu Thể Thao Đồi Cao",
+        "safe_elevation_m": 28.0,
+        "capacity_people": 3000,
+        "contact_phone": "0258.3844211",
+        "address": "Đường Trần Quý Cáp, TX. Ninh Hòa",
+        "district": "TX. Ninh Hòa",
+        "region": "Khanh Hoa",
+        "supplies_ready": "Khu vệ sinh dã chiến, Bếp ăn quân đội 2.000 suất/ngày",
+        "safe_route_from": "Ninh Hiệp, Ninh Đa via Đường Trần Quý Cáp",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.125,
+          12.512
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_sh_04",
+        "name": "Nhà Thi Đấu Thể Dục Thể Thao Tỉnh Ninh Thuận",
+        "shelter_type": "Trung Tâm Thể Thao Đa Năng",
+        "safe_elevation_m": 22.0,
+        "capacity_people": 5000,
+        "contact_phone": "0259.3822765",
+        "address": "Đường 16 Tháng 4, P. Mỹ Bình, TP. Phan Rang",
+        "district": "TP. Phan Rang - Tháp Chàm",
+        "region": "Ninh Thuan",
+        "supplies_ready": "Hệ thống lọc nước RO, 100 giường bạt y tế",
+        "safe_route_from": "Cầu Đạo Long, Kinh Dinh via Đường 16/4",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.01,
+          11.572
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_sh_05",
+        "name": "Trung Tâm Y Tế Huyện Thuận Nam (Đồi Gió Phước Nam)",
+        "shelter_type": "Bệnh Viện Kiên Cố Nền Cao",
+        "safe_elevation_m": 31.0,
+        "capacity_people": 1800,
+        "contact_phone": "0259.3761234",
+        "address": "Xã Phước Nam, Huyện Thuận Nam",
+        "district": "Huyện Thuận Nam",
+        "region": "Ninh Thuan",
+        "supplies_ready": "Cấp cứu ngoại viện, Bình oxy dự trữ, Lương khô cứu nạn",
+        "safe_route_from": "Vùng trũng Sông Lu via Đường tránh QL1A mới",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.91,
+          11.44
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_route_01",
+        "name": "Lộ trình sơ tán: Vĩnh Phương ➔ Đồi ĐH Nha Trang",
+        "length_km": 5.4,
+        "safe_status": "Hoàn toàn khô ráo",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.155,
+            12.285
+          ],
+          [
+            109.172,
+            12.28
+          ],
+          [
+            109.188,
+            12.274
+          ],
+          [
+            109.202,
+            12.268
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_route_02",
+        "name": "Lộ trình sơ tán: Diên An ➔ UBND Huyện Diên Khánh",
+        "length_km": 4.1,
+        "safe_status": "Hoàn toàn khô ráo",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.112,
+            12.247
+          ],
+          [
+            109.105,
+            12.252
+          ],
+          [
+            109.095,
+            12.258
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_route_03",
+        "name": "Lộ trình sơ tán: Cầu Đạo Long ➔ Nhà Thi Đấu Ninh Thuận",
+        "length_km": 3.2,
+        "safe_status": "Hoàn toàn khô ráo",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            108.985,
+            11.562
+          ],
+          [
+            108.998,
+            11.568
+          ],
+          [
+            109.01,
+            11.572
+          ]
+        ]
+      }
+    }
+  ]
+}

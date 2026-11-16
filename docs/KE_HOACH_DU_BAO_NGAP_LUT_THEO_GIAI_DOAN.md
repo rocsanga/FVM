@@ -150,44 +150,44 @@ flowchart LR
 ## 📋 IV. CHECKLIST YÊU CẦU CHI TIẾT (ACCEPTANCE CHECKLIST)
 
 ### 1. Phân hệ Trực quan hóa & Dòng chảy (Visualization)
-- [ ] **REQ-VIS-01**: Tích hợp lớp phủ mặt nước 3D (3D Water Surface) bám sát cao độ địa hình DEM.
-- [ ] **REQ-VIS-02**: Hiển thị ranh giới vùng ngập (Inundation Polygons) sắc nét ở zoom level $8 - 18$.
-- [ ] **REQ-VIS-03**: Phân lớp độ sâu 4 màu: Xanh ($<0.5\text{m}$), Vàng ($0.5-1.5\text{m}$), Cam ($1.5-3\text{m}$), Tím ($>3\text{m}$).
-- [ ] **REQ-VIS-04**: Tooltip tương tác: Hover/click điểm bất kỳ hiển thị tọa độ $[Lon, Lat]$, cao trình DEM và độ sâu ngập tức thời.
-- [ ] **REQ-VIS-05**: Hiển thị trường Vector dòng chảy tinh gọn (Animated Flow Vectors) xoay theo hướng dốc thủy lực.
-- [ ] **REQ-VIS-06**: Tối ưu hiệu năng WebGL đạt tốc độ khung hình ổn định $\ge 50\text{ FPS}$.
+- [x] **REQ-VIS-01**: Tích hợp lớp phủ mặt nước 3D (3D Water Surface) bám sát cao độ địa hình DEM.
+- [x] **REQ-VIS-02**: Hiển thị ranh giới vùng ngập (Inundation Polygons) sắc nét ở zoom level $8 - 18$.
+- [x] **REQ-VIS-03**: Phân lớp độ sâu 4 màu: Xanh ($<0.5\text{m}$), Vàng ($0.5-1.5\text{m}$), Cam ($1.5-3\text{m}$), Tím ($>3\text{m}$).
+- [x] **REQ-VIS-04**: Tooltip tương tác: Hover/click điểm bất kỳ hiển thị tọa độ $[Lon, Lat]$, cao trình DEM và độ sâu ngập tức thời.
+- [x] **REQ-VIS-05**: Hiển thị trường Vector dòng chảy tinh gọn (Animated Flow Vectors) xoay theo hướng dốc thủy lực.
+- [x] **REQ-VIS-06**: Tối ưu hiệu năng WebGL đạt tốc độ khung hình ổn định $\ge 50\text{ FPS}$.
 
 ### 2. Phân hệ Dự báo Mực nước theo Giai đoạn (Timeline Stages)
-- [ ] **REQ-TIM-01**: Cung cấp thanh tua thời gian trực quan (Timeline Bar) với 5 mốc: $+1\text{h}$, $+3\text{h}$, $+6\text{h}$, $+12\text{h}$, $+24\text{h}$.
-- [ ] **REQ-TIM-02**: Mốc $+1\text{h}$: Mô phỏng ngập nghẽn đô thị và phản ứng xả hồ tức thời.
-- [ ] **REQ-TIM-03**: Mốc $+3\text{h}$: Mô phỏng lũ dồn suối nhánh thượng nguồn (Khánh Vĩnh, Bác Ái).
-- [ ] **REQ-TIM-04**: Mốc $+6\text{h}$: Mô phỏng nước đầy lòng dẫn (BĐ 1) và ngập các ngầm tràn.
-- [ ] **REQ-TIM-05**: Mốc $+12\text{h}$: Mô phỏng tràn bờ hạ du Diên Khánh, Phan Rang (BĐ 2).
-- [ ] **REQ-TIM-06**: Mốc $+24\text{h}$: Mô phỏng đỉnh lũ diện rộng kết hợp triều cường (BĐ 3+).
-- [ ] **REQ-TIM-07**: Nút Play / Pause tự động phát diễn tiến lũ theo tốc độ $1\times, 2\times, 5\times$.
-- [ ] **REQ-TIM-08**: Mini Hydrograph hiển thị đường cong lưu lượng $Q(t)$ tương ứng từng mốc.
+- [x] **REQ-TIM-01**: Cung cấp thanh tua thời gian trực quan (Timeline Bar) với 5 mốc: $+1\text{h}$, $+3\text{h}$, $+6\text{h}$, $+12\text{h}$, $+24\text{h}$.
+- [x] **REQ-TIM-02**: Mốc $+1\text{h}$: Mô phỏng ngập nghẽn đô thị và phản ứng xả hồ tức thời.
+- [x] **REQ-TIM-03**: Mốc $+3\text{h}$: Mô phỏng lũ dồn suối nhánh thượng nguồn (Khánh Vĩnh, Bác Ái).
+- [x] **REQ-TIM-04**: Mốc $+6\text{h}$: Mô phỏng nước đầy lòng dẫn (BĐ 1) và ngập các ngầm tràn.
+- [x] **REQ-TIM-05**: Mốc $+12\text{h}$: Mô phỏng tràn bờ hạ du Diên Khánh, Phan Rang (BĐ 2).
+- [x] **REQ-TIM-06**: Mốc $+24\text{h}$: Mô phỏng đỉnh lũ diện rộng kết hợp triều cường (BĐ 3+).
+- [x] **REQ-TIM-07**: Nút Play / Pause tự động phát diễn tiến lũ theo tốc độ $1\times, 2\times, 5\times$.
+- [x] **REQ-TIM-08**: Mini Hydrograph hiển thị đường cong lưu lượng $Q(t)$ tương ứng từng mốc.
 
 ### 3. Phân hệ Dự báo Lượng mưa & Dòng chảy (Precipitation & Runoff)
-- [ ] **REQ-PRC-01**: Tích hợp module nạp lưới mưa dự báo QPF dạng GeoJSON $0.02^\circ$.
-- [ ] **REQ-PRC-02**: Thể hiện trực quan lớp nhiệt lượng mưa theo 3 cấp độ (Vừa, To, Rất to).
-- [ ] **REQ-PRC-03**: Tự động tính toán lưu lượng gia tăng $\Delta Q$ theo SCS-CN cho từng tiểu lưu vực.
-- [ ] **REQ-PRC-04**: Cảnh báo sớm lưu lượng nước dồn về 18 hồ chứa chính.
+- [x] **REQ-PRC-01**: Tích hợp module nạp lưới mưa dự báo QPF dạng GeoJSON $0.02^\circ$.
+- [x] **REQ-PRC-02**: Thể hiện trực quan lớp nhiệt lượng mưa theo 3 cấp độ (Vừa, To, Rất to).
+- [x] **REQ-PRC-03**: Tự động tính toán lưu lượng gia tăng $\Delta Q$ theo SCS-CN cho từng tiểu lưu vực.
+- [x] **REQ-PRC-04**: Cảnh báo sớm lưu lượng nước dồn về 18 hồ chứa chính.
 
 ### 4. Phân hệ Dự báo Phạm vi & Chu kỳ Biến thiên Ngập (Inundation Extent & Duration)
-- [ ] **REQ-EXT-01**: Tự động tính toán tổng diện tích ngập dự kiến ($S_{\text{ngập}}$ theo $\text{km}^2$ và ha) cập nhật theo từng mốc.
-- [ ] **REQ-EXT-02**: Tự động ước lượng thời điểm bắt đầu ngập ($T_{\text{start}}$) cho từng khu vực trũng.
-- [ ] **REQ-EXT-03**: Tự động ước lượng thời gian nước rút hoàn toàn ($T_{\text{drain}}$) căn cứ vào chu kỳ triều.
-- [ ] **REQ-EXT-04**: Chuyển đổi so sánh đối chiếu giữa kịch bản dự báo và vết lũ vệ tinh Sentinel-1 SAR.
+- [x] **REQ-EXT-01**: Tự động tính toán tổng diện tích ngập dự kiến ($S_{\text{ngập}}$ theo $\text{km}^2$ và ha) cập nhật theo từng mốc.
+- [x] **REQ-EXT-02**: Tự động ước lượng thời điểm bắt đầu ngập ($T_{\text{start}}$) cho từng khu vực trũng.
+- [x] **REQ-EXT-03**: Tự động ước lượng thời gian nước rút hoàn toàn ($T_{\text{drain}}$) căn cứ vào chu kỳ triều.
+- [x] **REQ-EXT-04**: Chuyển đổi so sánh đối chiếu giữa kịch bản dự báo và vết lũ vệ tinh Sentinel-1 SAR.
 
 ### 5. Phân hệ Đánh giá Rủi ro Dân sinh & Tuyến Thoát nạn (Impact & Evacuation)
-- [ ] **REQ-IMP-01**: Nhận diện danh sách các cụm dân cư nằm trong vùng ngập cảnh báo.
-- [ ] **REQ-IMP-02**: Lọc danh sách các trường học, trạm y tế ngập $\ge 0.3\text{ m}$, phát cảnh báo đỏ.
-- [ ] **REQ-IMP-03**: Phát hiện các đoạn tuyến Quốc lộ 1A, Quốc lộ 27 và đường sắt bị ngập, gắn nhãn chia cắt.
-- [ ] **REQ-IMP-04**: Thống kê số hộ dân và nhân khẩu chịu ảnh hưởng trực tiếp.
-- [ ] **REQ-IMP-05**: Bảng phân loại rủi ro 4 cấp độ (Thấp, Trung bình, Cao, Khẩn cấp).
-- [ ] **REQ-IMP-06**: Tính năng "Tìm nơi an toàn gần nhất": Tự động tìm kiếm điểm sơ tán cao ráo ngoài vùng ngập.
-- [ ] **REQ-IMP-07**: Thuật toán vẽ tuyến sơ tán an toàn (Safe Evacuation Path) tránh các cung đường ngập sâu.
-- [ ] **REQ-IMP-08**: Xuất báo cáo tóm tắt tình huống khẩn cấp (Emergency SitRep) dạng PDF/Markdown.
+- [x] **REQ-IMP-01**: Nhận diện danh sách các cụm dân cư nằm trong vùng ngập cảnh báo.
+- [x] **REQ-IMP-02**: Lọc danh sách các trường học, trạm y tế ngập $\ge 0.3\text{ m}$, phát cảnh báo đỏ.
+- [x] **REQ-IMP-03**: Phát hiện các đoạn tuyến Quốc lộ 1A, Quốc lộ 27 và đường sắt bị ngập, gắn nhãn chia cắt.
+- [x] **REQ-IMP-04**: Thống kê số hộ dân và nhân khẩu chịu ảnh hưởng trực tiếp.
+- [x] **REQ-IMP-05**: Bảng phân loại rủi ro 4 cấp độ (Thấp, Trung bình, Cao, Khẩn cấp).
+- [x] **REQ-IMP-06**: Tính năng "Tìm nơi an toàn gần nhất": Tự động tìm kiếm điểm sơ tán cao ráo ngoài vùng ngập.
+- [x] **REQ-IMP-07**: Thuật toán vẽ tuyến sơ tán an toàn (Safe Evacuation Path) tránh các cung đường ngập sâu.
+- [x] **REQ-IMP-08**: Xuất báo cáo tóm tắt tình huống khẩn cấp (Emergency SitRep) dạng PDF/Markdown.
 
 ---
 

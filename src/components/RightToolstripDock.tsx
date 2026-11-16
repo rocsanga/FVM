@@ -21,6 +21,7 @@ export type ActiveToolType =
   | 'symbols'
   | 'strahler_rivers'
   | 'timeline'
+  | 'forecast'
   | 'hazard'
   | 'geoai'
   | 'basemap'
@@ -84,6 +85,13 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       label: 'Dòng Thời Gian Lũ Tương Lai',
       shortcut: 'T0 -> +72h',
       badge: 'Dự Báo'
+    },
+    {
+      id: 'forecast' as const,
+      icon: Activity,
+      label: 'Dự Báo Lũ & Ngập Đa Tầng',
+      shortcut: '+1h .. +24h',
+      badge: 'MỚI'
     },
     {
       id: 'hazard' as const,
