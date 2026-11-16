@@ -50,7 +50,7 @@ const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
 );
 
-// Tọa độ trung tâm hành lang liên vùng Khánh Hòa - Ninh Thuận
+// Tọa độ trung tâm hành lang Tỉnh Khánh Hòa
 const DEFAULT_CENTER: [number, number] = [108.99, 12.00];
 const DEFAULT_ZOOM = 8.6;
 const DEFAULT_PITCH = 62;
@@ -250,7 +250,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           tileSize: 256,
           attribution
         },
-        // Nguồn địa hình AWS Terrarium: SRTM 30m toàn cầu bao phủ trọn vẹn Khánh Hòa - Ninh Thuận
+        // Nguồn địa hình AWS Terrarium: SRTM 30m toàn cầu bao phủ trọn vẹn Tỉnh Khánh Hòa
         'terrain-source': {
           type: 'raster-dem',
           tiles: [
@@ -820,7 +820,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
                         : 'text-slate-400 border border-slate-700 hover:border-slate-500'
                     }`}
                   >
-                    {r === 'all' ? 'Tất cả' : r === 'Khanh Hoa' ? 'KH' : 'NT'}
+                    {r === 'all' ? 'Toàn Tỉnh' : r === 'Khanh Hoa' ? 'Phía Bắc' : 'Phía Nam'}
                   </button>
                 ))}
               </div>
@@ -1321,7 +1321,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">Cài Đặt & Thông Số Kỹ Thuật</h3>
-                  <span className="text-xs text-slate-400">FVM 3D Engine • Khánh Hòa - Ninh Thuận</span>
+                  <span className="text-xs text-slate-400">FVM 3D Engine • Tỉnh Khánh Hòa</span>
                 </div>
               </div>
               <button

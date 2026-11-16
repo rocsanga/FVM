@@ -1,9 +1,9 @@
 /**
  * geeScriptGenerator.ts
  * Bộ sinh mã kịch bản Google Earth Engine (GEE Script Generator)
- * Chuyên dụng cho Hệ thống 3D FVM Khánh Hòa - Ninh Thuận (Khánh Hòa mở rộng)
+ * Chuyên dụng cho Hệ thống 3D FVM Tỉnh Khánh Hòa
  * 
- * Bounding Box (ROI) toàn vùng sáp nhập:
+ * Bounding Box (ROI) toàn tỉnh sau sáp nhập:
  * North: 12.850°N (Đèo Cả, Vạn Ninh)
  * South: 11.299°N (Cà Ná, Thuận Nam)
  * West:  108.517°E (Khánh Vĩnh, Phước Bình, Đèo Ngoạn Mục)
@@ -40,15 +40,15 @@ export class GEEScriptGenerator {
     return `/**
  * =========================================================================
  * GOOGLE EARTH ENGINE (GEE) FLOOD RISK & RANDOM FOREST ANALYSIS SCRIPT
- * DỰ ÁN HỆ THỐNG 3D THỦY VĂN & ĐỊA HÌNH KHÁNH HÒA - NINH THUẬN (FVM 3D)
+ * DỰ ÁN HỆ THỐNG 3D THỦY VĂN & ĐỊA HÌNH TỈNH KHÁNH HÒA (FVM 3D)
  * =========================================================================
- * Vùng nghiên cứu (ROI): Toàn bộ không gian sáp nhập Khánh Hòa - Ninh Thuận
+ * Vùng nghiên cứu (ROI): Toàn bộ không gian Tỉnh Khánh Hòa (sau sáp nhập)
  * Mô hình: Random Forest Ensemble (${opts.numberOfTrees} Decision Trees)
  * Viễn thám: Sentinel-1 SAR GRD + Sentinel-2 MSI + NASADEM 30m + CHIRPS
  * Ngày khởi tạo: ${new Date().toISOString().split('T')[0]}
  */
 
-// 1. KHAI BÁO VÙNG NGHIÊN CỨU ROI (KHÁNH HÒA - NINH THUẬN HỢP NHẤT)
+// 1. KHAI BÁO VÙNG NGHIÊN CỨU ROI (TỈNH KHÁNH HÒA)
 var roi = ee.Geometry.Polygon([
   [
     [108.517, 12.850], // Cực Tây Bắc (Đèo Cả - Khánh Vĩnh)
@@ -168,7 +168,7 @@ Map.addLayer(floodProbability, {
   palette: ['ffffcc', 'ffeda0', 'fed976', 'feb24c', 'fd8d3c', 'fc4e2a', 'e31a1c', 'bd0026', '800026']
 }, 'GeoAI Random Forest ${opts.numberOfTrees} Cây (Xác Suất Ngập)', true);
 
-print("✅ Đã hoàn tất phân tích GeoAI Random Forest cho vùng Khánh Hòa - Ninh Thuận!");
+print("✅ Đã hoàn tất phân tích GeoAI Random Forest cho Tỉnh Khánh Hòa!");
 `;
   }
 }

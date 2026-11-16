@@ -20,7 +20,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_10y_vinh_phuong",
-        "name": "Vùng trũng hạ lưu Sông Cái Nha Trang (Vĩnh Phương - Vĩnh Thạnh)",
+        "name": "Vùng trũng hạ lưu Sông Cái Nha Trang (Phường Bắc Nha Trang)",
         "return_period": 10,
         "probability_pct": 10,
         "depth_class": "medium",
@@ -67,7 +67,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_10y_dien_khanh",
-        "name": "Vùng đồng trũng Diên An - Diên Toàn - Diên Lạc",
+        "name": "Vùng đồng trũng Xã Diên Khánh & Xã Diên Lạc",
         "return_period": 10,
         "probability_pct": 10,
         "depth_class": "low",
@@ -114,7 +114,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_10y_ninh_hoa",
-        "name": "Hạ lưu Sông Dinh Ninh Hòa (Phường Ninh Hòa: Ninh Hiệp - Ninh Đa sáp nhập)",
+        "name": "Hạ lưu Sông Dinh Ninh Hòa (Phường Ninh Hòa)",
         "return_period": 10,
         "probability_pct": 10,
         "depth_class": "medium",
@@ -161,7 +161,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_10y_phan_rang",
-        "name": "Vùng trũng hạ lưu Sông Cái Phan Rang (TP Phan Rang - Cầu Đạo Long)",
+        "name": "Vùng trũng hạ lưu Sông Cái Phan Rang (Phường Phan Rang - Cầu Đạo Long)",
         "return_period": 10,
         "probability_pct": 10,
         "depth_class": "medium",
@@ -208,7 +208,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_10y_song_lu",
-        "name": "Hành lang thoát lũ Sông Lu (Phước Nam - Phước Dân)",
+        "name": "Hành lang thoát lũ Sông Lu (Xã Thuận Nam - Xã Ninh Phước)",
         "return_period": 10,
         "probability_pct": 10,
         "depth_class": "low",
@@ -353,7 +353,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_50y_phan_rang",
-        "name": "Ngập sâu TP Phan Rang - Tháp Chàm & Ninh Hải - Ninh Phước (50 năm)",
+        "name": "Ngập sâu Phường Phan Rang & Xã Ninh Hải - Xã Ninh Phước (50 năm)",
         "return_period": 50,
         "probability_pct": 2,
         "depth_class": "high",

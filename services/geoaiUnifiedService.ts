@@ -59,24 +59,24 @@ interface CalibrationPOI {
 
 const REGIONAL_CALIBRATION_POINTS: CalibrationPOI[] = [
   // Điểm trũng thấp Khánh Hòa
-  { name: 'Xã Vĩnh Phương (Hạ du Sông Cái Nha Trang)', coords: [109.155, 12.285], baseElevation: 3.2, slope: 0.8, riverDist: 180, baseProbability: 86, region: 'Khanh Hoa' },
-  { name: 'Xã Diên An (Huyện Diên Khánh)', coords: [109.112, 12.247], baseElevation: 5.4, slope: 1.1, riverDist: 220, baseProbability: 82, region: 'Khanh Hoa' },
-  { name: 'Phường Ninh Hiệp (Sông Dinh Ninh Hòa)', coords: [109.135, 12.502], baseElevation: 4.8, slope: 0.9, riverDist: 150, baseProbability: 81, region: 'Khanh Hoa' },
-  { name: 'Khu vực Suối Dầu (Cam Lâm)', coords: [109.145, 12.115], baseElevation: 12.0, slope: 2.2, riverDist: 340, baseProbability: 68, region: 'Khanh Hoa' },
-  { name: 'Đầm Nha Phu ven biển', coords: [109.198, 12.385], baseElevation: 1.5, slope: 0.4, riverDist: 100, baseProbability: 88, region: 'Khanh Hoa' },
+  { name: 'Phường Bắc Nha Trang (Vĩnh Phương - Sông Cái)', coords: [109.155, 12.285], baseElevation: 3.2, slope: 0.8, riverDist: 180, baseProbability: 86, region: 'Khanh Hoa' },
+  { name: 'Xã Diên Khánh (Khu vực Diên An cũ)', coords: [109.112, 12.247], baseElevation: 5.4, slope: 1.1, riverDist: 220, baseProbability: 82, region: 'Khanh Hoa' },
+  { name: 'Phường Ninh Hòa (Khu vực Ninh Hiệp cũ)', coords: [109.135, 12.502], baseElevation: 4.8, slope: 0.9, riverDist: 150, baseProbability: 81, region: 'Khanh Hoa' },
+  { name: 'Xã Suối Dầu (Khu vực Suối Dầu)', coords: [109.145, 12.115], baseElevation: 12.0, slope: 2.2, riverDist: 340, baseProbability: 68, region: 'Khanh Hoa' },
+  { name: 'Xã Nam Ninh Hòa (Đầm Nha Phu)', coords: [109.198, 12.385], baseElevation: 1.5, slope: 0.4, riverDist: 100, baseProbability: 88, region: 'Khanh Hoa' },
 
-  // Điểm trũng thấp Ninh Thuận
-  { name: 'TP. Phan Rang - Tháp Chàm (Cầu Đạo Long)', coords: [108.995, 11.565], baseElevation: 4.5, slope: 0.7, riverDist: 120, baseProbability: 89, region: 'Ninh Thuan' },
-  { name: 'Khu vực Phước Nam (Huyện Thuận Nam / Sông Lu)', coords: [108.925, 11.455], baseElevation: 6.8, slope: 1.2, riverDist: 210, baseProbability: 84, region: 'Ninh Thuan' },
-  { name: 'Vùng trũng hạ lưu Sông Cái Ninh Hải', coords: [109.055, 11.605], baseElevation: 2.8, slope: 0.5, riverDist: 190, baseProbability: 87, region: 'Ninh Thuan' },
-  { name: 'Thị trấn Phước Dân (Huyện Ninh Phước)', coords: [108.945, 11.515], baseElevation: 7.2, slope: 1.0, riverDist: 260, baseProbability: 79, region: 'Ninh Thuan' },
+  // Điểm trũng thấp Ninh Thuận (Khu vực phía Nam Khánh Hòa)
+  { name: 'Phường Phan Rang (Cầu Đạo Long)', coords: [108.995, 11.565], baseElevation: 4.5, slope: 0.7, riverDist: 120, baseProbability: 89, region: 'Ninh Thuan' },
+  { name: 'Xã Thuận Nam (Khu vực Phước Nam cũ / Sông Lu)', coords: [108.925, 11.455], baseElevation: 6.8, slope: 1.2, riverDist: 210, baseProbability: 84, region: 'Ninh Thuan' },
+  { name: 'Xã Ninh Hải (Vùng trũng Đầm Nại - Sông Cái)', coords: [109.055, 11.605], baseElevation: 2.8, slope: 0.5, riverDist: 190, baseProbability: 87, region: 'Ninh Thuan' },
+  { name: 'Xã Ninh Phước (Khu vực Phước Dân cũ)', coords: [108.945, 11.515], baseElevation: 7.2, slope: 1.0, riverDist: 260, baseProbability: 79, region: 'Ninh Thuan' },
 
   // Điểm vùng cao, đồi núi (Nguy cơ ngập thấp, cảnh báo sạt lở)
   { name: 'Khối núi Hòn Bà (Đỉnh 1.578m)', coords: [108.950, 12.120], baseElevation: 1578, slope: 34.5, riverDist: 2800, baseProbability: 4, region: 'Khanh Hoa', isMountain: true },
   { name: 'Đèo Khánh Vĩnh / Hòn Giao (1.650m)', coords: [108.710, 12.180], baseElevation: 1650, slope: 38.0, riverDist: 3200, baseProbability: 3, region: 'Khanh Hoa', isMountain: true },
-  { name: 'Đèo Ngoạn Mục / Sông Pha (Ninh Sơn)', coords: [108.640, 11.830], baseElevation: 780, slope: 32.0, riverDist: 1500, baseProbability: 6, region: 'Ninh Thuan', isMountain: true },
-  { name: 'VQG Phước Bình (Bác Ái)', coords: [108.662, 12.091], baseElevation: 1240, slope: 29.0, riverDist: 2100, baseProbability: 5, region: 'Ninh Thuan', isMountain: true },
-  { name: 'Dãy Núi Chúa (Ninh Hải)', coords: [109.133, 11.716], baseElevation: 1039, slope: 28.5, riverDist: 4100, baseProbability: 5, region: 'Ninh Thuan', isMountain: true }
+  { name: 'Đèo Ngoạn Mục / Sông Pha (Xã Lâm Sơn)', coords: [108.640, 11.830], baseElevation: 780, slope: 32.0, riverDist: 1500, baseProbability: 6, region: 'Ninh Thuan', isMountain: true },
+  { name: 'VQG Phước Bình (Xã Bác Ái Tây)', coords: [108.662, 12.091], baseElevation: 1240, slope: 29.0, riverDist: 2100, baseProbability: 5, region: 'Ninh Thuan', isMountain: true },
+  { name: 'Dãy Núi Chúa (Xã Vĩnh Hải)', coords: [109.133, 11.716], baseElevation: 1039, slope: 28.5, riverDist: 4100, baseProbability: 5, region: 'Ninh Thuan', isMountain: true }
 ];
 
 export class GeoAIUnifiedService {

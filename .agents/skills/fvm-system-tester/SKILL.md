@@ -2,12 +2,12 @@
 name: fvm-system-tester
 description: >-
   Chuyên dùng để kiểm thử, xác thực và đánh giá toàn diện tất cả các phân hệ chức năng
-  của dự án FVM 3D (Bản đồ 3D Thủy văn, Địa hình & Mô phỏng ngập lụt liên tỉnh Khánh Hòa - Ninh Thuận).
+  của dự án FVM 3D (Bản đồ 3D Thủy văn, Địa hình & Mô phỏng ngập lụt Tỉnh Khánh Hòa).
   Kích hoạt khi người dùng yêu cầu: kiểm thử dự án, chạy test, nghiệm thu tính năng, benchmark độ trễ,
   kiểm tra GeoAI, kiểm tra thủy văn 6 tầng, kiểm tra hồ đập, kiểm tra dữ liệu GeoJSON, hoặc audit hệ thống.
 ---
 
-# FVM 3D System Testing & QA Skill (Khánh Hòa - Ninh Thuận)
+# FVM 3D System Testing & QA Skill (Tỉnh Khánh Hòa)
 
 Kỹ năng này hướng dẫn quy trình kiểm thử tự động và thủ công toàn diện cho toàn bộ 14 phân hệ chức năng của hệ sinh thái **FVM 3D** theo đúng tài liệu thống kê tính năng `docs/THONG_KE_TOAN_BO_TINH_NANG_DU_AN.md`.
 

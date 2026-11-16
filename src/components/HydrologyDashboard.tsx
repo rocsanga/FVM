@@ -268,7 +268,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
               <span className="text-xs text-cyan-400 font-semibold">mm</span>
             </div>
             <p className="text-[11px] text-slate-300 truncate">
-              {summary.maxRainfall24hStation.name} ({summary.maxRainfall24hStation.region === 'Khanh Hoa' ? 'Khánh Hòa' : 'Ninh Thuận'})
+              {summary.maxRainfall24hStation.name} (Khánh Hòa)
             </p>
           </div>
         </div>

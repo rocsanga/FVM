@@ -3,7 +3,7 @@
  * Giai đoạn 4 - Phân hệ Viễn Trắc Thủy Văn & Hồ Đập Thời Gian Thực
  *
  * Quản lý dòng dữ liệu quan trắc mực nước, lưu lượng, lượng mưa và vận hành hồ chứa
- * của toàn bộ hành lang liên tỉnh Khánh Hòa - Ninh Thuận.
+ * của toàn bộ hành lang Tỉnh Khánh Hòa.
  * Cung cấp cơ chế Publish/Subscribe và bộ mô phỏng bão lũ khẩn cấp thời gian thực.
  */
 

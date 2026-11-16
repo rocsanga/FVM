@@ -4,7 +4,7 @@
  *
  * Hiển thị mặt cắt cao trình đập nước (Cross-section SVG Diagram),
  * % dung tích hữu ích, lưu lượng về/xả lũ, trạng thái cửa van xả
- * và quy trình vận hành liên hồ chứa Khánh Hòa - Ninh Thuận.
+ * và quy trình vận hành liên hồ chứa Tỉnh Khánh Hòa.
  */
 
 import React from 'react';

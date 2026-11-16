@@ -3,7 +3,7 @@
  * 🧪 BỘ KIỂM THỬ TỰ ĐỘNG TOÀN DIỆN HỆ THỐNG FVM 3D (FVM FULL SYSTEM TEST SUITE)
  * ============================================================================
  * Dự án: FVM 3D - Hệ Thống Bản Đồ 3D Thủy Văn, Địa Hình & Mô Phỏng Ngập Lụt
- * Phạm vi: Liên tỉnh Khánh Hòa - Ninh Thuận (8.500+ km2, 15 ĐVHC, 32 Trạm, 10 Hồ Đập)
+ * Phạm vi: Tỉnh Khánh Hòa (8.500+ km2, 65 ĐVHC Cấp Xã, 32 Trạm, 10 Hồ Đập)
  * 
  * 14 Phân hệ chức năng được kiểm thử tự động:
  * 1.  Dịch vụ độ cao DEM & Mã hóa Terrain-RGB (Elevation & Benchmark)
@@ -347,7 +347,7 @@ async function testModule5(): Promise<TestResult> {
     const TRANSECTS = [
       { id: 'song_cai', name: 'Trục Sông Cái Nha Trang (Khánh Vĩnh - Diên Khánh - Cửa Bé)', lengthKm: 42 },
       { id: 'daban_ninhhoa', name: 'Hồ Đá Bàn -> TX Ninh Hòa (Đầm Nha Phu)', lengthKm: 18 },
-      { id: 'song_dinh', name: 'Trục Sông Dinh Ninh Thuận (Sông Sắt - Đô Vinh - Phan Rang)', lengthKm: 36 },
+      { id: 'song_dinh', name: 'Trục Sông Dinh (Sông Sắt - Đô Vinh - Phan Rang)', lengthKm: 36 },
       { id: 'coastal_honrua', name: 'Mặt cắt ven biển Hòn Rùa - Vịnh Nha Trang', lengthKm: 12 },
     ];
 
@@ -752,7 +752,7 @@ async function testModule11(): Promise<TestResult> {
     // Kiểm tra cấu trúc nội dung báo cáo tác chiến
     const reportText = `
 BÁO CÁO TÌNH HÌNH THIÊN TAI KHẨN CẤP (SITUATION REPORT - SITREP)
-BAN CHỈ HUY PHÒNG CHỐNG THIÊN TAI & TÌM KIẾM CỨU NẠN LIÊN TỈNH KHÁNH HÒA - NINH THUẬN
+BAN CHỈ HUY PHÒNG CHỐNG THIÊN TAI & TÌM KIẾM CỨU NẠN TỈNH KHÁNH HÒA
 Thời điểm ban hành: ${dateStr}
 Số trạm thủy văn vượt ngưỡng: ${alertStations.length} trạm
 Số hồ chứa đang vận hành xả tràn: ${dischargingReservoirs.length} hồ
@@ -840,10 +840,10 @@ async function testModule12(): Promise<TestResult> {
 
     // Kiểm thử danh bạ 15 ĐVHC và 10 hồ chứa trong Smart Search
     const searchData = [
-      'TP. Nha Trang', 'TP. Cam Ranh', 'Thị xã Ninh Hòa', 'Huyện Diên Khánh',
-      'Huyện Vạn Ninh', 'Huyện Khánh Vĩnh', 'Huyện Khánh Sơn', 'Huyện Cam Lâm',
-      'TP. Phan Rang - Tháp Chàm', 'Huyện Ninh Hải', 'Huyện Ninh Phước',
-      'Huyện Ninh Sơn', 'Huyện Thuận Bắc', 'Huyện Thuận Nam', 'Huyện Bác Ái',
+      'Phường Nha Trang', 'Phường Cam Ranh', 'Phường Ninh Hòa', 'Xã Diên Khánh',
+      'Xã Vạn Ninh', 'Xã Khánh Vĩnh', 'Xã Khánh Sơn', 'Xã Cam Lâm',
+      'Phường Phan Rang', 'Xã Ninh Hải', 'Xã Ninh Phước',
+      'Xã Ninh Sơn', 'Xã Thuận Bắc', 'Xã Thuận Nam', 'Xã Bác Ái',
       'Hồ Đá Bàn', 'Hồ Suối Dầu', 'Hồ Hoa Sơn', 'Hồ Cam Ranh', 'Hồ Tà Rục',
       'Hồ Sông Sắt', 'Hồ Trà Co', 'Hồ Sông Trâu', 'Hồ Tân Mỹ', 'Hồ Nước Ngọt'
     ];
@@ -1010,7 +1010,7 @@ async function testModule14(): Promise<TestResult> {
 async function main() {
   console.log('\n================================================================================');
   console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (14 PHÂN HỆ CHỨC NĂNG)');
-  console.log('   Khu vực: Liên tỉnh Khánh Hòa & Ninh Thuận');
+  console.log('   Khu vực: Tỉnh Khánh Hòa (sau sáp nhập)');
   console.log('================================================================================\n');
 
   const suiteStart = performance.now();

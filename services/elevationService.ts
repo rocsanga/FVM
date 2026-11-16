@@ -2,7 +2,7 @@ import { OfflineCacheService } from './offlineCacheService';
 
 /**
  * Module trích xuất lưới độ cao siêu nhanh (FVM Elevation Service)
- * Phục vụ Giai đoạn 1 & toàn bộ hệ thống FVM 3D Khánh Hòa - Ninh Thuận.
+ * Phục vụ Giai đoạn 1 & toàn bộ hệ thống FVM 3D Tỉnh Khánh Hòa.
  * 
  * Tính năng chính:
  * 1. Tải và giải mã ma trận cao độ nén (Int16Array Base64) vào bộ nhớ RAM.

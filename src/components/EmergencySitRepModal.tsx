@@ -73,7 +73,7 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
                 <Calendar className="w-3.5 h-3.5" />
                 <span>Thời điểm trích xuất: {currentDate}</span>
                 <span>•</span>
-                <span>Khu vực: Khánh Hòa & Ninh Thuận</span>
+                <span>Khu vực: Tỉnh Khánh Hòa</span>
               </div>
             </div>
           </div>
@@ -136,15 +136,15 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
             </div>
             <div className="text-xs space-y-1.5 text-slate-300 print:text-gray-800">
               <div className="flex justify-between">
-                <span>Hồ Đá Bàn (Khánh Hòa):</span>
+                <span>Hồ Đá Bàn (Xã Bắc Ninh Hòa):</span>
                 <span className="font-bold text-rose-400 font-mono">145 m³/s (Xả tràn)</span>
               </div>
               <div className="flex justify-between">
-                <span>Hồ Hoa Sơn (Vạn Ninh):</span>
+                <span>Hồ Hoa Sơn (Xã Tu Bông):</span>
                 <span className="font-bold text-amber-400 font-mono">60 m³/s (Điều tiết)</span>
               </div>
               <div className="flex justify-between">
-                <span>Hồ Sông Sắt (Ninh Thuận):</span>
+                <span>Hồ Sông Sắt (Xã Bác Ái Đông):</span>
                 <span className="font-bold text-rose-400 font-mono">120 m³/s (Xả lũ)</span>
               </div>
             </div>
@@ -166,7 +166,7 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span>Vùng nguy cơ cực hạn:</span>
-                <span className="font-bold text-rose-400">Diên Khánh & TP. Nha Trang</span>
+                <span className="font-bold text-rose-400">Xã Diên Khánh & Phường Nha Trang</span>
               </div>
             </div>
           </div>
@@ -178,11 +178,11 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
             </div>
             <div className="text-xs space-y-1 text-slate-300 print:text-gray-800">
               <div>
-                BCH PCTT Khánh Hòa:{' '}
+                BCH PCTT Khánh Hòa (Cơ sở 1):{' '}
                 <a href="tel:02583822944" className="font-bold text-cyan-300 font-mono">0258.3822944</a>
               </div>
               <div>
-                BCH PCTT Ninh Thuận:{' '}
+                BCH PCTT Khánh Hòa (Cơ sở 2):{' '}
                 <a href="tel:02593822851" className="font-bold text-cyan-300 font-mono">0259.3822851</a>
               </div>
               <div>

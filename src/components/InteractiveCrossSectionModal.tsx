@@ -42,8 +42,8 @@ const PRESET_SECTIONS: CrossSectionPreset[] = [
   },
   {
     id: 'song_dinh_pr',
-    name: 'Trục Sông Dinh Ninh Thuận',
-    description: 'Từ hồ Sông Sắt (Bác Ái) qua Đập Đô Vinh ra Vịnh Phan Rang (36 km)',
+    name: 'Trục Sông Dinh (Khu vực Phan Rang)',
+    description: 'Từ hồ Sông Sắt (Xã Bác Ái Đông) qua Đập Đô Vinh ra Vịnh Phan Rang (36 km)',
     startCoords: [108.8200, 11.7500],
     endCoords: [109.0250, 11.5500],
     baseFloodElev: 22.0,

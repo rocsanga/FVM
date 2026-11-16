@@ -17,7 +17,7 @@ const __dirname = path.dirname(__filename);
 
 async function runTests() {
   console.log('======================================================================');
-  console.log('🧪 BẮT ĐẦU KIỂM THỬ GIAI ĐOẠN 1: DỊCH VỤ CAO ĐỘ FVM KHÁNH HÒA - NINH THUẬN');
+  console.log('🧪 BẮT ĐẦU KIỂM THỬ GIAI ĐOẠN 1: DỊCH VỤ CAO ĐỘ FVM TỈNH KHÁNH HÒA');
   console.log('======================================================================');
 
   const jsonPath = path.join(__dirname, '..', 'public', 'data', 'khanhhoa_ninhthuan_dem_grid.json');
@@ -53,13 +53,13 @@ async function runTests() {
   console.log(`   - Bắc (North) : ${payload.bounds.north}°N`);
 
   console.log('\n----------------------------------------------------------------------');
-  console.log('🏛️ KIỂM TRA ĐỘ CAO 15 ĐƠN VỊ HÀNH CHÍNH (KHÁNH HÒA & NINH THUẬN):');
+  console.log('🏛️ KIỂM TRA ĐỘ CAO 15 ĐƠN VỊ HÀNH CHÍNH TRỌNG ĐIỂM (TỈNH KHÁNH HÒA):');
   console.log('----------------------------------------------------------------------');
 
   let allDistrictsOk = true;
   for (const d of payload.districts) {
     const res = elevationService.getElevationAt(d.lon, d.lat);
-    const provTag = d.province === 'Khanh Hoa' ? '[Khánh Hòa]' : '[Ninh Thuận]';
+    const provTag = '[Khánh Hòa]';
     console.log(`   ✓ ${provTag.padEnd(14)} ${d.name.padEnd(25)}: (${d.lon.toFixed(4)}°E, ${d.lat.toFixed(4)}°N) -> Cao độ: ${res.elevation.toFixed(1).padStart(6)}m | Trong vùng: ${res.isInside}`);
     if (!res.isInside) allDistrictsOk = false;
   }
@@ -67,7 +67,7 @@ async function runTests() {
   if (!allDistrictsOk) {
     throw new Error('❌ THẤT BẠI: Có đơn vị hành chính nằm ngoài phạm vi bao phủ!');
   }
-  console.log('✅ Xác nhận 15/15 ĐVHC cấp huyện/thị đã được xác thực cao độ chính xác!\n');
+  console.log('✅ Xác nhận 15/15 ĐVHC đã được xác thực cao độ chính xác!\n');
 
   console.log('----------------------------------------------------------------------');
   console.log('🏔️ KIỂM TRA CÁC ĐIỂM CỰC TRỊ & ĐỊA DANH TRỌNG YẾU:');

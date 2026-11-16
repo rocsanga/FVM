@@ -77,7 +77,7 @@ export default function App() {
           <p className="text-cyan-300 font-medium tracking-wide">
             Đang khởi tạo 3D Terrain Engine, Biểu Tượng Nổi 3D & Dữ Liệu Viễn Trắc Thủy Văn...
           </p>
-          <span className="text-xs text-slate-400">Khánh Hòa & Ninh Thuận (8.500+ km² • 32 Điểm Quan Trắc)</span>
+          <span className="text-xs text-slate-400">Tỉnh Khánh Hòa (8.500+ km² • 32 Điểm Quan Trắc)</span>
         </div>
       </div>
     );
@@ -115,7 +115,7 @@ export default function App() {
               <span className="text-cyan-400 font-semibold hidden sm:inline">SYSTEM</span>
             </h1>
             <span className="hidden md:inline-flex px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-700/60 font-mono">
-              Khánh Hòa • Ninh Thuận
+              Tỉnh Khánh Hòa
             </span>
           </div>
         </div>
@@ -235,8 +235,8 @@ export default function App() {
               <div className="glass-panel p-4 rounded-2xl border-slate-800 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-400 font-medium">Đơn Vị Hành Chính</p>
-                  <h3 className="text-xl font-bold text-white mt-1">15 / 15 ĐVHC</h3>
-                  <p className="text-[11px] text-emerald-400 mt-0.5">8 Khánh Hòa + 7 Ninh Thuận</p>
+                  <h3 className="text-xl font-bold text-white mt-1">65 ĐVHC Cấp Xã</h3>
+                  <p className="text-[11px] text-emerald-400 mt-0.5">48 Xã • 16 Phường • 1 Đặc Khu</p>
                 </div>
                 <div className="p-3 bg-purple-950/50 border border-purple-800/40 rounded-2xl">
                   <ShieldCheck className="w-5 h-5 text-purple-400" />
@@ -260,7 +260,7 @@ export default function App() {
             </Suspense>
 
             <footer className="border-t border-slate-800/80 pt-4 pb-2 text-center text-xs text-slate-500">
-              FVM 3D System • Hệ thống Bản Đồ 3D Thủy Văn & Địa Hình Khánh Hòa - Ninh Thuận
+              FVM 3D System • Hệ thống Bản Đồ 3D Thủy Văn & Địa Hình Tỉnh Khánh Hòa
             </footer>
           </div>
         </div>

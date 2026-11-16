@@ -70,14 +70,14 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
   };
 
   const PRESET_LOCATIONS = [
-    { name: 'Xã Vĩnh Phương (Hạ du Sông Cái Nha Trang)', lon: 109.155, lat: 12.285, tag: 'Trũng lũ' },
-    { name: 'Xã Diên An (Huyện Diên Khánh)', lon: 109.112, lat: 12.247, tag: 'Trũng lũ' },
-    { name: 'Phường Ninh Hiệp (TX Ninh Hòa)', lon: 109.135, lat: 12.502, tag: 'Sông Dinh' },
-    { name: 'TP. Phan Rang - Cầu Đạo Long', lon: 108.995, lat: 11.565, tag: 'Trọng yếu' },
-    { name: 'Phước Nam (Sông Lu - Thuận Nam)', lon: 108.925, lat: 11.455, tag: 'Trũng lũ' },
+    { name: 'Phường Bắc Nha Trang (Vĩnh Phương - Sông Cái)', lon: 109.155, lat: 12.285, tag: 'Trũng lũ' },
+    { name: 'Xã Diên Khánh (Khu vực Diên An cũ)', lon: 109.112, lat: 12.247, tag: 'Trũng lũ' },
+    { name: 'Phường Ninh Hòa (Khu vực Ninh Hiệp cũ)', lon: 109.135, lat: 12.502, tag: 'Sông Dinh' },
+    { name: 'Phường Phan Rang - Cầu Đạo Long', lon: 108.995, lat: 11.565, tag: 'Trọng yếu' },
+    { name: 'Xã Thuận Nam (Khu vực Phước Nam cũ / Sông Lu)', lon: 108.925, lat: 11.455, tag: 'Trũng lũ' },
     { name: 'Khối núi Hòn Bà (Đỉnh 1.578m)', lon: 108.950, lat: 12.120, tag: 'Núi dốc' },
-    { name: 'Đèo Ngoạn Mục / Sông Pha', lon: 108.640, lat: 11.830, tag: 'Đèo cao' },
-    { name: 'VQG Phước Bình (Bác Ái)', lon: 108.662, lat: 12.091, tag: 'Rừng cao' },
+    { name: 'Đèo Ngoạn Mục / Sông Pha (Xã Lâm Sơn)', lon: 108.640, lat: 11.830, tag: 'Đèo cao' },
+    { name: 'VQG Phước Bình (Xã Bác Ái Tây)', lon: 108.662, lat: 12.091, tag: 'Rừng cao' },
   ];
 
   return (
@@ -100,7 +100,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Random Forest & Sinh Mã Google Earth Engine toàn vùng Khánh Hòa - Ninh Thuận
+                Random Forest & Sinh Mã Google Earth Engine toàn Tỉnh Khánh Hòa
               </p>
             </div>
           </div>
@@ -227,7 +227,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
               <div className="p-4 bg-slate-950/60 border border-slate-800 rounded-2xl text-xs space-y-2 text-slate-300 leading-relaxed">
                 <div className="flex items-center gap-2 text-cyan-300 font-semibold">
                   <Sparkles className="w-4 h-4" />
-                  <span>Cơ sở Huấn Luyện Chuỗi Lũ Lịch Sử Liên Tỉnh Khánh Hòa - Ninh Thuận</span>
+                  <span>Cơ sở Huấn Luyện Chuỗi Lũ Lịch Sử Tỉnh Khánh Hòa</span>
                 </div>
                 <p>
                   Mô hình GeoAI được huấn luyện trên chuỗi sự kiện lũ đặc biệt lớn: Trận đại hồng thủy 2010 (Ninh Thuận), 2016 (Diên Khánh, Nha Trang), bão Damrey 2017, bão số 9 năm 2020 và đợt ngập tháng 11/2022. Với không gian nghiên cứu đồng nhất &gt;8.500 km², mô hình kết hợp trực tiếp dữ liệu địa hình số NASADEM 30m với ảnh viễn thám radar vệ tinh Sentinel-1 SAR.
@@ -242,7 +242,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
               {/* Preset buttons */}
               <div>
                 <label className="text-xs text-slate-400 font-medium block mb-2">
-                  Chọn Điểm Hiệu Chuẩn Trọng Yếu Tại Khánh Hòa & Ninh Thuận:
+                  Chọn Điểm Hiệu Chuẩn Trọng Yếu Tại Tỉnh Khánh Hòa:
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {PRESET_LOCATIONS.map((loc) => (
@@ -348,7 +348,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                           </span>
                         </div>
                         <span className="text-[11px] text-slate-400">
-                          {prediction.nearest_poi} ({prediction.region === 'Khanh Hoa' ? 'Tỉnh Khánh Hòa' : 'Tỉnh Ninh Thuận'})
+                          {prediction.nearest_poi} (Tỉnh Khánh Hòa)
                         </span>
                       </div>
                     </div>
@@ -512,7 +512,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
         <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Mô hình GeoAI Random Forest sẵn sàng cho toàn vùng sáp nhập Khánh Hòa - Ninh Thuận</span>
+            <span>Mô hình GeoAI Random Forest sẵn sàng cho toàn Tỉnh Khánh Hòa</span>
           </div>
           <button
             onClick={onClose}

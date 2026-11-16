@@ -1,6 +1,6 @@
 /**
  * Dịch vụ tính toán góc chiếu sáng mặt trời thời gian thực (Real-time Solar Lighting Service)
- * Phục vụ Giai đoạn F: Tính toán góc Azimuth & Altitude theo tọa độ địa lý Khánh Hòa - Ninh Thuận
+ * Phục vụ Giai đoạn F: Tính toán góc Azimuth & Altitude theo tọa độ địa lý Tỉnh Khánh Hòa
  * và thời gian thực trong ngày để tự động điều chỉnh nguồn sáng đổ bóng Hillshade 3D.
  */
 
@@ -20,7 +20,7 @@ export interface DynamicHillshadeLighting {
 }
 
 export class SolarLightingService {
-  // Tọa độ trung tâm vùng dự án Khánh Hòa - Ninh Thuận
+  // Tọa độ trung tâm vùng dự án Tỉnh Khánh Hòa
   private static readonly DEFAULT_LAT = 12.0;
   private static readonly DEFAULT_LON = 109.0;
 
@@ -44,7 +44,7 @@ export class SolarLightingService {
     const latRad = (lat * Math.PI) / 180;
 
     // Giờ mặt trời địa phương (Solar hour angle)
-    // Kinh tuyến chuẩn VN UTC+7 là 105 độ. Ninh Thuận/Khánh Hòa ở ~109 độ -> lệch khoảng +16 phút
+    // Kinh tuyến chuẩn VN UTC+7 là 105 độ. Tỉnh Khánh Hòa ở ~109 độ -> lệch khoảng +16 phút
     const solarTimeCorr = (lon - 105.0) * 4 / 60; // giờ
     const localSolarTime = hours + solarTimeCorr;
     const hourAngle = (localSolarTime - 12) * 15; // 15 độ/giờ

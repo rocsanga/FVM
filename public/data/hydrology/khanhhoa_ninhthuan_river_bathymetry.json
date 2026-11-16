@@ -10,7 +10,7 @@
       "id": "cs_dong_trang",
       "name": "Mặt cắt Trạm Thủy văn Đồng Trăng (Sông Cái Nha Trang)",
       "river_name": "Sông Cái Nha Trang",
-      "location": "Huyện Diên Khánh, Khánh Hòa",
+      "location": "Xã Diên Khánh, Khánh Hòa",
       "coords": [
         109.085,
         12.268
@@ -62,8 +62,8 @@
       "water_levels": {
         "base_flow_dry_m": 2.5,
         "alarm_1_m": 7.5,
-        "alarm_2_m": 9.0,
-        "alarm_3_m": 11.0,
+        "alarm_2_m": 9,
+        "alarm_3_m": 11,
         "rp10_peak_m": 8.8,
         "rp50_peak_m": 10.9,
         "rp100_peak_m": 12.2
@@ -78,7 +78,7 @@
       "id": "cs_vinh_phuong",
       "name": "Mặt cắt Cầu Vĩnh Phương (Rốn Lũ Hạ Lưu)",
       "river_name": "Sông Cái Nha Trang",
-      "location": "Xã Vĩnh Phương, TP. Nha Trang",
+      "location": "Phường Bắc Nha Trang, Khánh Hòa",
       "coords": [
         109.135,
         12.254
@@ -88,7 +88,7 @@
       "bank_left_ele_m": 6.8,
       "bank_right_ele_m": 6.5,
       "bed_min_ele_m": -1.5,
-      "bridge_clearance_m": 8.0,
+      "bridge_clearance_m": 8,
       "points": [
         [
           0,
@@ -100,7 +100,7 @@
         ],
         [
           45,
-          2.0
+          2
         ],
         [
           75,
@@ -133,7 +133,7 @@
         "alarm_2_m": 5.8,
         "alarm_3_m": 7.2,
         "rp10_peak_m": 5.4,
-        "rp50_peak_m": 7.0,
+        "rp50_peak_m": 7,
         "rp100_peak_m": 8.6
       },
       "hydraulic_params": {
@@ -146,7 +146,7 @@
       "id": "cs_xom_bong_cua_lon",
       "name": "Mặt cắt Cầu Xóm Bóng / Cửa Lớn Nha Trang",
       "river_name": "Sông Cái Nha Trang (Cửa Biển)",
-      "location": "Phường Vĩnh Phước, TP. Nha Trang",
+      "location": "Phường Bắc Nha Trang, Khánh Hòa",
       "coords": [
         109.1985,
         12.2425
@@ -180,7 +180,7 @@
         ],
         [
           165,
-          -3.0
+          -3
         ],
         [
           195,
@@ -194,7 +194,7 @@
       "water_levels": {
         "base_flow_dry_m": 0.2,
         "alarm_1_m": 2.2,
-        "alarm_2_m": 3.0,
+        "alarm_2_m": 3,
         "alarm_3_m": 3.9,
         "rp10_peak_m": 2.8,
         "rp50_peak_m": 3.8,
@@ -210,7 +210,7 @@
       "id": "cs_dap_do_vinh",
       "name": "Mặt cắt Đập Thủy Lợi Đô Vinh (Sông Dinh Phan Rang)",
       "river_name": "Sông Dinh Phan Rang",
-      "location": "Phường Đô Vinh, TP. Phan Rang - Tháp Chàm",
+      "location": "Phường Đô Vinh, Khánh Hòa",
       "coords": [
         108.945,
         11.605
@@ -218,7 +218,7 @@
       "station_code": "DV_7302",
       "river_width_m": 150,
       "bank_left_ele_m": 16.5,
-      "bank_right_ele_m": 16.0,
+      "bank_right_ele_m": 16,
       "bed_min_ele_m": 7.5,
       "bridge_clearance_m": 18.2,
       "points": [
@@ -248,17 +248,17 @@
         ],
         [
           130,
-          13.0
+          13
         ],
         [
           150,
-          16.0
+          16
         ]
       ],
       "water_levels": {
         "base_flow_dry_m": 9.2,
         "alarm_1_m": 13.5,
-        "alarm_2_m": 15.0,
+        "alarm_2_m": 15,
         "alarm_3_m": 16.8,
         "rp10_peak_m": 14.8,
         "rp50_peak_m": 16.6,
@@ -274,7 +274,7 @@
       "id": "cs_cau_dao_long_dong_hai",
       "name": "Mặt cắt Cầu Đạo Long - Cửa Biển Đông Hải",
       "river_name": "Sông Dinh Phan Rang (Hạ Lưu)",
-      "location": "Phường Đông Hải, TP. Phan Rang - Tháp Chàm",
+      "location": "Phường Đông Hải, Khánh Hòa",
       "coords": [
         109.028,
         11.551
@@ -292,7 +292,7 @@
         ],
         [
           25,
-          3.0
+          3
         ],
         [
           55,
