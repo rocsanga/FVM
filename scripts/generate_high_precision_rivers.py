@@ -660,4 +660,5 @@ def build_high_precision_rivers():
     print(f"   - Tổng số điểm tọa độ: {total_interpolated_points} điểm (Tăng gấp 10 lần so với 242 điểm cũ)")
 
 if __name__ == "__main__":
-    build_high_precision_rivers()
+    from scripts.extract_dem_rivers_to_web import extract_dem_rivers
+    extract_dem_rivers()

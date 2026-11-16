@@ -440,6 +440,9 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                     {selectedRiver.points_count} điểm uốn
                   </span>
                 )}
+                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-950/80 border border-emerald-500/50 text-emerald-300">
+                  DEM 30m Thalweg
+                </span>
               </div>
             </div>
             <button
@@ -468,8 +471,15 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
               <span className="font-bold text-sky-300 font-mono">{selectedRiver.depth_m} m</span>
             </div>
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Cao độ đáy lòng dẫn:</span>
-              <span className="font-bold text-rose-300 font-mono">{selectedRiver.bed_elevation_m} m MSL</span>
+              <span className="text-[10px] text-slate-400 block">Cao độ đáy lòng dẫn (DEM):</span>
+              <span className="font-bold text-rose-300 font-mono">
+                {selectedRiver.bed_elevation_m} m
+                {selectedRiver.elevation_drop_m !== undefined && (
+                  <span className="text-[9px] text-slate-400 font-normal ml-1">
+                    (ΔH {selectedRiver.elevation_drop_m}m)
+                  </span>
+                )}
+              </span>
             </div>
             <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">Lưu lượng trung bình Q:</span>

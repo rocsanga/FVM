@@ -21,12 +21,16 @@ export interface StrahlerRiverProperties {
   width_m: number;
   depth_m: number;
   bed_elevation_m: number;
+  start_elevation_m?: number;
+  end_elevation_m?: number;
+  elevation_drop_m?: number;
   province: string;
   basin_name: string;
   length_km: number;
   color_hex?: string;
   points_count?: number;
   is_anabranch_or_canal?: boolean;
+  source_elevation?: string;
 }
 
 export type StrahlerFilterType = 'all' | 'major' | 'medium' | 'minor' | 'anabranches' | 1 | 2 | 3 | 4 | 5 | 6 | 7;

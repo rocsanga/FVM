@@ -20,7 +20,7 @@ Mỗi tệp dữ liệu thực tế đang tồn tại trong dự án FVM đượ
 
 | STT | Tệp Notebook | Tệp Nguồn Dữ Liệu | Dung Lượng | Vai Trò & Ứng Dụng Trong Hệ Thống Web 3D |
 | :---: | :--- | :--- | :---: | :--- |
-| **01** | [`01_nasadem_dem_raster.ipynb`](./01_nasadem_dem_raster.ipynb) | `data/output_be.tif` | 17.2 MB | Raster GeoTIFF NASADEM 30m gốc; nguồn trích xuất ma trận cao độ và đổ bóng Hillshade |
+| **01** | [`01_nasadem_dem_raster.ipynb`](./01_nasadem_dem_raster.ipynb) | `data/output_be.tif` | 17.2 MB | Raster GeoTIFF NASADEM 30m gốc; nguồn trích xuất ma trận cao độ, đổ bóng Hillshade và suy luận mạng lưới sông hồ tự động từ địa hình (D8 Flow Routing & TWI) |
 | **02** | [`02_dem_elevation_grid.ipynb`](./02_dem_elevation_grid.ipynb) | `public/data/khanhhoa_ninhthuan_dem_grid.json` | 950 KB | Lưới DEM 2D (699x519) nén Int16 Base64; tra cứu độ cao siêu tốc (<0.001ms) cho GeoAI |
 | **03** | [`03_hypsometric_elevation_bands.ipynb`](./03_hypsometric_elevation_bands.ipynb) | `public/data/hypsometric_elevation_bands.json` | 13.8 KB | 18 đai cao phân tầng địa hình; cung cấp bảng màu Hypsometric Tinting 3D |
 | **04** | [`04_rain_stations_unified.ipynb`](./04_rain_stations_unified.ipynb) | `public/data/rain_stations_unified.json` | 7.7 KB | 13 trạm đo mưa tự động liên tỉnh; kích hoạt kịch bản lũ cực đoan khi mưa >200mm |
@@ -64,7 +64,10 @@ Nhằm đảm bảo trang web hoạt động với hiệu năng cao nhất và m
 
 ## 🖼️ Thư Viện Hình Ảnh Trực Quan Hóa (20 Biểu Đồ Minh Họa)
 Tất cả biểu đồ minh họa độc lập được xuất ra định dạng `.png` độ phân giải cao tại thư mục [`notebooks/images/`](./images/):
-- `01_nasadem_dem_raster.png`
+- `01_nasadem_dem_raster.png` (Bản đồ suy luận mạng lưới sông hồ từ DEM)
+- `01_nasadem_dem_raster_elevation.png` (Bản đồ độ cao số NASADEM 30m & Histogram cao trình)
+- `01_nasadem_dem_raster_basins.png` (Phân tích cận cảnh 3 tiểu lưu vực & Trắc diện dọc cao trình)
+- `01_nasadem_dem_raster_validation.png` (Bản đồ chồng lớp đối sánh không gian với Ground Truth FVM)
 - `02_dem_elevation_grid.png`
 - `03_hypsometric_elevation_bands.png`
 - `04_rain_stations_unified.png`
