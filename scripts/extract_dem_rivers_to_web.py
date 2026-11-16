@@ -202,6 +202,13 @@ def extract_dem_rivers():
         width_m = r["width_m"]
         depth_m = r["depth_m"]
 
+        # Chuẩn hóa tọa độ 2D [lon, lat] và khử điểm trùng lặp để MapLibre draping mượt mà trên địa hình 3D
+        clean_coords_2d = []
+        for p in final_coords:
+            c2d = [round(float(p[0]), 5), round(float(p[1]), 5)]
+            if len(clean_coords_2d) == 0 or c2d != clean_coords_2d[-1]:
+                clean_coords_2d.append(c2d)
+
         feat = {
             "type": "Feature",
             "properties": {
@@ -219,7 +226,7 @@ def extract_dem_rivers():
                 "province": r["province"],
                 "basin_name": r["basin_name"],
                 "length_km": round(reach_len_km, 2),
-                "points_count": len(final_coords),
+                "points_count": len(clean_coords_2d),
                 "is_anabranch_or_canal": "Phân Lưu" in r["name"] or "Kênh" in r["name"],
                 "color_hex": r["color_hex"],
                 "line_width_px": r["line_width_px"],
@@ -227,7 +234,7 @@ def extract_dem_rivers():
             },
             "geometry": {
                 "type": "LineString",
-                "coordinates": final_coords
+                "coordinates": clean_coords_2d
             }
         }
         features.append(feat)

@@ -33,9 +33,9 @@ const PRESET_SECTIONS: CrossSectionPreset[] = [
   },
   {
     id: 'daban_ninhhoa',
-    name: 'Lưu vực Hồ Đá Bàn → Thị xã Ninh Hòa',
-    description: 'Vùng hạ du điều tiết xả lũ hồ Đá Bàn ra đầm Nha Phu (18 km)',
-    startCoords: [109.0600, 12.5800],
+    name: 'Lưu vực Hồ Đá Bàn → Phường Ninh Hòa',
+    description: 'Vùng hạ du điều tiết xả lũ hồ Đá Bàn (Bắc Ninh Hòa) ra Phường Ninh Hòa và đầm Nha Phu (18 km)',
+    startCoords: [109.1006, 12.6517],
     endCoords: [109.1800, 12.4900],
     baseFloodElev: 12.0,
     centerCoords: [109.1200, 12.5350]

@@ -213,9 +213,9 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-slate-300">
               <span className="font-semibold flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-cyan-400" /> Phân Cấp Strahler Order:
+                <Activity className="w-3.5 h-3.5 text-cyan-400" /> Phân Cấp Strahler (HydroATLAS):
               </span>
-              <span className="text-[10px] font-mono text-cyan-400">1 - 7</span>
+              <span className="text-[10px] font-mono text-cyan-400">1 - 5</span>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 text-xs">
@@ -228,7 +228,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                 }`}
               >
                 <div className="text-[11px] font-bold text-cyan-300">Tất Cả Mạng Sông</div>
-                <div className="text-[9px] text-slate-400">Toàn bộ 34 tuyến</div>
+                <div className="text-[9px] text-slate-400">1.256 đoạn sông suối</div>
               </button>
 
               <button
@@ -240,7 +240,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                 }`}
               >
                 <div className="text-[11px] font-bold text-blue-300">Trục Sông Chính</div>
-                <div className="text-[9px] text-slate-400">Strahler Cấp 5 - 7</div>
+                <div className="text-[9px] text-slate-400">Strahler Cấp 4 - 5</div>
               </button>
 
               <button
@@ -251,22 +251,20 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                     : 'bg-slate-900/70 border-slate-800 text-slate-400'
                 }`}
               >
-                <div className="text-[11px] font-bold text-sky-300">Phụ Lưu Sông Nhánh</div>
-                <div className="text-[9px] text-slate-400">Strahler Cấp 3 - 4</div>
+                <div className="text-[11px] font-bold text-sky-300">Sông Nhánh Cấp Trung</div>
+                <div className="text-[9px] text-slate-400">Strahler Cấp 3</div>
               </button>
 
               <button
-                onClick={() => onFilterChange('anabranches')}
+                onClick={() => onFilterChange('minor')}
                 className={`px-2 py-1.5 rounded-xl text-left border transition ${
-                  filterMode === 'anabranches'
-                    ? 'bg-amber-950/80 border-amber-400 text-amber-200 font-bold'
-                    : 'bg-slate-900/70 border-slate-800 text-amber-400/80'
+                  filterMode === 'minor'
+                    ? 'bg-cyan-950 border-cyan-400 text-white font-bold'
+                    : 'bg-slate-900/70 border-slate-800 text-slate-400'
                 }`}
               >
-                <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1">
-                  <span>Phân Lưu Thoát Lũ</span>
-                </div>
-                <div className="text-[9px] text-amber-400/70">S.Tắc, Quán Trường, S.Lu</div>
+                <div className="text-[11px] font-bold text-teal-300">Suối Nguồn Địa Hình</div>
+                <div className="text-[9px] text-slate-400">Strahler Cấp 1 - 2</div>
               </button>
             </div>
           </div>
@@ -417,103 +415,106 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
       )}
 
       {/* THẺ THÔNG TIN NHÁNH SÔNG (KHI CLICK TRÊN BẢN ĐỒ) */}
-      {selectedRiver && (
-        <div className="p-3 rounded-2xl bg-cyan-950/70 border border-cyan-500/50 space-y-2.5 animate-in fade-in duration-150">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="text-xs font-bold text-cyan-200">{selectedRiver.name}</div>
-              <div className="text-[10px] text-slate-400">
-                {selectedRiver.basin_name} • {selectedRiver.province}
+      {selectedRiver && (() => {
+        const computedWidth = selectedRiver.width_m || (selectedRiver.dis_av_cms ? Math.round(Math.max(3.0, 5.0 * Math.pow(selectedRiver.dis_av_cms, 0.5))) : (selectedRiver.strahler * 8));
+        const computedDepth = selectedRiver.depth_m || (selectedRiver.dis_av_cms ? Number((Math.max(0.4, 0.45 * Math.pow(selectedRiver.dis_av_cms, 0.35))).toFixed(1)) : Number((selectedRiver.strahler * 0.7).toFixed(1)));
+        const bedEle = selectedRiver.bed_elevation_m !== undefined ? selectedRiver.bed_elevation_m : (selectedRiver.elevation_m !== undefined ? selectedRiver.elevation_m : 0);
+        const qMax = selectedRiver.dis_max_cms || Number((selectedRiver.dis_av_cms * 3.5).toFixed(1));
+        const catchment = selectedRiver.catchment_km2 || selectedRiver.upland_km2;
+
+        return (
+          <div className="p-3 rounded-2xl bg-cyan-950/70 border border-cyan-500/50 space-y-2.5 animate-in fade-in duration-150">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="text-xs font-bold text-cyan-200">{selectedRiver.name}</div>
+                <div className="text-[10px] text-slate-400">
+                  {selectedRiver.basin_name || selectedRiver.river_system} • {selectedRiver.province || 'Liên tỉnh'}
+                </div>
+                <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                    selectedRiver.strahler >= 4
+                      ? 'bg-blue-950 border-cyan-400 text-cyan-300'
+                      : selectedRiver.strahler === 3
+                      ? 'bg-sky-950 border-sky-500 text-sky-300'
+                      : 'bg-teal-950 border-teal-500 text-teal-300'
+                  }`}>
+                    {selectedRiver.strahler >= 4 ? 'TRỤC SÔNG CHÍNH' : selectedRiver.strahler === 3 ? 'SÔNG NHÁNH' : 'SUỐI NGUỒN'}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-950/80 border border-emerald-500/50 text-emerald-300">
+                    HydroATLAS v1.0
+                  </span>
+                  {selectedRiver.hyriv_id && (
+                    <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono bg-slate-900 border border-slate-700 text-slate-300">
+                      ID #{selectedRiver.hyriv_id}
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 mt-1">
-                {selectedRiver.is_anabranch_or_canal ? (
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-950/90 border border-amber-500 text-amber-300">
-                    PHÂN LƯU THOÁT LŨ
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-950/90 border border-cyan-600 text-cyan-300">
-                    TRỤC SÔNG TỰ NHIÊN
-                  </span>
-                )}
-                {selectedRiver.points_count && (
-                  <span className="px-1.5 py-0.5 rounded-md text-[9px] font-mono bg-slate-900 border border-slate-700 text-slate-300">
-                    {selectedRiver.points_count} điểm uốn
-                  </span>
-                )}
-                <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-950/80 border border-emerald-500/50 text-emerald-300">
-                  DEM 30m Thalweg
+              <button
+                onClick={onCloseSelectedRiver}
+                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+              <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Cấp Strahler:</span>
+                <span className="font-bold text-cyan-400 font-mono">Cấp {selectedRiver.strahler} / 5</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Chiều dài đoạn:</span>
+                <span className="font-bold text-emerald-400 font-mono">{selectedRiver.length_km} km</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Lưu lượng TB (Q_av):</span>
+                <span className="font-bold text-cyan-300 font-mono">{selectedRiver.dis_av_cms} m³/s</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Lũ cực đại (Q_max):</span>
+                <span className="font-bold text-rose-300 font-mono">{qMax} m³/s</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Cao độ đáy lòng dẫn:</span>
+                <span className="font-bold text-amber-300 font-mono">{bedEle} m</span>
+              </div>
+              <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                <span className="text-[10px] text-slate-400 block">Diện tích lưu vực:</span>
+                <span className="font-bold text-sky-300 font-mono">
+                  {catchment ? `${catchment} km²` : (selectedRiver.slope_deg ? `${selectedRiver.slope_deg}° slope` : 'N/A')}
                 </span>
               </div>
             </div>
-            <button
-              onClick={onCloseSelectedRiver}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
 
-          <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Cấp Strahler:</span>
-              <span className="font-bold text-cyan-400 font-mono">Cấp {selectedRiver.strahler} / 7</span>
+            {/* Biểu đồ Mini Trắc Ngang Lòng Dẫn SVG Trực Quan */}
+            <div className="p-2 rounded-xl bg-slate-950/90 border border-cyan-900/60 text-[10px] space-y-1">
+              <div className="flex items-center justify-between text-slate-400 font-semibold">
+                <span>Trắc diện giả lập thủy lực (W≈{computedWidth}m × D≈{computedDepth}m):</span>
+                <span className="text-cyan-300 font-mono">Đáy: {bedEle}m</span>
+              </div>
+              <svg viewBox="0 0 200 42" className="w-full h-10 rounded-lg bg-slate-900/60 overflow-hidden">
+                <polygon points="10,6 35,34 165,34 190,6 190,40 10,40" fill="#451a03" opacity="0.6" />
+                <polygon points="25,18 35,34 165,34 175,18" fill="#0284c7" opacity="0.75" />
+                <line x1="20" y1="18" x2="180" y2="18" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" />
+                <text x="100" y="28" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="bold">
+                  Lớp nước {computedDepth}m | Bề rộng {computedWidth}m
+                </text>
+              </svg>
             </div>
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Chiều dài:</span>
-              <span className="font-bold text-emerald-400 font-mono">{selectedRiver.length_km} km</span>
-            </div>
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Bề rộng lòng sông W:</span>
-              <span className="font-bold text-amber-300 font-mono">{selectedRiver.width_m} m</span>
-            </div>
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Độ sâu dòng chảy D:</span>
-              <span className="font-bold text-sky-300 font-mono">{selectedRiver.depth_m} m</span>
-            </div>
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Cao độ đáy lòng dẫn (DEM):</span>
-              <span className="font-bold text-rose-300 font-mono">
-                {selectedRiver.bed_elevation_m} m
-                {selectedRiver.elevation_drop_m !== undefined && (
-                  <span className="text-[9px] text-slate-400 font-normal ml-1">
-                    (ΔH {selectedRiver.elevation_drop_m}m)
-                  </span>
-                )}
-              </span>
-            </div>
-            <div className="p-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-[10px] text-slate-400 block">Lưu lượng trung bình Q:</span>
-              <span className="font-bold text-cyan-300 font-mono">{selectedRiver.dis_av_cms} m³/s</span>
-            </div>
-          </div>
 
-          {/* Biểu đồ Mini Trắc Ngang Lòng Dẫn SVG Trực Quan */}
-          <div className="p-2 rounded-xl bg-slate-950/90 border border-cyan-900/60 text-[10px] space-y-1">
-            <div className="flex items-center justify-between text-slate-400 font-semibold">
-              <span>Mặt Cắt Ngang Giả Lập (W={selectedRiver.width_m}m × D={selectedRiver.depth_m}m):</span>
-              <span className="text-cyan-300 font-mono">Đáy: {selectedRiver.bed_elevation_m}m</span>
-            </div>
-            <svg viewBox="0 0 200 42" className="w-full h-10 rounded-lg bg-slate-900/60 overflow-hidden">
-              <polygon points="10,6 35,34 165,34 190,6 190,40 10,40" fill="#451a03" opacity="0.6" />
-              <polygon points="25,18 35,34 165,34 175,18" fill="#0284c7" opacity="0.75" />
-              <line x1="20" y1="18" x2="180" y2="18" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="3 2" />
-              <text x="100" y="28" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="bold">
-                Lớp nước {selectedRiver.depth_m}m
-              </text>
-            </svg>
+            {onFlyToRiver && (
+              <button
+                onClick={() => onFlyToRiver(selectedRiver)}
+                className="w-full py-1.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white transition flex items-center justify-center gap-1.5 shadow"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                Bay 3D Tới Nhánh Sông
+              </button>
+            )}
           </div>
-
-          {onFlyToRiver && (
-            <button
-              onClick={() => onFlyToRiver(selectedRiver)}
-              className="w-full py-1.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold text-white transition flex items-center justify-center gap-1.5 shadow"
-            >
-              <Navigation className="w-3.5 h-3.5" />
-              Bay 3D Tới Nhánh Sông
-            </button>
-          )}
-        </div>
-      )}
+        );
+      })()}
 
       {/* THẺ THÔNG TIN VÙNG NGẬP HEC-RAS (KHI CLICK TRÊN BẢN ĐỒ) */}
       {selectedFloodZone && (

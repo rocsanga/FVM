@@ -70,6 +70,8 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           data: data,
         });
 
+        const initialVisibility = visible ? 'visible' : 'none';
+
         // 1. TUYẾN ĐƯỜNG SƠ TÁN (LineStrings) - Chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
         // Hào quang phát sáng bảo vệ (Glow)
         map.addLayer({
@@ -78,6 +80,9 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           source: LAYER_IDS.SOURCE,
           minzoom: 11.0,
           filter: ['==', '$type', 'LineString'],
+          layout: {
+            visibility: initialVisibility,
+          },
           paint: {
             'line-color': '#10b981',
             'line-width': 7,
@@ -93,6 +98,9 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           source: LAYER_IDS.SOURCE,
           minzoom: 11.0,
           filter: ['==', '$type', 'LineString'],
+          layout: {
+            visibility: initialVisibility,
+          },
           paint: {
             'line-color': '#34d399',
             'line-width': 3.5,
@@ -108,6 +116,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           minzoom: 11.5,
           filter: ['==', '$type', 'LineString'],
           layout: {
+            visibility: initialVisibility,
             'symbol-placement': 'line',
             'text-field': ['concat', '➔ ', ['get', 'name'], ' (', ['get', 'distance_km'], ' km)'],
             'text-size': 10,
@@ -130,6 +139,9 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           source: LAYER_IDS.SOURCE,
           minzoom: 11.0,
           filter: ['==', '$type', 'Point'],
+          layout: {
+            visibility: initialVisibility,
+          },
           paint: {
             'circle-radius': 14,
             'circle-color': '#10b981',
@@ -146,6 +158,9 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           source: LAYER_IDS.SOURCE,
           minzoom: 11.0,
           filter: ['==', '$type', 'Point'],
+          layout: {
+            visibility: initialVisibility,
+          },
           paint: {
             'circle-radius': 8,
             'circle-color': '#059669',
@@ -162,6 +177,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           minzoom: 11.5,
           filter: ['==', '$type', 'Point'],
           layout: {
+            visibility: initialVisibility,
             'text-field': ['concat', '🛡️ ', ['get', 'name']],
             'text-size': 11,
             'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],

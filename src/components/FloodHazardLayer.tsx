@@ -58,6 +58,10 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
     fetch('/data/flood_zones_unified.json')
       .then((res) => res.json())
       .then((data) => {
+        // Loại bỏ hoàn toàn các polygon mega bao phủ thô toàn tỉnh gây che khuất bản đồ
+        if (data.features) {
+          data.features = data.features.filter((f: any) => !f.properties?.id?.includes('mega'));
+        }
         rawDataRef.current = data;
 
         if (map.getSource(LAYER_IDS.SOURCE)) return;
@@ -67,11 +71,16 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
           data: data,
         });
 
+        const initialVisibility = visible ? 'visible' : 'none';
+
         // Layer Tô màu mặt nước ngập (Fill) - Chuẩn dải xanh thủy lực Ảnh 2
         map.addLayer({
           id: LAYER_IDS.FILL,
           type: 'fill',
           source: LAYER_IDS.SOURCE,
+          layout: {
+            visibility: initialVisibility,
+          },
           paint: {
             'fill-color': [
               'match',
@@ -90,6 +99,9 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
           id: LAYER_IDS.LINE,
           type: 'line',
           source: LAYER_IDS.SOURCE,
+          layout: {
+            visibility: initialVisibility,
+          },
           paint: {
             'line-color': [
               'match',
@@ -111,6 +123,7 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
           source: LAYER_IDS.SOURCE,
           minzoom: 11.0,
           layout: {
+            visibility: initialVisibility,
             'text-field': ['get', 'name'],
             'text-size': 11,
             'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],

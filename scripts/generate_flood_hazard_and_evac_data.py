@@ -249,65 +249,7 @@ flood_features.append({
     }
 })
 
-
-# --- KỊCH BẢN 100 NĂM (P = 1%) - Lũ lịch sử cực đoan kết hợp triều cường & xả tràn hồ ---
-flood_features.append({
-    "type": "Feature",
-    "properties": {
-        "id": "fz_100y_khanh_hoa_mega",
-        "name": "Đại hồng thủy 100 năm: Lưu vực liên hoàn Khánh Hòa (Sông Cái - Sông Dinh - Cam Lâm)",
-        "return_period": 100,
-        "probability_pct": 1,
-        "depth_class": "extreme",
-        "depth_range_m": "2.5 - 4.5m",
-        "inundated_area_km2": 94.5,
-        "affected_population": 118000,
-        "basin": "Liên lưu vực Khánh Hòa",
-        "region": "Khanh Hoa",
-        "color": "#dc2626" # Deep Red
-    },
-    "geometry": {
-        "type": "Polygon",
-        "coordinates": [[
-            [109.050, 12.180],
-            [109.195, 12.200],
-            [109.225, 12.340],
-            [109.180, 12.580],
-            [109.050, 12.560],
-            [109.030, 12.350],
-            [109.050, 12.180]
-        ]]
-    }
-})
-
-flood_features.append({
-    "type": "Feature",
-    "properties": {
-        "id": "fz_100y_ninh_thuan_mega",
-        "name": "Đại hồng thủy 100 năm: Trũng Phan Rang - Ninh Hải - Sông Lu cực đoan",
-        "return_period": 100,
-        "probability_pct": 1,
-        "depth_class": "extreme",
-        "depth_range_m": "2.8 - 4.8m",
-        "inundated_area_km2": 88.6,
-        "affected_population": 104500,
-        "basin": "Liên lưu vực Sông Cái - Sông Lu",
-        "region": "Ninh Thuan",
-        "color": "#dc2626"
-    },
-    "geometry": {
-        "type": "Polygon",
-        "coordinates": [[
-            [108.880, 11.410],
-            [109.060, 11.450],
-            [109.085, 11.660],
-            [108.970, 11.680],
-            [108.890, 11.610],
-            [108.860, 11.490],
-            [108.880, 11.410]
-        ]]
-    }
-})
+# (Lưu ý: Đã loại bỏ các đa giác thô mega toàn tỉnh fz_100y_khanh_hoa_mega để không che khuất mạng sông và địa hình)
 
 flood_zones_geojson = {
     "type": "FeatureCollection",

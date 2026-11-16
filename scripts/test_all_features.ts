@@ -891,8 +891,8 @@ async function testModule13(): Promise<TestResult> {
       'flood_zones_unified.json',
       'hypsometric_elevation_bands.json',
       path.join('hydrology', 'khanhhoa_ninhthuan_flood_depth_hecras.geojson'),
-      path.join('hydrology', 'khanhhoa_ninhthuan_rivers_strahler.geojson'),
-      path.join('hydrology', 'khanhhoa_ninhthuan_river_banks.geojson'),
+      path.join('hydro', 'riveratlas_khanhhoa_ninhthuan.geojson'),
+      path.join('hydro', 'lakeatlas_khanhhoa_ninhthuan.geojson'),
       path.join('hydrology', 'khanhhoa_ninhthuan_river_bathymetry.json'),
       path.join('hydrology', 'khanhhoa_ninhthuan_water_surface_poly.geojson'),
     ];

@@ -613,6 +613,13 @@ def build_high_precision_rivers():
             c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
             total_len_km += 6371.0 * c
 
+        # Khử điểm trùng lặp và chuyển sang 2D [lon, lat] để draping hoàn hảo trên MapLibre 3D
+        clean_coords_2d = []
+        for p in dense_coords:
+            c2d = [round(float(p[0]), 5), round(float(p[1]), 5)]
+            if len(clean_coords_2d) == 0 or c2d != clean_coords_2d[-1]:
+                clean_coords_2d.append(c2d)
+
         feat = {
             "type": "Feature",
             "properties": {
@@ -627,14 +634,14 @@ def build_high_precision_rivers():
                 "province": r["province"],
                 "basin_name": r["basin_name"],
                 "length_km": round(total_len_km, 2),
-                "points_count": len(dense_coords),
+                "points_count": len(clean_coords_2d),
                 "is_anabranch_or_canal": "Phân Lưu" in r["name"] or "Kênh" in r["name"],
                 "color_hex": r["color_hex"],
                 "line_width_px": r["line_width_px"]
             },
             "geometry": {
                 "type": "LineString",
-                "coordinates": dense_coords
+                "coordinates": clean_coords_2d
             }
         }
         features.append(feat)

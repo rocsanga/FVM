@@ -13,10 +13,22 @@ export interface SearchItem {
 }
 
 const PRESET_SEARCH_DATA: SearchItem[] = [
-  // ── Đơn vị hành chính Khánh Hòa & Ninh Thuận ──
-  { id: 'dist_nt', name: 'TP. Nha Trang', type: 'district', province: 'Khánh Hòa', coords: [109.1967, 12.2388], zoom: 12.8, pitch: 58 },
-  { id: 'dist_cr', name: 'TP. Cam Ranh', type: 'district', province: 'Khánh Hòa', coords: [109.1417, 11.9167], zoom: 12.5, pitch: 55 },
+  // ── Đơn vị hành chính sáp nhập & trọng yếu Khánh Hòa & Ninh Thuận ──
+  { id: 'dist_nh_ward', name: 'Phường Ninh Hòa (Trung tâm TX. Ninh Hòa)', type: 'district', province: 'Khánh Hòa', coords: [109.1306, 12.4961], zoom: 12.5, pitch: 55 },
   { id: 'dist_nh', name: 'Thị xã Ninh Hòa', type: 'district', province: 'Khánh Hòa', coords: [109.1306, 12.4961], zoom: 12.0, pitch: 55 },
+  { id: 'dist_nh_dong', name: 'Phường Đông Ninh Hòa (Dốc Lết - Ninh Diêm - Ninh Hải)', type: 'district', province: 'Khánh Hòa', coords: [109.2150, 12.5650], zoom: 12.5, pitch: 55 },
+  { id: 'dist_nh_hoathang', name: 'Phường Hòa Thắng (Ninh Giang - Ninh Hà - Ninh Phú)', type: 'district', province: 'Khánh Hòa', coords: [109.1620, 12.4780], zoom: 12.5, pitch: 55 },
+  { id: 'dist_nh_bac', name: 'Xã Bắc Ninh Hòa (Ninh Sơn - Hồ Đá Bàn - Ninh An)', type: 'district', province: 'Khánh Hòa', coords: [109.1006, 12.6517], zoom: 12.5, pitch: 58 },
+  { id: 'dist_nh_tay', name: 'Xã Tây Ninh Hòa (Ninh Tây - Ea Krông Rou - Ninh Sim)', type: 'district', province: 'Khánh Hòa', coords: [108.9419, 12.6739], zoom: 12.2, pitch: 60 },
+  { id: 'dist_nh_nam', name: 'Xã Nam Ninh Hòa (Ninh Lộc - Ninh Ích - Đầm Nha Phu)', type: 'district', province: 'Khánh Hòa', coords: [109.1450, 12.3850], zoom: 12.2, pitch: 55 },
+  { id: 'dist_nh_tandinh', name: 'Xã Tân Định (Ninh Quang - Ninh Bình - Ninh Xuân)', type: 'district', province: 'Khánh Hòa', coords: [109.1050, 12.4550], zoom: 12.2, pitch: 55 },
+  { id: 'dist_nh_hoatri', name: 'Xã Hòa Trí (Ninh Thượng - Ninh Trung - Ninh Thân)', type: 'district', province: 'Khánh Hòa', coords: [109.0750, 12.5550], zoom: 12.2, pitch: 55 },
+  { id: 'dist_nt', name: 'TP. Nha Trang', type: 'district', province: 'Khánh Hòa', coords: [109.1967, 12.2388], zoom: 12.8, pitch: 58 },
+  { id: 'dist_nt_phuongsai', name: 'Phường Phương Sài (nhập Phương Sơn)', type: 'district', province: 'Khánh Hòa', coords: [109.1850, 12.2530], zoom: 13.5, pitch: 55 },
+  { id: 'dist_nt_vanthang', name: 'Phường Vạn Thắng (nhập Xương Huân, Vạn Thạnh)', type: 'district', province: 'Khánh Hòa', coords: [109.1920, 12.2560], zoom: 13.5, pitch: 55 },
+  { id: 'dist_nt_tantien', name: 'Phường Tân Tiến (nhập Phước Tiến, Phước Tân)', type: 'district', province: 'Khánh Hòa', coords: [109.1890, 12.2420], zoom: 13.5, pitch: 55 },
+  { id: 'dist_cr', name: 'TP. Cam Ranh', type: 'district', province: 'Khánh Hòa', coords: [109.1417, 11.9167], zoom: 12.5, pitch: 55 },
+  { id: 'dist_cr_nam', name: 'Xã Nam Cam Ranh (Cam Lập - Cam Bình - Bình Ba)', type: 'district', province: 'Khánh Hòa', coords: [109.1150, 11.8200], zoom: 12.2, pitch: 55 },
   { id: 'dist_dk', name: 'Huyện Diên Khánh', type: 'district', province: 'Khánh Hòa', coords: [109.0944, 12.2611], zoom: 12.5, pitch: 60 },
   { id: 'dist_vn', name: 'Huyện Vạn Ninh', type: 'district', province: 'Khánh Hòa', coords: [109.2278, 12.7056], zoom: 11.8, pitch: 55 },
   { id: 'dist_kv', name: 'Huyện Khánh Vĩnh (Rốn lũ)', type: 'district', province: 'Khánh Hòa', coords: [108.9000, 12.2833], zoom: 12.0, pitch: 65 },
@@ -30,17 +42,18 @@ const PRESET_SEARCH_DATA: SearchItem[] = [
   { id: 'dist_thuannam', name: 'Huyện Thuận Nam', type: 'district', province: 'Ninh Thuận', coords: [108.9167, 11.4167], zoom: 12.0, pitch: 55 },
   { id: 'dist_bacai', name: 'Huyện Bác Ái', type: 'district', province: 'Ninh Thuận', coords: [108.8500, 11.8333], zoom: 11.5, pitch: 65 },
 
-  // ── 10 Hồ chứa nước trọng yếu ──
-  { id: 'res_hoason', name: 'Hồ Hoa Sơn', type: 'reservoir', province: 'Khánh Hòa', coords: [109.1200, 12.7500], elevationMeters: 45, zoom: 13.5, pitch: 65 },
-  { id: 'res_daban', name: 'Hồ Đá Bàn', type: 'reservoir', province: 'Khánh Hòa', coords: [109.0833, 12.5667], elevationMeters: 62, zoom: 13.5, pitch: 65 },
-  { id: 'res_suoidau', name: 'Hồ Suối Dầu', type: 'reservoir', province: 'Khánh Hòa', coords: [109.0333, 12.1833], elevationMeters: 55, zoom: 13.8, pitch: 65 },
-  { id: 'res_camranh', name: 'Hồ Cam Ranh', type: 'reservoir', province: 'Khánh Hòa', coords: [109.0833, 12.0167], elevationMeters: 38, zoom: 13.5, pitch: 65 },
-  { id: 'res_taruc', name: 'Hồ Tà Rục', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9833, 11.9667], elevationMeters: 80, zoom: 13.5, pitch: 65 },
-  { id: 'res_songsat', name: 'Hồ Sông Sắt', type: 'reservoir', province: 'Ninh Thuận', coords: [108.8167, 11.7667], elevationMeters: 140, zoom: 13.5, pitch: 65 },
-  { id: 'res_traco', name: 'Hồ Trà Co', type: 'reservoir', province: 'Ninh Thuận', coords: [108.8833, 11.8500], elevationMeters: 110, zoom: 13.5, pitch: 65 },
-  { id: 'res_songtrau', name: 'Hồ Sông Trâu', type: 'reservoir', province: 'Ninh Thuận', coords: [109.0000, 11.7333], elevationMeters: 48, zoom: 13.5, pitch: 65 },
-  { id: 'res_tanmy', name: 'Hồ Tân Mỹ (Sông Cái NT)', type: 'reservoir', province: 'Ninh Thuận', coords: [108.7833, 11.6667], elevationMeters: 95, zoom: 13.5, pitch: 65 },
-  { id: 'res_nuocngot', name: 'Hồ Nước Ngọt', type: 'reservoir', province: 'Ninh Thuận', coords: [109.1333, 11.7000], elevationMeters: 15, zoom: 14.0, pitch: 60 }
+  // ── Hệ thống 10 Hồ chứa nước & Thủy điện trọng yếu (Chuẩn hóa tọa độ theo đúng lòng hồ 3D) ──
+  { id: 'res_daban', name: 'Hồ Đá Bàn (Bắc Ninh Hòa)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.1006, 12.6517], elevationMeters: 58, zoom: 13.5, pitch: 65 },
+  { id: 'res_suoidau', name: 'Hồ Suối Dầu (Cam Lâm)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.0874, 12.0950], elevationMeters: 24, zoom: 13.8, pitch: 65 },
+  { id: 'res_hoason', name: 'Hồ Hoa Sơn (Vạn Ninh)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.1342, 12.6818], elevationMeters: 36, zoom: 13.5, pitch: 65 },
+  { id: 'res_camranh', name: 'Hồ Cam Ranh (Suối Hành)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.0547, 11.9312], elevationMeters: 18, zoom: 13.5, pitch: 65 },
+  { id: 'res_eakrongrou', name: 'Thủy Điện Ea Krông Rou (Tây Ninh Hòa)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9419, 12.6739], elevationMeters: 245, zoom: 13.5, pitch: 65 },
+  { id: 'res_songthan', name: 'Hồ Sông Than (Hòa Sơn, Ninh Sơn)', type: 'reservoir', province: 'Ninh Thuận', coords: [108.7667, 11.7167], elevationMeters: 178, zoom: 13.5, pitch: 65 },
+  { id: 'res_songsat', name: 'Hồ Sông Sắt (Phước Đại, Bác Ái)', type: 'reservoir', province: 'Ninh Thuận', coords: [108.9335, 11.8524], elevationMeters: 162, zoom: 13.5, pitch: 65 },
+  { id: 'res_songtrau', name: 'Hồ Sông Trâu (Thuận Bắc)', type: 'reservoir', province: 'Ninh Thuận', coords: [108.9692, 11.6708], elevationMeters: 87, zoom: 13.5, pitch: 65 },
+  { id: 'res_tangiang', name: 'Hồ Tân Giang (Phước Hà, Thuận Nam)', type: 'reservoir', province: 'Ninh Thuận', coords: [108.7844, 11.4944], elevationMeters: 52, zoom: 13.5, pitch: 65 },
+  { id: 'res_danhim', name: 'Thủy Điện Đa Nhim (Đơn Dương - Ninh Sơn)', type: 'reservoir', province: 'Ninh Thuận', coords: [108.6128, 11.8822], elevationMeters: 980, zoom: 13.5, pitch: 65 },
+  { id: 'res_taruc', name: 'Hồ Tà Rục (Cam Lâm)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9833, 11.9667], elevationMeters: 80, zoom: 13.5, pitch: 65 }
 ];
 
 interface SmartSearchBarProps {

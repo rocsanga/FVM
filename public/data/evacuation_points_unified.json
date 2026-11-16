@@ -65,13 +65,13 @@
       "properties": {
         "id": "shelter_kh_03",
         "feature_type": "shelter",
-        "name": "Trung tâm Văn hóa Thể thao TX. Ninh Hòa (Đồi Ninh Hiệp)",
+        "name": "Trung tâm Văn hóa Thể thao Phường Ninh Hòa (Đồi Ninh Hiệp, TX. Ninh Hòa)",
         "type": "community_shelter",
         "capacity_people": 3000,
         "elevation_safe_m": 28.0,
         "contact_phone": "0258.3844211",
-        "address": "Đường Trần Quý Cáp, TX. Ninh Hòa",
-        "district": "TX. Ninh Hòa",
+        "address": "Đường Trần Quý Cáp, Phường Ninh Hòa, TX. Ninh Hòa",
+        "district": "Phường Ninh Hòa (TX. Ninh Hòa)",
         "province": "Khanh Hoa",
         "supplies": "Máy phát điện công suất lớn, trạm tiếp nhận cứu trợ"
       }
@@ -325,9 +325,9 @@
       "properties": {
         "id": "route_kh_03",
         "feature_type": "evacuation_route",
-        "name": "Tuyến sơ tán: Ven Sông Dinh ➔ Trung tâm Văn hóa Ninh Hòa",
-        "origin": "Phường Ninh Đa trũng",
-        "destination": "Đồi Ninh Hiệp (28m)",
+        "name": "Tuyến sơ tán: Ven Sông Dinh ➔ Trung tâm Văn hóa Phường Ninh Hòa",
+        "origin": "Khu vực trũng Phường Ninh Hòa (Ninh Đa cũ)",
+        "destination": "Đồi Ninh Hiệp, Phường Ninh Hòa (28m)",
         "distance_km": 3.8,
         "status": "safe",
         "priority": "Khẩn cấp 2",

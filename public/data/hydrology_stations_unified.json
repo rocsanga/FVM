@@ -37,7 +37,7 @@
       "shortName": "Ninh Hòa",
       "river": "Sông Dinh Ninh Hòa",
       "riverBasin": "Lưu vực Sông Dinh",
-      "district": "TX. Ninh Hòa",
+      "district": "Phường Ninh Hòa (TX. Ninh Hòa)",
       "province": "Khánh Hòa",
       "region": "Khanh Hoa",
       "coordinates": [109.1167, 12.4883],
@@ -55,7 +55,7 @@
       "rainfall_1h_mm": 32.1,
       "rainfall_24h_mm": 87.5,
       "sensor_status": "online",
-      "description": "Trạm trung tâm kiểm soát ngập lụt thị xã Ninh Hòa và điều tiết hồ Đá Bàn"
+      "description": "Trạm trung tâm kiểm soát ngập lụt Phường Ninh Hòa (TX. Ninh Hòa) và điều tiết hồ Đá Bàn"
     },
     {
       "id": "KH-TV-03",

@@ -114,7 +114,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_10y_ninh_hoa",
-        "name": "Hạ lưu Sông Dinh Ninh Hòa (Ninh Hiệp - Ninh Đa)",
+        "name": "Hạ lưu Sông Dinh Ninh Hòa (Phường Ninh Hòa: Ninh Hiệp - Ninh Đa sáp nhập)",
         "return_period": 10,
         "probability_pct": 10,
         "depth_class": "medium",
@@ -306,7 +306,7 @@
       "type": "Feature",
       "properties": {
         "id": "fz_50y_ninh_hoa",
-        "name": "Ngập sâu cánh đồng Ninh Hòa - Đầm Nha Phu (50 năm)",
+        "name": "Ngập sâu Phường Ninh Hòa & Vùng phụ cận - Đầm Nha Phu (50 năm)",
         "return_period": 50,
         "probability_pct": 2,
         "depth_class": "high",

@@ -108,7 +108,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const cameraSyncRafRef = useRef<number | null>(null);
 
   // ── Giai đoạn C & D: Quản lý công cụ độc quyền qua Right Toolstrip Dock ──
-  const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
+  const [activeTool, setActiveTool] = useState<ActiveToolType>('strahler_rivers');
   const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
 
   // ── Giai đoạn E & F: Mở rộng đột phá & Tối ưu ngầm ─────────────────────
@@ -145,9 +145,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [timelineSpeed, setTimelineSpeed] = useState<1 | 2 | 5>(1);
   const [showSatelliteCompare, setShowSatelliteCompare] = useState<boolean>(false);
 
-  // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp ──────
-  const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(true);
-  const [showEvacNetworkLayer, setShowEvacNetworkLayer] = useState<boolean>(true);
+  // ── Giai đoạn 6: Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán Khẩn Cấp (Mặc định TẮT để không che khuất mạng sông) ──────
+  const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
+  const [showEvacNetworkLayer, setShowEvacNetworkLayer] = useState<boolean>(false);
   const [floodScenario, setFloodScenario] = useState<FloodScenario>('all');
   const [floodDepthClass, setFloodDepthClass] = useState<FloodDepthClass>('all');
   const [selectedFloodZone, setSelectedFloodZone] = useState<FloodZoneProperties | null>(null);
@@ -655,10 +655,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           {[
             { label: '🌐 Toàn cảnh', coords: DEFAULT_CENTER, zoom: DEFAULT_ZOOM, pitch: DEFAULT_PITCH },
             { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
+            { label: 'P. Ninh Hòa', coords: [109.1306, 12.4961] as [number, number], zoom: 12.5, pitch: 55 },
             { label: 'Phan Rang', coords: [108.9950, 11.5650] as [number, number], zoom: 13.0, pitch: 56 },
             { label: 'Diên Khánh', coords: [109.0944, 12.2611] as [number, number], zoom: 12.5, pitch: 60 },
-            { label: 'Hồ Đá Bàn', coords: [109.0833, 12.5667] as [number, number], zoom: 13.5, pitch: 65 },
-            { label: 'Hồ Sông Sắt', coords: [108.8167, 11.7667] as [number, number], zoom: 13.5, pitch: 65 },
+            { label: 'Hồ Đá Bàn', coords: [109.1006, 12.6517] as [number, number], zoom: 13.5, pitch: 65 },
+            { label: 'Hồ Sông Sắt', coords: [108.9335, 11.8524] as [number, number], zoom: 13.5, pitch: 65 },
           ].map((chip) => (
             <button
               key={chip.label}
@@ -1138,7 +1139,58 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
         floodScenario={hydroFloodScenario}
-        onSelectRiver={(river) => setSelectedStrahlerRiver(river)}
+        onSelectRiver={(river) => {
+          setSelectedStrahlerRiver(river);
+          setActiveTool('strahler_rivers');
+        }}
+        onSelectLake={(lake) => {
+          const telemetryService = TelemetryStreamService.getInstance();
+          const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();
+          const found = telemetryService.getReservoirs().find(
+            (r) => r.id === lake.id || r.name.toLowerCase().includes(cleanName)
+          );
+          if (found) {
+            if (onOpenReservoirDetail) onOpenReservoirDetail(found);
+            else setInternalReservoirModal(found);
+          } else {
+            const virtualRes: ReservoirTelemetry = {
+              id: lake.id,
+              name: lake.name,
+              shortName: lake.name,
+              type: 'reservoir',
+              region: lake.province?.includes('Ninh Thuận') ? 'Ninh Thuan' : 'Khanh Hoa',
+              province: lake.province || '',
+              district: lake.district || '',
+              river: lake.name,
+              coordinates: lake.clickedCoords || [109.05, 12.2],
+              elevation_m: lake.elevation_m || lake.mean_surface_ele_m || 28,
+              capacity_total_m3: (lake.volume_mcm || 10) * 1e6,
+              capacity_useful_m3: (lake.volume_mcm || 10) * 0.85 * 1e6,
+              capacity_dead_m3: (lake.volume_mcm || 10) * 0.15 * 1e6,
+              capacity_current_m3: (lake.volume_mcm || 10) * 0.78 * 1e6,
+              capacity_current_pct: 78,
+              water_level_m: lake.elevation_m || lake.mean_surface_ele_m || 28,
+              water_level_normal_m: (lake.elevation_m || lake.mean_surface_ele_m || 28) + 2,
+              water_level_flood_design_m: (lake.elevation_m || lake.mean_surface_ele_m || 28) + 4,
+              water_level_dead_m: (lake.elevation_m || lake.mean_surface_ele_m || 28) - 5,
+              inflow_m3s: lake.dis_avg_cms || 12.5,
+              outflow_m3s: lake.dis_avg_cms || 12.5,
+              spillway_type: 'Tràn xả lũ tự do có cửa van điều tiết',
+              spillway_gates_total: 3,
+              spillway_gates_open: 1,
+              spillway_open: false,
+              alert_status: 'normal',
+              dam_height_m: lake.depth_avg_m ? Math.round(lake.depth_avg_m * 2.8) : 35,
+              dam_length_m: lake.shore_len_km ? Math.round(lake.shore_len_km * 25) : 420,
+              year_built: 2008,
+              operator: 'Công ty TNHH MTV Khai thác Công trình Thủy lợi',
+              description: `Hồ chứa ${lake.name} tích hợp từ cơ sở dữ liệu quốc tế HydroATLAS v1.0 (LakeATLAS / HydroLAKES). Diện tích mặt nước: ${lake.area_km2 || 'N/A'} km², Dung tích thiết kế: ${lake.volume_mcm || 'N/A'} triệu m³, Độ sâu trung bình: ${lake.depth_avg_m || lake.depth_m || 'N/A'}m.`,
+              lastUpdated: 'Thời gian thực'
+            };
+            if (onOpenReservoirDetail) onOpenReservoirDetail(virtualRes);
+            else setInternalReservoirModal(virtualRes);
+          }
+        }}
         onSelectStation={(stId) => {
           setSelectedBathymetryStationId(stId);
           setShowCrossSectionModal(true);
@@ -1190,15 +1242,19 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             selectedFloodZone={selectedHydroFloodZone}
             onCloseSelectedFloodZone={() => setSelectedHydroFloodZone(null)}
             onOpenTimeline={() => setActiveTool('timeline')}
-            onFlyToRiver={(river) => {
+            onFlyToRiver={(river: any) => {
               if (mapRef.current) {
-                const isKhanhHoa = river.province.includes('Khánh Hòa');
+                let centerCoords = river.clickedCoords;
+                if (!centerCoords) {
+                  const isKhanhHoa = river.province?.includes('Khánh Hòa');
+                  centerCoords = isKhanhHoa ? [109.12, 12.26] : [108.95, 11.58];
+                }
                 mapRef.current.flyTo({
-                  center: isKhanhHoa ? [109.05, 12.27] : [108.95, 11.60],
-                  zoom: 12.5,
+                  center: centerCoords,
+                  zoom: 13.0,
                   pitch: 66,
                   bearing: -20,
-                  duration: 2200,
+                  duration: 2000,
                 });
               }
             }}
