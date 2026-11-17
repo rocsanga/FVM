@@ -116,32 +116,50 @@ Dự án được xây dựng trên nền tảng công nghệ hiện đại nh�
 ## 🚀 3. Hướng Dẫn Cài Đặt & Khởi Chạy Ứng Dụng
 
 ### Yêu Cầu Môi Trường
-- **Node.js**: Phiên bản 18.x hoặc 20.x trở lên.
-- **npm**: Phiên bản 9.x trở lên.
+- **Git**
+- **Node.js**: Phiên bản 20 LTS trở lên (npm được cài kèm Node.js).
 
-### Các Bước Cài Đặt
+### Cài Đặt Từ Đầu
 
-1. **Cài đặt các gói phụ thuộc (Dependencies)**:
+Mở Terminal hoặc PowerShell tại thư mục dự án, nơi có tệp `package.json`. Nếu chưa có mã nguồn, clone repository trước:
    ```bash
-   npm install
+   git clone https://github.com/rocsanga/FVM.git
+   cd FVM
    ```
 
-2. **Khởi chạy ứng dụng ở chế độ phát triển (Development Mode)**:
+Cài đặt đúng các phiên bản phụ thuộc đã khóa trong `package-lock.json`:
+   ```bash
+   npm ci
+   ```
+
+Sau khi cài đặt hoàn tất, khởi chạy máy chủ phát triển:
    ```bash
    npm run dev
    ```
-   Ứng dụng sẽ được phục vụ tại địa chỉ: `http://localhost:3000`
+   Mở địa chỉ `http://localhost:3000` trong trình duyệt. Dừng máy chủ bằng `Ctrl+C`.
 
-3. **Kiểm tra cú pháp và kiểu dữ liệu (Lint / Type Check)**:
+`node_modules/` là thư mục phụ thuộc được Git bỏ qua, không nằm trong repository. Nếu thư mục này bị xóa hoặc chưa được tạo sau khi clone, chạy lại `npm ci` tại thư mục dự án để cài đặt và khôi phục các gói cần thiết.
+
+### Kiểm Tra & Đóng Gói
+
+Kiểm tra kiểu dữ liệu:
    ```bash
    npm run lint
    ```
 
-4. **Đóng gói ứng dụng cho môi trường Production (Build)**:
+Chạy bộ kiểm thử:
+   ```bash
+   npm run test:all
+   ```
+
+Tạo bản build production:
    ```bash
    npm run build
    ```
-   Thư mục sản phẩm cuối cùng sẽ được tạo tại `/dist`.
+   Tệp build được tạo trong thư mục `dist/`. Có thể xem thử bản build bằng:
+   ```bash
+   npm run preview
+   ```
 
 ---
 
