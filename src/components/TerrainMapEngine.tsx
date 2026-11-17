@@ -8,8 +8,6 @@ import {
   EyeOff,
   Activity, 
   Gauge, 
-  KeyRound,
-  CheckCircle2,
   Radio,
   Filter,
   Maximize2,
@@ -18,7 +16,6 @@ import {
 import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
-import { API_CONFIG } from '../config/apiConfig';
 // ── Giai đoạn 3 & 4: Biểu Tượng Nổi 3D, Thân Neo & Viễn Trắc Thủy Văn ───
 import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } from './ElevatedSymbolsLayer';
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
@@ -26,8 +23,7 @@ import { MajorLandmarksLayer } from './MajorLandmarksLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
 // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Kiến Trúc 6 Tầng Thủy Văn Chuyên Sâu ──
-import { Hydro3DEngineLayers, FloodDepthProperties, StrahlerRiverProperties, StrahlerFilterType } from './Hydro3DEngineLayers';
-import { StrahlerRiverControls } from './StrahlerRiverControls';
+import { Hydro3DEngineLayers, StrahlerFilterType } from './Hydro3DEngineLayers';
 import { RiverCrossSectionModal } from './RiverCrossSectionModal';
 // ── Sprint 5 & Giai đoạn 5: GeoAI Workbench ─────────────────────────────
 import { GeoAIWorkbenchModal } from './GeoAIWorkbenchModal';
@@ -85,8 +81,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [currentZoom, setCurrentZoom] = useState(DEFAULT_ZOOM);
   const [showElevationHUD, setShowElevationHUD] = useState<boolean>(true);
   const [basemapType, setBasemapType] = useState<BasemapType>('satellite');
-  const [customKey, setCustomKey] = useState(API_CONFIG.apiKey);
-  const [showKeyModal, setShowKeyModal] = useState(false);
 
   // Trạng thái Hillshade (Giai đoạn A: Tinh chỉnh cho nền sáng tự nhiên)
   const [hillshadeSettings, setHillshadeSettings] = useState<HillshadeSettings>({
@@ -128,18 +122,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [symbolRegionFilter, setSymbolRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
 
-  // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Mạng Sông 6 Lớp Đa Tầng ──
-  const [showStrahlerRivers, setShowStrahlerRivers] = useState<boolean>(true);
-  const [strahlerFilterMode, setStrahlerFilterMode] = useState<StrahlerFilterType>('all');
-  const [selectedStrahlerRiver, setSelectedStrahlerRiver] = useState<StrahlerRiverProperties | null>(null);
-  const [showHydroBanks, setShowHydroBanks] = useState<boolean>(true);
-  const [showHydroWaterSurface, setShowHydroWaterSurface] = useState<boolean>(true);
-  const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(true);
-  const [showHydroCoastalBathymetry, setShowHydroCoastalBathymetry] = useState<boolean>(true);
+  // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Mạng Sông 6 Lớp Đa Tầng (Chạy ngầm liên tục cùng DEM 3D) ──
+  const showStrahlerRivers = true;
+  const strahlerFilterMode: StrahlerFilterType = 'all';
+  const showHydroBanks = true;
+  const showHydroWaterSurface = true;
+  const showHydroBathymetry = true;
+  const showHydroCoastalBathymetry = true;
   // L6 trong Hydro3DEngineLayers mặc định tắt để nhường toàn quyền cho FloodHazardLayer (tránh z-fighting chồng lấn)
-  const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(false);
-  const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
-  const [selectedHydroFloodZone, setSelectedHydroFloodZone] = useState<FloodDepthProperties | null>(null);
+  const showHydroFloodDepth = false;
+  const hydroFloodScenario: 'all' | 'RP10' | 'RP50' | 'RP100' = 'all';
   const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);
   const [showCrossSectionModal, setShowCrossSectionModal] = useState<boolean>(false);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
@@ -242,15 +234,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
   }, []);
 
-  // Hàm tạo Style Specification cho MapLibre GL: Vệ tinh ESRI (Mặc định) hoặc Đường phố OSM
-  const createMapStyle = useCallback((type: BasemapType): StyleSpecification => {
-    let rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-    let attribution = '© Esri, Maxar, Earthstar Geographics';
-
-    if (type === 'streets') {
-      rasterTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-      attribution = '© OpenStreetMap contributors';
-    }
+  // Hàm tạo Style Specification cho MapLibre GL: Vệ tinh ESRI Satellite 3D
+  const createMapStyle = useCallback((_type?: BasemapType): StyleSpecification => {
+    const rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const attribution = '© Esri, Maxar, Earthstar Geographics';
 
     return {
       version: 8,
@@ -634,12 +621,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       } else if (e.key === 'Escape') {
         if (activeTool) setActiveTool(null);
         if (selectedFeature) setSelectedFeature(null);
-        if (showKeyModal) setShowKeyModal(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [is3DMode, isFullscreen, activeTool, selectedFeature, showKeyModal]);
+  }, [is3DMode, isFullscreen, activeTool, selectedFeature]);
 
   return (
     <div className="relative w-full h-full overflow-hidden bg-slate-950" style={{ contain: 'layout style paint', willChange: 'transform' }}>
@@ -690,22 +676,14 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           ))}
         </div>
 
-        {/* System Info / Settings Compact Pill */}
-        <button
-          onClick={() => setShowKeyModal(true)}
-          className="glass-panel px-3 py-1.5 rounded-xl border-white/10 hover:border-cyan-500/40 text-xs font-mono text-slate-300 hover:text-cyan-300 flex items-center gap-2 shadow-md transition ml-auto"
-          title="Thông số hệ thống & Cấu hình API Key"
+        {/* System FPS Badge (Hiển thị hiệu năng FPS thời gian thực, bảo mật tuyệt đối) */}
+        <div
+          className="glass-panel px-3 py-1.5 rounded-xl border-white/10 text-xs font-mono text-slate-300 flex items-center gap-1.5 shadow-md ml-auto select-none pointer-events-auto"
+          title="Tốc độ khung hình 3D"
         >
-          <div className="flex items-center gap-1">
-            <Gauge className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-[11px] font-bold text-emerald-400">{fps} FPS</span>
-          </div>
-          <span className="text-slate-600">•</span>
-          <div className="flex items-center gap-1 text-amber-300">
-            <KeyRound className="w-3 h-3 text-amber-400" />
-            <span className="text-[10px]">Cài đặt</span>
-          </div>
-        </button>
+          <Gauge className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="text-[11px] font-bold text-emerald-400">{fps} FPS</span>
+        </div>
       </div>
 
       {/* ════════ GIAI ĐOẠN C: RIGHT TOOLSTRIP DOCK (THANH DOCK BÊN PHẢI) ════════ */}
@@ -1169,10 +1147,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
         floodScenario={hydroFloodScenario}
-        onSelectRiver={(river) => {
-          setSelectedStrahlerRiver(river);
-          setActiveTool('strahler_rivers');
-        }}
         onSelectLake={(lake) => {
           const telemetryService = TelemetryStreamService.getInstance();
           const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();
@@ -1225,7 +1199,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           setSelectedBathymetryStationId(stId);
           setShowCrossSectionModal(true);
         }}
-        onSelectFloodZone={(zone) => setSelectedHydroFloodZone(zone)}
       />
 
       {/* ════════ THANH CÔNG CỤ THỜI GIAN TƯƠNG LAI THU GỌN ════════ */}
@@ -1253,52 +1226,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         />
       )}
 
-      {/* Bảng điều khiển Hệ Thống Thủy Văn Chuyên Sâu 3D */}
-      {activeTool === 'strahler_rivers' && (
-        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
-          <StrahlerRiverControls
-            visible={showStrahlerRivers}
-            onToggleVisible={() => setShowStrahlerRivers(!showStrahlerRivers)}
-            filterMode={strahlerFilterMode}
-            onFilterChange={(m) => setStrahlerFilterMode(m)}
-            showBanks={showHydroBanks}
-            onToggleBanks={() => setShowHydroBanks(!showHydroBanks)}
-            showWaterSurface={showHydroWaterSurface}
-            onToggleWaterSurface={() => setShowHydroWaterSurface(!showHydroWaterSurface)}
-            showBathymetry={showHydroBathymetry}
-            onToggleBathymetry={() => setShowHydroBathymetry(!showHydroBathymetry)}
-            showCoastalBathymetry={showHydroCoastalBathymetry}
-            onToggleCoastalBathymetry={() => setShowHydroCoastalBathymetry(!showHydroCoastalBathymetry)}
-            onOpenCrossSectionModal={() => setShowCrossSectionModal(true)}
-            showFloodDepth={showHydroFloodDepth}
-            onToggleFloodDepth={() => setShowHydroFloodDepth(!showHydroFloodDepth)}
-            floodScenario={hydroFloodScenario}
-            onFloodScenarioChange={(sc) => setHydroFloodScenario(sc)}
-            selectedRiver={selectedStrahlerRiver}
-            onCloseSelectedRiver={() => setSelectedStrahlerRiver(null)}
-            selectedFloodZone={selectedHydroFloodZone}
-            onCloseSelectedFloodZone={() => setSelectedHydroFloodZone(null)}
-            onOpenTimeline={() => setActiveTool('timeline')}
-            onFlyToRiver={(river: any) => {
-              if (mapRef.current) {
-                let centerCoords = river.clickedCoords;
-                if (!centerCoords) {
-                  const isKhanhHoa = river.province?.includes('Khánh Hòa');
-                  centerCoords = isKhanhHoa ? [109.12, 12.26] : [108.95, 11.58];
-                }
-                mapRef.current.flyTo({
-                  center: centerCoords,
-                  zoom: 13.0,
-                  pitch: 66,
-                  bearing: -20,
-                  duration: 2000,
-                });
-              }
-            }}
-            onClose={() => setActiveTool(null)}
-          />
-        </div>
-      )}
+      {/* Hệ thống Thủy Văn Chuyên Sâu 3D chạy ngầm liên tục cùng DEM địa hình (ẩn thanh công cụ UI) */}
 
       {/* Modal Trắc Ngang Hình Học Đáy Sông & Bathymetry SVG */}
       <RiverCrossSectionModal
@@ -1397,72 +1325,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* ════════════════════════════════════════════════════════════════════ */}
 
-      {/* Settings & API Key Modal Dialog */}
-      {showKeyModal && (
-        <div className="absolute inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-panel p-6 rounded-3xl border-cyan-500/40 max-w-md w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-amber-500/20 rounded-xl border border-amber-500/40">
-                  <KeyRound className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">Cài Đặt & Thông Số Kỹ Thuật</h3>
-                  <span className="text-xs text-slate-400">FVM 3D Engine • Tỉnh Khánh Hòa</span>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowKeyModal(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            {/* System Specs Overview */}
-            <div className="grid grid-cols-2 gap-2 text-center text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                <span className="text-[10px] text-slate-400 block">Tốc độ khung hình</span>
-                <span className="text-sm font-bold font-mono text-emerald-400">{fps} FPS (Mượt mà)</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                <span className="text-[10px] text-slate-400 block">Lưới dữ liệu DEM</span>
-                <span className="text-sm font-bold font-mono text-cyan-300">362.781 điểm (15 ĐVHC)</span>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Khóa API hiện đang cấu hình trong tệp môi trường <code className="text-cyan-300">.env</code>:
-            </p>
-
-            <div className="space-y-2">
-              <label className="text-xs text-slate-400 font-medium block">API Key Hiện Tại:</label>
-              <div className="flex gap-2">
-                <input 
-                  type="text"
-                  value={customKey}
-                  onChange={(e) => setCustomKey(e.target.value)}
-                  className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-cyan-300 font-mono focus:outline-none focus:border-cyan-500"
-                />
-                <button
-                  onClick={() => setShowKeyModal(false)}
-                  className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-semibold transition"
-                >
-                  Xong
-                </button>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-              <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Bản đồ 3D hoạt động hoàn toàn độc lập:</span>
-              </div>
-              <p>Nguồn gạch vệ tinh ESRI, CARTO và địa hình 3D AWS Terrarium được tích hợp sẵn không bị giới hạn bởi API key bên thứ ba.</p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ── Giai đoạn D: Thẻ Cảnh Báo Ngữ Cảnh Khi Rê Chuột (Contextual Hover Popover Card) ── */}
       <ContextualHoverAlertCard

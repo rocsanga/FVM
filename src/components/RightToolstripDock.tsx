@@ -10,8 +10,7 @@ import {
   Satellite,
   TrendingDown,
   FileText,
-  Clock,
-  Waves
+  Clock
 } from 'lucide-react';
 
 export type ActiveToolType =
@@ -73,13 +72,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       shortcut: 'Telemetry'
     },
     {
-      id: 'strahler_rivers' as const,
-      icon: Waves,
-      label: 'Thủy Văn 6 Tầng & Khuyết Lòng',
-      shortcut: 'GRASS • RAS 2D',
-      badge: 'Thủy Văn'
-    },
-    {
       id: 'timeline' as const,
       icon: Clock,
       label: 'Dòng Thời Gian Lũ Tương Lai',
@@ -125,49 +117,31 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
 
   return (
     <div className="absolute top-20 right-4 z-30 flex flex-col items-end gap-2 pointer-events-none select-none">
-      {/* ── Submenu Đổi Nền Bản Đồ (Flyout từ bên trái Dock) ── */}
+      {/* ── Submenu Bản Đồ Nền (Chỉ dùng Vệ Tinh 3D ESRI) ── */}
       {showBasemapSubmenu && (
-        <div className="pointer-events-auto mr-1 mb-1 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-44">
+        <div className="pointer-events-auto mr-1 mb-1 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-48">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pt-1 pb-0.5 border-b border-slate-800">
-            Bản Đồ Nền
+            Bản Đồ Nền 3D
           </div>
           <button
             onClick={() => {
               onChangeBasemap('satellite');
               setShowBasemapSubmenu(false);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
-              basemapType === 'satellite'
-                ? 'bg-emerald-600 text-white font-bold shadow-md shadow-emerald-600/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between bg-emerald-600 text-white font-bold shadow-md shadow-emerald-600/30 transition"
           >
             <div className="flex items-center gap-1.5">
               <Satellite className="w-3.5 h-3.5" />
-              <span>Vệ Tinh 3D</span>
+              <span>{basemapType === 'satellite' ? 'Vệ Tinh 3D (ESRI)' : 'Vệ Tinh 3D'}</span>
             </div>
-            {basemapType === 'satellite' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-          </button>
-          <button
-            onClick={() => {
-              onChangeBasemap('streets');
-              setShowBasemapSubmenu(false);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
-              basemapType === 'streets'
-                ? 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/30'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
-          >
-            <span>Đường Phố (OSM)</span>
-            {basemapType === 'streets' && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+            <span className="w-1.5 h-1.5 rounded-full bg-white" />
           </button>
         </div>
       )}
 
       {/* ── Dock Cạnh Phải Chứa Các Icon ── */}
       <div className="pointer-events-auto glass-panel p-1.5 rounded-2xl border-white/10 shadow-2xl backdrop-blur-xl bg-slate-950/85 flex flex-col items-center gap-1.5">
-        {/* Nút Đổi Bản Đồ Nền */}
+        {/* Nút Bản Đồ Nền */}
         <div className="relative group">
           <button
             onClick={() => setShowBasemapSubmenu(!showBasemapSubmenu)}
@@ -176,13 +150,13 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
                 ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40 ring-2 ring-sky-400'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800/90'
             }`}
-            title="Đổi Bản Đồ Nền (Sáng / Vệ Tinh / Đường Phố)"
+            title="Bản Đồ Nền: Vệ Tinh 3D (ESRI)"
           >
             <Layers className="w-4 h-4" />
           </button>
           {/* Tooltip */}
           <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Bản Đồ Nền: <span className="text-sky-400 font-bold capitalize">{basemapType}</span>
+            Bản Đồ Nền: <span className="text-emerald-400 font-bold">Vệ Tinh 3D</span>
           </div>
         </div>
 
