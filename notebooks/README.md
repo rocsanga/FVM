@@ -51,6 +51,7 @@ Mỗi tệp dữ liệu thực tế đang tồn tại trong dự án FVM đượ
 | **21** | [`21_hydrology_synthesis_and_bathymetry.ipynb`](./21_hydrology_synthesis_and_bathymetry.ipynb) | Hợp nhất 4 nguồn: OSM, HydroSHEDS, Copernicus DEM, Đo sâu | ~2.0 MB | Nghiên cứu & Trực quan hóa tổng hợp: Mạng lưới sông, Hồ chứa, Ranh giới lưu vực, Địa hình DEM và Đo sâu trắc diện đáy sông (Bathymetry) |
 | **22** | [`22_free_hydrology_data_sources_and_gap_filling.ipynb`](./22_free_hydrology_data_sources_and_gap_filling.ipynb) | Danh mục nguồn mở: FABDEM, MERIT Hydro, GEBCO, GeoDAR, SoilGrids, SWOT | ~1.4 MB | Bù đắp 6 khoảng trống dữ liệu thủy văn bằng các nguồn dữ liệu mở miễn phí toàn cầu & giải thuật hình thái thủy lực |
 | **23** | [`23_high_precision_river_network.ipynb`](./23_high_precision_river_network.ipynb) | Mạng lưới sông uốn lượn Catmull-Rom Spline qua DEM 30m | ~1.1 MB | Tối ưu hóa mạng sông suối chuẩn xác cao: Tăng lên 34 nhánh, 1.736 điểm, bổ sung phân lưu Sông Tắc, Quán Trường, Sông Lu |
+| **24** | [`24_satellite_flood_data_evaluation_and_application.ipynb`](./24_satellite_flood_data_evaluation_and_application.ipynb) | Đa nguồn: Sentinel-1 SAR, Sentinel-2 MSI, NASADEM, IoT | ~1.25 MB | Đánh giá tính toàn diện dữ liệu viễn thám vệ tinh; phân tích ứng dụng vào Mô phỏng lũ real-time (kích thước thực) & Cảnh báo Điểm ngập nguy hiểm (Dấu chấm đỏ) |
 
 ---
 
@@ -100,6 +101,10 @@ Tất cả biểu đồ minh họa độc lập được xuất ra định dạn
 - `23_figure1_before_after_rivers.png` (So sánh mạng lưới thô cũ 242 điểm vs mạng chuẩn mới 1.736 điểm)
 - `23_figure2_nha_trang_flood_diversion.png` (Cận cảnh phân lưu thoát lũ Sông Tắc & Sông Quán Trường)
 - `23_figure3_sinuosity_and_hydraulics.png` (Phân tích chỉ số uốn khúc Sinuosity Index và mật độ điểm)
+- `24_figure1_satellite_completeness_matrix.png` (Ma trận đánh giá 6 năng lực viễn thám vệ tinh vs IoT & độ trễ real-time)
+- `24_figure2_sar_vs_realtime_flood_extent.png` (Vết ngập Sentinel-1 SAR & giải thuật phục hồi độ sâu ngập kích thước thực h=Z_water-Z_DEM)
+- `24_figure3_hotspot_red_alert_extraction.png` (Trực quan hóa Điểm ngập nguy hiểm: dấu chấm đỏ nhấp nháy & ma trận thủy nguy cấp v x h)
+- `24_figure4_integrated_realtime_pipeline.png` (Kiến trúc tích hợp 4 tầng: Vệ tinh + IoT + DEM + AI WebGL 3D)
 
 ---
 *Bản quyền dữ liệu và mô hình: FVM 3D Hydrology & Flood Simulation - Khánh Hòa & Ninh Thuận*
