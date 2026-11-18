@@ -33,8 +33,6 @@ interface RightToolstripDockProps {
   // Trạng thái độc lập
   showHUD: boolean;
   onToggleHUD: () => void;
-  realtimeSolar: boolean;
-  onToggleRealtimeSolar: () => void;
   basemapType: 'satellite' | 'streets';
   onChangeBasemap: (type: 'satellite' | 'streets') => void;
 }
@@ -44,8 +42,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
   onToggleTool,
   showHUD,
   onToggleHUD,
-  realtimeSolar,
-  onToggleRealtimeSolar,
   basemapType,
   onChangeBasemap
 }) => {
@@ -193,24 +189,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
         })}
 
         <div className="w-6 h-px bg-slate-800/80 my-0.5" />
-
-        {/* Nút Chu Kỳ Ánh Sáng Mặt Trời Theo Giờ Thực (Giai đoạn F) */}
-        <div className="relative group">
-          <button
-            onClick={onToggleRealtimeSolar}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              realtimeSolar
-                ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/40 ring-2 ring-amber-300'
-                : 'text-slate-400 hover:text-amber-300 hover:bg-slate-800/80'
-            }`}
-            title="Chiếu sáng mặt trời thời gian thực (Giai đoạn F)"
-          >
-            <Clock className="w-4 h-4" />
-          </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Ánh Sáng Mặt Trời Giờ Thực: <span className={realtimeSolar ? 'text-amber-300 font-bold' : 'text-slate-400'}>{realtimeSolar ? 'Bật' : 'Tắt'}</span>
-          </div>
-        </div>
 
         {/* Nút Bật/Tắt Thanh HUD */}
         <div className="relative group">

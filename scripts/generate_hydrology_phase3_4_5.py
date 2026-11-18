@@ -151,46 +151,10 @@ def generate_water_surface_polygons(rivers_path):
 
     poly_features = []
 
-    # 1. Mặt nước sông chính từ left & right bank
-    for r in rivers_data['features']:
-        props = r['properties']
-        coords = r['geometry']['coordinates']
-        strahler = props.get('strahler', 3)
-        width = props.get('width_m', 40)
-        half_width = width / 2.0
+    # 1. Bỏ qua đa giác dải sông thẳng thô sơ (riv_*_poly) - Mạng sông được thể hiện chuẩn xác qua Layer 2 (tim sông 3D)
+    # và ảnh vệ tinh nền độ phân giải cao để tránh cắt ngang đô thị và đồi núi.
 
-        if strahler >= 4:
-            left_coords = offset_line(coords, half_width)
-            right_coords = offset_line(coords, -half_width)
-            # Tạo Polygon kín: Left bank xuôi dòng + Right bank ngược dòng + đóng vòng
-            ring = left_coords + list(reversed(right_coords))
-            ring.append(left_coords[0])
-
-            mean_ele = round(sum(c[2] for c in coords)/len(coords), 1)
-            depth = props.get('depth_m', 4.5)
-            poly_features.append({
-                "type": "Feature",
-                "geometry": {
-                    "type": "Polygon",
-                    "coordinates": [ring]
-                },
-                "properties": {
-                    "id": f"{props['id']}_poly",
-                    "name": f"Mặt Nước {props['name']}",
-                    "water_body_type": "Dòng sông chính (MNDWI > 0)",
-                    "strahler": strahler,
-                    "avg_width_m": width,
-                    "depth_m": depth,
-                    "bed_ele_m": round(mean_ele - depth, 1),
-                    "bank_crest_m": round(mean_ele + 1.8, 1),
-                    "mean_surface_ele_m": mean_ele,
-                    "is_carved_water_body": True,
-                    "color_hex": "#0284c7",
-                    "opacity": 0.85
-                }
-            })
-
-    # 2. Bổ sung trọn vẹn 10 Hồ chứa thủy lợi lớn (khớp reservoirs_unified.json), Đầm Nha Phu & Cửa Biển Đông Hải
+    # 2. Bổ sung trọn vẹn 10 Hồ chứa thủy lợi lớn (khớp reservoirs_unified.json) & Đầm Nha Phu
     water_bodies = [
         # KH-HO-01: Hồ Đá Bàn (TX. Ninh Hòa) - Tọa độ thực WGS84 Bắc Ninh Hòa
         {
@@ -344,19 +308,6 @@ def generate_water_surface_polygons(rivers_path):
             "coords": [
                 [109.195, 12.395], [109.215, 12.425], [109.245, 12.430],
                 [109.260, 12.395], [109.245, 12.360], [109.210, 12.355], [109.195, 12.395]
-            ]
-        },
-        {
-            "id": "bay_donghai",
-            "reservoir_code": "NT-CB-01",
-            "name": "Vũng Cửa Biển Đông Hải (Cửa Sông Dinh)",
-            "type": "Cửa thoát lũ chính ra Biển Đông",
-            "capacity_mil_m3": 95.0,
-            "surface_ele_m": 0.2,
-            "depth_m": 5.8,
-            "coords": [
-                [109.035, 11.545], [109.055, 11.555], [109.068, 11.538],
-                [109.045, 11.530], [109.035, 11.545]
             ]
         }
     ]

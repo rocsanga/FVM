@@ -37,7 +37,6 @@ import { X } from 'lucide-react';
 import { RightToolstripDock, ActiveToolType } from './RightToolstripDock';
 import { ContextualHoverAlertCard, HoverAlertData } from './ContextualHoverAlertCard';
 // ── Giai đoạn E & F: Tính năng mở rộng đột phá & Tối ưu ngầm ───────────
-import { SolarLightingService } from '../../services/solarLightingService';
 import { SmartSearchBar } from './SmartSearchBar';
 import { InteractiveCrossSectionModal } from './InteractiveCrossSectionModal';
 import { EmergencySitRepModal } from './EmergencySitRepModal';
@@ -107,11 +106,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const cameraSyncRafRef = useRef<number | null>(null);
 
   // ── Giai đoạn C & D: Quản lý công cụ độc quyền qua Right Toolstrip Dock ──
-  const [activeTool, setActiveTool] = useState<ActiveToolType>('strahler_rivers');
+  const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
   const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
 
   // ── Giai đoạn E & F: Mở rộng đột phá & Tối ưu ngầm ─────────────────────
-  const [realtimeSolar, setRealtimeSolar] = useState<boolean>(false);
   const [mapSnapshotUri, setMapSnapshotUri] = useState<string | null>(null);
 
   // ── Giai đoạn 3 & 4: State phân hệ biểu tượng nổi & thân neo ─────────────
@@ -189,24 +187,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       duration: 2200,
     });
   }, [targetCoordinates]);
-
-  // Giai đoạn F: Tự động tính toán và điều chỉnh góc chiếu sáng mặt trời thời gian thực
-  useEffect(() => {
-    if (!realtimeSolar) return;
-    const updateSunLighting = () => {
-      const lighting = SolarLightingService.getHillshadeSettings();
-      setHillshadeSettings((prev) => ({
-        ...prev,
-        illuminationDirection: lighting.illuminationDirection,
-        exaggeration: lighting.exaggeration,
-        shadowColor: lighting.shadowColor,
-        highlightColor: lighting.highlightColor
-      }));
-    };
-    updateSunLighting();
-    const interval = setInterval(updateSunLighting, 60000); // 1 phút / lần
-    return () => clearInterval(interval);
-  }, [realtimeSolar]);
 
   // Vòng lặp đo FPS - cập nhật tối đa 1 lần/giây để giảm tải re-render
   useEffect(() => {
@@ -718,8 +698,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         }}
         showHUD={showElevationHUD}
         onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
-        realtimeSolar={realtimeSolar}
-        onToggleRealtimeSolar={() => setRealtimeSolar(!realtimeSolar)}
         basemapType={basemapType}
         onChangeBasemap={switchBasemap}
       />

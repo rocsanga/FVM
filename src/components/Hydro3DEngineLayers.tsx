@@ -239,7 +239,12 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
         source: SOURCES.WATER_POLY,
         layout: {
           visibility: showWaterSurface ? 'visible' : 'none',
-          'text-field': ['get', 'name'],
+          'text-field': [
+            'case',
+            ['>=', ['index-of', '#', ['get', 'name']], 0],
+            '',
+            ['get', 'name']
+          ],
           'text-size': [
             'interpolate', ['linear'], ['zoom'],
             8, 9.5,
