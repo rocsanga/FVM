@@ -27,11 +27,11 @@ export interface MajorLandmark {
 }
 
 export const MAJOR_LANDMARKS: MajorLandmark[] = [
-  { id: 'lm_nt', name: 'Phường Nha Trang', province: 'Khánh Hòa', coords: [109.1967, 12.2388], zoom: 12.8, pitch: 58, role: 'center' },
-  { id: 'lm_dk', name: 'Xã Diên Khánh', province: 'Khánh Hòa', coords: [109.0944, 12.2611], zoom: 12.5, pitch: 60, role: 'center' },
-  { id: 'lm_pr', name: 'Phường Phan Rang', province: 'Khánh Hòa', coords: [108.9950, 11.5650], zoom: 13.0, pitch: 56, role: 'center' },
-  { id: 'lm_nh', name: 'Phường Ninh Hòa', province: 'Khánh Hòa', coords: [109.1306, 12.4961], zoom: 12.0, pitch: 55, role: 'subcenter' },
-  { id: 'lm_cr', name: 'Phường Cam Ranh', province: 'Khánh Hòa', coords: [109.1417, 11.9167], zoom: 12.5, pitch: 55, role: 'subcenter' },
+  { id: 'lm_nt', name: 'TP. Nha Trang', province: 'Khánh Hòa', coords: [109.1967, 12.2388], zoom: 12.8, pitch: 58, role: 'center' },
+  { id: 'lm_dk', name: 'Huyện Diên Khánh', province: 'Khánh Hòa', coords: [109.0944, 12.2611], zoom: 12.5, pitch: 60, role: 'center' },
+  { id: 'lm_pr', name: 'TP. Phan Rang - Tháp Chàm', province: 'Khánh Hòa', coords: [108.9950, 11.5650], zoom: 13.0, pitch: 56, role: 'center' },
+  { id: 'lm_nh', name: 'TX. Ninh Hòa', province: 'Khánh Hòa', coords: [109.1306, 12.4961], zoom: 12.0, pitch: 55, role: 'subcenter' },
+  { id: 'lm_cr', name: 'TP. Cam Ranh', province: 'Khánh Hòa', coords: [109.1417, 11.9167], zoom: 12.5, pitch: 55, role: 'subcenter' },
 ];
 
 export interface MajorLandmarksLayerProps {

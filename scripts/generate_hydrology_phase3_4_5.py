@@ -192,7 +192,7 @@ def generate_water_surface_polygons(rivers_path):
 
     # 2. Bổ sung trọn vẹn 10 Hồ chứa thủy lợi lớn (khớp reservoirs_unified.json), Đầm Nha Phu & Cửa Biển Đông Hải
     water_bodies = [
-        # KH-HO-01: Hồ Đá Bàn (TX. Ninh Hòa)
+        # KH-HO-01: Hồ Đá Bàn (TX. Ninh Hòa) - Tọa độ thực WGS84 Bắc Ninh Hòa
         {
             "id": "lake_daban",
             "reservoir_code": "KH-HO-01",
@@ -202,11 +202,11 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 42.3,
             "depth_m": 18.5,
             "coords": [
-                [109.095, 12.445], [109.115, 12.470], [109.130, 12.465],
-                [109.125, 12.440], [109.105, 12.435], [109.095, 12.445]
+                [109.085, 12.645], [109.105, 12.665], [109.118, 12.658],
+                [109.112, 12.638], [109.090, 12.635], [109.085, 12.645]
             ]
         },
-        # KH-HO-02: Hồ Suối Dầu (Cam Lâm)
+        # KH-HO-02: Hồ Suối Dầu (Cam Lâm) - Tọa độ thực WGS84
         {
             "id": "lake_suoidau",
             "reservoir_code": "KH-HO-02",
@@ -216,8 +216,8 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 28.6,
             "depth_m": 12.4,
             "coords": [
-                [108.995, 11.980], [109.018, 12.005], [109.025, 11.995],
-                [109.015, 11.975], [108.995, 11.980]
+                [109.075, 12.088], [109.095, 12.108], [109.102, 12.098],
+                [109.090, 12.082], [109.075, 12.088]
             ]
         },
         # KH-HO-03: Hồ Cam Ranh (Cam Lâm)
@@ -230,8 +230,8 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 26.5,
             "depth_m": 10.2,
             "coords": [
-                [109.070, 11.940], [109.095, 11.960], [109.100, 11.948],
-                [109.080, 11.935], [109.070, 11.940]
+                [109.045, 11.925], [109.065, 11.942], [109.070, 11.932],
+                [109.055, 11.918], [109.045, 11.925]
             ]
         },
         # KH-HO-04: Hồ Hoa Sơn (Vạn Ninh)
@@ -244,8 +244,8 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 32.0,
             "depth_m": 11.0,
             "coords": [
-                [109.170, 12.740], [109.195, 12.765], [109.202, 12.755],
-                [109.185, 12.735], [109.170, 12.740]
+                [109.122, 12.675], [109.145, 12.695], [109.152, 12.685],
+                [109.135, 12.668], [109.122, 12.675]
             ]
         },
         # KH-HO-05: Hồ Am Chúa (Diên Khánh)
@@ -272,8 +272,8 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 165.0,
             "depth_m": 22.0,
             "coords": [
-                [108.815, 11.820], [108.845, 11.848], [108.855, 11.838],
-                [108.840, 11.815], [108.815, 11.820]
+                [108.920, 11.845], [108.945, 11.865], [108.952, 11.855],
+                [108.935, 11.838], [108.920, 11.845]
             ]
         },
         # NT-HO-02: Hồ Sông Than (Ninh Sơn)
@@ -286,8 +286,8 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 110.0,
             "depth_m": 24.5,
             "coords": [
-                [108.750, 11.735], [108.780, 11.765], [108.790, 11.752],
-                [108.770, 11.730], [108.750, 11.735]
+                [108.752, 11.710], [108.775, 11.728], [108.782, 11.718],
+                [108.765, 11.702], [108.752, 11.710]
             ]
         },
         # NT-HO-03: Hồ Trà Co (Bác Ái)
@@ -328,11 +328,11 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 58.0,
             "depth_m": 9.2,
             "coords": [
-                [108.870, 11.405], [108.895, 11.430], [108.902, 11.420],
-                [108.885, 11.400], [108.870, 11.405]
+                [108.735, 11.320], [108.755, 11.338], [108.760, 11.328],
+                [108.745, 11.315], [108.735, 11.320]
             ]
         },
-        # Đầm phá & Cửa biển
+        # Đầm phá & Cửa biển (Đầm Nha Phu - Tọa độ thực tế ven biển Khánh Hòa)
         {
             "id": "lagoon_nhaphu",
             "reservoir_code": "KH-DP-01",
@@ -342,8 +342,8 @@ def generate_water_surface_polygons(rivers_path):
             "surface_ele_m": 0.5,
             "depth_m": 4.5,
             "coords": [
-                [109.185, 12.485], [109.215, 12.515], [109.245, 12.495],
-                [109.230, 12.455], [109.195, 12.460], [109.185, 12.485]
+                [109.195, 12.395], [109.215, 12.425], [109.245, 12.430],
+                [109.260, 12.395], [109.245, 12.360], [109.210, 12.355], [109.195, 12.395]
             ]
         },
         {
