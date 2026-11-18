@@ -13,7 +13,7 @@ import {
   Maximize2,
   Minimize2
 } from 'lucide-react';
-import { ElevationService, ElevationLookupResult } from '../../services/elevationService';
+import { ElevationService, ElevationLookupResult } from '../data/repositories/DemRepository';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
 // ── Giai đoạn 3 & 4: Biểu Tượng Nổi 3D, Thân Neo & Viễn Trắc Thủy Văn ───
@@ -21,7 +21,7 @@ import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } fr
 import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { MajorLandmarksLayer } from './MajorLandmarksLayer';
 import { SmartBadge3D } from './SmartBadge3D';
-import { TelemetryStreamService, ReservoirTelemetry } from '../../services/telemetryStreamService';
+import { TelemetryStreamService, ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
 // ── Kế Hoạch Thủy Văn Mới Giai đoạn 2-6: Kiến Trúc 6 Tầng Thủy Văn Chuyên Sâu ──
 import { Hydro3DEngineLayers, StrahlerFilterType } from './Hydro3DEngineLayers';
 import { RiverCrossSectionModal } from './RiverCrossSectionModal';

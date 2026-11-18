@@ -1,61 +1,22 @@
 /**
- * services/hazardHotspotDetector.ts
+ * src/models/hydrology/hazardHotspotDetector.ts
  * Bộ phát hiện Điểm ngập nguy hiểm & Kích hoạt Dấu chấm đỏ cảnh báo FVM 3D
- * Khu vực: Khánh Hòa - Ninh Thuận
- * 
- * Áp dụng tiêu chuẩn quốc tế:
- * 1. Tiêu chuẩn Thủy lực Nguy hiểm Defra FD2320 (UK) & Australian Rainfall and Runoff (ARR):
- *    Chỉ số thủy nguy cấp = v * h >= 0.6 m²/s -> Báo động đỏ cuốn trôi người & phương tiện
- * 2. Ngưỡng ngập sâu tuyệt đối: h >= 1.0 m -> Báo động đỏ ngập lút sàn xe & tầng trệt
- * 3. Tốc độ nước dâng đột biến: dh/dt >= 0.5 m/h -> Báo động đỏ lũ quét / xả lũ hồ chứa
- * 4. Tự động điều hướng lộ trình sơ tán an toàn cao nhất gần nhất (Nearest Safe Haven Router)
+ * Tầng Mô Hình & Thuật Toán (Logic Layer) - Tiêu chuẩn Defra FD2320 & Australian Rainfall and Runoff (ARR)
  */
 
-export type HazardAlertLevel = 'SAFE_GREEN' | 'ATTENTION_YELLOW' | 'WARNING_ORANGE' | 'CRITICAL_RED';
+import type {
+  HazardAlertLevel,
+  NearestSafeHavenInfo,
+  EvaluatedHotspotPOI,
+  HotspotEvaluationSummary,
+} from '../../types/flood.types';
 
-export interface NearestSafeHavenInfo {
-  id: string;
-  name: string;
-  shelter_type: string;
-  distance_km: number;
-  safe_elevation_m: number;
-  contact_phone?: string;
-  supplies_ready?: string;
-  route_coords: [number, number][]; // LineString coords from POI to Shelter
-}
-
-export interface EvaluatedHotspotPOI {
-  id: string;
-  name: string;
-  category: string;
-  coords: [number, number]; // [Lon, Lat]
-  base_elevation_m: number;
-  current_depth_m: number;
-  flow_velocity_mps: number;
-  hazard_index: number; // v * h (m²/s)
-  water_rise_rate_mh: number; // dh/dt (m/h)
-  alert_level: HazardAlertLevel;
-  is_red_alert: boolean;
-  trigger_reason: string;
-  district: string;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  affected_households: number;
-  affected_people: number;
-  nearest_safe_haven: NearestSafeHavenInfo;
-}
-
-export interface HotspotEvaluationSummary {
-  total_pois: number;
-  red_alert_count: number;
-  warning_orange_count: number;
-  attention_yellow_count: number;
-  safe_green_count: number;
-  total_affected_households: number;
-  total_affected_people: number;
-  peak_water_depth_m: number;
-  evaluated_at: string;
-  hotspots: EvaluatedHotspotPOI[];
-}
+export type {
+  HazardAlertLevel,
+  NearestSafeHavenInfo,
+  EvaluatedHotspotPOI,
+  HotspotEvaluationSummary,
+};
 
 export class HazardHotspotDetector {
   public static readonly CRITICAL_DEPTH_THRESHOLD_M = 1.0;

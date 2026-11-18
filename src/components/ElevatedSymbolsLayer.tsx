@@ -9,41 +9,9 @@
 
 import React, { useEffect, useCallback } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
+import type { HydrologyFeature, HydrologyFeatureCollection } from '../types/hydrology.types';
 
-// ── Interfaces ──────────────────────────────────────────────────────────────
-
-export interface HydrologyFeature {
-  type: 'Feature';
-  geometry: { type: 'Point'; coordinates: [number, number] };
-  properties: {
-    id: string;
-    name: string;
-    name_vi?: string;
-    shortName: string;
-    type: 'hydrology_station' | 'reservoir' | 'hydropower' | 'rain_station';
-    region: 'Khanh Hoa' | 'Ninh Thuan';
-    elevation_m: number;
-    alert_status: 'normal' | 'alert1' | 'alert2' | 'alert3';
-    water_level_m?: number;
-    capacity_current_pct?: number;
-    flow_rate_m3s?: number;
-    inflow_m3s?: number;
-    outflow_m3s?: number;
-    spillway_open?: boolean;
-    power_output_mw?: number;
-    rainfall_1h_mm?: number;
-    rainfall_24h_mm?: number;
-    trend?: 'up' | 'down' | 'stable';
-    color_hex: string;
-    icon: string;
-    [key: string]: unknown;
-  };
-}
-
-export interface HydrologyFeatureCollection {
-  type: 'FeatureCollection';
-  features: HydrologyFeature[];
-}
+export type { HydrologyFeature, HydrologyFeatureCollection };
 
 export interface ElevatedSymbolsLayerProps {
   map: MapLibreMap | null;

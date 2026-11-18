@@ -1,24 +1,12 @@
 /**
- * geeScriptGenerator.ts
+ * src/models/geoai/geeScriptGenerator.ts
  * Bộ sinh mã kịch bản Google Earth Engine (GEE Script Generator)
- * Chuyên dụng cho Hệ thống 3D FVM Tỉnh Khánh Hòa
- * 
- * Bounding Box (ROI) toàn tỉnh sau sáp nhập:
- * North: 12.850°N (Đèo Cả, Vạn Ninh)
- * South: 11.299°N (Cà Ná, Thuận Nam)
- * West:  108.517°E (Khánh Vĩnh, Phước Bình, Đèo Ngoạn Mục)
- * East:  109.668°E (Mũi Đôi, Hòn Gốm, Biển Đông)
+ * Tầng Mô Hình & Thuật Toán (Logic Layer)
  */
 
-export interface GEEScriptOptions {
-  startDate: string;
-  endDate: string;
-  numberOfTrees: number;
-  polarization: 'VV' | 'VH' | 'BOTH';
-  includeDEM: boolean;
-  includeSentinel2: boolean;
-  sarThresholdDb: number;
-}
+import type { GEEScriptOptions } from '../../types/geoai.types';
+
+export type { GEEScriptOptions };
 
 export class GEEScriptGenerator {
   public static readonly DEFAULT_OPTIONS: GEEScriptOptions = {

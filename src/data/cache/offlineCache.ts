@@ -1,13 +1,14 @@
 /**
+ * src/data/cache/offlineCache.ts
  * FVM Spatial Offline Cache Service (IndexedDB)
- * Phục vụ Giai đoạn F: Tối ưu hiệu năng nạp ngầm, thời gian phản hồi < 0.1s và hoạt động offline
+ * Tầng Dữ Liệu (Data Layer) - Bộ đệm ngoại tuyến IndexedDB & In-Memory Fallback
  */
 
 const DB_NAME = 'FVM_Spatial_Cache_v1';
 const STORE_NAME = 'spatial_store';
 const DB_VERSION = 1;
 
-interface CacheEntry<T> {
+export interface CacheEntry<T> {
   key: string;
   data: T;
   timestamp: number;
@@ -71,7 +72,6 @@ export class OfflineCacheService {
             return;
           }
           if (entry.expiresAt && Date.now() > entry.expiresAt) {
-            // Đã hết hạn -> xóa ngầm
             this.delete(key).catch(() => {});
             resolve(null);
             return;
@@ -90,7 +90,7 @@ export class OfflineCacheService {
       key,
       data,
       timestamp: Date.now(),
-      expiresAt: ttlMs ? Date.now() + ttlMs : undefined
+      expiresAt: ttlMs ? Date.now() + ttlMs : undefined,
     };
 
     const db = await this.getDB();
@@ -177,3 +177,4 @@ export class OfflineCacheService {
   }
 }
 
+export const offlineCache = OfflineCacheService;

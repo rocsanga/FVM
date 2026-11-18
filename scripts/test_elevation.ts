@@ -10,7 +10,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { ElevationService, DemGridPayload } from '../services/elevationService';
+import { ElevationService, DemGridPayload } from '../src/data/repositories/DemRepository';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

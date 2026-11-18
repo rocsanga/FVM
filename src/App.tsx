@@ -9,9 +9,9 @@ import {
   Waves,
   Radio
 } from 'lucide-react';
-import { ElevationService, DemGridPayload } from '../services/elevationService';
+import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
-import { TelemetryStreamService, ReservoirTelemetry } from '../services/telemetryStreamService';
+import { TelemetryStreamService, ReservoirTelemetry } from './data/repositories/HydrologyRepository';
 
 // Lazy loading các module phụ để tối ưu bundle ban đầu
 const HydrologyDashboard = lazy(() =>

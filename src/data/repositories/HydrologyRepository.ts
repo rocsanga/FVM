@@ -1,13 +1,10 @@
 /**
- * telemetryStreamService.ts
- * Giai đoạn 4 - Phân hệ Viễn Trắc Thủy Văn & Hồ Đập Thời Gian Thực
- *
- * Quản lý dòng dữ liệu quan trắc mực nước, lưu lượng, lượng mưa và vận hành hồ chứa
- * của toàn bộ hành lang Tỉnh Khánh Hòa.
- * Cung cấp cơ chế Publish/Subscribe và bộ mô phỏng bão lũ khẩn cấp thời gian thực.
+ * src/data/repositories/HydrologyRepository.ts
+ * Kho dữ liệu Thủy văn, Viễn trắc Mực nước, Lưu lượng & Hồ đập Thời gian Thực (FVM Hydrology Repository)
+ * Tầng Dữ Liệu (Data Layer) - Cung cấp danh mục trạm đo, hồ đập và dòng viễn trắc
  */
 
-import { HydrologyFeatureCollection, HydrologyFeature } from '../src/components/ElevatedSymbolsLayer';
+import type { HydrologyFeatureCollection, HydrologyFeature } from '../../types/hydrology.types';
 
 export interface HydrologyStationTelemetry {
   id: string;
@@ -653,3 +650,7 @@ export class TelemetryStreamService {
     }
   }
 }
+
+// Tương thích kiến trúc 3 tầng: HydrologyRepository trỏ về TelemetryStreamService
+export const HydrologyRepository = TelemetryStreamService;
+export type HydrologyRepository = TelemetryStreamService;

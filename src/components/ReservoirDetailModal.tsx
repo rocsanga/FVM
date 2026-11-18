@@ -22,7 +22,7 @@ import {
   CheckCircle2,
   AlertOctagon
 } from 'lucide-react';
-import { ReservoirTelemetry } from '../../services/telemetryStreamService';
+import { ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
 
 export interface ReservoirDetailModalProps {
   reservoir: ReservoirTelemetry | null;

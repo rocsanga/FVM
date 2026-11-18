@@ -15,8 +15,8 @@ import {
   ExternalLink,
   Info
 } from 'lucide-react';
-import { GeoAIUnifiedService, GeoAIPredictionResult } from '../../services/geoaiUnifiedService';
-import { GEEScriptGenerator, GEEScriptOptions } from '../../services/geeScriptGenerator';
+import { GeoAIUnifiedService, GeoAIPredictionResult } from '../models/geoai/geoaiUnifiedService';
+import { GEEScriptGenerator, GEEScriptOptions } from '../models/geoai/geeScriptGenerator';
 
 interface GeoAIWorkbenchModalProps {
   isOpen: boolean;

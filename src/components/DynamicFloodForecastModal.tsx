@@ -25,7 +25,7 @@ import {
   ForecastSitRepSummary,
   ReservoirSurgeAlert,
   SatelliteComparisonMetrics
-} from '../../services/floodForecastingService';
+} from '../models/hydrology/floodForecastingService';
 
 export interface DynamicFloodForecastModalProps {
   isOpen: boolean;

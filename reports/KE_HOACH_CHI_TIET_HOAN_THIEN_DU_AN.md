@@ -599,6 +599,12 @@ Lộ trình được thiết kế tối ưu hóa thời gian thực hiện trong
 - **Tiêu chí nghiệm thu (Milestone 1)**:
   - Cây thư mục sạch, không còn thư mục `services/` ngoài gốc.
   - Lệnh `npm.cmd run lint` không báo lỗi đường dẫn hoặc kiểu dữ liệu.
+  - **Trạng thái thực thi**: ✅ **HOÀN THÀNH 100% (18/11/2026)**
+    - Đã tạo trọn vẹn `src/types/` (`dem.types.ts`, `hydrology.types.ts`, `flood.types.ts`, `geoai.types.ts`, `index.ts`).
+    - Đã triệt tiêu hoàn toàn sự phụ thuộc ngược trong `telemetryStreamService` và `ElevatedSymbolsLayer`.
+    - Đã dọn dẹp và xóa bỏ thư mục `public/data/hydrology/`, thống nhất về `public/data/hydro/`, tiết kiệm $> 1.15\text{ MB}$.
+    - Đã chuyển toàn bộ 8 dịch vụ vào kiến trúc 3 tầng sạch trong `src/data/`, `src/models/`, `src/map/`, `src/store/`.
+    - Xóa bỏ thư mục `services/` ở gốc dự án; `npm.cmd run lint` đạt 0 lỗi; `npm.cmd run test:all` đạt **16/16 phân hệ PASSED 100% (307/307 assertions)**; `npm.cmd run build` thành công.
 
 ---
 

@@ -1,62 +1,25 @@
 /**
- * geoaiUnifiedService.ts
+ * src/models/geoai/geoaiUnifiedService.ts
  * Phân hệ Trí tuệ Địa Không gian GeoAI Workbench
- * 
- * Kiến trúc mô hình: Random Forest Ensemble (500 Decision Trees)
- * Huấn luyện trên chuỗi dữ liệu lũ lịch sử 2010, 2016, 2017, 2020, 2022
- * Vùng nghiên cứu (ROI): Toàn bộ không gian liên tỉnh Khánh Hòa - Ninh Thuận (8.500+ km2)
+ * Tầng Mô Hình & Thuật Toán (Logic Layer) - Random Forest Heuristics & Decision Trees
  */
 
-export interface GeoAIFeatureWeights {
-  feature: string;
-  weight: number;
-  description: string;
-  source: string;
-}
+import type {
+  GeoAIFeatureWeights,
+  GeoAIModelMetrics,
+  RiskLevel,
+  GeoAIPredictionResult,
+  CalibrationPOI,
+} from '../../types/geoai.types';
 
-export interface GeoAIModelMetrics {
-  totalTrees: number;
-  overallAccuracy: number; // 89.2%
-  aucRoc: number; // 0.924
-  f1Score: number; // 0.887
-  precision: number; // 0.879
-  recall: number; // 0.895
-  trainingSamples: number;
-  validationSamples: number;
-  featureWeights: GeoAIFeatureWeights[];
-}
-
-export type RiskLevel = 'very_high' | 'high' | 'moderate' | 'low';
-
-export interface GeoAIPredictionResult {
-  coordinates: [number, number]; // [lon, lat]
-  elevation_m: number;
-  slope_degrees: number;
-  twi_index: number; // Topographic Wetness Index
-  river_distance_m: number;
-  mndwi_water_index: number;
-  rainfall_chirps_24h_mm: number;
-  flood_probability_pct: number; // 0 - 100
-  risk_level: RiskLevel;
-  nearest_poi: string;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  landslide_risk_alert: boolean;
-  expert_assessment: string;
-  response_time_ms: number;
-}
+export type {
+  GeoAIFeatureWeights,
+  GeoAIModelMetrics,
+  RiskLevel,
+  GeoAIPredictionResult,
+};
 
 // Danh sách các điểm trọng yếu hiệu chuẩn địa bàn
-interface CalibrationPOI {
-  name: string;
-  coords: [number, number];
-  baseElevation: number;
-  slope: number;
-  riverDist: number;
-  baseProbability: number;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  isMountain?: boolean;
-}
-
 const REGIONAL_CALIBRATION_POINTS: CalibrationPOI[] = [
   // Điểm trũng thấp Khánh Hòa
   { name: 'Phường Bắc Nha Trang (Vĩnh Phương - Sông Cái)', coords: [109.155, 12.285], baseElevation: 3.2, slope: 0.8, riverDist: 180, baseProbability: 86, region: 'Khanh Hoa' },

@@ -1,92 +1,39 @@
-import { OfflineCacheService } from './offlineCacheService';
-
 /**
- * Module trích xuất lưới độ cao siêu nhanh (FVM Elevation Service)
- * Phục vụ Giai đoạn 1 & toàn bộ hệ thống FVM 3D Tỉnh Khánh Hòa.
- * 
+ * src/data/repositories/DemRepository.ts
+ * Module trích xuất lưới độ cao siêu nhanh (FVM Dem Repository / Elevation Service)
+ * Tầng Dữ Liệu (Data Layer) - Quản lý truy vấn độ cao & độ dốc tức thời
+ *
  * Tính năng chính:
  * 1. Tải và giải mã ma trận cao độ nén (Int16Array Base64) vào bộ nhớ RAM.
  * 2. Nội suy song tuyến tính (Bilinear Interpolation) cho độ phân giải mượt mà.
- * 3. Độ trễ truy vấn cực thấp (< 0.01ms / lần tra cứu, vượt xa tiêu chuẩn < 2ms).
+ * 3. Độ trễ truy vấn cực thấp (< 0.01ms / lần tra cứu, chuẩn ViSEF).
  * 4. Hàm mã hóa & giải mã chuẩn Mapbox Terrain-RGB cho nguồn raster-dem.
- * 5. Cung cấp cấu hình nguồn raster-dem chuẩn cho MapLibre GL JS v5/v6.
+ * 5. Cung cấp cấu hình nguồn raster-dem chuẩn cho MapLibre GL JS.
  */
 
-export interface DemBounds {
-  west: number;
-  south: number;
-  east: number;
-  north: number;
-}
+import { OfflineCacheService } from '../cache/offlineCache';
+import type {
+  DemBounds,
+  DemDimensions,
+  DemStats,
+  DistrictInfo,
+  LandmarkInfo,
+  DemGridPayload,
+  ElevationLookupResult,
+} from '../../types/dem.types';
 
-export interface DemDimensions {
-  rows: number;
-  cols: number;
-  cellWidth: number;
-  cellHeight: number;
-  totalPoints: number;
-}
+export type {
+  DemBounds,
+  DemDimensions,
+  DemStats,
+  DistrictInfo,
+  LandmarkInfo,
+  DemGridPayload,
+  ElevationLookupResult,
+};
 
-export interface DemStats {
-  minElevation: number;
-  maxElevation: number;
-  meanElevation: number;
-  originalMin: number;
-  originalMax: number;
-}
-
-export interface DistrictInfo {
-  id: string;
-  name: string;
-  province: string;
-  lon: number;
-  lat: number;
-  type: string;
-  elevation: number;
-  isCovered: boolean;
-}
-
-export interface LandmarkInfo {
-  id: string;
-  name: string;
-  province: string;
-  lon: number;
-  lat: number;
-  expected_type: string;
-  elevation: number;
-  isCovered: boolean;
-}
-
-export interface DemGridPayload {
-  metadata: {
-    title: string;
-    version: string;
-    source: string;
-    generatedAt: string;
-    downsampleFactor: number;
-    originalResolutionMeters: number;
-    gridResolutionMeters: number;
-    encoding: string;
-  };
-  bounds: DemBounds;
-  dimensions: DemDimensions;
-  stats: DemStats;
-  districts: DistrictInfo[];
-  landmarks: LandmarkInfo[];
-  elevationsBase64: string;
-}
-
-export interface ElevationLookupResult {
-  elevation: number;
-  isInside: boolean;
-  row: number;
-  col: number;
-  interpolated: boolean;
-  queryTimeMs: number;
-}
-
-export class ElevationService {
-  private static instance: ElevationService | null = null;
+export class DemRepository {
+  private static instance: DemRepository | null = null;
   private isLoaded = false;
   private bounds: DemBounds | null = null;
   private dimensions: DemDimensions | null = null;
@@ -95,11 +42,11 @@ export class ElevationService {
   private landmarks: LandmarkInfo[] = [];
   private elevations: Int16Array | null = null;
 
-  public static getInstance(): ElevationService {
-    if (!ElevationService.instance) {
-      ElevationService.instance = new ElevationService();
+  public static getInstance(): DemRepository {
+    if (!DemRepository.instance) {
+      DemRepository.instance = new DemRepository();
     }
-    return ElevationService.instance;
+    return DemRepository.instance;
   }
 
   /**
@@ -195,7 +142,7 @@ export class ElevationService {
         row: -1,
         col: -1,
         interpolated: false,
-        queryTimeMs: performance.now() - t0
+        queryTimeMs: performance.now() - t0,
       };
     }
 
@@ -210,7 +157,7 @@ export class ElevationService {
         row: -1,
         col: -1,
         interpolated: false,
-        queryTimeMs: performance.now() - t0
+        queryTimeMs: performance.now() - t0,
       };
     }
 
@@ -249,7 +196,7 @@ export class ElevationService {
       row: r0,
       col: c0,
       interpolated: true,
-      queryTimeMs: t1 - t0
+      queryTimeMs: t1 - t0,
     };
   }
 
@@ -292,7 +239,6 @@ export class ElevationService {
 
   /**
    * Kiểm thử hiệu năng tra cứu cao độ (Benchmark)
-   * Thực hiện N lần tra cứu ngẫu nhiên và đo đạc thời gian trung bình
    */
   public benchmarkLookupLatency(iterations = 10000): {
     iterations: number;
@@ -320,13 +266,12 @@ export class ElevationService {
       iterations,
       totalTimeMs,
       avgLatencyMs,
-      isUnder2msThreshold: avgLatencyMs < 2.0
+      isUnder2msThreshold: avgLatencyMs < 2.0,
     };
   }
 
   /**
    * Mã hóa cao độ (mét) sang bộ ba màu RGB theo chuẩn Mapbox Terrain-RGB
-   * Công thức: Elevation = -10000 + (R * 256^2 + G * 256 + B) * 0.1
    */
   public static encodeTerrainRGB(elevation: number): [number, number, number] {
     let val = Math.round((elevation + 10000) * 10);
@@ -343,7 +288,7 @@ export class ElevationService {
    * Giải mã bộ ba màu RGB sang cao độ (mét)
    */
   public static decodeTerrainRGB(r: number, g: number, b: number): number {
-    return -10000 + ((r * 65536) + (g * 256) + b) * 0.1;
+    return -10000 + (r * 65536 + g * 256 + b) * 0.1;
   }
 
   /**
@@ -355,13 +300,12 @@ export class ElevationService {
       tiles: [customTileUrl || 'https://dem-tiles.maplibre.org/terrain-tiles/{z}/{x}/{y}.png'],
       tileSize: 256,
       maxzoom: 14,
-      encoding: 'mapbox' as const
+      encoding: 'mapbox' as const,
     };
   }
 
   /**
-   * Trích xuất chuỗi điểm cao độ theo mặt cắt địa hình giữa 2 điểm tọa độ (Giai đoạn E)
-   * Trả về mảng các điểm kèm cự ly lũy kế (km) và cao độ nội suy (m)
+   * Trích xuất chuỗi điểm cao độ theo mặt cắt địa hình giữa 2 điểm tọa độ
    */
   public getElevationProfile(
     start: [number, number],
@@ -403,3 +347,7 @@ export class ElevationService {
     return points;
   }
 }
+
+// Tương thích ngược: ElevationService trỏ về DemRepository
+export const ElevationService = DemRepository;
+export type ElevationService = DemRepository;

@@ -1,127 +1,30 @@
 /**
- * floodForecastingService.ts
+ * src/models/hydrology/floodForecastingService.ts
  * Dịch vụ Dự Báo Lũ Lụt & Ngập Úng Theo Từng Giai Đoạn FVM 3D
- * Khu vực: Khánh Hòa - Ninh Thuận (8.500+ km2)
- *
- * Triển khai kiến trúc Hybrid AI & Thủy lực tinh gọn (Lean Architecture):
- * 1. Dự báo chuỗi thời gian mực nước H(t) theo 5 mốc (+1h, +3h, +6h, +12h, +24h)
- * 2. Đánh giá dòng chảy mặt lưu vực theo mô hình SCS-CN
- * 3. Phân tầng không gian ngập lụt và độ sâu (HAND on DEM 3D)
- * 4. Nhận diện các POI hạ tầng nguy cấp (trường học, bệnh viện, tuyến đường bị chia cắt)
- * 5. Thuật toán tìm điểm sơ tán kiên cố gần nhất (Nearest Safe Haven Router)
+ * Tầng Mô Hình & Thuật Toán (Logic Layer) - Hybrid AI & Thủy lực tinh gọn
  */
 
-export type ForecastStageId = 'T+1h' | 'T+3h' | 'T+6h' | 'T+12h' | 'T+24h';
+import type {
+  ForecastStageId,
+  ForecastStageMetadata,
+  InundationZoneFeature,
+  RainfallGridCell,
+  CriticalInfrastructurePOI,
+  SafeShelterVerified,
+  ReservoirSurgeAlert,
+  SatelliteComparisonMetrics,
+} from '../../types/flood.types';
 
-export interface ForecastStageMetadata {
-  stage_id: ForecastStageId;
-  hour: number;
-  name_vn: string;
-  river_rise_m: number;
-  discharge_surge_pct: number;
-  summary: string;
-}
-
-export interface InundationZoneFeature {
-  id: string;
-  stage: ForecastStageId;
-  hour: number;
-  stage_name_vn: string;
-  zone_name: string;
-  basin: string;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  depth_m: number;
-  depth_class: 'shallow' | 'moderate' | 'deep' | 'extreme';
-  depth_description: string;
-  color: string;
-  risk_level: 'low' | 'moderate' | 'high' | 'critical';
-  inundated_area_km2: number;
-  inundated_area_ha: number;
-  affected_pop: number;
-  affected_households: number;
-  flow_velocity_mps: number;
-  flow_direction_deg: number;
-  t_start: string;
-  t_drain: string;
-  river_rise_m: number;
-  discharge_surge_pct: number;
-  coordinates: [number, number][][];
-}
-
-export interface RainfallGridCell {
-  grid_id: string;
-  center: [number, number];
-  terrain_type: string;
-  cn_curve_number: number;
-  rainfall_accum_mm: {
-    h1: number;
-    h3: number;
-    h6: number;
-    h12: number;
-    h24: number;
-  };
-  rainfall_rate_mmh: number;
-  rain_alert_level: string;
-  runoff_depth_24h_mm: number;
-  surge_delta_q_m3s: number;
-  color: string;
-  bounds: [number, number][][];
-}
-
-export interface CriticalInfrastructurePOI {
-  id: string;
-  name: string;
-  category: 'school' | 'hospital' | 'severed_road';
-  elevation_m: number;
-  flood_stage_submerged: string;
-  max_depth_m: number;
-  hazard_status: string;
-  district: string;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  coords: [number, number];
-  color: string;
-}
-
-export interface SafeShelterVerified {
-  id: string;
-  name: string;
-  shelter_type: string;
-  safe_elevation_m: number;
-  capacity_people: number;
-  contact_phone: string;
-  address: string;
-  district: string;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  supplies_ready: string;
-  safe_route_from: string;
-  coords: [number, number];
-  color: string;
-}
-
-export interface ReservoirSurgeAlert {
-  id: string;
-  name: string;
-  river: string;
-  region: 'Khanh Hoa' | 'Ninh Thuan';
-  capacity_total_mcm: number;
-  capacity_current_pct: number;
-  inflow_baseline_m3s: number;
-  inflow_surge_m3s: number;
-  spillway_action: string;
-  alert_level: 'safe' | 'warning' | 'emergency';
-}
-
-export interface SatelliteComparisonMetrics {
-  satellite_source: string;
-  sensor: string;
-  observed_extent_km2: number;
-  predicted_extent_km2: number;
-  intersection_over_union_pct: number; // IoU
-  spatial_concordance_pct: number;
-  false_alarm_rate_pct: number;
-  missed_detection_rate_pct: number;
-  assessment: string;
-}
+export type {
+  ForecastStageId,
+  ForecastStageMetadata,
+  InundationZoneFeature,
+  RainfallGridCell,
+  CriticalInfrastructurePOI,
+  SafeShelterVerified,
+  ReservoirSurgeAlert,
+  SatelliteComparisonMetrics,
+};
 
 export interface NearestShelterResult {
   shelter: SafeShelterVerified;

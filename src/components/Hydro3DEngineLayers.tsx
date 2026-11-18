@@ -187,11 +187,11 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     if (!map.getSource(SOURCES.WATER_POLY)) {
       map.addSource(SOURCES.WATER_POLY, {
         type: 'geojson',
-        data: '/data/hydrology/khanhhoa_ninhthuan_water_surface_poly.geojson',
+        data: '/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson',
       });
     }
 
-    fetch('/data/hydrology/khanhhoa_ninhthuan_water_surface_poly.geojson')
+    fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson')
       .then((res) => res.json())
       .then((data) => {
         if (!map || !map.getContainer()) return;
@@ -412,7 +412,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     if (!map.getSource(SOURCES.FLOOD_DEPTH)) {
       map.addSource(SOURCES.FLOOD_DEPTH, {
         type: 'geojson',
-        data: '/data/hydrology/khanhhoa_ninhthuan_flood_depth_hecras.geojson',
+        data: '/data/hydro/khanhhoa_ninhthuan_flood_depth_hecras.geojson',
       });
     }
 
@@ -495,7 +495,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     }
 
     // 6. Source & Layers: L5 (Trạm trắc diện Bathymetry)
-    fetch('/data/hydrology/khanhhoa_ninhthuan_river_bathymetry.json')
+    fetch('/data/hydro/khanhhoa_ninhthuan_river_bathymetry.json')
       .then((res) => res.json())
       .then((data) => {
         if (!map || !map.isStyleLoaded()) return;

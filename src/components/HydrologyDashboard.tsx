@@ -26,7 +26,7 @@ import {
   ReservoirTelemetry,
   RainStationTelemetry,
   TelemetrySummary
-} from '../../services/telemetryStreamService';
+} from '../data/repositories/HydrologyRepository';
 
 export interface HydrologyDashboardProps {
   onFlyToPoint?: (coords: [number, number], name: string) => void;

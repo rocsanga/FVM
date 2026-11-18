@@ -26,14 +26,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
-import { ElevationService, DemGridPayload } from '../services/elevationService';
-import { TelemetryStreamService } from '../services/telemetryStreamService';
-import { GeoAIUnifiedService } from '../services/geoaiUnifiedService';
-import { GEEScriptGenerator } from '../services/geeScriptGenerator';
-import { SolarLightingService } from '../services/solarLightingService';
-import { OfflineCacheService } from '../services/offlineCacheService';
-import { floodForecastingService } from '../services/floodForecastingService';
-import { HazardHotspotDetector } from '../services/hazardHotspotDetector';
+import { ElevationService, DemGridPayload } from '../src/data/repositories/DemRepository';
+import { TelemetryStreamService } from '../src/data/repositories/HydrologyRepository';
+import { GeoAIUnifiedService } from '../src/models/geoai/geoaiUnifiedService';
+import { GEEScriptGenerator } from '../src/models/geoai/geeScriptGenerator';
+import { SolarLightingService } from '../src/map/controllers/terrainController';
+import { OfflineCacheService } from '../src/data/cache/offlineCache';
+import { floodForecastingService } from '../src/models/hydrology/floodForecastingService';
+import { HazardHotspotDetector } from '../src/models/hydrology/hazardHotspotDetector';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -269,7 +269,7 @@ async function testModule4(): Promise<TestResult> {
   let assertions = 0;
 
   try {
-    const bathyPath = path.join(PUBLIC_DATA_DIR, 'hydrology', 'khanhhoa_ninhthuan_river_bathymetry.json');
+    const bathyPath = path.join(PUBLIC_DATA_DIR, 'hydro', 'khanhhoa_ninhthuan_river_bathymetry.json');
     assert(fs.existsSync(bathyPath), 'Tệp khanhhoa_ninhthuan_river_bathymetry.json phải tồn tại');
     assertions++;
 
@@ -594,7 +594,7 @@ async function testModule9(): Promise<TestResult> {
   let assertions = 0;
 
   try {
-    const floodPath = path.join(PUBLIC_DATA_DIR, 'hydrology', 'khanhhoa_ninhthuan_flood_depth_hecras.geojson');
+    const floodPath = path.join(PUBLIC_DATA_DIR, 'hydro', 'khanhhoa_ninhthuan_flood_depth_hecras.geojson');
     const evacPath = path.join(PUBLIC_DATA_DIR, 'evacuation_points_unified.json');
 
     assert(fs.existsSync(floodPath), 'Tệp khanhhoa_ninhthuan_flood_depth_hecras.geojson phải tồn tại');
@@ -892,11 +892,11 @@ async function testModule13(): Promise<TestResult> {
       'evacuation_points_unified.json',
       'flood_zones_unified.json',
       'hypsometric_elevation_bands.json',
-      path.join('hydrology', 'khanhhoa_ninhthuan_flood_depth_hecras.geojson'),
+      path.join('hydro', 'khanhhoa_ninhthuan_flood_depth_hecras.geojson'),
       path.join('hydro', 'riveratlas_khanhhoa_ninhthuan.geojson'),
       path.join('hydro', 'lakeatlas_khanhhoa_ninhthuan.geojson'),
-      path.join('hydrology', 'khanhhoa_ninhthuan_river_bathymetry.json'),
-      path.join('hydrology', 'khanhhoa_ninhthuan_water_surface_poly.geojson'),
+      path.join('hydro', 'khanhhoa_ninhthuan_river_bathymetry.json'),
+      path.join('hydro', 'khanhhoa_ninhthuan_water_surface_poly.geojson'),
     ];
 
     let totalFeatures = 0;
@@ -962,29 +962,42 @@ async function testModule14(): Promise<TestResult> {
     assert(pkg.scripts && pkg.scripts.lint, 'package.json phải có script "lint": "tsc --noEmit"');
     assertions++;
 
-    // Kiểm tra cấu trúc thư mục src và services
+    // Kiểm tra cấu trúc thư mục src 3 tầng sạch (Clean 3-Tier Architecture)
     const srcFiles = ['App.tsx', 'main.tsx', 'index.css'];
     for (const f of srcFiles) {
       assert(fs.existsSync(path.join(ROOT_DIR, 'src', f)), `src/${f} phải tồn tại`);
       assertions++;
     }
 
-    const serviceFiles = [
-      'elevationService.ts',
-      'telemetryStreamService.ts',
-      'geoaiUnifiedService.ts',
-      'geeScriptGenerator.ts',
-      'solarLightingService.ts',
-      'offlineCacheService.ts',
-      'floodForecastingService.ts',
+    const typeFiles = [
+      'dem.types.ts',
+      'hydrology.types.ts',
+      'flood.types.ts',
+      'geoai.types.ts',
+      'index.ts',
     ];
-    for (const f of serviceFiles) {
-      assert(fs.existsSync(path.join(ROOT_DIR, 'services', f)), `services/${f} phải tồn tại`);
+    for (const f of typeFiles) {
+      assert(fs.existsSync(path.join(ROOT_DIR, 'src', 'types', f)), `src/types/${f} phải tồn tại`);
       assertions++;
     }
 
-    details.push(`Cấu trúc mã nguồn TypeScript tuân thủ chuẩn strict typing`);
-    details.push(`Đầy đủ 7/7 dịch vụ cốt lõi và các components React 19`);
+    const architectureServiceFiles = [
+      path.join('data', 'repositories', 'DemRepository.ts'),
+      path.join('data', 'repositories', 'HydrologyRepository.ts'),
+      path.join('data', 'cache', 'offlineCache.ts'),
+      path.join('map', 'controllers', 'terrainController.ts'),
+      path.join('models', 'geoai', 'geoaiUnifiedService.ts'),
+      path.join('models', 'geoai', 'geeScriptGenerator.ts'),
+      path.join('models', 'hydrology', 'floodForecastingService.ts'),
+      path.join('models', 'hydrology', 'hazardHotspotDetector.ts'),
+    ];
+    for (const f of architectureServiceFiles) {
+      assert(fs.existsSync(path.join(ROOT_DIR, 'src', f)), `src/${f} phải tồn tại`);
+      assertions++;
+    }
+
+    details.push(`Cấu trúc mã nguồn TypeScript tuân thủ chuẩn Clean 3-Tier & Strict Typing`);
+    details.push(`Đầy đủ 5/5 tệp Contracts src/types/ và 8/8 dịch vụ phân tầng chuẩn mực`);
 
     return {
       moduleNumber: 14,

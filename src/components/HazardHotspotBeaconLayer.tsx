@@ -11,7 +11,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
-import { HazardHotspotDetector, EvaluatedHotspotPOI } from '../../services/hazardHotspotDetector';
+import { HazardHotspotDetector, EvaluatedHotspotPOI } from '../models/hydrology/hazardHotspotDetector';
 
 export interface HazardHotspotBeaconLayerProps {
   map: MapLibreMap | null;
