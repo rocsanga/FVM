@@ -1,0 +1,262 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "title": "GEBCO 2026 Coastal Bathymetry Zones - Khanh Hoa & Ninh Thuan",
+    "source": "IHO-IOC GEBCO 2026 Grid",
+    "resolution": "15 arc-second (~450m)",
+    "total_zones": 5,
+    "generated_at": "2026-11-18"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gebco_nha_trang_bay",
+        "name": "Cửa Sông Cái & Vịnh Nha Trang",
+        "zone_type": "estuary_deep_bay",
+        "province": "Khánh Hòa",
+        "river_system": "Sông Cái Nha Trang",
+        "mouth_name": "Cửa Lớn - Cửa Bé",
+        "depth_min_m": -51.0,
+        "depth_mean_m": -19.0,
+        "depth_p10_m": -34.7,
+        "depth_p50_m": -17.0,
+        "depth_nearshore_m": -7.0,
+        "soundings_count": 944,
+        "tidal_range_m": 1.85,
+        "storm_surge_risk": "high",
+        "flow_resistance": "medium",
+        "color": "#0284c7",
+        "description": "Vùng cửa sông chính thoát lũ TP. Nha Trang và Diên Khánh ra vịnh biển sâu",
+        "source": "GEBCO 2026 Grid (15 arc-sec measured)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.18,
+              12.32
+            ],
+            [
+              109.34,
+              12.32
+            ],
+            [
+              109.34,
+              12.16
+            ],
+            [
+              109.18,
+              12.16
+            ],
+            [
+              109.18,
+              12.32
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gebco_cam_ranh_bay",
+        "name": "Vịnh Cam Ranh & Đầm Thủy Triều",
+        "zone_type": "deep_harbor_lagoon",
+        "province": "Khánh Hòa",
+        "river_system": "Suối Dầu - Sông Cạn",
+        "mouth_name": "Cửa Hẹp Cam Ranh",
+        "depth_min_m": -66.0,
+        "depth_mean_m": -12.6,
+        "depth_p10_m": -23.0,
+        "depth_p50_m": -11.0,
+        "depth_nearshore_m": -2.0,
+        "soundings_count": 776,
+        "tidal_range_m": 1.85,
+        "storm_surge_risk": "very_high",
+        "flow_resistance": "high",
+        "color": "#1d4ed8",
+        "description": "Quân cảng nước sâu tự nhiên và hồ đầm tiêu thoát lũ phía Nam Khánh Hòa",
+        "source": "GEBCO 2026 Grid (15 arc-sec measured)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.08,
+              12.06
+            ],
+            [
+              109.28,
+              12.06
+            ],
+            [
+              109.28,
+              11.82
+            ],
+            [
+              109.08,
+              11.82
+            ],
+            [
+              109.08,
+              12.06
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gebco_phan_rang_bay",
+        "name": "Cửa Sông Dinh & Vịnh Phan Rang",
+        "zone_type": "river_mouth_coastal",
+        "province": "Ninh Thuận",
+        "river_system": "Sông Dinh Phan Rang",
+        "mouth_name": "Cửa Đông Hải - An Hải",
+        "depth_min_m": -43.0,
+        "depth_mean_m": -15.2,
+        "depth_p10_m": -32.0,
+        "depth_p50_m": -11.0,
+        "depth_nearshore_m": -3.0,
+        "soundings_count": 377,
+        "tidal_range_m": 2.1,
+        "storm_surge_risk": "high",
+        "flow_resistance": "medium",
+        "color": "#0ea5e9",
+        "description": "Cửa thoát lũ chính của toàn bộ lưu vực Sông Dinh và Ninh Phước",
+        "source": "GEBCO 2026 Grid (15 arc-sec measured)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.97,
+              11.64
+            ],
+            [
+              109.1,
+              11.64
+            ],
+            [
+              109.1,
+              11.5
+            ],
+            [
+              108.97,
+              11.5
+            ],
+            [
+              108.97,
+              11.64
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gebco_van_phong_bay",
+        "name": "Vịnh Vân Phong & Cửa Vạn Giã",
+        "zone_type": "open_deep_bay",
+        "province": "Khánh Hòa",
+        "river_system": "Sông Lốt - Sông Bút",
+        "mouth_name": "Cửa Lạch Cổ Cò",
+        "depth_min_m": -70.0,
+        "depth_mean_m": -18.7,
+        "depth_p10_m": -34.0,
+        "depth_p50_m": -18.0,
+        "depth_nearshore_m": -3.0,
+        "soundings_count": 3004,
+        "tidal_range_m": 1.85,
+        "storm_surge_risk": "high",
+        "flow_resistance": "medium",
+        "color": "#0369a1",
+        "description": "Vịnh nước sâu phía Bắc tỉnh Khánh Hòa, tiếp giáp Đèo Cả",
+        "source": "GEBCO 2026 Grid (15 arc-sec measured)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              109.18,
+              12.85
+            ],
+            [
+              109.46,
+              12.85
+            ],
+            [
+              109.46,
+              12.5
+            ],
+            [
+              109.18,
+              12.5
+            ],
+            [
+              109.18,
+              12.85
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gebco_ca_na_coastal",
+        "name": "Vùng Biển Nước Sâu Cà Ná - Mũi Dinh",
+        "zone_type": "open_coastal_trench",
+        "province": "Ninh Thuận",
+        "river_system": "Sông Quao",
+        "mouth_name": "Cửa Cà Ná",
+        "depth_min_m": -108.0,
+        "depth_mean_m": -35.7,
+        "depth_p10_m": -71.0,
+        "depth_p50_m": -30.0,
+        "depth_nearshore_m": -7.0,
+        "soundings_count": 842,
+        "tidal_range_m": 2.1,
+        "storm_surge_risk": "moderate",
+        "flow_resistance": "low",
+        "color": "#1e3a8a",
+        "description": "Khu vực có sườn thềm lục địa dốc đứng nhất duyên hải Nam Trung Bộ",
+        "source": "GEBCO 2026 Grid (15 arc-sec measured)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.78,
+              11.45
+            ],
+            [
+              109.05,
+              11.45
+            ],
+            [
+              109.05,
+              11.28
+            ],
+            [
+              108.78,
+              11.28
+            ],
+            [
+              108.78,
+              11.45
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

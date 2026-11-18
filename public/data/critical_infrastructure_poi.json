@@ -21,7 +21,10 @@
         "hazard_status": "Ngập sâu - Báo động khẩn",
         "district": "TP. Nha Trang",
         "region": "Khanh Hoa",
-        "color": "#3b82f6"
+        "color": "#3b82f6",
+        "base_elevation_m": 3.8,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 150
       },
       "geometry": {
         "type": "Point",
@@ -43,7 +46,10 @@
         "hazard_status": "Ngập tầng trệt - Cho học sinh nghỉ",
         "district": "Huyện Diên Khánh",
         "region": "Khanh Hoa",
-        "color": "#3b82f6"
+        "color": "#3b82f6",
+        "base_elevation_m": 4.5,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 150
       },
       "geometry": {
         "type": "Point",
@@ -65,7 +71,10 @@
         "hazard_status": "Ngập sân trường & đường vào",
         "district": "TX. Ninh Hòa",
         "region": "Khanh Hoa",
-        "color": "#3b82f6"
+        "color": "#3b82f6",
+        "base_elevation_m": 5.2,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 150
       },
       "geometry": {
         "type": "Point",
@@ -87,7 +96,10 @@
         "hazard_status": "Ngập sâu ven Sông Cái",
         "district": "TP. Phan Rang - Tháp Chàm",
         "region": "Ninh Thuan",
-        "color": "#3b82f6"
+        "color": "#3b82f6",
+        "base_elevation_m": 4.1,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 150
       },
       "geometry": {
         "type": "Point",
@@ -109,7 +121,10 @@
         "hazard_status": "Ngập cục bộ ven Sông Lu",
         "district": "Huyện Thuận Nam",
         "region": "Ninh Thuan",
-        "color": "#3b82f6"
+        "color": "#3b82f6",
+        "base_elevation_m": 6.2,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 150
       },
       "geometry": {
         "type": "Point",
@@ -131,7 +146,10 @@
         "hazard_status": "Nguy cơ ngập trang thiết bị - Cần di dời",
         "district": "TP. Nha Trang",
         "region": "Khanh Hoa",
-        "color": "#f59e0b"
+        "color": "#f59e0b",
+        "base_elevation_m": 3.6,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 300
       },
       "geometry": {
         "type": "Point",
@@ -153,7 +171,10 @@
         "hazard_status": "Cô lập đường vào trạm xá",
         "district": "Huyện Diên Khánh",
         "region": "Khanh Hoa",
-        "color": "#f59e0b"
+        "color": "#f59e0b",
+        "base_elevation_m": 5.0,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 300
       },
       "geometry": {
         "type": "Point",
@@ -175,7 +196,10 @@
         "hazard_status": "An toàn - Trực cấp cứu lũ lụt",
         "district": "Huyện Ninh Sơn",
         "region": "Ninh Thuan",
-        "color": "#f59e0b"
+        "color": "#f59e0b",
+        "base_elevation_m": 35.0,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 300
       },
       "geometry": {
         "type": "Point",
@@ -197,7 +221,10 @@
         "hazard_status": "Ngập sân và phòng khám ngoại trú",
         "district": "TP. Phan Rang - Tháp Chàm",
         "region": "Ninh Thuan",
-        "color": "#f59e0b"
+        "color": "#f59e0b",
+        "base_elevation_m": 4.3,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 300
       },
       "geometry": {
         "type": "Point",
@@ -219,7 +246,10 @@
         "hazard_status": "Giao thông Bắc - Nam chia cắt - Cấm xe",
         "district": "TP. Nha Trang",
         "region": "Khanh Hoa",
-        "color": "#ef4444"
+        "color": "#ef4444",
+        "base_elevation_m": 3.9,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 450
       },
       "geometry": {
         "type": "Point",
@@ -241,7 +271,10 @@
         "hazard_status": "Ngập sâu > 1m - Xe máy ô tô không qua được",
         "district": "Huyện Diên Khánh",
         "region": "Khanh Hoa",
-        "color": "#ef4444"
+        "color": "#ef4444",
+        "base_elevation_m": 4.2,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 450
       },
       "geometry": {
         "type": "Point",
@@ -263,7 +296,10 @@
         "hazard_status": "Nước mấp mé tà vẹt - Phong tỏa tàu hỏa",
         "district": "TP. Nha Trang",
         "region": "Khanh Hoa",
-        "color": "#ef4444"
+        "color": "#ef4444",
+        "base_elevation_m": 4.6,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 450
       },
       "geometry": {
         "type": "Point",
@@ -285,7 +321,10 @@
         "hazard_status": "Nước lũ xiết qua mố cầu - Cấm lưu thông",
         "district": "TP. Phan Rang - Tháp Chàm",
         "region": "Ninh Thuan",
-        "color": "#ef4444"
+        "color": "#ef4444",
+        "base_elevation_m": 4.8,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 450
       },
       "geometry": {
         "type": "Point",
@@ -307,13 +346,166 @@
         "hazard_status": "Ngập ngầm tràn Sông Lu",
         "district": "Huyện Ninh Phước",
         "region": "Ninh Thuan",
-        "color": "#ef4444"
+        "color": "#ef4444",
+        "base_elevation_m": 5.8,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 450
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
           108.935,
           11.47
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_urban_01",
+        "name": "Ngã Ba Cây Dừa - Đường 23/10 (Rốn ngập giao thông Nha Trang)",
+        "category": "crossroad",
+        "elevation_m": 3.2,
+        "base_elevation_m": 3.2,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 650,
+        "flood_stage_submerged": "T+1h",
+        "max_depth_m": 1.25,
+        "hazard_status": "Ngập sâu chia cắt giao thông huyết mạch",
+        "district": "TP. Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.145,
+          12.253
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_urban_02",
+        "name": "Khu Trũng Chợ Mới - Xã Vĩnh Ngọc (Hạ lưu Sông Cái)",
+        "category": "residential",
+        "elevation_m": 2.9,
+        "base_elevation_m": 2.9,
+        "critical_depth_threshold_m": 1.0,
+        "affected_households": 1200,
+        "flood_stage_submerged": "T+3h",
+        "max_depth_m": 1.75,
+        "hazard_status": "Ngập lút tầng 1 - Báo động đỏ sơ tán",
+        "district": "TP. Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.168,
+          12.268
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_urban_03",
+        "name": "Khu Dân Cư Cầu Dứa - Xã Vĩnh Hiệp",
+        "category": "residential",
+        "elevation_m": 3.4,
+        "base_elevation_m": 3.4,
+        "critical_depth_threshold_m": 0.9,
+        "affected_households": 820,
+        "flood_stage_submerged": "T+3h",
+        "max_depth_m": 1.1,
+        "hazard_status": "Ngập sâu cô lập khu dân cư",
+        "district": "TP. Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#f97316"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.16,
+          12.248
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_urban_04",
+        "name": "Đường 2/4 - Cầu Xóm Bóng / Chợ Đầm",
+        "category": "crossroad",
+        "elevation_m": 2.8,
+        "base_elevation_m": 2.8,
+        "critical_depth_threshold_m": 0.7,
+        "affected_households": 1450,
+        "flood_stage_submerged": "T+6h",
+        "max_depth_m": 0.95,
+        "hazard_status": "Triều cường dồn ngược cửa biển gây ngập đường",
+        "district": "TP. Nha Trang",
+        "region": "Khanh Hoa",
+        "color": "#f97316"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.192,
+          12.261
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_urban_05",
+        "name": "Ngã Tư Phủ Hà - TP. Phan Rang (Rốn ngập QL1A)",
+        "category": "crossroad",
+        "elevation_m": 4.0,
+        "base_elevation_m": 4.0,
+        "critical_depth_threshold_m": 0.8,
+        "affected_households": 540,
+        "flood_stage_submerged": "T+3h",
+        "max_depth_m": 1.15,
+        "hazard_status": "Ngập sâu Quốc lộ 1A chia cắt Bắc Nam",
+        "district": "TP. Phan Rang - Tháp Chàm",
+        "region": "Ninh Thuan",
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.988,
+          11.572
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "poi_urban_06",
+        "name": "Khu Cảng Cá Đông Hải - Cửa Sông Dinh (Vùng ngập triều dâng)",
+        "category": "harbor",
+        "elevation_m": 2.1,
+        "base_elevation_m": 2.1,
+        "critical_depth_threshold_m": 0.6,
+        "affected_households": 980,
+        "flood_stage_submerged": "T+1h",
+        "max_depth_m": 1.35,
+        "hazard_status": "Ngập kép do lũ sông gặp triều cường biển",
+        "district": "TP. Phan Rang - Tháp Chàm",
+        "region": "Ninh Thuan",
+        "color": "#ef4444"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.025,
+          11.552
         ]
       }
     }

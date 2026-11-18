@@ -44,6 +44,7 @@ import { FutureTimelineBar } from './FutureTimelineBar';
 import { StreamflowVectorLayer } from './StreamflowVectorLayer';
 import { RainfallGridLayer } from './RainfallGridLayer';
 import { CriticalInfrastructureLayer } from './CriticalInfrastructureLayer';
+import { HazardHotspotBeaconLayer } from './HazardHotspotBeaconLayer';
 import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
 
 const ReservoirDetailModal = React.lazy(() =>
@@ -1281,6 +1282,15 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               duration: 1800,
             });
           }
+        }}
+      />
+
+      <HazardHotspotBeaconLayer
+        map={mapRef.current}
+        visible={activeTool === 'hazard' || activeTool === 'timeline' || showFloodBillboards}
+        onlyCriticalRed={false}
+        onSelectHotspot={(hotspot) => {
+          console.log('[FVM 3D Hotspot]', hotspot.name, hotspot.alert_level, hotspot.current_depth_m);
         }}
       />
 

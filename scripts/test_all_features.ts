@@ -33,6 +33,7 @@ import { GEEScriptGenerator } from '../services/geeScriptGenerator';
 import { SolarLightingService } from '../services/solarLightingService';
 import { OfflineCacheService } from '../services/offlineCacheService';
 import { floodForecastingService } from '../services/floodForecastingService';
+import { HazardHotspotDetector } from '../services/hazardHotspotDetector';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1113,12 +1114,126 @@ async function testModule15(): Promise<TestResult> {
   }
 }
 
+/**
+ * PHÂN HỆ 16: PHÁT HIỆN ĐIỂM NGẬP NGUY HIỂM & ĐO SÂU CỬA SÔNG GEBCO 2026
+ * (Hazard Hotspot Detector & GEBCO 2026 Coastal Bathymetry)
+ */
+async function testModule16(): Promise<TestResult> {
+  const start = performance.now();
+  const details: string[] = [];
+  let assertions = 0;
+
+  try {
+    // 1. Kiểm tra tệp đo sâu ven bờ GEBCO 2026
+    const gebcoPath = path.join(PUBLIC_DATA_DIR, 'hydro', 'gebco_coastal_bathymetry_zones.json');
+    assert(fs.existsSync(gebcoPath), 'Tệp gebco_coastal_bathymetry_zones.json phải tồn tại');
+    assertions++;
+
+    const gebcoData = JSON.parse(fs.readFileSync(gebcoPath, 'utf-8'));
+    assert(gebcoData.type === 'FeatureCollection', 'GEBCO data phải là FeatureCollection');
+    assert(gebcoData.features.length >= 5, 'Phải có ít nhất 5 vùng vịnh đo sâu ven bờ');
+    assertions += 2;
+
+    const nhaTrangBay = gebcoData.features.find((f: any) => f.properties.id === 'gebco_nha_trang_bay');
+    assert(nhaTrangBay !== undefined, 'Phải tìm thấy Vịnh Nha Trang & Cửa Sông Cái');
+    assert(nhaTrangBay.properties.depth_min_m < -30.0, 'Độ sâu vịnh Nha Trang phải đạt ít nhất -30m');
+    assert(nhaTrangBay.properties.soundings_count > 500, 'Số điểm đo sâu Vịnh Nha Trang phải > 500 điểm');
+    assertions += 3;
+    details.push(`Xác thực GEBCO 2026: 5 vùng vịnh chiến lược (Vịnh Nha Trang min: ${nhaTrangBay.properties.depth_min_m}m, ${nhaTrangBay.properties.soundings_count} điểm đo sâu)`);
+
+    // 2. Kiểm tra danh mục POI đã mở rộng (20 điểm)
+    const poiPath = path.join(PUBLIC_DATA_DIR, 'critical_infrastructure_poi.json');
+    const poiData = JSON.parse(fs.readFileSync(poiPath, 'utf-8'));
+    assert(poiData.features.length >= 20, 'Danh mục POI phải chứa ít nhất 20 điểm hạ tầng & điểm đen ngập');
+    assertions++;
+
+    const cayDuaPOI = poiData.features.find((f: any) => f.properties.id === 'poi_urban_01');
+    assert(cayDuaPOI !== undefined, 'Phải tìm thấy điểm rốn ngập Ngã Ba Cây Dừa');
+    assert(cayDuaPOI.properties.base_elevation_m > 0, 'Cao trình Ngã Ba Cây Dừa phải > 0');
+    assertions += 2;
+    details.push(`Danh mục POI xung yếu: ${poiData.features.length} điểm (Bổ sung 6 điểm rốn ngập giao thông đô thị)`);
+
+    // 3. Kiểm tra logic toán học HazardHotspotDetector
+    const shelterPath = path.join(PUBLIC_DATA_DIR, 'evacuation_shelters_verified.json');
+    const shelterData = JSON.parse(fs.readFileSync(shelterPath, 'utf-8'));
+
+    // Test trường hợp ngập sâu h >= 1.0m -> CRITICAL_RED
+    const evalDeep = HazardHotspotDetector.evaluatePOI(
+      cayDuaPOI,
+      5.2, // Water surface level = 5.2m (depth = 5.2 - 3.2 = 2.0m)
+      1.2,
+      0.5,
+      2.0,
+      shelterData.features
+    );
+    assert(evalDeep.is_red_alert === true, 'Ngập 2.0m phải kích hoạt BÁO ĐỘNG ĐỎ');
+    assert(evalDeep.alert_level === 'CRITICAL_RED', 'Level phải là CRITICAL_RED');
+    assert(evalDeep.current_depth_m === 2.0, 'Độ sâu ngập phải là 2.0m');
+    assertions += 3;
+
+    // Test trường hợp vận tốc lớn v * h >= 0.6 m²/s -> CRITICAL_RED
+    const evalFast = HazardHotspotDetector.evaluatePOI(
+      { id: 'bridge_test', name: 'Cầu Tràn Test', coords: [109.15, 12.28], base_elevation_m: 3.0 },
+      3.4, // h = 0.4m
+      1.6, // v = 1.6m/s -> v * h = 0.64 m²/s
+      0.1,
+      1.0,
+      shelterData.features
+    );
+    assert(evalFast.is_red_alert === true, 'v*h = 0.64 phải kích hoạt BÁO ĐỘNG ĐỎ cuốn trôi');
+    assert(evalFast.hazard_index === 0.64, 'Chỉ số thủy nguy cấp phải là 0.64');
+    assertions += 2;
+
+    // Test điều hướng sơ tán an toàn
+    assert(evalDeep.nearest_safe_haven.distance_km > 0, 'Khoảng cách đến nơi an toàn phải > 0');
+    assert(evalDeep.nearest_safe_haven.safe_elevation_m > evalDeep.base_elevation_m, 'Điểm an toàn phải cao hơn điểm ngập');
+    assert(evalDeep.nearest_safe_haven.route_coords.length >= 2, 'Lộ trình sơ tán phải có ít nhất 2 tọa độ');
+    assertions += 3;
+    details.push(`Động cơ HazardHotspotDetector: Kích hoạt Báo động đỏ chính xác (Ngập sâu: ${evalDeep.current_depth_m}m, Cuốn trôi v*h: ${evalFast.hazard_index} m²/s)`);
+    details.push(`Điều hướng thoát hiểm: Tìm thấy ${evalDeep.nearest_safe_haven.name} (${evalDeep.nearest_safe_haven.distance_km} km, cao độ +${evalDeep.nearest_safe_haven.safe_elevation_m}m)`);
+
+    // 4. Benchmark hiệu năng evaluateAllPOIs trên 20 điểm
+    const benchStart = performance.now();
+    const summary = HazardHotspotDetector.evaluateAllPOIs(
+      poiData.features,
+      { 'TP. Nha Trang': 5.2, 'Ninh Hòa': 4.8 },
+      4.8,
+      shelterData.features
+    );
+    const benchDuration = performance.now() - benchStart;
+    assert(summary.total_pois >= 20, 'Tổng số POI đánh giá phải >= 20');
+    assert(summary.red_alert_count > 0, 'Phải có điểm kích hoạt Báo động đỏ');
+    assert(benchDuration < 50.0, 'Độ trễ đánh giá 20 POIs phải < 50ms');
+    assertions += 3;
+    details.push(`Hiệu năng Benchmark: Đánh giá ${summary.total_pois} điểm POI trong ${benchDuration.toFixed(2)} ms (< 50ms) | Báo động đỏ: ${summary.red_alert_count} điểm`);
+
+    return {
+      moduleNumber: 16,
+      name: 'Phát hiện Điểm Ngập Nguy Hiểm & Đo Sâu Cửa Sông GEBCO 2026 (Hazard Hotspots & Coastal Bathymetry)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 16,
+      name: 'Phát hiện Điểm Ngập Nguy Hiểm & Đo Sâu Cửa Sông GEBCO 2026 (Hazard Hotspots & Coastal Bathymetry)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // ĐIỀU PHỐI VÀ IN BÁO CÁO TỔNG HỢP KIỂM THỬ
 // ─────────────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('\n================================================================================');
-  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (15 PHÂN HỆ CHỨC NĂNG)');
+  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (16 PHÂN HỆ CHỨC NĂNG)');
   console.log('   Khu vực: Tỉnh Khánh Hòa & Ninh Thuận (8.500+ km2)');
   console.log('================================================================================\n');
 
@@ -1140,6 +1255,7 @@ async function main() {
     testModule13,
     testModule14,
     testModule15,
+    testModule16,
   ];
 
   for (const fn of testFns) {
@@ -1165,7 +1281,7 @@ async function main() {
   console.log('================================================================================');
   console.log('📊 BÁO CÁO TỔNG KẾT KIỂM THỬ HỆ THỐNG FVM 3D:');
   console.log('================================================================================');
-  console.log(`- Tổng số phân hệ đã kiểm thử : 15 / 15 phân hệ`);
+  console.log(`- Tổng số phân hệ đã kiểm thử : 16 / 16 phân hệ`);
   console.log(`- Số phân hệ ĐẠT (PASSED)    : ${passedCount} phân hệ`);
   console.log(`- Số phân hệ HỎNG (FAILED)   : ${failedCount} phân hệ`);
   console.log(`- Tổng số khẳng định kiểm tra: ${totalAssertions} assertions`);
@@ -1176,7 +1292,7 @@ async function main() {
     console.error(`❌ CÓ ${failedCount} PHÂN HỆ KHÔNG VƯỢT QUA KIỂM THỬ!`);
     process.exit(1);
   } else {
-    console.log('🎉 TẤT CẢ 15 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
+    console.log('🎉 TẤT CẢ 16 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
     process.exit(0);
   }
 }
