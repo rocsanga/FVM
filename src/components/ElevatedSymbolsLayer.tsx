@@ -210,34 +210,16 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
       tolerance: 0.375, // Simplification tolerance để giảm vertex count
     });
 
-    // Lớp 1: Halo pulse ngoài cùng (glow hào quang) - chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
+    // Lớp 1: Tắt hoàn toàn Halo pulse gây mờ/chớp nháy (Đảm bảo đứng yên & đậm màu)
     m.addLayer({
       id: LAYER_IDS.HALO,
       type: 'circle',
       source: LAYER_IDS.SOURCE,
       minzoom: 11.0,
-      layout: { visibility: visible ? 'visible' : 'none' },
+      layout: { visibility: 'none' }, // Vô hiệu hóa halo mờ
       paint: {
-        'circle-radius': [
-          'interpolate', ['linear'], ['zoom'],
-          11, 20,
-          14, 42,
-        ],
-        'circle-color': [
-          'match', ['get', 'alert_status'],
-          'normal', ALERT_GLOW_COLORS['normal'],
-          'alert1', ALERT_GLOW_COLORS['alert1'],
-          'alert2', ALERT_GLOW_COLORS['alert2'],
-          'alert3', ALERT_GLOW_COLORS['alert3'],
-          ALERT_GLOW_COLORS['normal'],
-        ],
-        'circle-opacity': 0.6,
-        'circle-blur': 1.2,
-        // Đây là thuộc tính nâng cao trong MapLibre - elevation offset
-        'circle-pitch-alignment': 'map',
-        'circle-pitch-scale': 'viewport',
-        'circle-translate': [0, -4],
-        'circle-translate-anchor': 'viewport',
+        'circle-radius': 0,
+        'circle-opacity': 0,
       },
     });
 

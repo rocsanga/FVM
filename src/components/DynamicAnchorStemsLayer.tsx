@@ -252,7 +252,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
   const config: AnchorStemConfig = {
     stemHeightPx: stemConfig.stemHeightPx ?? 52,
     stemWidthPx: stemConfig.stemWidthPx ?? 3,
-    enablePulse: stemConfig.enablePulse ?? true,
+    enablePulse: false, // VÔ HIỆU HÓA HOÀN TOÀN NHẤP NHÁY / CHỚP NHÁY
   };
 
   // ── Ẩn toàn bộ marker (giữ trong pool để tái sử dụng) ────────────────────
