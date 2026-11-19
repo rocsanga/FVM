@@ -2,9 +2,9 @@
   "type": "FeatureCollection",
   "metadata": {
     "title": "Mạng Lưới Điểm Trú Ẩn An Toàn & Tuyến Thoát Lũ Đã Thẩm Định",
-    "total_shelters": 5,
-    "total_capacity_people": 16500,
-    "total_safe_routes": 3,
+    "total_shelters": 6,
+    "total_capacity_people": 20500,
+    "total_safe_routes": 4,
     "generated_at": "2026-11-16T20:30:00Z"
   },
   "features": [
@@ -27,8 +27,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.202,
-          12.268
+          109.20082,
+          12.26818
         ]
       }
     },
@@ -51,8 +51,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.095,
-          12.258
+          109.09524,
+          12.25838
         ]
       }
     },
@@ -75,8 +75,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.125,
-          12.512
+          109.12548,
+          12.51232
         ]
       }
     },
@@ -99,8 +99,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.01,
-          11.572
+          109.00982,
+          11.57214
         ]
       }
     },
@@ -123,8 +123,32 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.91,
-          11.44
+          108.91032,
+          11.44024
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_sh_06",
+        "name": "Nhà Thi Đấu Thể Thao Tỉnh Khánh Hòa (Nha Trang)",
+        "shelter_type": "Trung Tâm Thể Thao Đa Năng Kiên Cố",
+        "safe_elevation_m": 12.5,
+        "capacity_people": 4000,
+        "contact_phone": "0258.3822604",
+        "address": "Số 33 Phan Chu Trinh, P. Vạn Thạnh, TP. Nha Trang",
+        "district": "TP. Nha Trang",
+        "region": "Khanh Hoa",
+        "supplies_ready": "Sàn thi đấu cao tầng kiên cố, máy phát điện 200kVA, tiếp nhận cứu trợ trung tâm",
+        "safe_route_from": "Vạn Thạnh, Xương Huân & Chợ Đầm via Đường Phan Chu Trinh",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.19285,
+          12.25332
         ]
       }
     },
@@ -153,8 +177,8 @@
             12.274
           ],
           [
-            109.202,
-            12.268
+            109.20082,
+            12.26818
           ]
         ]
       }
@@ -180,8 +204,8 @@
             12.252
           ],
           [
-            109.095,
-            12.258
+            109.09524,
+            12.25838
           ]
         ]
       }
@@ -207,8 +231,35 @@
             11.568
           ],
           [
-            109.01,
-            11.572
+            109.00982,
+            11.57214
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "safe_route_04",
+        "name": "Lộ trình sơ tán: Chợ Đầm ➔ Nhà Thi Đấu Khánh Hòa",
+        "length_km": 0.7,
+        "safe_status": "Hoàn toàn khô ráo",
+        "color": "#10b981"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.1915,
+            12.2575
+          ],
+          [
+            109.1924,
+            12.2552
+          ],
+          [
+            109.19285,
+            12.25332
           ]
         ]
       }

@@ -313,7 +313,7 @@ export class RiverLayersController {
     if (!map.getSource(RIVER_SOURCES.SATELLITE_SAR)) {
       map.addSource(RIVER_SOURCES.SATELLITE_SAR, {
         type: 'geojson',
-        data: '/data/hydro/sentinel1_flood_extent.json',
+        data: '/data/flood/sentinel1_flood_groundtruth_2017.geojson',
       });
     }
 

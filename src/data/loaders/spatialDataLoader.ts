@@ -50,6 +50,6 @@ export class SpatialDataLoader {
    * Nạp vết ngập viễn thám Sentinel-1 SAR
    */
   public static async loadSentinel1Flood() {
-    return this.loadGeoJson('/data/hydro/sentinel1_flood_extent.json');
+    return this.loadGeoJson('/data/flood/sentinel1_flood_groundtruth_2017.geojson');
   }
 }

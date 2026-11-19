@@ -198,10 +198,10 @@ def main():
     # Dong goi JSON
     output_payload = {
         "metadata": {
-            "title": "Lưới cao độ số NASADEM 30m Liên tỉnh Khánh Hòa - Ninh Thuận (FVM System)",
-            "version": "1.0.0",
-            "source": "NASA JPL / OpenTopography NASADEM 30m (Job: rt1792845476415)",
-            "generatedAt": "2026-10-26T15:30:00Z",
+            "title": "Lưới cao độ số FABDEM 30m Bare-Earth DTM Liên tỉnh Khánh Hòa - Ninh Thuận (FVM System)",
+            "version": "1.2.0",
+            "source": "FABDEM v1.2 (Forest And Buildings removed Copernicus DEM 30m - University of Bristol)",
+            "generatedAt": "2026-11-19T13:16:00Z",
             "downsampleFactor": downsample_factor,
             "originalResolutionMeters": 30.8,
             "gridResolutionMeters": round(grid_cell_w * 111320, 1),
@@ -242,6 +242,13 @@ def main():
     print(f"   ✓ Dung lượng tệp: {out_size_mb:.2f} MB ({out_size_bytes:,} bytes)")
     assert out_size_mb < 3.0, f"LỖI: Dung lượng tệp ({out_size_mb:.2f} MB) vượt ngưỡng yêu cầu 3.0 MB!"
     print(f"   ✓ Nghiệm thu dung lượng: {out_size_mb:.2f} MB < 3.0 MB (ĐẠT CHỈ TIÊU CHECKLIST)")
+
+    dist_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'dist', 'data')
+    if os.path.exists(dist_dir):
+        dist_json = os.path.join(dist_dir, 'khanhhoa_ninhthuan_dem_grid.json')
+        with open(dist_json, 'w', encoding='utf-8') as f:
+            json.dump(output_payload, f, ensure_ascii=False)
+        print(f"   ✓ Đã đồng bộ sang dist: {dist_json}")
 
     print("\n" + "=" * 70)
     print("✅ GIAI ĐOẠN 1: TẤT CẢ CÁC HẠNG MỤC DỮ LIỆU ĐỊA HÌNH ĐÃ HOÀN THÀNH XUẤT SẮC!")

@@ -2,9 +2,9 @@
   "type": "FeatureCollection",
   "metadata": {
     "title": "Mạng Lưới Tuyến Sơ Tán An Toàn & Điểm Trú Ẩn Khẩn Cấp Khánh Hòa - Ninh Thuận",
-    "total_shelters": 10,
-    "total_routes": 6,
-    "total_capacity_people": 27300
+    "total_shelters": 11,
+    "total_routes": 7,
+    "total_capacity_people": 31300
   },
   "features": [
     {
@@ -12,8 +12,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.202,
-          12.268
+          109.20082,
+          12.26818
         ]
       },
       "properties": {
@@ -24,8 +24,8 @@
         "capacity_people": 4500,
         "elevation_safe_m": 42,
         "contact_phone": "0258.3831149",
-        "address": "Số 02 Nguyễn Đình Chiểu, Phường Bắc Nha Trang, Khánh Hòa",
-        "district": "Phường Bắc Nha Trang",
+        "address": "Số 02 Nguyễn Đình Chiểu, P. Vĩnh Thọ, TP. Nha Trang, Khánh Hòa",
+        "district": "TP. Nha Trang",
         "province": "Khanh Hoa",
         "supplies": "Điện dự phòng, nước sạch 7 ngày, y tế 24/7"
       }
@@ -35,20 +35,20 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.095,
-          12.258
+          109.09524,
+          12.25838
         ]
       },
       "properties": {
         "id": "shelter_kh_02",
         "feature_type": "shelter",
-        "name": "Trụ sở UBND Xã Diên Khánh",
+        "name": "Trụ sở UBND Huyện Diên Khánh Mới",
         "type": "government_shelter",
         "capacity_people": 2200,
         "elevation_safe_m": 24.5,
         "contact_phone": "0258.3850234",
-        "address": "Trung tâm Xã Diên Khánh, Khánh Hòa",
-        "district": "Xã Diên Khánh",
+        "address": "TT. Diên Khánh, Huyện Diên Khánh, Khánh Hòa",
+        "district": "Huyện Diên Khánh",
         "province": "Khanh Hoa",
         "supplies": "Kho lương thực dự phòng, xuồng cứu hộ 6 chiếc"
       }
@@ -58,20 +58,20 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.125,
-          12.512
+          109.12548,
+          12.51232
         ]
       },
       "properties": {
         "id": "shelter_kh_03",
         "feature_type": "shelter",
-        "name": "Trung tâm Văn hóa Thể thao Phường Ninh Hòa (Đồi Ninh Hiệp)",
+        "name": "Trung tâm Văn hóa Thể thao TX. Ninh Hòa (Đồi Ninh Hiệp)",
         "type": "community_shelter",
         "capacity_people": 3000,
         "elevation_safe_m": 28,
         "contact_phone": "0258.3844211",
-        "address": "Đường Trần Quý Cáp, Phường Ninh Hòa, Khánh Hòa",
-        "district": "Phường Ninh Hòa",
+        "address": "Đường Trần Quý Cáp, TX. Ninh Hòa, Khánh Hòa",
+        "district": "TX. Ninh Hòa",
         "province": "Khanh Hoa",
         "supplies": "Máy phát điện công suất lớn, trạm tiếp nhận cứu trợ"
       }
@@ -81,8 +81,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.162,
-          12.062
+          109.16242,
+          12.06214
         ]
       },
       "properties": {
@@ -93,8 +93,8 @@
         "capacity_people": 1800,
         "elevation_safe_m": 18.5,
         "contact_phone": "0258.3981115",
-        "address": "Trung tâm Xã Cam Lâm, Khánh Hòa",
-        "district": "Xã Cam Lâm",
+        "address": "TT. Cam Đức, Huyện Cam Lâm, Khánh Hòa",
+        "district": "Huyện Cam Lâm",
         "province": "Khanh Hoa",
         "supplies": "Đội cấp cứu lưu động, cơ số thuốc ngập lụt"
       }
@@ -104,20 +104,20 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.895,
-          12.285
+          108.89534,
+          12.28522
         ]
       },
       "properties": {
         "id": "shelter_kh_05",
         "feature_type": "shelter",
-        "name": "Trụ sở BCH Quân sự Xã Khánh Vĩnh",
+        "name": "Trụ sở BCH Quân sự Huyện Khánh Vĩnh",
         "type": "military_shelter",
         "capacity_people": 2500,
         "elevation_safe_m": 75,
         "contact_phone": "0258.3781205",
-        "address": "Trung tâm Xã Khánh Vĩnh, Khánh Hòa",
-        "district": "Xã Khánh Vĩnh",
+        "address": "TT. Khánh Vĩnh, Huyện Khánh Vĩnh, Khánh Hòa",
+        "district": "Huyện Khánh Vĩnh",
         "province": "Khanh Hoa",
         "supplies": "Xe lội nước đặc chủng, trực thăng cứu hộ bãi đáp"
       }
@@ -127,21 +127,44 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.992,
-          11.575
+          109.19285,
+          12.25332
+        ]
+      },
+      "properties": {
+        "id": "shelter_kh_06",
+        "feature_type": "shelter",
+        "name": "Nhà Thi Đấu Thể Thao Tỉnh Khánh Hòa (Nha Trang)",
+        "type": "sports_complex",
+        "capacity_people": 4000,
+        "elevation_safe_m": 12.5,
+        "contact_phone": "0258.3822604",
+        "address": "Số 33 Phan Chu Trinh, P. Vạn Thạnh, TP. Nha Trang, Khánh Hòa",
+        "district": "TP. Nha Trang",
+        "province": "Khanh Hoa",
+        "supplies": "Sàn thi đấu cao tầng kiên cố, máy phát điện dự phòng 200kVA, trạm tiếp nhận hàng cứu trợ trung tâm TP. Nha Trang"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.00982,
+          11.57214
         ]
       },
       "properties": {
         "id": "shelter_nt_01",
         "feature_type": "shelter",
-        "name": "Nhà thi đấu Thể dục Thể thao Phan Rang",
+        "name": "Nhà thi đấu Thể dục Thể thao Tỉnh Ninh Thuận",
         "type": "sports_complex",
         "capacity_people": 5000,
         "elevation_safe_m": 22,
         "contact_phone": "0259.3822730",
-        "address": "Đường 16 Tháng 4, Phường Phan Rang, Khánh Hòa",
-        "district": "Phường Phan Rang",
-        "province": "Khanh Hoa",
+        "address": "Đường 16 Tháng 4, P. Mỹ Bình, TP. Phan Rang - Tháp Chàm, Ninh Thuận",
+        "district": "TP. Phan Rang - Tháp Chàm",
+        "province": "Ninh Thuan",
         "supplies": "Khu tạm trú khép kín, bếp dã chiến 10.000 suất/ngày"
       }
     },
@@ -150,21 +173,21 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.975,
-          11.595
+          108.97524,
+          11.59542
         ]
       },
       "properties": {
         "id": "shelter_nt_02",
         "feature_type": "shelter",
-        "name": "Trường Cao đẳng Sư phạm (Khu Đồi Đô Vinh)",
+        "name": "Trường Cao đẳng Sư phạm Ninh Thuận (Khu Đồi Đô Vinh)",
         "type": "university_shelter",
         "capacity_people": 3200,
         "elevation_safe_m": 35,
         "contact_phone": "0259.3888320",
-        "address": "Đường Bác Ái, Phường Đô Vinh, Khánh Hòa",
-        "district": "Phường Đô Vinh",
-        "province": "Khanh Hoa",
+        "address": "Đường Bác Ái, P. Đô Vinh, TP. Phan Rang - Tháp Chàm, Ninh Thuận",
+        "district": "TP. Phan Rang - Tháp Chàm",
+        "province": "Ninh Thuan",
         "supplies": "Khu ký túc xá 4 tầng, trạm y tế"
       }
     },
@@ -173,21 +196,21 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          109.035,
-          11.605
+          109.03542,
+          11.60524
         ]
       },
       "properties": {
         "id": "shelter_nt_03",
         "feature_type": "shelter",
-        "name": "Trụ sở UBND Xã Ninh Hải",
+        "name": "Trụ sở UBND Huyện Ninh Hải",
         "type": "government_shelter",
         "capacity_people": 2000,
         "elevation_safe_m": 26.5,
         "contact_phone": "0259.3873114",
-        "address": "Trung tâm Xã Ninh Hải, Khánh Hòa",
-        "district": "Xã Ninh Hải",
-        "province": "Khanh Hoa",
+        "address": "TT. Khánh Hải, Huyện Ninh Hải, Ninh Thuận",
+        "district": "Huyện Ninh Hải",
+        "province": "Ninh Thuan",
         "supplies": "Ca nô cao tốc tiếp cận vùng cô lập ven đầm Nại"
       }
     },
@@ -196,21 +219,21 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.948,
-          11.52
+          108.94821,
+          11.52042
         ]
       },
       "properties": {
         "id": "shelter_nt_04",
         "feature_type": "shelter",
-        "name": "Trung tâm Y tế Xã Ninh Phước",
+        "name": "Trung tâm Y tế Huyện Ninh Phước",
         "type": "hospital_shelter",
         "capacity_people": 1600,
         "elevation_safe_m": 19,
         "contact_phone": "0259.3864506",
-        "address": "Trung tâm Xã Ninh Phước, Khánh Hòa",
-        "district": "Xã Ninh Phước",
-        "province": "Khanh Hoa",
+        "address": "TT. Phước Dân, Huyện Ninh Phước, Ninh Thuận",
+        "district": "Huyện Ninh Phước",
+        "province": "Ninh Thuan",
         "supplies": "Trạm cấp cứu lũ sông Lu, máy lọc nước tinh khiết"
       }
     },
@@ -219,21 +242,21 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          108.825,
-          11.815
+          108.82531,
+          11.81524
         ]
       },
       "properties": {
         "id": "shelter_nt_05",
         "feature_type": "shelter",
-        "name": "Trường Phổ thông Dân tộc Nội trú Xã Bác Ái Đông",
+        "name": "Trường PT Dân tộc Nội trú Huyện Bác Ái",
         "type": "school_shelter",
         "capacity_people": 1500,
         "elevation_safe_m": 95,
         "contact_phone": "0259.3840112",
-        "address": "Khu Phước Đại cũ, Xã Bác Ái Đông, Khánh Hòa",
-        "district": "Xã Bác Ái Đông",
-        "province": "Khanh Hoa",
+        "address": "Xã Phước Đại, Huyện Bác Ái, Ninh Thuận",
+        "district": "Huyện Bác Ái",
+        "province": "Ninh Thuan",
         "supplies": "Điểm tập kết cao tránh lũ quét sườn núi"
       }
     },
@@ -255,8 +278,8 @@
             12.274
           ],
           [
-            109.202,
-            12.268
+            109.20082,
+            12.26818
           ]
         ]
       },
@@ -286,8 +309,8 @@
             12.252
           ],
           [
-            109.095,
-            12.258
+            109.09524,
+            12.25838
           ]
         ]
       },
@@ -317,8 +340,8 @@
             12.508
           ],
           [
-            109.125,
-            12.512
+            109.12548,
+            12.51232
           ]
         ]
       },
@@ -348,8 +371,8 @@
             11.57
           ],
           [
-            108.992,
-            11.575
+            109.00982,
+            11.57214
           ]
         ]
       },
@@ -379,8 +402,8 @@
             11.485
           ],
           [
-            108.948,
-            11.52
+            108.94821,
+            11.52042
           ]
         ]
       },
@@ -410,8 +433,8 @@
             11.6
           ],
           [
-            109.035,
-            11.605
+            109.03542,
+            11.60524
           ]
         ]
       },
@@ -425,6 +448,37 @@
         "status": "safe",
         "priority": "Khẩn cấp 2",
         "elevation_profile": "Từ 2.8m lên 26.5m"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            109.1915,
+            12.2575
+          ],
+          [
+            109.1924,
+            12.2552
+          ],
+          [
+            109.19285,
+            12.25332
+          ]
+        ]
+      },
+      "properties": {
+        "id": "route_kh_04",
+        "feature_type": "evacuation_route",
+        "name": "Tuyến sơ tán: Chợ Đầm / Vạn Thạnh ➔ Nhà Thi Đấu Khánh Hòa (Đường Phan Chu Trinh)",
+        "origin": "Khu trũng ven biển Chợ Đầm - Vạn Thạnh",
+        "destination": "Nhà Thi Đấu Thể Thao Tỉnh Khánh Hòa (12.5m)",
+        "distance_km": 0.65,
+        "status": "safe",
+        "priority": "Khẩn cấp 1",
+        "elevation_profile": "Từ 2.5m lên 12.5m"
       }
     }
   ]

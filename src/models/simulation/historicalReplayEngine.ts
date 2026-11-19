@@ -95,10 +95,7 @@ export class HistoricalReplayEngine {
         async () => {
           const res = await fetch(url);
           if (!res.ok) {
-            // Thử đường dẫn phụ
-            const altRes = await fetch('/data/hydro/historical_flood_events.json');
-            if (!altRes.ok) throw new Error(`Không thể nạp tệp sự kiện lũ: ${res.status}`);
-            return altRes.json();
+            throw new Error(`Không thể nạp tệp sự kiện lũ: ${res.status}`);
           }
           return res.json();
         },

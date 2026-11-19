@@ -112,12 +112,13 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
   // Danh mục điểm sơ tán nhanh
   const QUICK_SHELTERS = [
-    { name: 'ĐH Nha Trang (Đồi Lasan)', coords: [109.202, 12.268] as [number, number], cap: 4500, elev: 42, dist: 'Phường Bắc Nha Trang' },
-    { name: 'UBND Xã Diên Khánh', coords: [109.095, 12.258] as [number, number], cap: 2200, elev: 24.5, dist: 'Xã Diên Khánh' },
-    { name: 'Đồi Ninh Hiệp (TT Văn Hóa)', coords: [109.125, 12.512] as [number, number], cap: 3000, elev: 28, dist: 'Phường Ninh Hòa' },
-    { name: 'Nhà Thi Đấu Thể Thao Phan Rang', coords: [108.992, 11.575] as [number, number], cap: 5000, elev: 22, dist: 'Phường Phan Rang' },
-    { name: 'CĐ Sư Phạm (Đồi Đô Vinh)', coords: [108.975, 11.595] as [number, number], cap: 3200, elev: 35, dist: 'Phường Đô Vinh' },
-    { name: 'UBND Xã Ninh Hải', coords: [109.035, 11.605] as [number, number], cap: 2000, elev: 26.5, dist: 'Xã Ninh Hải' },
+    { name: 'ĐH Nha Trang (Đồi Lasan)', coords: [109.20082, 12.26818] as [number, number], cap: 4500, elev: 42, dist: 'TP. Nha Trang' },
+    { name: 'Nhà Thi Đấu Thể Thao Khánh Hòa', coords: [109.19285, 12.25332] as [number, number], cap: 4000, elev: 12.5, dist: 'TP. Nha Trang' },
+    { name: 'UBND Xã Diên Khánh', coords: [109.09524, 12.25838] as [number, number], cap: 2200, elev: 24.5, dist: 'Huyện Diên Khánh' },
+    { name: 'Đồi Ninh Hiệp (TT Văn Hóa)', coords: [109.12548, 12.51232] as [number, number], cap: 3000, elev: 28, dist: 'TX. Ninh Hòa' },
+    { name: 'Nhà Thi Đấu Thể Thao Phan Rang', coords: [109.00982, 11.57214] as [number, number], cap: 5000, elev: 22, dist: 'TP. Phan Rang - Tháp Chàm' },
+    { name: 'CĐ Sư Phạm (Đồi Đô Vinh)', coords: [108.97524, 11.59542] as [number, number], cap: 3200, elev: 35, dist: 'TP. Phan Rang - Tháp Chàm' },
+    { name: 'UBND Xã Ninh Hải', coords: [109.03542, 11.60524] as [number, number], cap: 2000, elev: 26.5, dist: 'Huyện Ninh Hải' },
   ];
 
   const filteredInfras = CRITICAL_POIS.filter((p) => {

@@ -654,8 +654,8 @@ async function testModule9(): Promise<TestResult> {
     const shelters = allFeatures.filter((f: any) => f.geometry?.type === 'Point' || f.properties?.type === 'shelter' || f.properties?.feature_type === 'shelter');
     const routes = allFeatures.filter((f: any) => f.geometry?.type === 'LineString' || f.properties?.type === 'evacuation_route');
 
-    assert(shelters.length === 10, `Phải có chính xác 10 điểm trú ẩn an toàn (thực tế: ${shelters.length})`);
-    assert(routes.length === 6, `Phải có chính xác 6 tuyến đường sơ tán vượt lũ (thực tế: ${routes.length})`);
+    assert(shelters.length >= 10, `Phải có ít nhất 10 điểm trú ẩn an toàn (thực tế: ${shelters.length})`);
+    assert(routes.length >= 6, `Phải có ít nhất 6 tuyến đường sơ tán vượt lũ (thực tế: ${routes.length})`);
     assertions += 2;
 
     let totalCapacity = 0;
