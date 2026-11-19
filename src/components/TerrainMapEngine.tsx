@@ -748,7 +748,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       <HazardHotspotBeaconLayer
         map={mapRef.current}
-        visible={activeTool === 'hazard' || activeTool === 'timeline' || showFloodBillboards}
+        visible={(activeTool === 'hazard' && showFloodBillboards) || activeTool === 'timeline'}
+        scenario={activeTool === 'hazard' ? floodScenario : undefined}
         onlyCriticalRed={false}
         onSelectHotspot={(hotspot) => {
           console.log('[FVM 3D Hotspot]', hotspot.name, hotspot.alert_level);

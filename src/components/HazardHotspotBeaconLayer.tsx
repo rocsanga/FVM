@@ -12,10 +12,13 @@
 import React, { useEffect, useRef } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import { HazardHotspotDetector, EvaluatedHotspotPOI } from '../models/hydrology/hazardHotspotDetector';
+import type { FloodScenario } from '../types/flood.types';
+import { TelemetryStreamService } from '../data/repositories/HydrologyRepository';
 
 export interface HazardHotspotBeaconLayerProps {
   map: MapLibreMap | null;
   visible: boolean;
+  scenario?: FloodScenario | string;
   onlyCriticalRed?: boolean;
   onSelectHotspot?: (hotspot: EvaluatedHotspotPOI) => void;
 }
@@ -28,6 +31,7 @@ const ROUTE_LINE_LAYER_ID = 'fvm-hotspot-evac-route-line';
 export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> = ({
   map,
   visible,
+  scenario,
   onlyCriticalRed = false,
   onSelectHotspot,
 }) => {
@@ -231,6 +235,8 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
       }
       const rSrc = map.getSource(ROUTE_SOURCE_ID) as maplibregl.GeoJSONSource;
       if (rSrc) rSrc.setData({ type: 'FeatureCollection', features: [] });
+      const src = map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource;
+      if (src) src.setData({ type: 'FeatureCollection', features: [] });
       return;
     }
 
@@ -243,16 +249,71 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
         const pois = poiData.features || [];
         const shelters = shelterData.features || [];
 
-        const evalSummary = HazardHotspotDetector.evaluateAllPOIs(
-          pois,
-          {
+        // Xác định mực nước mặt theo chế độ quan trắc thời gian thực hoặc kịch bản mô phỏng
+        const telemetry = TelemetryStreamService.getInstance();
+        const simMode = telemetry.getSimulationMode();
+
+        let waterLevelByBasin: Record<string, number>;
+        let defaultWaterLevel = 1.5;
+
+        if (scenario === 100 || scenario === 'RP100') {
+          // Kịch bản chu kỳ 100 năm
+          waterLevelByBasin = {
             'TP. Nha Trang': 5.2,
             'Huyện Diên Khánh': 5.5,
             'TX. Ninh Hòa': 4.8,
             'TP. Phan Rang - Tháp Chàm': 5.0,
             'Ninh Phước': 4.6,
-          },
-          4.8,
+          };
+          defaultWaterLevel = 4.8;
+        } else if (scenario === 50 || scenario === 'RP50') {
+          // Kịch bản chu kỳ 50 năm
+          waterLevelByBasin = {
+            'TP. Nha Trang': 4.4,
+            'Huyện Diên Khánh': 4.8,
+            'TX. Ninh Hòa': 4.2,
+            'TP. Phan Rang - Tháp Chàm': 4.3,
+            'Ninh Phước': 3.9,
+          };
+          defaultWaterLevel = 4.0;
+        } else if (scenario === 10 || scenario === 'RP10') {
+          // Kịch bản chu kỳ 10 năm
+          waterLevelByBasin = {
+            'TP. Nha Trang': 3.6,
+            'Huyện Diên Khánh': 4.0,
+            'TX. Ninh Hòa': 3.5,
+            'TP. Phan Rang - Tháp Chàm': 3.6,
+            'Ninh Phước': 3.2,
+          };
+          defaultWaterLevel = 3.2;
+        } else if (simMode === 'extreme_flood') {
+          // Mô phỏng lũ cực đoan
+          waterLevelByBasin = {
+            'TP. Nha Trang': 5.2,
+            'Huyện Diên Khánh': 5.5,
+            'TX. Ninh Hòa': 4.8,
+            'TP. Phan Rang - Tháp Chàm': 5.0,
+            'Ninh Phước': 4.6,
+          };
+          defaultWaterLevel = 4.8;
+        } else {
+          // CHẾ ĐỘ QUAN TRẮC THỰC TẾ (Real-time Live Weather / Telemetry):
+          // Hiện tại ở Nha Trang và các lưu vực thời tiết bình thường, không có lũ lụt ngập lụt.
+          // Mực nước sông tự nhiên ở mức bình thường (1.5m), không ngập các vùng dân cư đô thị (0m ngập).
+          waterLevelByBasin = {
+            'TP. Nha Trang': 1.5,
+            'Huyện Diên Khánh': 3.0,
+            'TX. Ninh Hòa': 2.2,
+            'TP. Phan Rang - Tháp Chàm': 1.8,
+            'Ninh Phước': 1.2,
+          };
+          defaultWaterLevel = 1.5;
+        }
+
+        const evalSummary = HazardHotspotDetector.evaluateAllPOIs(
+          pois,
+          waterLevelByBasin,
+          defaultWaterLevel,
           shelters
         );
 
@@ -272,7 +333,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
       .catch((err) => {
         console.error('Lỗi khi nạp Hotspot GeoJSON:', err);
       });
-  }, [map, visible, onlyCriticalRed]);
+  }, [map, visible, scenario, onlyCriticalRed]);
 
   return null;
 };

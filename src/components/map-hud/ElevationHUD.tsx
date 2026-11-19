@@ -5,13 +5,13 @@
  */
 
 import React from 'react';
-import { EyeOff, Activity, Gauge } from 'lucide-react';
+import { EyeOff, Activity } from 'lucide-react';
 import type { ElevationLookupResult } from '../../data/repositories/DemRepository';
 
 export interface ElevationHUDProps {
   cursorCoords: { lon: number; lat: number } | null;
   cursorElevation: ElevationLookupResult | null;
-  fps: number;
+  fps?: number;
   currentZoom: number;
   currentPitch: number;
   showHUD: boolean;
@@ -21,7 +21,7 @@ export interface ElevationHUDProps {
 export const ElevationHUD: React.FC<ElevationHUDProps> = ({
   cursorCoords,
   cursorElevation,
-  fps,
+  fps: _fps,
   currentZoom,
   currentPitch,
   showHUD,
@@ -55,17 +55,6 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = ({
   return (
     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-auto transition-all duration-200">
       <div className="glass-panel px-4 py-2 rounded-2xl border-white/10 shadow-2xl flex items-center gap-3 backdrop-blur-md bg-slate-950/85">
-        {/* FPS Counter */}
-        <div className="flex items-center gap-1.5 text-xs font-mono">
-          <Gauge className="w-3.5 h-3.5 text-emerald-400" />
-          <span className={fps >= 55 ? 'text-emerald-400 font-bold' : fps >= 30 ? 'text-amber-400 font-bold' : 'text-rose-400 font-bold'}>
-            {fps}
-          </span>
-          <span className="text-[10px] text-slate-400">FPS</span>
-        </div>
-
-        <div className="h-4 w-px bg-slate-800" />
-
         {/* Cao độ DEM Kép tức thời (FABDEM DTM & NASADEM DSM) */}
         <div className="flex items-center gap-2">
           <span className="text-[11px] text-slate-400">Cao độ:</span>
