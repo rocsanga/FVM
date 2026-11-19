@@ -81,8 +81,18 @@ export class RiverLayersController {
     map: MapLibreMap,
     options: RiverLayerOptions = {}
   ): Promise<void> {
-    if (!map || !map.isStyleLoaded()) {
-      return;
+    if (!map) return;
+
+    if (!map.isStyleLoaded()) {
+      await new Promise<void>((resolve) => {
+        const onStyleReady = () => {
+          map.off('style.load', onStyleReady);
+          map.off('load', onStyleReady);
+          resolve();
+        };
+        map.once('style.load', onStyleReady);
+        map.once('load', onStyleReady);
+      });
     }
 
     const {
@@ -90,6 +100,7 @@ export class RiverLayersController {
       showWaterSurface = true,
       showBathymetry = true,
       showCoastalBathymetry = true,
+      strahlerFilter = 'all',
       onSelectRiver,
       onSelectLake,
       onSelectStation,
@@ -102,6 +113,19 @@ export class RiverLayersController {
         data: '/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson',
       });
     }
+
+    // Đảm bảo dữ liệu water poly nạp 100% đầy đủ vào Source
+    fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (!map || !map.getContainer()) return;
+        const src = map.getSource(RIVER_SOURCES.WATER_POLY) as any;
+        if (src && typeof src.setData === 'function') src.setData(data);
+      })
+      .catch((err) => console.warn('Lỗi fetch water surface poly:', err));
 
     if (!map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
       map.addLayer({
@@ -172,6 +196,19 @@ export class RiverLayersController {
         data: '/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson',
       });
     }
+
+    // Đảm bảo dữ liệu mạng sông RiverATLAS nạp 100% đầy đủ vào Source
+    fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (!map || !map.getContainer()) return;
+        const src = map.getSource(RIVER_SOURCES.RIVERS) as any;
+        if (src && typeof src.setData === 'function') src.setData(data);
+      })
+      .catch((err) => console.warn('Lỗi fetch mạng sông RiverATLAS:', err));
 
     // L0: Lòng dẫn khuyết sâu
     if (!map.getLayer(RIVER_LAYERS.RIVER_TRENCH)) {
@@ -477,24 +514,34 @@ export class RiverLayersController {
 
     map.on('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
     map.on('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
+    map.on('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
+    map.on('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
     map.on('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);
     map.on('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
     map.on('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
     map.on('mouseleave', RIVER_LAYERS.BATHY_CIRCLES, resetCursor);
 
     map.on('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
+    map.on('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
     map.on('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
     map.on('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
+
+    if (strahlerFilter && strahlerFilter !== 'all') {
+      this.applyStrahlerFilter(map, strahlerFilter);
+    }
 
     this.registeredEvents.set(map, () => {
       map.off('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
+      map.off('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
+      map.off('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
       map.off('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
       map.off('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.BATHY_CIRCLES, resetCursor);
 
       map.off('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
+      map.off('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
       map.off('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
       map.off('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
     });

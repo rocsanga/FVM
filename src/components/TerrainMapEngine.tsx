@@ -21,7 +21,8 @@ import { DynamicAnchorStemsLayer } from './DynamicAnchorStemsLayer';
 import { MajorLandmarksLayer } from './MajorLandmarksLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
-import { Hydro3DEngineLayers, StrahlerFilterType } from './Hydro3DEngineLayers';
+import { Hydro3DEngineLayers, StrahlerFilterType, StrahlerRiverProperties } from './Hydro3DEngineLayers';
+import { StrahlerRiverControls } from './StrahlerRiverControls';
 import { RiverCrossSectionModal } from './RiverCrossSectionModal';
 import { GeoAIWorkbenchModal } from './GeoAIWorkbenchModal';
 import { FloodHazardLayer, FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
@@ -115,14 +116,15 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [internalReservoirModal, setInternalReservoirModal] = useState<ReservoirTelemetry | null>(null);
 
   // Trạng thái Mạng Sông 6 Lớp Đa Tầng
-  const showStrahlerRivers = true;
-  const strahlerFilterMode: StrahlerFilterType = 'all';
-  const showHydroBanks = true;
-  const showHydroWaterSurface = true;
-  const showHydroBathymetry = true;
-  const showHydroCoastalBathymetry = true;
-  const showHydroFloodDepth = false;
-  const hydroFloodScenario: 'all' | 'RP10' | 'RP50' | 'RP100' = 'all';
+  const [showStrahlerRivers, setShowStrahlerRivers] = useState<boolean>(true);
+  const [strahlerFilterMode, setStrahlerFilterMode] = useState<StrahlerFilterType>('all');
+  const [selectedStrahlerRiver, setSelectedStrahlerRiver] = useState<StrahlerRiverProperties | null>(null);
+  const [showHydroBanks, setShowHydroBanks] = useState<boolean>(true);
+  const [showHydroWaterSurface, setShowHydroWaterSurface] = useState<boolean>(true);
+  const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(true);
+  const [showHydroCoastalBathymetry, setShowHydroCoastalBathymetry] = useState<boolean>(true);
+  const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(false);
+  const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
   const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);
   const [showCrossSectionModal, setShowCrossSectionModal] = useState<boolean>(false);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
@@ -172,6 +174,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     const rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
     return {
       version: 8,
+      glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
       sources: {
         'basemap-source': {
           type: 'raster',
@@ -510,6 +513,43 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
+      {/* Bảng Điều Khiển Mạng Sông & Thủy Văn 6 Tầng */}
+      {activeTool === 'strahler_rivers' && (
+        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
+          <StrahlerRiverControls
+            visible={showStrahlerRivers}
+            onToggleVisible={() => setShowStrahlerRivers(!showStrahlerRivers)}
+            filterMode={strahlerFilterMode}
+            onFilterChange={(mode) => setStrahlerFilterMode(mode)}
+            showBanks={showHydroBanks}
+            onToggleBanks={() => setShowHydroBanks(!showHydroBanks)}
+            showWaterSurface={showHydroWaterSurface}
+            onToggleWaterSurface={() => setShowHydroWaterSurface(!showHydroWaterSurface)}
+            showBathymetry={showHydroBathymetry}
+            onToggleBathymetry={() => setShowHydroBathymetry(!showHydroBathymetry)}
+            showCoastalBathymetry={showHydroCoastalBathymetry}
+            onToggleCoastalBathymetry={() => setShowHydroCoastalBathymetry(!showHydroCoastalBathymetry)}
+            onOpenCrossSectionModal={() => setShowCrossSectionModal(true)}
+            showFloodDepth={showHydroFloodDepth}
+            onToggleFloodDepth={() => setShowHydroFloodDepth(!showHydroFloodDepth)}
+            floodScenario={hydroFloodScenario}
+            onFloodScenarioChange={(sc) => setHydroFloodScenario(sc)}
+            onOpenTimeline={() => setActiveTool('timeline')}
+            selectedRiver={selectedStrahlerRiver}
+            onCloseSelectedRiver={() => setSelectedStrahlerRiver(null)}
+            onFlyToRiver={(river) => {
+              let centerCoords = river.clickedCoords;
+              if (!centerCoords) {
+                const isKhanhHoa = river.province?.includes('Khánh Hòa');
+                centerCoords = isKhanhHoa ? [109.12, 12.26] : [108.95, 11.58];
+              }
+              flyTo(centerCoords, 13.0, 66, -20);
+            }}
+            onClose={() => setActiveTool(null)}
+          />
+        </div>
+      )}
+
       {/* Bảng Điều Khiển Rủi Ro Ngập Lụt */}
       {activeTool === 'hazard' && (
         <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
@@ -644,6 +684,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
         floodScenario={hydroFloodScenario}
+        onSelectRiver={(river) => {
+          setSelectedStrahlerRiver(river);
+          setActiveTool('strahler_rivers');
+        }}
         onSelectLake={(lake) => {
           const telemetryService = TelemetryStreamService.getInstance();
           const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();

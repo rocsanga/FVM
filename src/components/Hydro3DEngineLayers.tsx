@@ -45,6 +45,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   showSatelliteCompare = false,
   timelineHour = 0,
   strahlerFilter = 'all',
+  floodScenario = 'all',
   onSelectRiver,
   onSelectLake,
   onSelectStation,
@@ -53,16 +54,27 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
-    RiverLayersController.setupRiverLayers(map, {
-      showCenterlines,
-      showWaterSurface,
-      showBathymetry,
-      showCoastalBathymetry,
-      onSelectRiver,
-      onSelectLake,
-      onSelectStation,
-    });
-  }, [map, isMapLoaded, showCenterlines, showWaterSurface, showBathymetry, showCoastalBathymetry, onSelectRiver, onSelectLake, onSelectStation]);
+    const setup = () => {
+      RiverLayersController.setupRiverLayers(map, {
+        showCenterlines,
+        showWaterSurface,
+        showBathymetry,
+        showCoastalBathymetry,
+        strahlerFilter,
+        floodScenario,
+        onSelectRiver,
+        onSelectLake,
+        onSelectStation,
+      });
+    };
+
+    setup();
+    map.on('style.load', setup);
+
+    return () => {
+      map.off('style.load', setup);
+    };
+  }, [map, isMapLoaded, showCenterlines, showWaterSurface, showBathymetry, showCoastalBathymetry, strahlerFilter, floodScenario, onSelectRiver, onSelectLake, onSelectStation]);
 
   // Cập nhật trạng thái hiển thị
   useEffect(() => {

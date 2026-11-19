@@ -39,6 +39,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
   // Tạo Map Style Vệ Tinh ESRI kết hợp DEM Terrarium 3D
   const createMapStyle = useCallback((): StyleSpecification => ({
     version: 8,
+    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
     sources: {
       'basemap-source': {
         type: 'raster',
