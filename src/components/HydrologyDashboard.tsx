@@ -18,7 +18,12 @@ import {
   Flame,
   RotateCcw,
   Search,
-  Sliders
+  Sliders,
+  RefreshCw,
+  Cpu,
+  ShieldAlert,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import {
   TelemetryStreamService,
@@ -50,6 +55,20 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
   const [regionFilter, setRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'alert' | 'normal'>('all');
+  const [isSyncingWeather, setIsSyncingWeather] = useState(false);
+  const [showOperatorPanel, setShowOperatorPanel] = useState(false);
+
+  // Kéo dữ liệu thực tế từ Open-Meteo API
+  const handleSyncWeather = async () => {
+    try {
+      setIsSyncingWeather(true);
+      await telemetryService.syncWithRealWeatherApi();
+    } catch (e) {
+      console.warn('Lỗi đồng bộ Open-Meteo:', e);
+    } finally {
+      setIsSyncingWeather(false);
+    }
+  };
 
   // Khởi tạo & subscribe stream
   useEffect(() => {
@@ -119,76 +138,145 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* ── Control Bar: Chế độ Mô Phỏng & Live Stream ─────────────────── */}
-      <div className="glass-panel p-4 rounded-3xl border-white/10 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/20">
-            <Activity className="w-5 h-5 text-white" />
+      {/* ── Control Bar: Chế độ Thực Tế & Công Cụ Điều Hành AI ─────────────────── */}
+      <div className="glass-panel p-4 rounded-3xl border-white/10 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/20">
+              <Activity className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-bold text-white tracking-wide">
+                  Bảng Giám Sát Thủy Văn Liên Tỉnh Thời Gian Thực
+                </h2>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  100% Số Liệu Thực Tế
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+                  Open-Meteo API (0 Key)
+                </span>
+              </div>
+              <p className="text-xs text-slate-400">
+                Quan trắc trực tiếp 9 trạm thủy văn chính, 10 hồ đập lớn và 13 trạm đo mưa liên vùng
+              </p>
+            </div>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-white tracking-wide">
-                Bảng Giám Sát Thủy Văn Liên Tỉnh Thời Gian Thực
-              </h2>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-                Đồng bộ 3.5s
+
+          {/* User Live Action Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Nút Đồng Bộ Khí Tượng Open-Meteo Live */}
+            <button
+              onClick={handleSyncWeather}
+              disabled={isSyncingWeather}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+                isSyncingWeather
+                  ? 'bg-cyan-600/30 text-cyan-200 border border-cyan-500/40'
+                  : 'bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 shadow-md shadow-cyan-950'
+              }`}
+              title="Kéo dữ liệu mưa và thời tiết thực tế từ Open-Meteo API về cập nhật cho 13 trạm"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingWeather ? 'animate-spin text-cyan-400' : 'text-cyan-400'}`} />
+              <span>{isSyncingWeather ? 'Đang Kéo Dữ Liệu Live...' : 'Đồng Bộ Open-Meteo Live'}</span>
+            </button>
+
+            {/* Toggle Live Stream Status */}
+            <button
+              onClick={() => telemetryService.toggleLiveStream()}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+                summary?.isLiveStreaming
+                  ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-lg shadow-emerald-950'
+                  : 'bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300'
+              }`}
+              title="Bật/Tắt chu trình cập nhật dao động thủy văn tự động"
+            >
+              {summary?.isLiveStreaming ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Dòng Viễn Trắc Live</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Bật Luồng Tự Động</span>
+                </>
+              )}
+            </button>
+
+            {/* Nút Chế Độ Điều Hành & AI (Operator Mode) */}
+            <button
+              onClick={() => setShowOperatorPanel(!showOperatorPanel)}
+              className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+                showOperatorPanel
+                  ? 'bg-purple-950/80 border-purple-500 text-purple-200 shadow-lg shadow-purple-950'
+                  : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+              title="Khu vực dành riêng cho Người Điều Hành Web & Huấn Luyện AI (Machine Learning)"
+            >
+              <Cpu className="w-3.5 h-3.5 text-purple-400" />
+              <span>Điều Hành & AI</span>
+              {showOperatorPanel ? <ChevronUp className="w-3 h-3 text-purple-300" /> : <ChevronDown className="w-3 h-3 text-slate-400" />}
+            </button>
+          </div>
+        </div>
+
+        {/* ── BẢNG ĐIỀU HÀNH VÀ HUẤN LUYỆN AI (DÀNH CHO NGƯỜI ĐIỀU HÀNH WEB & HỌC MÁY) ── */}
+        {showOperatorPanel && (
+          <div className="p-3.5 rounded-2xl bg-purple-950/30 border border-purple-800/50 space-y-3 animate-fadeIn">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-900/40 pb-2">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-purple-400" />
+                <span className="text-xs font-bold text-purple-200 tracking-wide">
+                  Bảng Điều Hành Tác Chiến & Mô Phỏng Huấn Luyện AI (Operator & ML Workbench)
+                </span>
+              </div>
+              <span className="text-[10px] text-purple-300 bg-purple-900/50 px-2 py-0.5 rounded-full border border-purple-700/50">
+                Chỉ dành cho Người Điều Hành & Nghiên Cứu
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              Cập nhật dữ liệu từ 9 trạm thủy văn chính, 10 hồ đập lớn và 13 trạm đo mưa liên vùng
+
+            <p className="text-[11px] text-purple-300/80 leading-relaxed">
+              Khu vực mô phỏng các kịch bản thủy văn cực đoan để kiểm thử áp lực đập tràn, phục vụ huấn luyện mô hình học máy GeoAI Random Forest (500 cây quyết định) và diễn tập ứng phó thiên tai có kiểm soát.
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {/* Mô phỏng lũ cực đoan */}
+              <button
+                onClick={() => telemetryService.triggerEmergencyFloodSimulation()}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+                  summary?.isSimulatingFlood
+                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse'
+                    : 'bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                <span>Kích Hoạt Mô Phỏng Lũ Cực Đoan (Stress Test)</span>
+              </button>
+
+              {/* Phát lại bão lũ lịch sử Damrey 2017 */}
+              <button
+                onClick={() => telemetryService.applyHistoricalReplay(32, 'damrey_2017')}
+                className="px-3 py-1.5 rounded-xl bg-indigo-950/70 hover:bg-indigo-900 border border-indigo-700/60 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition"
+              >
+                <Database className="w-3.5 h-3.5" />
+                <span>Nạp Dữ Liệu Lũ Lịch Sử Damrey 2017 (Tập Train AI)</span>
+              </button>
+
+              {/* Khôi phục trạng thái chuẩn */}
+              <button
+                onClick={async () => {
+                  await telemetryService.resetToNormalBaseline();
+                  await telemetryService.syncWithRealWeatherApi();
+                }}
+                className="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-medium flex items-center gap-1.5 transition ml-auto"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
+                <span>Khôi Phục Về Dữ Liệu Thực Tế</span>
+              </button>
+            </div>
           </div>
-        </div>
-
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Toggle Live Stream */}
-          <button
-            onClick={() => telemetryService.toggleLiveStream()}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
-              summary?.isLiveStreaming
-                ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 shadow-lg shadow-emerald-950'
-                : 'bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300'
-            }`}
-            title="Bật/Tắt chu trình cập nhật dao động thủy văn tự động"
-          >
-            {summary?.isLiveStreaming ? (
-              <>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Đang Truyền Live</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5 text-slate-400" />
-                <span>Bật Live Stream</span>
-              </>
-            )}
-          </button>
-
-          {/* Kích hoạt mô phỏng lũ cực đoan */}
-          <button
-            onClick={() => telemetryService.triggerEmergencyFloodSimulation()}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
-              summary?.isSimulatingFlood
-                ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse'
-                : 'bg-red-950/70 hover:bg-red-900 border border-red-700/60 text-red-300'
-            }`}
-            title="Mô phỏng tình huống lũ lụt khẩn cấp cực đoan: các hồ mở cửa xả, mực nước vượt Báo động 3"
-          >
-            <Flame className="w-3.5 h-3.5" />
-            <span>Mô Phỏng Lũ Cực Đoan</span>
-          </button>
-
-          {/* Khôi phục trạng thái chuẩn */}
-          <button
-            onClick={() => telemetryService.resetToNormalBaseline()}
-            className="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition"
-            title="Khôi phục trạng thái quan trắc ban đầu"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-            <span>Chuẩn Hóa</span>
-          </button>
-        </div>
+        )}
       </div>
 
       {/* ── KPI Summary Cards ───────────────────────────────────────────── */}

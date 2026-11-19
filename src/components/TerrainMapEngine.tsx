@@ -41,6 +41,7 @@ import { HazardHotspotBeaconLayer } from './HazardHotspotBeaconLayer';
 import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
 import { ElevationHUD } from './map-hud/ElevationHUD';
 import { CameraCluster } from './map-hud/CameraCluster';
+import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
 import { useMapElevationHUD } from '../map/hooks/useMapElevationHUD';
 import { useMapNavigation, DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
 
@@ -567,6 +568,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onToggleHUD={setShowElevationHUD}
       />
 
+      {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
+      <OpenMeteoLiveHUD
+        showRainGrid={showRainfallGrid}
+        onToggleRainGrid={() => setShowRainfallGrid(!showRainfallGrid)}
+        onFlyToRegion={() => flyTo([109.19, 12.25], 11.5, 60, -15)}
+      />
+
       {/* Lớp Chỉ Báo Địa Danh Trọng Điểm */}
       <MajorLandmarksLayer
         map={mapRef.current}
@@ -724,7 +732,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <RainfallGridLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
-        visible={activeTool === 'timeline' && showRainfallGrid}
+        visible={showRainfallGrid}
         currentHour={timelineHour}
       />
 

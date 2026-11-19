@@ -115,6 +115,7 @@ export interface TelemetrySummary {
   };
   isSimulatingFlood: boolean;
   isLiveStreaming: boolean;
+  isLiveWeatherMode: boolean;
   lastSyncTime: string;
 }
 
@@ -189,6 +190,11 @@ export class TelemetryStreamService {
 
       this.isInitialized = true;
       this.notifyListeners();
+
+      // Tự động kết nối Open-Meteo API để kéo dữ liệu mưa thực tế cho người dùng
+      this.syncWithRealWeatherApi().catch((err) => {
+        console.warn('[HydrologyRepository] Tự động đồng bộ Open-Meteo ban đầu thất bại:', err);
+      });
     } catch (err) {
       console.warn('Lỗi nạp dữ liệu viễn trắc JSON, sử dụng bộ đệm dự phòng:', err);
       this.isInitialized = true;
@@ -648,6 +654,7 @@ export class TelemetryStreamService {
       maxRainfall24hStation: maxRain,
       isSimulatingFlood: this.isSimulatingFlood,
       isLiveStreaming: this.isLiveStreaming,
+      isLiveWeatherMode: this.simulationMode === 'live_weather',
       lastSyncTime: new Date().toLocaleTimeString('vi-VN'),
     };
   }

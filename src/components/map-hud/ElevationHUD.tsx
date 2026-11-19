@@ -66,14 +66,47 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = ({
 
         <div className="h-4 w-px bg-slate-800" />
 
-        {/* Cao độ DEM tức thời */}
+        {/* Cao độ DEM Kép tức thời (FABDEM DTM & NASADEM DSM) */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-400">Cao độ Z:</span>
+          <span className="text-[11px] text-slate-400">Cao độ:</span>
           {cursorElevation ? (
-            <div className="flex items-center gap-1.5">
-              <span className="font-mono font-extrabold text-sm text-cyan-300">
-                {cursorElevation.elevation >= 0 ? `+${cursorElevation.elevation.toFixed(1)}` : cursorElevation.elevation.toFixed(1)}m
-              </span>
+            <div className="flex items-center gap-2">
+              {/* FABDEM Bare-Earth DTM */}
+              <div className="flex items-center gap-1" title="FABDEM Bare-Earth DTM (Độ cao mặt đất trần tự nhiên)">
+                <span className="text-[10px] text-cyan-400 font-bold uppercase">DTM</span>
+                <span className="font-mono font-extrabold text-sm text-cyan-300">
+                  {cursorElevation.dtmElevation !== undefined
+                    ? (cursorElevation.dtmElevation >= 0 ? `+${cursorElevation.dtmElevation.toFixed(1)}` : cursorElevation.dtmElevation.toFixed(1))
+                    : (cursorElevation.elevation >= 0 ? `+${cursorElevation.elevation.toFixed(1)}` : cursorElevation.elevation.toFixed(1))}m
+                </span>
+              </div>
+
+              {/* NASADEM Surface DSM (Nếu có) */}
+              {cursorElevation.dsmElevation !== undefined && (
+                <>
+                  <span className="text-slate-600">/</span>
+                  <div className="flex items-center gap-1" title="NASADEM Surface DSM (Độ cao bề mặt gồm tán cây và công trình)">
+                    <span className="text-[10px] text-emerald-400 font-bold uppercase">DSM</span>
+                    <span className="font-mono font-bold text-xs text-emerald-300">
+                      {cursorElevation.dsmElevation >= 0 ? `+${cursorElevation.dsmElevation.toFixed(1)}` : cursorElevation.dsmElevation.toFixed(1)}m
+                    </span>
+                  </div>
+                </>
+              )}
+
+              {/* Chiều cao tán rừng / vật cản ΔZ */}
+              {cursorElevation.canopyHeight !== undefined && cursorElevation.canopyHeight > 0.5 && (
+                <div
+                  className="hidden lg:flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-700/40 text-[10px] text-emerald-300 font-mono"
+                  title="Chiều cao thảm phủ tán rừng / công trình (ΔZ = DSM - DTM)"
+                >
+                  <span>🌲 +{cursorElevation.canopyHeight.toFixed(1)}m</span>
+                  {cursorElevation.roughnessManningN !== undefined && (
+                    <span className="text-slate-400 text-[9px]">(n={cursorElevation.roughnessManningN})</span>
+                  )}
+                </div>
+              )}
+
               {badge && (
                 <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium border ${badge.color} hidden sm:inline`}>
                   {badge.label}

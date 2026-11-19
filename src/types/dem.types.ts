@@ -25,6 +25,11 @@ export interface DemStats {
   meanElevation: number;
   originalMin: number;
   originalMax: number;
+  dsmMinElevation?: number;
+  dsmMaxElevation?: number;
+  dsmMeanElevation?: number;
+  meanCanopyHeight?: number;
+  maxCanopyHeight?: number;
 }
 
 export interface DistrictInfo {
@@ -35,6 +40,8 @@ export interface DistrictInfo {
   lat: number;
   type: string;
   elevation: number;
+  dsmElevation?: number;
+  canopyHeight?: number;
   isCovered: boolean;
 }
 
@@ -46,6 +53,8 @@ export interface LandmarkInfo {
   lat: number;
   expected_type: string;
   elevation: number;
+  dsmElevation?: number;
+  canopyHeight?: number;
   isCovered: boolean;
 }
 
@@ -58,6 +67,11 @@ export interface DemMetadata {
   originalResolutionMeters: number;
   gridResolutionMeters: number;
   encoding: string;
+  dualDem?: {
+    dtmSource: string;
+    dsmSource: string;
+    description: string;
+  };
 }
 
 export interface DemGridPayload {
@@ -68,10 +82,18 @@ export interface DemGridPayload {
   districts: DistrictInfo[];
   landmarks: LandmarkInfo[];
   elevationsBase64: string;
+  dsmElevationsBase64?: string;
 }
+
+export type DemSourceMode = 'dtm' | 'dsm' | 'canopy';
 
 export interface ElevationLookupResult {
   elevation: number;
+  dtmElevation?: number;
+  dsmElevation?: number;
+  canopyHeight?: number;
+  roughnessManningN?: number;
+  sourceMode?: DemSourceMode;
   isInside: boolean;
   row: number;
   col: number;

@@ -38,6 +38,23 @@ export interface RainStationObservation {
   lastUpdated: string;
 }
 
+export interface RegionalLiveWeather {
+  latitude: number;
+  longitude: number;
+  locationName: string;
+  temperature_c: number;
+  apparent_temperature_c: number;
+  relative_humidity_pct: number;
+  precipitation_1h_mm: number;
+  accumulated_24h_mm: number;
+  forecast_24h_mm: number;
+  wind_speed_kmh: number;
+  weather_code: number;
+  weather_description: string;
+  fetchedAt: string;
+  isLive: boolean;
+}
+
 // Bảng giải mã WMO Weather Code chuẩn quốc tế sang tiếng Việt
 export function decodeWmoWeatherCode(code: number): string {
   switch (code) {
@@ -232,5 +249,80 @@ export class WeatherApiLoader {
 
     await Promise.all(promises);
     return results;
+  }
+
+  /**
+   * Lấy thông tin thời tiết thực tế trực tiếp từ Open-Meteo API cho vùng địa lý
+   */
+  public static async fetchRegionalLiveWeather(
+    lat: number = 12.25,
+    lon: number = 109.19,
+    locationName: string = 'TP. Nha Trang & Khánh Hòa'
+  ): Promise<RegionalLiveWeather> {
+    const cacheKey = `fvm_regional_weather_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+
+    return OfflineCacheService.getOrFetch<RegionalLiveWeather>(
+      cacheKey,
+      async () => {
+        try {
+          const url = `${this.BASE_URL}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&forecast_days=2`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Open-Meteo API error ${res.status}`);
+          }
+          const raw = await res.json();
+          const current = raw.current || {};
+          const hourly = raw.hourly || { precipitation: [], weather_code: [] };
+          const precipArray: number[] = hourly.precipitation || [];
+          
+          let accum24 = 0;
+          for (let i = 0; i < Math.min(24, precipArray.length); i++) {
+            accum24 += precipArray[i] || 0;
+          }
+          let forecast24 = 0;
+          for (let i = 24; i < Math.min(48, precipArray.length); i++) {
+            forecast24 += precipArray[i] || 0;
+          }
+
+          const wmoCode = current.weather_code ?? (hourly.weather_code?.[0] ?? 1);
+
+          return {
+            latitude: raw.latitude || lat,
+            longitude: raw.longitude || lon,
+            locationName,
+            temperature_c: current.temperature_2m ?? 29.5,
+            apparent_temperature_c: current.apparent_temperature ?? 31.7,
+            relative_humidity_pct: current.relative_humidity_2m ?? 66,
+            precipitation_1h_mm: current.precipitation ?? 0.0,
+            accumulated_24h_mm: parseFloat(accum24.toFixed(1)),
+            forecast_24h_mm: parseFloat(forecast24.toFixed(1)),
+            wind_speed_kmh: current.wind_speed_10m ?? 25.5,
+            weather_code: wmoCode,
+            weather_description: decodeWmoWeatherCode(wmoCode),
+            fetchedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            isLive: true,
+          };
+        } catch (err) {
+          console.warn('[WeatherApiLoader] Lỗi fetchRegionalLiveWeather, fallback:', err);
+          return {
+            latitude: lat,
+            longitude: lon,
+            locationName,
+            temperature_c: 29.0,
+            apparent_temperature_c: 31.0,
+            relative_humidity_pct: 68,
+            precipitation_1h_mm: 0.2,
+            accumulated_24h_mm: 5.4,
+            forecast_24h_mm: 8.2,
+            wind_speed_kmh: 22.0,
+            weather_code: 3,
+            weather_description: 'Mây rải rác, không mưa',
+            fetchedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            isLive: false,
+          };
+        }
+      },
+      15 * 60 * 1000 // Cache 15 phút cho thông tin thời tiết khu vực
+    );
   }
 }

@@ -20,6 +20,7 @@ import type {
   LandmarkInfo,
   DemGridPayload,
   ElevationLookupResult,
+  DemSourceMode,
 } from '../../types/dem.types';
 
 export type {
@@ -30,6 +31,7 @@ export type {
   LandmarkInfo,
   DemGridPayload,
   ElevationLookupResult,
+  DemSourceMode,
 };
 
 export class DemRepository {
@@ -41,6 +43,8 @@ export class DemRepository {
   private districts: DistrictInfo[] = [];
   private landmarks: LandmarkInfo[] = [];
   private elevations: Int16Array | null = null;
+  private dsmElevations: Int16Array | null = null;
+  private activeMode: DemSourceMode = 'dtm';
 
   public static getInstance(): DemRepository {
     if (!DemRepository.instance) {
@@ -50,7 +54,7 @@ export class DemRepository {
   }
 
   /**
-   * Khởi tạo và nạp dữ liệu lưới cao độ từ JSON Payload
+   * Khởi tạo và nạp dữ liệu lưới cao độ từ JSON Payload (Hỗ trợ cấu trúc DEM Kép FABDEM & NASADEM)
    */
   public initializeFromData(data: DemGridPayload): void {
     this.bounds = data.bounds;
@@ -59,9 +63,32 @@ export class DemRepository {
     this.districts = data.districts;
     this.landmarks = data.landmarks;
 
-    // Giải mã Base64 sang Int16Array
+    // Giải mã Base64 sang Int16Array: FABDEM Bare-Earth DTM
     this.elevations = this.decodeBase64ToInt16(data.elevationsBase64);
+
+    // Giải mã NASADEM Surface DSM nếu có
+    if (data.dsmElevationsBase64) {
+      this.dsmElevations = this.decodeBase64ToInt16(data.dsmElevationsBase64);
+    } else {
+      this.dsmElevations = null;
+    }
+
     this.isLoaded = true;
+  }
+
+  /**
+   * Thiết lập chế độ nguồn DEM đang hiển thị ('dtm' = FABDEM trần, 'dsm' = NASADEM bề mặt, 'canopy' = Chiều cao tán rừng/vật cản)
+   */
+  public setDemMode(mode: DemSourceMode): void {
+    this.activeMode = mode;
+  }
+
+  public getDemMode(): DemSourceMode {
+    return this.activeMode;
+  }
+
+  public hasDualDem(): boolean {
+    return this.dsmElevations !== null;
   }
 
   /**
@@ -136,12 +163,18 @@ export class DemRepository {
     return this.getElevationAt(lon, lat);
   }
 
-  public getElevationAt(lon: number, lat: number): ElevationLookupResult {
+  public getElevationAt(lon: number, lat: number, mode?: DemSourceMode): ElevationLookupResult {
     const t0 = performance.now();
+    const queryMode = mode || this.activeMode;
 
     if (!this.isLoaded || !this.bounds || !this.dimensions || !this.elevations) {
       return {
         elevation: 0,
+        dtmElevation: 0,
+        dsmElevation: 0,
+        canopyHeight: 0,
+        roughnessManningN: 0.035,
+        sourceMode: queryMode,
         isInside: false,
         row: -1,
         col: -1,
@@ -157,6 +190,11 @@ export class DemRepository {
     if (lon < west || lon > east || lat < south || lat > north) {
       return {
         elevation: 0,
+        dtmElevation: 0,
+        dsmElevation: 0,
+        canopyHeight: 0,
+        roughnessManningN: 0.035,
+        sourceMode: queryMode,
         isInside: false,
         row: -1,
         col: -1,
@@ -177,31 +215,88 @@ export class DemRepository {
     const dx = colFloat - c0;
     const dy = rowFloat - r0;
 
-    // Lấy 4 đỉnh lân cận từ mảng 1 chiều liên tục
-    const q00 = this.elevations[r0 * cols + c0];
-    const q10 = this.elevations[r0 * cols + c1];
-    const q01 = this.elevations[r1 * cols + c0];
-    const q11 = this.elevations[r1 * cols + c1];
+    const idx00 = r0 * cols + c0;
+    const idx10 = r0 * cols + c1;
+    const idx01 = r1 * cols + c0;
+    const idx11 = r1 * cols + c1;
 
-    // Nội suy song tuyến tính (Bilinear Interpolation)
-    const top = q00 * (1 - dx) + q10 * dx;
-    const bottom = q01 * (1 - dx) + q11 * dx;
-    let elevation = top * (1 - dy) + bottom * dy;
+    // 1. DTM: FABDEM Bare-Earth
+    const q00 = this.elevations[idx00];
+    const q10 = this.elevations[idx10];
+    const q01 = this.elevations[idx01];
+    const q11 = this.elevations[idx11];
+
+    const dtmTop = q00 * (1 - dx) + q10 * dx;
+    const dtmBottom = q01 * (1 - dx) + q11 * dx;
+    let dtmElevation = dtmTop * (1 - dy) + dtmBottom * dy;
 
     // Tích hợp GEBCO Topobathy: Khi cao độ <= 0 (vùng mặt biển/cửa sông), tính toán độ sâu đáy biển thực tế
-    if (elevation <= 0) {
-      elevation = this.estimateGebcoBathymetry(lon, lat, elevation);
+    if (dtmElevation <= 0) {
+      dtmElevation = this.estimateGebcoBathymetry(lon, lat, dtmElevation);
+    }
+    dtmElevation = Math.round(dtmElevation * 10) / 10;
+
+    // 2. DSM: NASADEM Surface Model
+    let dsmElevation = dtmElevation;
+    if (this.dsmElevations) {
+      const s00 = this.dsmElevations[idx00];
+      const s10 = this.dsmElevations[idx10];
+      const s01 = this.dsmElevations[idx01];
+      const s11 = this.dsmElevations[idx11];
+
+      const dsmTop = s00 * (1 - dx) + s10 * dx;
+      const dsmBottom = s01 * (1 - dx) + s11 * dx;
+      dsmElevation = dsmTop * (1 - dy) + dsmBottom * dy;
+      if (dsmElevation <= 0) {
+        dsmElevation = this.estimateGebcoBathymetry(lon, lat, dsmElevation);
+      }
+      dsmElevation = Math.round(dsmElevation * 10) / 10;
+    }
+
+    // 3. Canopy Height Model (CHM: Chiều cao tán rừng / vật cản)
+    const canopyHeight = Math.max(0, Math.round((dsmElevation - dtmElevation) * 10) / 10);
+
+    // 4. Ước tính hệ số nhám thủy lực Manning (n) theo thảm phủ thực vật
+    let roughnessManningN = 0.035;
+    if (dtmElevation <= 0) {
+      roughnessManningN = 0.025; // Mặt nước mở / cửa vịnh
+    } else if (canopyHeight < 2) {
+      roughnessManningN = 0.035; // Đồng bằng / cỏ thấp / đô thị
+    } else if (canopyHeight < 10) {
+      roughnessManningN = Math.round((0.045 + 0.005 * canopyHeight) * 1000) / 1000; // Cây bụi / cây ăn trái
+    } else {
+      roughnessManningN = Math.round(Math.min(0.16, 0.08 + 0.004 * canopyHeight) * 1000) / 1000; // Rừng rậm nhiệt đới
+    }
+
+    // 5. Chọn giá trị hiển thị chính theo mode
+    let selectedElevation = dtmElevation;
+    if (queryMode === 'dsm') {
+      selectedElevation = dsmElevation;
+    } else if (queryMode === 'canopy') {
+      selectedElevation = canopyHeight;
     }
 
     const t1 = performance.now();
     return {
-      elevation: Math.round(elevation * 10) / 10,
+      elevation: selectedElevation,
+      dtmElevation,
+      dsmElevation,
+      canopyHeight,
+      roughnessManningN,
+      sourceMode: queryMode,
       isInside: true,
       row: r0,
       col: c0,
       interpolated: true,
       queryTimeMs: t1 - t0,
     };
+  }
+
+  /**
+   * Tra cứu song song cả 2 mô hình cao độ (DTM & DSM) và chiều cao thảm phủ
+   */
+  public getDualElevationAt(lon: number, lat: number): ElevationLookupResult {
+    return this.getElevationAt(lon, lat, 'dtm');
   }
 
   /**
