@@ -513,8 +513,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
-      {/* Bảng Điều Khiển Mạng Sông & Thủy Văn 6 Tầng */}
-      {activeTool === 'strahler_rivers' && (
+      {/* Bảng Chi Tiết Thông Tin Dòng Sông khi click chọn */}
+      {selectedStrahlerRiver && (
         <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
           <StrahlerRiverControls
             visible={showStrahlerRivers}
@@ -545,7 +545,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               }
               flyTo(centerCoords, 13.0, 66, -20);
             }}
-            onClose={() => setActiveTool(null)}
+            onClose={() => setSelectedStrahlerRiver(null)}
           />
         </div>
       )}
@@ -686,7 +686,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         floodScenario={hydroFloodScenario}
         onSelectRiver={(river) => {
           setSelectedStrahlerRiver(river);
-          setActiveTool('strahler_rivers');
         }}
         onSelectLake={(lake) => {
           const telemetryService = TelemetryStreamService.getInstance();
