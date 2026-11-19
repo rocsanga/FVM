@@ -7,7 +7,8 @@ import {
   Globe2,
   Activity,
   Waves,
-  Radio
+  Radio,
+  CloudSun
 } from 'lucide-react';
 import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
@@ -159,6 +160,10 @@ export default function App() {
               <Waves className="w-3 h-3 text-indigo-400" />
               <span className="text-slate-400">10 Hồ:</span>
               <span className="font-semibold text-indigo-300">568M m³</span>
+            </div>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-800/50 text-[11px] text-cyan-300">
+              <CloudSun className="w-3 h-3 text-cyan-400" />
+              <span>Open-Meteo Live</span>
             </div>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-[11px] text-emerald-300">
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />
