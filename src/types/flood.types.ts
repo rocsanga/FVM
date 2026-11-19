@@ -238,3 +238,21 @@ export interface EvacuationShelter {
   address: string;
   [key: string]: unknown;
 }
+
+export type FloodScenario = 'all' | 10 | 50 | 100;
+export type FloodDepthClass = 'all' | 'low' | 'medium' | 'high' | 'extreme';
+
+export interface FloodZoneProperties {
+  id: string;
+  name: string;
+  return_period: number;
+  probability_pct: number;
+  depth_class: string;
+  depth_range_m: string;
+  inundated_area_km2: number;
+  affected_population: number;
+  basin: string;
+  region: 'Khanh Hoa' | 'Ninh Thuan';
+  color: string;
+  [key: string]: unknown;
+}

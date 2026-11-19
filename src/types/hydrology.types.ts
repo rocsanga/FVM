@@ -176,3 +176,91 @@ export interface DynamicHillshadeLighting {
   highlightColor: string;
   timeDescription: string;
 }
+
+export type StrahlerFilterType = 'all' | 'major' | 'medium' | 'minor' | 'anabranches' | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+export interface StrahlerRiverProperties {
+  id: string;
+  hyriv_id?: number;
+  name: string;
+  river_system?: string;
+  province?: string;
+  basin_name?: string;
+  strahler: number;
+  order_class?: number;
+  next_down?: number;
+  main_riv?: number;
+  length_km: number;
+  dist_dn_km?: number;
+  dist_up_km?: number;
+  catchment_km2?: number;
+  upland_km2?: number;
+  dis_av_cms: number;
+  dis_min_cms?: number;
+  dis_max_cms?: number;
+  elevation_m?: number;
+  slope_deg?: number;
+  annual_runoff_mm?: number;
+  annual_precip_mm?: number;
+  dor_pc?: number;
+  flow_accumulation?: number;
+  width_m?: number;
+  depth_m?: number;
+  bed_elevation_m?: number;
+  start_elevation_m?: number;
+  end_elevation_m?: number;
+  elevation_drop_m?: number;
+  color_hex?: string;
+  points_count?: number;
+  is_anabranch_or_canal?: boolean;
+  source?: string;
+  source_elevation?: string;
+  clickedCoords?: [number, number];
+  [key: string]: unknown;
+}
+
+export interface LakeProperties {
+  id: string;
+  hylak_id?: number;
+  name: string;
+  province?: string;
+  district?: string;
+  lake_type?: number;
+  water_body_type?: string;
+  grand_id?: number;
+  area_km2?: number;
+  volume_mcm?: number;
+  depth_avg_m?: number;
+  depth_m?: number;
+  dis_avg_cms?: number;
+  elevation_m?: number;
+  mean_surface_ele_m?: number;
+  res_time_days?: number;
+  shore_len_km?: number;
+  watershed_area_km2?: number;
+  source?: string;
+  clickedCoords?: [number, number];
+  [key: string]: unknown;
+}
+
+export interface FloodDepthProperties {
+  id: string;
+  zone_name: string;
+  district: string;
+  province: string;
+  scenario: 'RP10' | 'RP50' | 'RP100';
+  return_period_years: number;
+  return_period_label: string;
+  water_depth_min_m: number;
+  water_depth_max_m: number;
+  water_depth_mean_m: number;
+  depth_tier: string;
+  depth_class: string;
+  color_hex: string;
+  fill_opacity: number;
+  evacuation_priority: string;
+  affected_people: number;
+  inundation_area_ha: number;
+  simulation_model: string;
+  [key: string]: unknown;
+}

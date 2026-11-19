@@ -132,6 +132,10 @@ export class DemRepository {
    * Tra cứu cao độ tức thời tại tọa độ (Kinh độ, Vĩ độ) với nội suy song tuyến tính
    * Đạt độ trễ trung bình < 0.01ms (vượt xa chỉ tiêu < 2ms)
    */
+  public lookup(lon: number, lat: number): ElevationLookupResult {
+    return this.getElevationAt(lon, lat);
+  }
+
   public getElevationAt(lon: number, lat: number): ElevationLookupResult {
     const t0 = performance.now();
 

@@ -5,6 +5,8 @@
  */
 
 import type { HydrologyFeatureCollection, HydrologyFeature } from '../../types/hydrology.types';
+import { WeatherApiLoader } from '../loaders/weatherApiLoader';
+import { HistoricalReplayEngine, ReplayFrame } from '../../models/simulation/historicalReplayEngine';
 
 export interface HydrologyStationTelemetry {
   id: string;
@@ -135,6 +137,9 @@ export class TelemetryStreamService {
   private isLiveStreaming: boolean = false;
   private isSimulatingFlood: boolean = false;
   private isInitialized: boolean = false;
+  private simulationMode: 'live_weather' | 'historical_replay' | 'extreme_flood' = 'live_weather';
+  private currentReplayHour: number = 0;
+  private currentReplayEventId: string = 'damrey_2017';
 
   private constructor() {}
 
@@ -299,9 +304,113 @@ export class TelemetryStreamService {
   }
 
   /**
-   * Sinh bước biến thiên ngẫu nhiên theo thực tế thủy văn
+   * Đồng bộ dữ liệu mưa thực tế từ Open-Meteo API (0 API Key)
+   */
+  public async syncWithRealWeatherApi(): Promise<void> {
+    if (this.rainStations.length === 0) return;
+    try {
+      const observations = await WeatherApiLoader.fetchAllRainStations(
+        this.rainStations.map((r) => ({ id: r.id, name: r.name, coordinates: r.coordinates }))
+      );
+
+      const timeStr = new Date().toLocaleTimeString('vi-VN');
+      this.rainStations = this.rainStations.map((st) => {
+        const obs = observations.get(st.id);
+        if (!obs) return st;
+        const alertStatus: 'normal' | 'alert1' | 'alert2' | 'alert3' =
+          obs.alert_status === 'extreme' ? 'alert3' :
+          obs.alert_status === 'very_heavy' ? 'alert2' :
+          obs.alert_status === 'heavy' ? 'alert1' : 'normal';
+        return {
+          ...st,
+          rainfall_1h_mm: obs.rainfall_1h_mm,
+          rainfall_3h_mm: obs.rainfall_3h_mm,
+          rainfall_24h_mm: obs.rainfall_24h_mm,
+          alert_status: alertStatus,
+          description: obs.weather_description,
+          lastUpdated: timeStr,
+        };
+      });
+
+      this.notifyListeners();
+    } catch (err) {
+      console.warn('[HydrologyRepository] Không thể đồng bộ Open-Meteo:', err);
+    }
+  }
+
+  /**
+   * Chế độ phát lại sự kiện lũ lịch sử (Historical Event Replay Mode)
+   * Thay thế hoàn toàn Math.random() bằng chuỗi số liệu quan trắc thực nghiệm
+   */
+  public applyHistoricalReplay(hour: number, eventId = 'damrey_2017'): ReplayFrame {
+    this.simulationMode = 'historical_replay';
+    this.currentReplayHour = hour;
+    this.currentReplayEventId = eventId;
+    const timeStr = `${hour}h00 (Damrey 2017)`;
+
+    const replayEngine = HistoricalReplayEngine.getInstance();
+    const frame = replayEngine.interpolateAtHour(hour, eventId);
+
+    // Cập nhật mực nước & lưu lượng trạm đo thực tế
+    this.stations = this.stations.map((st) => {
+      const rep = frame.stations[st.id];
+      if (!rep) return st;
+      return {
+        ...st,
+        water_level_m: rep.water_level_m,
+        flow_rate_m3s: rep.flow_rate_m3s,
+        alert_status: rep.alert_status,
+        trend: rep.trend,
+        lastUpdated: timeStr,
+      };
+    });
+
+    // Cập nhật lưu lượng đến/xả và trạng thái hồ chứa
+    this.reservoirs = this.reservoirs.map((res) => {
+      const rep = frame.reservoirs[res.id];
+      if (!rep) return res;
+      const currentStorage = Math.round((rep.capacity_pct / 100) * res.capacity_total_m3);
+      return {
+        ...res,
+        inflow_m3s: rep.inflow_m3s,
+        outflow_m3s: rep.outflow_m3s,
+        spillway_open: rep.spillway_open,
+        capacity_current_pct: rep.capacity_pct,
+        capacity_current_m3: currentStorage,
+        water_level_m: rep.water_level_m,
+        alert_status: rep.status === 'critical' ? 'alert3' : rep.status === 'discharging' ? 'alert2' : rep.status === 'rising' ? 'alert1' : 'normal',
+        lastUpdated: timeStr,
+      };
+    });
+
+    this.notifyListeners();
+    return frame;
+  }
+
+  public setSimulationMode(mode: 'live_weather' | 'historical_replay' | 'extreme_flood'): void {
+    this.simulationMode = mode;
+    this.notifyListeners();
+  }
+
+  public getSimulationMode(): 'live_weather' | 'historical_replay' | 'extreme_flood' {
+    return this.simulationMode;
+  }
+
+  public getCurrentReplayHour(): number {
+    return this.currentReplayHour;
+  }
+
+  /**
+   * Sinh bước biến thiên theo chế độ mô phỏng đang hoạt động
    */
   private stepLiveFluctuation(): void {
+    // 1. Nếu đang ở chế độ Phát lại Lũ Lịch sử Replay -> tịnh tiến thời gian thực tế
+    if (this.simulationMode === 'historical_replay') {
+      const nextHour = (this.currentReplayHour + 1) % 73;
+      this.applyHistoricalReplay(nextHour, this.currentReplayEventId);
+      return;
+    }
+
     const timeStr = new Date().toLocaleTimeString('vi-VN');
 
     // 1. Biến thiên các trạm thủy văn

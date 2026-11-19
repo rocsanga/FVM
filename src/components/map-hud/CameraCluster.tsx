@@ -1,0 +1,137 @@
+/**
+ * src/components/map-hud/CameraCluster.tsx
+ * Cụm Điều Khiển Tác Chiến Bản Đồ 3D (La Bàn, Zoom, 2D/3D & Góc Nghiêng) FVM 3D
+ * Tầng Giao Diện Người Dùng (UI Presentation Layer) - Glassmorphism Design
+ */
+
+import React from 'react';
+import {
+  Compass,
+  ZoomIn,
+  ZoomOut,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
+
+export interface CameraClusterProps {
+  currentBearing: number;
+  currentPitch: number;
+  is3DMode: boolean;
+  onResetNorth: () => void;
+  onToggle2D3D: () => void;
+  onPitchChange?: (pitch: number) => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
+}
+
+export const CameraCluster: React.FC<CameraClusterProps> = ({
+  currentBearing,
+  currentPitch,
+  is3DMode,
+  onResetNorth,
+  onToggle2D3D,
+  onPitchChange,
+  onZoomIn,
+  onZoomOut,
+  isFullscreen,
+  onToggleFullscreen,
+}) => {
+  return (
+    <div className="absolute bottom-16 right-4 z-20 flex flex-col items-center gap-1.5 glass-panel p-1.5 rounded-2xl border-white/10 shadow-2xl backdrop-blur-xl bg-slate-950/85">
+      {/* Reset North Compass Button */}
+      <button
+        onClick={onResetNorth}
+        className="w-10 h-10 rounded-xl flex flex-col items-center justify-center text-slate-300 hover:text-cyan-300 hover:bg-slate-800/80 transition relative group"
+        title="Đặt lại hướng Bắc (Phím tắt: N)"
+      >
+        <Compass
+          className="w-4 h-4 text-cyan-400 transition-transform duration-300"
+          style={{ transform: `rotate(${-currentBearing}deg)` }}
+        />
+        <span className="text-[8px] font-mono font-bold text-slate-400 leading-none">{currentBearing}°</span>
+        <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+          Hướng Bắc (N)
+        </div>
+      </button>
+
+      <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
+      {/* 2D / 3D Switcher Button */}
+      <button
+        onClick={onToggle2D3D}
+        className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all relative group ${
+          is3DMode
+            ? 'bg-cyan-950/90 text-cyan-300 border border-cyan-700/60 font-bold shadow-md shadow-cyan-950'
+            : 'text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium'
+        }`}
+        title="Chuyển đổi góc nhìn 2D / 3D (Phím tắt: 3)"
+      >
+        <span className="text-[11px] font-extrabold font-mono">{is3DMode ? '3D' : '2D'}</span>
+        <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+          Góc nhìn: <span className="text-cyan-300 font-bold">{is3DMode ? '3D Sa Bàn' : '2D Mặt Phẳng'}</span>
+        </div>
+      </button>
+
+      {onPitchChange && (
+        <>
+          <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+          <div className="flex flex-col items-center gap-0.5">
+            <button
+              onClick={() => onPitchChange(Math.min(85, currentPitch + 15))}
+              className="w-10 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[10px] font-bold flex items-center justify-center"
+              title="Tăng góc nghiêng nhìn ngang"
+            >
+              +Tilt
+            </button>
+            <span className="text-[9px] font-mono text-cyan-300 font-bold leading-none py-0.5">{currentPitch}°</span>
+            <button
+              onClick={() => onPitchChange(Math.max(0, currentPitch - 15))}
+              className="w-10 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[10px] font-bold flex items-center justify-center"
+              title="Giảm góc nghiêng nhìn từ trên cao"
+            >
+              -Tilt
+            </button>
+          </div>
+        </>
+      )}
+
+      <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+
+      {/* Zoom Controls */}
+      <div className="flex flex-col items-center gap-1">
+        <button
+          onClick={onZoomIn}
+          className="w-10 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center"
+          title="Phóng to (+)"
+        >
+          <ZoomIn className="w-4 h-4" />
+        </button>
+        <button
+          onClick={onZoomOut}
+          className="w-10 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center"
+          title="Thu nhỏ (-)"
+        >
+          <ZoomOut className="w-4 h-4" />
+        </button>
+      </div>
+
+      {onToggleFullscreen && (
+        <>
+          <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+          <button
+            onClick={onToggleFullscreen}
+            className="w-10 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center relative group"
+            title={isFullscreen ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)'}
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4 text-cyan-400" /> : <Maximize2 className="w-4 h-4 text-slate-400" />}
+            <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+              Toàn màn hình (F)
+            </div>
+          </button>
+        </>
+      )}
+    </div>
+  );
+};

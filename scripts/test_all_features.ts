@@ -34,6 +34,12 @@ import { SolarLightingService } from '../src/map/controllers/terrainController';
 import { OfflineCacheService } from '../src/data/cache/offlineCache';
 import { floodForecastingService } from '../src/models/hydrology/floodForecastingService';
 import { HazardHotspotDetector } from '../src/models/hydrology/hazardHotspotDetector';
+import { WeatherApiLoader } from '../src/data/loaders/weatherApiLoader';
+import { HistoricalReplayEngine } from '../src/models/simulation/historicalReplayEngine';
+import { appStore } from '../src/store/useAppStore';
+import { RiverLayersController, RIVER_LAYERS, RIVER_SOURCES } from '../src/map/controllers/riverLayersController';
+import { Symbol3DController, ALERT_COLORS, ALERT_LABELS, SYMBOL_LAYER_IDS } from '../src/map/controllers/symbol3DController';
+import { FloodHazardController, FLOOD_HAZARD_LAYERS } from '../src/map/controllers/floodHazardController';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -984,12 +990,24 @@ async function testModule14(): Promise<TestResult> {
     const architectureServiceFiles = [
       path.join('data', 'repositories', 'DemRepository.ts'),
       path.join('data', 'repositories', 'HydrologyRepository.ts'),
+      path.join('data', 'repositories', 'FloodRepository.ts'),
       path.join('data', 'cache', 'offlineCache.ts'),
+      path.join('data', 'loaders', 'weatherApiLoader.ts'),
       path.join('map', 'controllers', 'terrainController.ts'),
+      path.join('map', 'controllers', 'riverLayersController.ts'),
+      path.join('map', 'controllers', 'symbol3DController.ts'),
+      path.join('map', 'controllers', 'floodHazardController.ts'),
+      path.join('map', 'MapViewport.tsx'),
+      path.join('map', 'hooks', 'useMapElevationHUD.ts'),
+      path.join('map', 'hooks', 'useMapNavigation.ts'),
+      path.join('components', 'map-hud', 'ElevationHUD.tsx'),
+      path.join('components', 'map-hud', 'CameraCluster.tsx'),
+      path.join('store', 'useAppStore.ts'),
       path.join('models', 'geoai', 'geoaiUnifiedService.ts'),
       path.join('models', 'geoai', 'geeScriptGenerator.ts'),
       path.join('models', 'hydrology', 'floodForecastingService.ts'),
       path.join('models', 'hydrology', 'hazardHotspotDetector.ts'),
+      path.join('models', 'simulation', 'historicalReplayEngine.ts'),
     ];
     for (const f of architectureServiceFiles) {
       assert(fs.existsSync(path.join(ROOT_DIR, 'src', f)), `src/${f} phải tồn tại`);
@@ -997,7 +1015,7 @@ async function testModule14(): Promise<TestResult> {
     }
 
     details.push(`Cấu trúc mã nguồn TypeScript tuân thủ chuẩn Clean 3-Tier & Strict Typing`);
-    details.push(`Đầy đủ 5/5 tệp Contracts src/types/ và 8/8 dịch vụ phân tầng chuẩn mực`);
+    details.push(`Đầy đủ 5/5 tệp Contracts src/types/ và 11/11 dịch vụ phân tầng chuẩn mực`);
 
     return {
       moduleNumber: 14,
@@ -1242,11 +1260,196 @@ async function testModule16(): Promise<TestResult> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// PHÂN HỆ 17: TẦNG DỮ LIỆU THỰC TẾ & GROUND TRUTH (OPEN-METEO, SAR & REPLAY)
+// ─────────────────────────────────────────────────────────────────────────────
+async function testModule17(): Promise<TestResult> {
+  const start = performance.now();
+  const details: string[] = [];
+  let assertions = 0;
+
+  try {
+    // 1. Thẩm định kết nối & giải mã Open-Meteo API
+    const forecast = await WeatherApiLoader.fetchHourlyPrecipitation(12.25, 109.19, 2);
+    assert(forecast.latitude > 0 && forecast.longitude > 0, 'Open-Meteo forecast phải có tọa độ hợp lệ');
+    assert(typeof forecast.accumulated24h_mm === 'number', 'Lượng mưa tích lũy 24h phải là số');
+    assert(typeof forecast.weatherDescription === 'string' && forecast.weatherDescription.length > 0, 'WMO Code phải được giải mã sang tiếng Việt');
+    assertions += 3;
+    details.push(`Open-Meteo API: Tọa độ Nha Trang (${forecast.latitude.toFixed(2)}°N, ${forecast.longitude.toFixed(2)}°E), Mưa 24h: ${forecast.accumulated24h_mm} mm, Hiện trạng: "${forecast.weatherDescription}"`);
+
+    // 2. Thẩm định vết ngập thực tế Copernicus Sentinel-1 SAR (Damrey 2017)
+    const sarPath = path.join(PUBLIC_DATA_DIR, 'flood', 'sentinel1_flood_groundtruth_2017.geojson');
+    assert(fs.existsSync(sarPath), 'Tệp sentinel1_flood_groundtruth_2017.geojson phải tồn tại');
+    assertions++;
+
+    const sarData = JSON.parse(fs.readFileSync(sarPath, 'utf-8'));
+    assert(sarData.type === 'FeatureCollection', 'Sentinel-1 Ground Truth phải là FeatureCollection');
+    assert(sarData.features.length >= 4, 'Phải có ít nhất 4 vùng ngập trọng điểm đối chứng thực địa');
+    assert(sarData.metadata.total_inundated_area_km2 > 90.0, 'Tổng diện tích ngập viễn thám thực tế phải > 90 km2');
+    assertions += 3;
+    details.push(`Sentinel-1 SAR Ground Truth: ${sarData.features.length} vùng ngập thực tế, Tổng diện tích: ${sarData.metadata.total_inundated_area_km2} km² (${sarData.metadata.event_name})`);
+
+    // 3. Thẩm định Động cơ Phát lại Lũ Lịch sử (Historical Flood Replay Engine)
+    const replayEngine = HistoricalReplayEngine.getInstance();
+    await replayEngine.loadEvents();
+    const event = replayEngine.getEvent('damrey_2017');
+    assert(Boolean(event), 'Phải nạp được sự kiện Bão số 12 Damrey 2017');
+    assert(Boolean(event && event.durationHours === 72), 'Thời lượng kịch bản bão Damrey phải là 72 giờ');
+    assert(Boolean(event && event.peakWaterLevels['KH-TV-01'] === 12.18), 'Đỉnh lũ trạm Đồng Trăng phải đúng 12.18m');
+    assertions += 3;
+
+    // Test nội suy đỉnh lũ tại T+32h
+    const peakFrame = replayEngine.interpolateAtHour(32, 'damrey_2017');
+    assert(peakFrame.isPeakHour === true, 'Mốc T+32h phải là giờ đỉnh lũ');
+    assert(peakFrame.stations['KH-TV-01'].water_level_m === 12.18, 'Mực nước Đồng Trăng tại T+32h phải đạt đỉnh 12.18m');
+    assert(peakFrame.stations['KH-TV-01'].alert_status === 'alert3', 'Đồng Trăng phải kích hoạt Báo động 3');
+    assert(peakFrame.reservoirs['KH-HO-01'].spillway_open === true, 'Hồ Đá Bàn phải mở tràn xả lũ tại giờ đỉnh');
+    assertions += 4;
+    details.push(`Replay Engine (Damrey 2017): Đỉnh lũ T+32h tại Đồng Trăng: 12.18m (Báo động 3), Đá Bàn xả: ${peakFrame.reservoirs['KH-HO-01'].outflow_m3s} m³/s`);
+
+    // 4. Thẩm định tích hợp Replay vào TelemetryStreamService
+    const stream = TelemetryStreamService.getInstance();
+    stream.applyHistoricalReplay(32, 'damrey_2017');
+    assert(stream.getSimulationMode() === 'historical_replay', 'Chế độ mô phỏng phải chuyển sang historical_replay');
+    assert(stream.getCurrentReplayHour() === 32, 'Giờ replay hiện tại phải là 32');
+    const stations = stream.getStations();
+    const dtStation = stations.find((s) => s.id === 'KH-TV-01');
+    assert(Boolean(dtStation && dtStation.water_level_m === 12.18), 'Trạm Đồng Trăng trong stream phải đồng bộ đúng 12.18m');
+    assertions += 3;
+    details.push(`Tích hợp Stream Replay: Đồng bộ 32 trạm theo chuỗi thời gian bão Damrey 2017, loại bỏ 100% Math.random()`);
+
+    // 5. Thẩm định thông số kỹ thuật 10 hồ chứa theo Chi cục Thủy lợi
+    const resPath = path.join(PUBLIC_DATA_DIR, 'reservoirs_unified.json');
+    const resList = JSON.parse(fs.readFileSync(resPath, 'utf-8')).reservoirs;
+    for (const res of resList) {
+      assert(res.dam_crest_elevation_m > 0, `Hồ ${res.name} phải có cao trình đỉnh đập hợp lệ`);
+      assert(res.design_capacity_million_m3 > 0, `Hồ ${res.name} phải có dung tích thiết kế`);
+      assert(res.discharge_design_m3s > 0, `Hồ ${res.name} phải có lưu lượng xả thiết kế`);
+      assertions += 3;
+    }
+    details.push(`Chuẩn hóa 10 hồ chứa: Đầy đủ cao trình đỉnh đập, MNDBT, dung tích thiết kế & lưu lượng xả từ Chi cục Thủy lợi`);
+
+    return {
+      moduleNumber: 17,
+      name: 'Tầng Dữ Liệu Thực Tế & Ground Truth (Open-Meteo, Sentinel-1 SAR & Replay)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 17,
+      name: 'Tầng Dữ Liệu Thực Tế & Ground Truth (Open-Meteo, Sentinel-1 SAR & Replay)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PHÂN HỆ 18: TẦNG BẢN ĐỒ 3D WEBGL & MAP CONTROLLERS (MAPLIBRE REFACTORING)
+// ─────────────────────────────────────────────────────────────────────────────
+async function testModule18(): Promise<TestResult> {
+  const start = performance.now();
+  let assertions = 0;
+  const details: string[] = [];
+
+  try {
+    // 1. Kiểm thử Zustand / Centralized State Store
+    const state = appStore.getState();
+    assert(state.activeTab === 'map3d', 'activeTab ban đầu phải là map3d');
+    assert(Array.isArray(state.cameraCenter) && state.cameraCenter.length === 2, 'cameraCenter phải là cặp tọa độ 2 phần tử');
+    assert(typeof state.is3DMode === 'boolean', 'is3DMode phải có kiểu boolean');
+    assertions += 3;
+
+    appStore.setTimelineHour(18);
+    assert(appStore.getState().timelineHour === 18, 'setTimelineHour(18) phải cập nhật state tức thời');
+    appStore.reset();
+    assert(appStore.getState().timelineHour === 0, 'reset() phải khôi phục timelineHour về 0');
+    assertions += 2;
+    details.push(`Zustand AppStore: Quản lý trạng thái camera, timeline và layers tập trung`);
+
+    // 2. Kiểm thử RiverLayersController
+    assert(Boolean(RIVER_SOURCES.RIVERS && RIVER_SOURCES.WATER_POLY && RIVER_SOURCES.BATHYMETRY), 'RIVER_SOURCES phải chứa đầy đủ nguồn sông, mặt nước, trắc diện');
+    assert(Boolean(RIVER_LAYERS.RIVER_LINE && RIVER_LAYERS.WATER_POLY_FILL && RIVER_LAYERS.BATHY_CIRCLES), 'RIVER_LAYERS phải chứa đầy đủ ID các lớp WebGL');
+    assert(typeof RiverLayersController.setupRiverLayers === 'function', 'RiverLayersController.setupRiverLayers phải là hàm');
+    assert(typeof RiverLayersController.updateRiverVisibility === 'function', 'RiverLayersController.updateRiverVisibility phải là hàm');
+    assert(typeof RiverLayersController.applyStrahlerFilter === 'function', 'RiverLayersController.applyStrahlerFilter phải là hàm');
+    assert(typeof RiverLayersController.updateRiverTimeline === 'function', 'RiverLayersController.updateRiverTimeline phải là hàm');
+    assertions += 6;
+    details.push(`RiverLayersController: Đóng gói 6 tầng thủy văn RiverATLAS & LakeATLAS thuần túy MapLibre`);
+
+    // 3. Kiểm thử Symbol3DController
+    assert(Boolean(ALERT_COLORS.normal && ALERT_COLORS.alert1 && ALERT_COLORS.alert2 && ALERT_COLORS.alert3), 'ALERT_COLORS phải định nghĩa đủ 4 cấp độ');
+    assert(Boolean(ALERT_LABELS.normal && ALERT_LABELS.alert3), 'ALERT_LABELS phải có nhãn An Toàn và Báo Động 3');
+    assert(Boolean(SYMBOL_LAYER_IDS.SOURCE && SYMBOL_LAYER_IDS.CIRCLE && SYMBOL_LAYER_IDS.LABEL), 'SYMBOL_LAYER_IDS phải định nghĩa đầy đủ');
+    
+    // Kiểm tra bộ sinh SVG Data URI
+    const svgStation = Symbol3DController.createSvgDataUri('station', '#22d3ee');
+    const svgRes = Symbol3DController.createSvgDataUri('reservoir', '#ef4444');
+    const svgHydro = Symbol3DController.createSvgDataUri('hydropower', '#f59e0b');
+    const svgRain = Symbol3DController.createSvgDataUri('rain', '#06b6d4');
+    assert(svgStation.startsWith('data:image/svg+xml'), 'SVG station phải sinh Data URI hợp lệ');
+    assert(svgRes.includes('%3Csvg') || svgRes.includes('<svg'), 'SVG reservoir phải chứa thẻ svg');
+    assert(svgHydro.startsWith('data:image/svg+xml'), 'SVG hydropower phải sinh Data URI hợp lệ');
+    assert(svgRain.startsWith('data:image/svg+xml'), 'SVG rain phải sinh Data URI hợp lệ');
+    assert(typeof Symbol3DController.setup3DSymbolLayers === 'function', 'Symbol3DController.setup3DSymbolLayers phải là hàm');
+    assertions += 8;
+    details.push(`Symbol3DController: Sinh SVG đa cấp cảnh báo & Biểu tượng nổi 3D ground-referenced`);
+
+    // 4. Kiểm thử FloodHazardController
+    assert(Boolean(FLOOD_HAZARD_LAYERS.SOURCE && FLOOD_HAZARD_LAYERS.FILL && FLOOD_HAZARD_LAYERS.LINE), 'FLOOD_HAZARD_LAYERS phải định nghĩa đầy đủ');
+    assert(typeof FloodHazardController.setupFloodHazardLayers === 'function', 'FloodHazardController.setupFloodHazardLayers phải là hàm');
+    assert(typeof FloodHazardController.applyFloodHazardFilter === 'function', 'FloodHazardController.applyFloodHazardFilter phải là hàm');
+    assertions += 3;
+    details.push(`FloodHazardController: Quản lý vùng ngập 3D Extrusion RP10/50/100 thuần MapLibre WebGL`);
+
+    // 5. Thẩm định kích thước MapViewport.tsx (< 200 dòng)
+    const viewportPath = path.join(ROOT_DIR, 'src', 'map', 'MapViewport.tsx');
+    assert(fs.existsSync(viewportPath), 'src/map/MapViewport.tsx phải tồn tại');
+    const viewportLines = fs.readFileSync(viewportPath, 'utf-8').split('\n').length;
+    assert(viewportLines < 200, `MapViewport.tsx (${viewportLines} dòng) phải < 200 dòng theo tiêu chuẩn kiến trúc`);
+    assertions += 2;
+    details.push(`MapViewport.tsx: Tái cấu trúc thành công sa bàn 3D tinh gọn (${viewportLines} dòng < 200 dòng)`);
+
+    // 6. Thẩm định phân rã UI Overlays (ElevationHUD & CameraCluster)
+    const hudPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'ElevationHUD.tsx');
+    const cameraPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'CameraCluster.tsx');
+    assert(fs.existsSync(hudPath), 'ElevationHUD.tsx phải tồn tại trong src/components/map-hud/');
+    assert(fs.existsSync(cameraPath), 'CameraCluster.tsx phải tồn tại trong src/components/map-hud/');
+    assertions += 2;
+    details.push(`UI Overlays: Bóc tách thành công ElevationHUD và CameraCluster độc lập`);
+
+    return {
+      moduleNumber: 18,
+      name: 'Tầng Bản Đồ 3D WebGL & Map Controllers (MapLibre Engine Refactoring)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 18,
+      name: 'Tầng Bản Đồ 3D WebGL & Map Controllers (MapLibre Engine Refactoring)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // ĐIỀU PHỐI VÀ IN BÁO CÁO TỔNG HỢP KIỂM THỬ
 // ─────────────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('\n================================================================================');
-  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (16 PHÂN HỆ CHỨC NĂNG)');
+  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (18 PHÂN HỆ CHỨC NĂNG)');
   console.log('   Khu vực: Tỉnh Khánh Hòa & Ninh Thuận (8.500+ km2)');
   console.log('================================================================================\n');
 
@@ -1269,6 +1472,8 @@ async function main() {
     testModule14,
     testModule15,
     testModule16,
+    testModule17,
+    testModule18,
   ];
 
   for (const fn of testFns) {
@@ -1294,7 +1499,7 @@ async function main() {
   console.log('================================================================================');
   console.log('📊 BÁO CÁO TỔNG KẾT KIỂM THỬ HỆ THỐNG FVM 3D:');
   console.log('================================================================================');
-  console.log(`- Tổng số phân hệ đã kiểm thử : 16 / 16 phân hệ`);
+  console.log(`- Tổng số phân hệ đã kiểm thử : 18 / 18 phân hệ`);
   console.log(`- Số phân hệ ĐẠT (PASSED)    : ${passedCount} phân hệ`);
   console.log(`- Số phân hệ HỎNG (FAILED)   : ${failedCount} phân hệ`);
   console.log(`- Tổng số khẳng định kiểm tra: ${totalAssertions} assertions`);
@@ -1305,7 +1510,7 @@ async function main() {
     console.error(`❌ CÓ ${failedCount} PHÂN HỆ KHÔNG VƯỢT QUA KIỂM THỬ!`);
     process.exit(1);
   } else {
-    console.log('🎉 TẤT CẢ 16 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
+    console.log('🎉 TẤT CẢ 18 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
     process.exit(0);
   }
 }

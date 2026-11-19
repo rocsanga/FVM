@@ -5,33 +5,82 @@
  */
 
 import { useState, useEffect } from 'react';
+import type { ElevationLookupResult } from '../data/repositories/DemRepository';
+import type { ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
 
 export interface AppState {
-  activeTab: 'map' | 'dashboard';
+  // Navigation & Tabs
+  activeTab: 'map3d' | 'hydrology';
+  
+  // Camera & 3D Viewport State
   cameraCenter: [number, number];
   cameraZoom: number;
   cameraPitch: number;
   cameraBearing: number;
+  is3DMode: boolean;
+  terrainExaggeration: number;
+  
+  // Tool & Layer Toggles
+  activeTool: string | null;
+  showElevationHUD: boolean;
+  showSymbolsLayer: boolean;
+  showAnchorStems: boolean;
+  showFloodHazardLayer: boolean;
+  showSatelliteCompare: boolean;
+  showStreamflowVectors: boolean;
+  showRainfallGrid: boolean;
+  showCriticalInfra: boolean;
+  
+  // Selections
   selectedStationId: string | null;
   selectedReservoirId: string | null;
+  selectedReservoir: ReservoirTelemetry | null;
+  
+  // Simulation & Timeline
   timelineHour: number;
-  floodScenario: 'base' | 'alarm3' | 'rp10' | 'rp50' | 'rp100';
+  isTimelinePlaying: boolean;
+  timelineSpeed: 1 | 2 | 5;
+  floodScenario: 'all' | 'RP10' | 'RP50' | 'RP100';
   isSimulatingFlood: boolean;
+  
+  // Modals
   activeModal: string | null;
+  
+  // Live Cursor & Performance HUD State
+  cursorCoords: { lon: number; lat: number } | null;
+  cursorElevation: ElevationLookupResult | null;
+  fps: number;
 }
 
 const initialState: AppState = {
-  activeTab: 'map',
-  cameraCenter: [109.05, 12.25],
-  cameraZoom: 10.5,
-  cameraPitch: 60,
+  activeTab: 'map3d',
+  cameraCenter: [108.99, 12.00],
+  cameraZoom: 8.6,
+  cameraPitch: 62,
   cameraBearing: -15,
+  is3DMode: true,
+  terrainExaggeration: 1.5,
+  activeTool: null,
+  showElevationHUD: true,
+  showSymbolsLayer: true,
+  showAnchorStems: true,
+  showFloodHazardLayer: false,
+  showSatelliteCompare: false,
+  showStreamflowVectors: true,
+  showRainfallGrid: false,
+  showCriticalInfra: true,
   selectedStationId: null,
   selectedReservoirId: null,
+  selectedReservoir: null,
   timelineHour: 0,
-  floodScenario: 'rp50',
+  isTimelinePlaying: false,
+  timelineSpeed: 1,
+  floodScenario: 'all',
   isSimulatingFlood: false,
   activeModal: null,
+  cursorCoords: null,
+  cursorElevation: null,
+  fps: 60,
 };
 
 let globalState = { ...initialState };
@@ -39,17 +88,41 @@ const listeners = new Set<(state: AppState) => void>();
 
 export const appStore = {
   getState: (): AppState => globalState,
+  
   setState: (partial: Partial<AppState>): void => {
     globalState = { ...globalState, ...partial };
     listeners.forEach((listener) => listener(globalState));
   },
+  
   reset: (): void => {
     globalState = { ...initialState };
     listeners.forEach((listener) => listener(globalState));
   },
+  
   subscribe: (listener: (state: AppState) => void): (() => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
+  },
+  
+  // Action Helpers
+  setActiveTab: (tab: 'map3d' | 'hydrology') => appStore.setState({ activeTab: tab }),
+  setActiveTool: (tool: string | null) => appStore.setState({ activeTool: tool }),
+  setTimelineHour: (hour: number) => appStore.setState({ timelineHour: hour }),
+  setTimelinePlaying: (playing: boolean) => appStore.setState({ isTimelinePlaying: playing }),
+  setTimelineSpeed: (speed: 1 | 2 | 5) => appStore.setState({ timelineSpeed: speed }),
+  setFloodScenario: (scenario: 'all' | 'RP10' | 'RP50' | 'RP100') => appStore.setState({ floodScenario: scenario }),
+  setTerrainExaggeration: (exaggeration: number) => appStore.setState({ terrainExaggeration: exaggeration }),
+  set3DMode: (is3D: boolean) => appStore.setState({ is3DMode: is3D }),
+  setShowElevationHUD: (show: boolean) => appStore.setState({ showElevationHUD: show }),
+  setCursorData: (coords: { lon: number; lat: number } | null, elevation: ElevationLookupResult | null) => {
+    appStore.setState({ cursorCoords: coords, cursorElevation: elevation });
+  },
+  setFps: (fps: number) => appStore.setState({ fps }),
+  setSelectedReservoir: (reservoir: ReservoirTelemetry | null) => {
+    appStore.setState({
+      selectedReservoir: reservoir,
+      selectedReservoirId: reservoir?.id || null,
+    });
   },
 };
 

@@ -54,4 +54,24 @@ export class FloodRepository {
   public getFloodZones(): FloodZone[] {
     return this.floodZones;
   }
+
+  /**
+   * Nạp vết ngập viễn thám thực tế từ ảnh vệ tinh Radar Sentinel-1 SAR (Damrey 2017)
+   */
+  public async getSentinel1GroundTruth(): Promise<any> {
+    return SpatialDataLoader.loadGeoJson(
+      '/data/flood/sentinel1_flood_groundtruth_2017.geojson',
+      'fvm_sentinel1_groundtruth_2017'
+    );
+  }
+
+  /**
+   * Nạp chuỗi thời gian quan trắc lũ lịch sử (Historical Events Time Series)
+   */
+  public async getHistoricalFloodEvents(): Promise<any> {
+    return SpatialDataLoader.loadGeoJson(
+      '/data/flood/historical_flood_events.json',
+      'fvm_historical_flood_events'
+    );
+  }
 }
