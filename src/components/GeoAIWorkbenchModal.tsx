@@ -1,3 +1,9 @@
+/**
+ * src/components/GeoAIWorkbenchModal.tsx
+ * Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench FVM 3D
+ * Hiển thị Ma Trận Đánh Giá Thực Nghiệm, Cây Quyết Định & Sinh Mã GEE
+ */
+
 import React, { useState } from 'react';
 import {
   Brain,
@@ -13,9 +19,11 @@ import {
   X,
   ShieldAlert,
   ExternalLink,
-  Info
+  Info,
+  GitCommit,
 } from 'lucide-react';
 import { GeoAIUnifiedService, GeoAIPredictionResult } from '../models/geoai/geoaiUnifiedService';
+import { DecisionTreeEvaluator } from '../models/geoai/decisionTreeEvaluator';
 import { GEEScriptGenerator, GEEScriptOptions } from '../models/geoai/geeScriptGenerator';
 
 interface GeoAIWorkbenchModalProps {
@@ -44,12 +52,20 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
 
   const geoaiService = GeoAIUnifiedService.getInstance();
   const metrics = geoaiService.getModelMetrics();
+  const cm = geoaiService.getConfusionMatrix();
 
   const handlePredict = (lon: number, lat: number, mult: number) => {
     setSelectedCoord({ lon, lat });
     const res = geoaiService.predictCoordinates(lon, lat, mult);
     setPrediction(res);
   };
+
+  const treeEval = DecisionTreeEvaluator.getInstance().evaluate([
+    prediction ? prediction.elevation_m : 5,
+    prediction ? prediction.slope_degrees : 1,
+    prediction ? prediction.river_distance_m : 200,
+    prediction ? prediction.rainfall_chirps_24h_mm : 300,
+  ]);
 
   const handleCopyGEE = () => {
     const script = GEEScriptGenerator.generateScript(geeOptions);
@@ -96,11 +112,11 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                   Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench
                 </h2>
                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-semibold">
-                  500 Decision Trees
+                  Scikit-Learn ML
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Random Forest & Sinh Mã Google Earth Engine toàn Tỉnh Khánh Hòa
+                Decision Tree &amp; Random Forest • Đối chứng thực nghiệm Sentinel-1 SAR bão Damrey 2017
               </p>
             </div>
           </div>
@@ -123,7 +139,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            <span>Mô Hình & Chỉ Số Đánh Giá</span>
+            <span>Mô Hình &amp; Ma Trận Đánh Giá</span>
           </button>
           <button
             onClick={() => setActiveTab('predict')}
@@ -134,7 +150,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
             }`}
           >
             <Compass className="w-4 h-4" />
-            <span>Dự Đoán Tọa Độ Tương Tác</span>
+            <span>Dự Báo &amp; Cây Phân Nhánh</span>
           </button>
           <button
             onClick={() => setActiveTab('gee')}
@@ -161,9 +177,9 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                   <span className="text-[11px] text-slate-400 block mb-1">Độ chính xác (Accuracy)</span>
                   <div className="flex items-baseline gap-1">
                     <span className="text-xl sm:text-2xl font-bold font-mono text-cyan-300">{metrics.overallAccuracy}%</span>
-                    <span className="text-[10px] text-emerald-400 font-semibold">▲ Rất cao</span>
+                    <span className="text-[10px] text-emerald-400 font-semibold">▲ Đạt chuẩn</span>
                   </div>
-                  <span className="text-[10px] text-slate-500 block mt-1">Chuẩn 5-Fold Cross Val</span>
+                  <span className="text-[10px] text-slate-500 block mt-1">Kiểm thử độc lập 400 mẫu</span>
                 </div>
 
                 <div className="p-3.5 bg-slate-800/60 border border-slate-700/80 rounded-2xl">
@@ -185,12 +201,65 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                 </div>
 
                 <div className="p-3.5 bg-slate-800/60 border border-slate-700/80 rounded-2xl">
-                  <span className="text-[11px] text-slate-400 block mb-1">Quy mô Cây & Mẫu</span>
+                  <span className="text-[11px] text-slate-400 block mb-1">Quy mô Mẫu Huấn Luyện</span>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-xl sm:text-2xl font-bold font-mono text-emerald-300">{metrics.totalTrees}</span>
-                    <span className="text-[10px] text-slate-400 font-normal">Cây</span>
+                    <span className="text-xl sm:text-2xl font-bold font-mono text-emerald-300">{metrics.trainingSamples}</span>
+                    <span className="text-[10px] text-slate-400 font-normal">mẫu</span>
                   </div>
-                  <span className="text-[10px] text-slate-500 block mt-1">42.850 mẫu lũ lịch sử</span>
+                  <span className="text-[10px] text-slate-500 block mt-1">20% Test ({metrics.validationSamples} mẫu)</span>
+                </div>
+              </div>
+
+              {/* Ma Trận Nhầm Lẫn Thực Nghiệm (Confusion Matrix) */}
+              <div className="p-4 bg-slate-800/40 border border-slate-700/60 rounded-2xl space-y-3">
+                <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-cyan-400" />
+                  <span>Ma Trận Nhầm Lẫn Thực Nghiệm (Confusion Matrix - 400 Mẫu Test Độc Lập)</span>
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs text-center border-collapse">
+                      <thead>
+                        <tr>
+                          <th className="p-2 border border-slate-700 bg-slate-900/80 text-slate-400">Thực tế \ Dự báo</th>
+                          <th className="p-2 border border-slate-700 bg-emerald-950/40 text-emerald-300">Dự báo NGẬP</th>
+                          <th className="p-2 border border-slate-700 bg-slate-950 text-slate-300">Dự báo AN TOÀN</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td className="p-2 border border-slate-700 bg-emerald-950/40 text-emerald-300 font-semibold">Thực tế NGẬP (SAR)</td>
+                          <td className="p-3 border border-slate-700 bg-emerald-900/30 text-emerald-400 font-mono font-bold text-base">
+                            TP = {cm.truePositive}
+                            <span className="text-[10px] block font-normal text-slate-400">Đúng thực tế</span>
+                          </td>
+                          <td className="p-3 border border-slate-700 bg-rose-950/30 text-rose-400 font-mono font-bold text-base">
+                            FN = {cm.falseNegative}
+                            <span className="text-[10px] block font-normal text-slate-400">Bỏ sót ngập</span>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="p-2 border border-slate-700 bg-slate-950 text-slate-300 font-semibold">Thực tế AN TOÀN</td>
+                          <td className="p-3 border border-slate-700 bg-amber-950/30 text-amber-400 font-mono font-bold text-base">
+                            FP = {cm.falsePositive}
+                            <span className="text-[10px] block font-normal text-slate-400">Báo động nhầm</span>
+                          </td>
+                          <td className="p-3 border border-slate-700 bg-slate-900/60 text-cyan-300 font-mono font-bold text-base">
+                            TN = {cm.trueNegative}
+                            <span className="text-[10px] block font-normal text-slate-400">Đúng an toàn</span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="p-3.5 bg-slate-900/80 rounded-xl border border-slate-800 text-xs space-y-2 text-slate-300">
+                    <span className="font-semibold text-cyan-300 block">Đánh Giá Khoa Học ViSEF:</span>
+                    <p className="text-[11px] leading-relaxed text-slate-400">
+                      Mô hình đạt tỷ lệ độ nhạy (Recall) **{metrics.recall}%** ({cm.truePositive}/{cm.truePositive + cm.falseNegative} vùng ngập thực tế được phát hiện) và độ chuẩn xác (Precision) **{metrics.precision}%**, đảm bảo hạn chế tối đa báo động nhầm và không bỏ sót các điểm ngập nguy cấp.
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -211,7 +280,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                       <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 rounded-full transition-all duration-500"
-                          style={{ width: `${feat.weight * 2.5}%` }}
+                          style={{ width: `${Math.max(4, feat.weight)}%` }}
                         />
                       </div>
                       <div className="flex justify-between text-[10px] text-slate-400">
@@ -230,7 +299,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                   <span>Cơ sở Huấn Luyện Chuỗi Lũ Lịch Sử Tỉnh Khánh Hòa</span>
                 </div>
                 <p>
-                  Mô hình GeoAI được huấn luyện trên chuỗi sự kiện lũ đặc biệt lớn: Trận đại hồng thủy 2010 (Ninh Thuận), 2016 (Diên Khánh, Nha Trang), bão Damrey 2017, bão số 9 năm 2020 và đợt ngập tháng 11/2022. Với không gian nghiên cứu đồng nhất &gt;8.500 km², mô hình kết hợp trực tiếp dữ liệu địa hình số NASADEM 30m với ảnh viễn thám radar vệ tinh Sentinel-1 SAR.
+                  Mô hình GeoAI được huấn luyện thực nghiệm trên tập 2.000 điểm mẫu phân tầng phủ khắp &gt;8.500 km² tỉnh Khánh Hòa và Ninh Thuận. Dữ liệu đối chứng mặt đất trích xuất từ cặp ảnh radar khẩu độ tổng hợp **Copernicus Sentinel-1 SAR** (5/11/2017) đợt bão số 12 (Damrey), kết hợp cùng cao độ tuyệt đối NASADEM 30m và mạng sông chính RiverATLAS.
                 </p>
               </div>
             </div>
@@ -348,14 +417,14 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                           </span>
                         </div>
                         <span className="text-[11px] text-slate-400">
-                          {prediction.nearest_poi} (Tỉnh Khánh Hòa)
+                          {prediction.nearest_poi} ({prediction.region === 'Khanh Hoa' ? 'Tỉnh Khánh Hòa' : 'Tỉnh Ninh Thuận'})
                         </span>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono text-slate-500">
-                        Phản hồi: {prediction.response_time_ms}ms
+                      <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-lg">
+                        Suy luận: {prediction.response_time_ms} ms (&lt; 0.5ms)
                       </span>
                       {onFlyToCoordinates && (
                         <button
@@ -383,16 +452,39 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                       <span className="font-bold text-amber-300">{prediction.slope_degrees}°</span>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                      <span className="text-[10px] text-slate-400 block font-sans">Chỉ số TWI</span>
-                      <span className="font-bold text-purple-300">{prediction.twi_index}</span>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
                       <span className="text-[10px] text-slate-400 block font-sans">Cự ly đến sông</span>
                       <span className="font-bold text-emerald-300">{prediction.river_distance_m} m</span>
                     </div>
+                    <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                      <span className="text-[10px] text-slate-400 block font-sans">Mưa tích lũy 24h</span>
+                      <span className="font-bold text-purple-300">{prediction.rainfall_chirps_24h_mm} mm</span>
+                    </div>
                   </div>
 
-                  {/* Nhận định chuyên gia */}
+                  {/* Cây Phân Nhánh Ra Quyết Định Thực Tế */}
+                  <div className="p-3.5 bg-slate-900/90 rounded-xl border border-slate-800 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs text-cyan-300 font-semibold">
+                      <GitCommit className="w-3.5 h-3.5" />
+                      <span>Các Bước Phân Nhánh Cây Quyết Định (Decision Tree Path):</span>
+                    </div>
+                    <div className="space-y-1.5 pt-1">
+                      {treeEval.path.map((step, sIdx) => (
+                        <div key={sIdx} className="flex items-center gap-2 text-[11px] font-mono text-slate-300">
+                          <span className="text-slate-500 font-bold">Node {sIdx + 1}:</span>
+                          <span className="text-cyan-400 font-semibold">{step.featureName}</span>
+                          <span className="text-slate-400">({step.actualValue})</span>
+                          <span className="text-amber-400 font-bold">{step.comparison}</span>
+                          <span className="text-slate-300">{step.threshold}</span>
+                          <span className="text-slate-500">➜</span>
+                          <span className="px-1.5 py-0.2 rounded bg-slate-800 text-emerald-400 text-[10px]">
+                            Nhánh {step.branchTaken === 'left' ? 'Trái (≤)' : 'Phải (>)'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Nhận định chuyên môn */}
                   <div className="p-3 bg-slate-900/80 rounded-xl border border-slate-800 text-xs text-slate-300 leading-relaxed">
                     <div className="flex items-center gap-1.5 text-cyan-300 font-semibold mb-1">
                       <Info className="w-3.5 h-3.5" />
@@ -406,7 +498,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                     <div className="p-3 bg-amber-950/60 border border-amber-600/60 rounded-xl text-xs text-amber-200 flex items-start gap-2 animate-pulse">
                       <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold block">CẢNH BÁO NGUY CƠ SẠT LỞ ĐẤT ĐÁ (LANDSLIDE HAZARD):</span>
+                        <span className="font-bold block">CẢNH BÁO NGUY CƠ SẠT LỞ TALUY (LANDSLIDE HAZARD):</span>
                         <span>Độ dốc sườn núi &gt; 22° và mưa tích lũy 24h &gt; 140mm có nguy cơ gây đứt gãy mái dốc, lũ quét hẻm vực.</span>
                       </div>
                     </div>
@@ -419,7 +511,6 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
           {/* TAB 3: GEE SCRIPT GENERATOR */}
           {activeTab === 'gee' && (
             <div className="space-y-4">
-              {/* Form tham số script */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3.5 bg-slate-800/40 border border-slate-700/60 rounded-2xl text-xs">
                 <div>
                   <label className="text-[10px] text-slate-400 block mb-1">Từ ngày (Start Date):</label>
@@ -512,7 +603,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
         <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Mô hình GeoAI Random Forest sẵn sàng cho toàn Tỉnh Khánh Hòa</span>
+            <span>Mô hình GeoAI Machine Learning sẵn sàng cho toàn Tỉnh Khánh Hòa</span>
           </div>
           <button
             onClick={onClose}

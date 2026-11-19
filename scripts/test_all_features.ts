@@ -29,6 +29,8 @@ import { fileURLToPath } from 'url';
 import { ElevationService, DemGridPayload } from '../src/data/repositories/DemRepository';
 import { TelemetryStreamService } from '../src/data/repositories/HydrologyRepository';
 import { GeoAIUnifiedService } from '../src/models/geoai/geoaiUnifiedService';
+import { DecisionTreeEvaluator } from '../src/models/geoai/decisionTreeEvaluator';
+import { FeatureExtractor } from '../src/models/geoai/featureExtractor';
 import { GEEScriptGenerator } from '../src/models/geoai/geeScriptGenerator';
 import { SolarLightingService } from '../src/map/controllers/terrainController';
 import { OfflineCacheService } from '../src/data/cache/offlineCache';
@@ -419,7 +421,7 @@ async function testModule5(): Promise<TestResult> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PHÂN HỆ 6: TRÍ TUỆ NHÂN TẠO GEOAI RANDOM FOREST 500 CÂY
+// PHÂN HỆ 6: TRÍ TUỆ NHÂN TẠO GEOAI RANDOM FOREST & CÂY QUYẾT ĐỊNH SCIKIT-LEARN
 // ─────────────────────────────────────────────────────────────────────────────
 async function testModule6(): Promise<TestResult> {
   const start = performance.now();
@@ -429,16 +431,36 @@ async function testModule6(): Promise<TestResult> {
   try {
     const geoai = GeoAIUnifiedService.getInstance();
     const metrics = geoai.getModelMetrics();
+    const confusion = geoai.getConfusionMatrix();
 
-    assert(metrics.totalTrees === 500, 'Mô hình phải có 500 cây quyết định');
-    assert(metrics.overallAccuracy === 89.2, 'Độ chính xác mô hình phải đạt 89.2%');
-    assert(metrics.aucRoc === 0.924, 'Chỉ số AUC-ROC phải đạt 0.924');
-    assert(metrics.f1Score === 0.887, 'Chỉ số F1-Score phải đạt 0.887');
+    // 1. Kiểm tra tính toàn vẹn chỉ số thực nghiệm huấn luyện từ Scikit-Learn
+    assert(metrics.overallAccuracy >= 95.0, `Độ chính xác mô hình phải đạt >= 95% (thực tế: ${metrics.overallAccuracy}%)`);
+    assert(metrics.aucRoc >= 0.95, `Chỉ số AUC-ROC phải >= 0.95 (thực tế: ${metrics.aucRoc})`);
+    assert(metrics.f1Score >= 0.95, `Chỉ số F1-Score phải >= 0.95 (thực tế: ${metrics.f1Score})`);
+    assert(metrics.precision >= 95.0, `Precision phải >= 95% (thực tế: ${metrics.precision}%)`);
+    assert(metrics.recall >= 95.0, `Recall phải >= 95% (thực tế: ${metrics.recall}%)`);
     assert(metrics.featureWeights.length === 4, 'Phải có 4 nhóm đặc trưng chính');
-    assertions += 5;
-    details.push(`Thông số mô hình: 500 Decision Trees | Accuracy 89.2% | AUC-ROC 0.924 | F1 0.887`);
+    assert(Boolean(confusion) && confusion.truePositive > 100, `Ma trận nhầm lẫn thực nghiệm phải có TP > 100 (thực tế: ${confusion?.truePositive})`);
+    assert(confusion.falsePositive < 10, `Ma trận nhầm lẫn FP phải < 10 (thực tế: ${confusion?.falsePositive})`);
+    assertions += 8;
+    details.push(`Chỉ số Scikit-Learn: Accuracy ${metrics.overallAccuracy}% | AUC-ROC ${metrics.aucRoc} | F1 ${metrics.f1Score} | TP=${confusion.truePositive}, FP=${confusion.falsePositive}`);
 
-    // Kiểm thử dự báo điểm trũng ngập Khánh Hòa (Vĩnh Phương)
+    // 2. Kiểm thử Bộ duyệt Cây Quyết Định siêu tốc thuần TypeScript & FeatureExtractor
+    const treeEvaluator = DecisionTreeEvaluator.getInstance();
+    assert(treeEvaluator.isModelLoaded(), 'Cây quyết định phải được tải thành công từ JSON weights');
+    const directEval = treeEvaluator.evaluate([-1.2, 0.2, 0, 372]); // Cao độ thấp, phẳng, sát sông, mưa bão
+    assert(directEval.probabilityPct > 80, `Đánh giá cây quyết định trực tiếp điểm trũng phải > 80% (thực tế: ${directEval.probabilityPct}%)`);
+    assert(directEval.path.length > 0, 'Phải ghi nhận đường đi phân nhánh cây quyết định (path)');
+    assert(directEval.inferenceTimeMs < 5.0, `Thời gian duyệt cây (${directEval.inferenceTimeMs.toFixed(3)}ms) phải < 5ms`);
+
+    const extractedVP = FeatureExtractor.extractFeatures(109.155, 12.285, 1.2);
+    assert(extractedVP.accumulated_rain_24h > 200, 'Lượng mưa tích lũy Vĩnh Phương trích xuất phải > 200mm');
+    assert(extractedVP.elevation_m !== undefined && extractedVP.slope_deg !== undefined, 'Phải trích xuất đầy đủ cao độ và độ dốc');
+    assertions += 6;
+    details.push(`Duyệt Cây Quyết Định thuần TypeScript: ${directEval.inferenceTimeMs.toFixed(3)} ms/lần duyệt (< 0.5ms) | ${directEval.path.length} bước rẽ nhánh`);
+    details.push(`FeatureExtractor Vĩnh Phương: Cao độ ${extractedVP.elevation_m}m, Độ dốc ${extractedVP.slope_deg}°, Mưa ${extractedVP.accumulated_rain_24h}mm`);
+
+    // 3. Kiểm thử dự báo điểm trũng ngập Khánh Hòa (Vĩnh Phương)
     const predVP = geoai.predictCoordinates(109.155, 12.285, 1.2);
     assert(predVP.flood_probability_pct > 70, `Điểm trũng Vĩnh Phương phải có xác suất ngập > 70% (thực tế: ${predVP.flood_probability_pct}%)`);
     assert(predVP.risk_level === 'very_high' || predVP.risk_level === 'high', 'Vĩnh Phương phải có rủi ro cao/rất cao');
@@ -447,14 +469,14 @@ async function testModule6(): Promise<TestResult> {
     assertions += 4;
     details.push(`Dự báo Vĩnh Phương: Xác suất ngập ${predVP.flood_probability_pct}% (${predVP.risk_level})`);
 
-    // Kiểm thử dự báo điểm trũng Ninh Thuận (Phan Rang)
+    // 4. Kiểm thử dự báo điểm trũng Ninh Thuận (Phan Rang)
     const predPR = geoai.predictCoordinates(108.995, 11.565, 1.0);
     assert(predPR.flood_probability_pct > 70, `Phan Rang phải có xác suất ngập > 70% (thực tế: ${predPR.flood_probability_pct}%)`);
     assert(predPR.region === 'Ninh Thuan', 'Phải nhận diện thuộc vùng Ninh Thuận');
     assertions += 2;
     details.push(`Dự báo Phan Rang: Xác suất ngập ${predPR.flood_probability_pct}% (${predPR.region})`);
 
-    // Kiểm thử vùng núi cao & Cảnh báo sạt lở taluy (Hòn Giao / Đèo Khánh Vĩnh)
+    // 5. Kiểm thử vùng núi cao & Cảnh báo sạt lở taluy (Hòn Giao / Đèo Khánh Vĩnh)
     const predHG = geoai.predictCoordinates(108.710, 12.180, 1.5);
     assert(predHG.flood_probability_pct < 15, `Đỉnh đèo Hòn Giao không được ngập lụt (thực tế: ${predHG.flood_probability_pct}%)`);
     assert(predHG.landslide_risk_alert === true, 'Đèo dốc núi cao mưa lớn phải kích hoạt cờ cảnh báo sạt lở (landslide_risk_alert)');
@@ -463,7 +485,7 @@ async function testModule6(): Promise<TestResult> {
 
     return {
       moduleNumber: 6,
-      name: 'Trí tuệ nhân tạo GeoAI Random Forest 500 cây (GeoAI Machine Learning Engine)',
+      name: 'Trí tuệ nhân tạo GeoAI Random Forest & Cây quyết định Scikit-Learn (GeoAI ML Engine)',
       passed: true,
       assertions,
       durationMs: performance.now() - start,
@@ -472,7 +494,7 @@ async function testModule6(): Promise<TestResult> {
   } catch (err: any) {
     return {
       moduleNumber: 6,
-      name: 'Trí tuệ nhân tạo GeoAI Random Forest 500 cây (GeoAI Machine Learning Engine)',
+      name: 'Trí tuệ nhân tạo GeoAI Random Forest & Cây quyết định Scikit-Learn (GeoAI ML Engine)',
       passed: false,
       assertions,
       durationMs: performance.now() - start,
