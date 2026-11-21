@@ -86,7 +86,7 @@ export class RiverLayersController {
     const {
       showCenterlines = true,
       showWaterSurface = true,
-      showBathymetry = true,
+      showBathymetry = false,
       showCoastalBathymetry = true,
       strahlerFilter = 'all',
       onSelectRiver,
@@ -103,7 +103,14 @@ export class RiverLayersController {
         fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson'),
       ]);
       if (waterRes.ok) waterPolyData = await waterRes.json();
-      if (riversRes.ok) riversData = await riversRes.json();
+      if (riversRes.ok) {
+        riversData = await riversRes.json();
+        if (riversData && Array.isArray(riversData.features)) {
+          riversData.features = riversData.features.filter(
+            (f: any) => f.properties?.strahler !== 5 && !f.properties?.name?.includes('nắn vệ tinh')
+          );
+        }
+      }
     } catch (err) {
       console.warn('Lỗi nạp trực tiếp GeoJSON thủy văn:', err);
     }
@@ -211,6 +218,7 @@ export class RiverLayersController {
           id: RIVER_LAYERS.RIVER_TRENCH,
           type: 'line',
           source: RIVER_SOURCES.RIVERS,
+          filter: ['!=', ['get', 'strahler'], 5],
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'line-join': 'round',
@@ -245,6 +253,7 @@ export class RiverLayersController {
           id: RIVER_LAYERS.RIVER_GLOW,
           type: 'line',
           source: RIVER_SOURCES.RIVERS,
+          filter: ['!=', ['get', 'strahler'], 5],
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'line-join': 'round',
@@ -279,6 +288,7 @@ export class RiverLayersController {
           id: RIVER_LAYERS.RIVER_LINE,
           type: 'line',
           source: RIVER_SOURCES.RIVERS,
+          filter: ['!=', ['get', 'strahler'], 5],
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'line-join': 'round',
@@ -320,6 +330,7 @@ export class RiverLayersController {
           type: 'symbol',
           source: RIVER_SOURCES.RIVERS,
           minzoom: 8,
+          filter: ['!=', ['get', 'strahler'], 5],
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'symbol-placement': 'line',
@@ -644,13 +655,16 @@ export class RiverLayersController {
       riverFilter = ['==', ['get', 'strahler'], filter];
     }
 
+    const noStrahler5: any = ['!=', ['get', 'strahler'], 5];
+    const finalFilter = riverFilter ? ['all', riverFilter, noStrahler5] : noStrahler5;
+
     [
       RIVER_LAYERS.RIVER_TRENCH,
       RIVER_LAYERS.RIVER_GLOW,
       RIVER_LAYERS.RIVER_LINE,
       RIVER_LAYERS.RIVER_LABEL,
     ].forEach((id) => {
-      if (map.getLayer(id)) map.setFilter(id, riverFilter);
+      if (map.getLayer(id)) map.setFilter(id, finalFilter as any);
     });
   }
 

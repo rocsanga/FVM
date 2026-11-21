@@ -62,7 +62,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   onToggleBanks,
   showWaterSurface = true,
   onToggleWaterSurface,
-  showBathymetry = true,
+  showBathymetry = false,
   onToggleBathymetry,
   showCoastalBathymetry = true,
   onToggleCoastalBathymetry,

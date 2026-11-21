@@ -40,7 +40,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
   isMapLoaded,
   showCenterlines = true,
   showWaterSurface = true,
-  showBathymetry = true,
+  showBathymetry = false,
   showCoastalBathymetry = true,
   showSatelliteCompare = false,
   timelineHour = 0,
