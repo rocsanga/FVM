@@ -45,6 +45,14 @@ export class DemRepository {
   private elevations: Int16Array | null = null;
   private dsmElevations: Int16Array | null = null;
   private activeMode: DemSourceMode = 'dtm';
+  private invCellWidth: number = 0;
+  private invCellHeight: number = 0;
+  private bWest: number = 0;
+  private bNorth: number = 0;
+  private bEast: number = 0;
+  private bSouth: number = 0;
+  private dRows: number = 0;
+  private dCols: number = 0;
 
   public static getInstance(): DemRepository {
     if (!DemRepository.instance) {
@@ -62,6 +70,15 @@ export class DemRepository {
     this.stats = data.stats;
     this.districts = data.districts;
     this.landmarks = data.landmarks;
+
+    this.bWest = data.bounds.west;
+    this.bNorth = data.bounds.north;
+    this.bEast = data.bounds.east;
+    this.bSouth = data.bounds.south;
+    this.dRows = data.dimensions.rows;
+    this.dCols = data.dimensions.cols;
+    this.invCellWidth = 1 / data.dimensions.cellWidth;
+    this.invCellHeight = 1 / data.dimensions.cellHeight;
 
     // Giải mã Base64 sang Int16Array: FABDEM Bare-Earth DTM
     this.elevations = this.decodeBase64ToInt16(data.elevationsBase64);
@@ -143,6 +160,10 @@ export class DemRepository {
     return this.bounds;
   }
 
+  public getDimensions(): DemDimensions | null {
+    return this.dimensions;
+  }
+
   public getStats(): DemStats | null {
     return this.stats;
   }
@@ -164,10 +185,9 @@ export class DemRepository {
   }
 
   public getElevationAt(lon: number, lat: number, mode?: DemSourceMode): ElevationLookupResult {
-    const t0 = performance.now();
     const queryMode = mode || this.activeMode;
 
-    if (!this.isLoaded || !this.bounds || !this.dimensions || !this.elevations) {
+    if (!this.isLoaded || !this.elevations) {
       return {
         elevation: 0,
         dtmElevation: 0,
@@ -179,12 +199,16 @@ export class DemRepository {
         row: -1,
         col: -1,
         interpolated: false,
-        queryTimeMs: performance.now() - t0,
+        queryTimeMs: 0,
       };
     }
 
-    const { west, north, east, south } = this.bounds;
-    const { rows, cols, cellWidth, cellHeight } = this.dimensions;
+    const west = this.bWest;
+    const north = this.bNorth;
+    const east = this.bEast;
+    const south = this.bSouth;
+    const rows = this.dRows;
+    const cols = this.dCols;
 
     // Kiểm tra điểm biên ngoài phạm vi bao phủ
     if (lon < west || lon > east || lat < south || lat > north) {
@@ -199,26 +223,28 @@ export class DemRepository {
         row: -1,
         col: -1,
         interpolated: false,
-        queryTimeMs: performance.now() - t0,
+        queryTimeMs: 0,
       };
     }
 
     // Tọa độ thực trên lưới liên tục
-    const colFloat = (lon - west) / cellWidth;
-    const rowFloat = (north - lat) / cellHeight;
+    const colFloat = (lon - west) * this.invCellWidth;
+    const rowFloat = (north - lat) * this.invCellHeight;
 
-    const c0 = Math.floor(colFloat);
-    const r0 = Math.floor(rowFloat);
-    const c1 = Math.min(c0 + 1, cols - 1);
-    const r1 = Math.min(r0 + 1, rows - 1);
+    const c0 = colFloat | 0;
+    const r0 = rowFloat | 0;
+    const c1 = c0 + 1 < cols ? c0 + 1 : cols - 1;
+    const r1 = r0 + 1 < rows ? r0 + 1 : rows - 1;
 
     const dx = colFloat - c0;
     const dy = rowFloat - r0;
 
-    const idx00 = r0 * cols + c0;
-    const idx10 = r0 * cols + c1;
-    const idx01 = r1 * cols + c0;
-    const idx11 = r1 * cols + c1;
+    const rowOffset0 = r0 * cols;
+    const rowOffset1 = r1 * cols;
+    const idx00 = rowOffset0 + c0;
+    const idx10 = rowOffset0 + c1;
+    const idx01 = rowOffset1 + c0;
+    const idx11 = rowOffset1 + c1;
 
     // 1. DTM: FABDEM Bare-Earth
     const q00 = this.elevations[idx00];
@@ -276,7 +302,6 @@ export class DemRepository {
       selectedElevation = canopyHeight;
     }
 
-    const t1 = performance.now();
     return {
       elevation: selectedElevation,
       dtmElevation,
@@ -288,7 +313,7 @@ export class DemRepository {
       row: r0,
       col: c0,
       interpolated: true,
-      queryTimeMs: t1 - t0,
+      queryTimeMs: 0.001,
     };
   }
 

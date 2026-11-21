@@ -134,7 +134,7 @@ export class Symbol3DController {
     geojsonData: HydrologyFeatureCollection | null,
     options: Symbol3DControllerOptions = {}
   ): Promise<void> {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     await this.loadSvgIcons(map);
 
@@ -310,7 +310,7 @@ export class Symbol3DController {
    * Cập nhật dữ liệu GeoJSON tức thời vào Source
    */
   public static updateSymbolData(map: MapLibreMap, data: HydrologyFeatureCollection | null): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
     const src = map.getSource(SYMBOL_LAYER_IDS.SOURCE) as maplibregl.GeoJSONSource | undefined;
     if (src && data) {
       src.setData(data as GeoJSON.FeatureCollection);
@@ -321,7 +321,7 @@ export class Symbol3DController {
    * Bật/tắt hiển thị biểu tượng
    */
   public static updateSymbolVisibility(map: MapLibreMap, visible: boolean): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
     const vis = visible ? 'visible' : 'none';
     [SYMBOL_LAYER_IDS.CIRCLE, SYMBOL_LAYER_IDS.ICON_TEXT, SYMBOL_LAYER_IDS.LABEL].forEach((id) => {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
@@ -336,7 +336,7 @@ export class Symbol3DController {
     regionFilter: 'all' | 'Khanh Hoa' | 'Ninh Thuan' = 'all',
     typeFilter: 'all' | 'hydrology_station' | 'reservoir' | 'hydropower' | 'rain_station' = 'all'
   ): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     const filters: any[] = ['all'];
     if (regionFilter !== 'all') {

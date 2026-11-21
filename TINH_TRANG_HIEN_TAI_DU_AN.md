@@ -37,8 +37,9 @@ flowchart TD
 ```
 
 ### Chỉ số Đo lường Trọng yếu (KPIs)
-* **Trạng thái kiểm thử tự động**: **18/18 phân hệ ĐẠT (100% PASSED)** với **404/404 khẳng định kiểm tra (assertions)**.
+* **Trạng thái kiểm thử tự động**: **19/19 phân hệ ĐẠT (100% PASSED)** với **434/434 khẳng định kiểm tra (assertions)**.
 * **Kiểm tra an toàn kiểu tĩnh (TypeScript)**: **0 lỗi** (`tsc --noEmit` đạt chuẩn nghiêm ngặt).
+* **Đóng gói sản phẩm (Production Build)**: **Thành công 100%** (`vite build` hoàn tất không có lỗi).
 * **Độ trễ truy vấn độ cao DEM**: **0.00108 ms/truy vấn** (vượt xa chỉ tiêu $< 0.01\text{ ms}$ trên 5.000 mẫu ngẫu nhiên).
 * **Thời gian suy luận AI (GeoAI Decision Tree)**: **0.045 ms/lần** (nhanh gấp $1.000$ lần chỉ tiêu $< 50\text{ ms}$).
 * **Dung lượng tệp cấu trúc DEM**: **1.94 MB** (tối ưu nén, nhỏ hơn hạn mức $3.0\text{ MB}$).
@@ -46,7 +47,7 @@ flowchart TD
 
 ---
 
-## 2. KẾT QUẢ KIỂM THỬ NGHIỆM THU 18 PHÂN HỆ CHỨC NĂNG
+## 2. KẾT QUẢ KIỂM THỬ NGHIỆM THU 19 PHÂN HỆ CHỨC NĂNG
 
 Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ thống tự động (`npm run test:all`):
 
@@ -70,6 +71,7 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
 | **16** | **Hazard Hotspots & GEBCO 2026** | $7.1\text{ ms}$ | **PASSED** | Dữ liệu đo sâu GEBCO 2026 phủ 5 vịnh (Vịnh Nha Trang sâu đến $-51\text{m}$, 944 điểm đo sâu); 20 POI rốn ngập xung yếu; phân loại cuốn trôi $v \times h \ge 0.64\text{ m}^2/\text{s}$; thuật toán điều hướng trú ẩn gần nhất. |
 | **17** | **Tầng Dữ Liệu Thực Tế & Ground Truth**| $8.399\text{ ms}$ | **PASSED** | Tích hợp Open-Meteo Live API; 4 vùng ngập thực tế từ vệ tinh Sentinel-1 SAR ($96.85\text{ km}^2$ bão Damrey 2017); Replay bão Damrey chuỗi 48 giờ chuẩn xác; loại bỏ $100\%$ `Math.random()`. |
 | **18** | **Tầng Bản Đồ 3D WebGL & Controllers** | $2.2\text{ ms}$ | **PASSED** | Zustand AppStore quản lý trạng thái tập trung; đóng gói các controller chuyên biệt (River, Hazard, Symbol3D, Terrain); MapViewport tinh gọn $140\text{ dòng}$. |
+| **19** | **Công Cụ Số Hóa & Biên Tập Sông Suối** | $25.0\text{ ms}$ | **PASSED** | FVM River Editor Studio: Tự động bắt dính thung lũng DEM 30m; làm mượt Catmull-Rom Spline; thao tác đỉnh, đảo chiều dòng chảy, cắt đoạn, Undo/Redo; Quản lý Catalog, xuất/nhập GeoJSON & Hot-Reload tức thời vào sa bàn 3D. |
 
 ---
 
@@ -97,6 +99,14 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
   * `ElevationHUD.tsx`: Hiển thị tọa độ, độ cao thực tế AMSL, đơn vị hành chính và độ dốc tại vị trí con trỏ chuột.
   * `CameraCluster.tsx`: Cụm điều khiển camera 3D (xoay la bàn hướng Bắc, góc nghiêng 2D/3D, phóng đại địa hình $\times 1.0 \rightarrow \times 3.0$).
   * `OpenMeteoLiveHUD.tsx`: Cập nhật thời tiết, lượng mưa và mây che phủ tức thời.
+
+### 3.5. Công cụ Số hóa & Biên tập Mạng lưới Sông suối (FVM River Editor Studio)
+* **Triển khai hoàn tất phân hệ số hóa và biên tập vector sông suối 3D trực tiếp trên trình duyệt**:
+  * `RiverDrawingEngine.ts`: Động cơ quản lý thao tác đỉnh (thêm đỉnh, dời đỉnh, chèn đỉnh giữa đoạn, xóa đỉnh, đảo chiều dòng chảy, cắt đôi nhánh sông, hệ thống Undo/Redo đa tầng).
+  * `DemSnappingService.ts`: Tự động dò tìm đáy thung lũng (Valley Snapping) trong bán kính $45\text{m}$ dựa trên ma trận DEM $30\text{m}$ và bắt dính nút mạng thủy văn (Topology Snapping).
+  * `SplineSmoothingService.ts`: Thuật toán làm mượt Catmull-Rom Spline bảo toàn cao trình đáy $Z$ và tính toán chuẩn xác chiều dài thực tế (km) và độ dốc lòng dẫn ($^\circ$).
+  * `RiverEditorStudioModal.tsx`: Giao diện Studio chuyên nghiệp, hỗ trợ phím tắt (`Ctrl+Z`, `Ctrl+Y`, `Delete`, `Escape`), bảng thuộc tính thủy văn đầy đủ (cấp Strahler 1–5, $W$, $H$, $Q_{av}$, $Q_{max}$).
+  * `RiverExportManager.ts`: Tự động lưu trữ catalog sông tùy chỉnh, hỗ trợ xuất/nhập tệp GeoJSON và cơ chế **Hot-Reload nạp chồng trực tiếp vào WebGL Map** đang chạy mà không cần reload trang.
 
 ---
 

@@ -38,7 +38,7 @@ export class FloodHazardController {
     map: MapLibreMap,
     options: FloodHazardControllerOptions = {}
   ): Promise<void> {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     const {
       visible = false,
@@ -138,7 +138,7 @@ export class FloodHazardController {
             10, 9.5,
             13, 12.0,
           ],
-          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+          'text-font': ['Noto Sans Bold'],
           'text-offset': [0, 0],
           'text-anchor': 'center',
           'text-allow-overlap': false,
@@ -185,7 +185,7 @@ export class FloodHazardController {
    * Bật/tắt hiển thị toàn bộ các lớp phân vùng ngập
    */
   public static updateFloodHazardVisibility(map: MapLibreMap, visible: boolean): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
     const vis = visible ? 'visible' : 'none';
     [
       FLOOD_HAZARD_LAYERS.FILL,
@@ -204,7 +204,7 @@ export class FloodHazardController {
     scenario: FloodScenario,
     depthClass: FloodDepthClass
   ): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     const filters: any[] = ['all'];
 

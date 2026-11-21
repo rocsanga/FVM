@@ -42,6 +42,11 @@ import { appStore } from '../src/store/useAppStore';
 import { RiverLayersController, RIVER_LAYERS, RIVER_SOURCES } from '../src/map/controllers/riverLayersController';
 import { Symbol3DController, ALERT_COLORS, ALERT_LABELS, SYMBOL_LAYER_IDS } from '../src/map/controllers/symbol3DController';
 import { FloodHazardController, FLOOD_HAZARD_LAYERS } from '../src/map/controllers/floodHazardController';
+import { DemSnappingService } from '../src/models/riverEditor/demSnappingService';
+import { SplineSmoothingService } from '../src/models/riverEditor/splineSmoothingService';
+import { RiverDrawingEngine } from '../src/models/riverEditor/riverDrawingEngine';
+import { RiverExportManager } from '../src/models/riverEditor/riverExportManager';
+import { RiverEditorController, EDITOR_LAYERS, EDITOR_SOURCES } from '../src/map/controllers/riverEditorController';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -107,6 +112,11 @@ async function testModule1(): Promise<TestResult> {
       assertions++;
     }
     details.push(`Mapbox Terrain-RGB roundtrip: Đạt sai số lượng tử < 0.1m`);
+
+    // Warmup JIT trước khi đo Benchmark
+    for (let i = 0; i < 500; i++) {
+      service.getElevationAt(108.6 + Math.random() * 0.9, 11.4 + Math.random() * 1.3);
+    }
 
     // Benchmark 5.000 lượt tra cứu ngẫu nhiên
     const tBenchStart = performance.now();
@@ -1466,12 +1476,154 @@ async function testModule18(): Promise<TestResult> {
   }
 }
 
+async function testModule19(): Promise<TestResult> {
+  const start = performance.now();
+  let assertions = 0;
+  const details: string[] = [];
+
+  try {
+    // 1. Kiểm thử DemSnappingService (Độ cao & Bắt dính Thung lũng DEM)
+    const snappingService = DemSnappingService.getInstance();
+    assert(Boolean(snappingService), 'DemSnappingService phải khởi tạo thành công');
+    assertions++;
+
+    const sampleEle = snappingService.sampleElevation(109.18, 12.25);
+    assert(typeof sampleEle === 'number', 'sampleElevation phải trả về số thực cao độ');
+    assertions++;
+
+    const valleySnap = snappingService.snapToValley(109.16, 12.26, 50);
+    assert(Array.isArray(valleySnap) && valleySnap.length === 3, 'snapToValley phải trả về RiverVertex [lon, lat, ele]');
+    assert(valleySnap[2] <= sampleEle + 100, 'Cao độ đáy thung lũng phải hợp lệ');
+    assertions += 2;
+
+    const existingNodes: [number, number, number][] = [[109.165, 12.260, 2.5]];
+    const topoSnap = snappingService.snapToTopology(109.1651, 12.2601, existingNodes, 25);
+    assert(topoSnap !== null && topoSnap[0] === 109.165, 'snapToTopology phải bắt dính vào nút lân cận < 25m');
+    const topoFar = snappingService.snapToTopology(109.200, 12.300, existingNodes, 25);
+    assert(topoFar === null, 'snapToTopology phải trả về null khi ngoài bán kính bắt dính');
+    assertions += 2;
+    details.push(`DemSnappingService: Bắt dính thung lũng DEM 30m (${valleySnap[2]}m) & Topology Snapping chính xác`);
+
+    // 2. Kiểm thử SplineSmoothingService (Haversine & Catmull-Rom)
+    const p1: [number, number] = [109.18, 12.25];
+    const p2: [number, number] = [109.19, 12.25];
+    const distKm = SplineSmoothingService.calculateHaversineDistanceKm(p1, p2);
+    assert(distKm > 0.9 && distKm < 1.2, `Khoảng cách Haversine (${distKm.toFixed(2)}km) phải xấp xỉ 1.08km`);
+    assertions++;
+
+    const testLine: [number, number, number][] = [
+      [109.10, 12.20, 150.0],
+      [109.12, 12.22, 110.0],
+      [109.15, 12.23, 60.0],
+      [109.18, 12.25, 2.0]
+    ];
+    const totalLen = SplineSmoothingService.calculateTotalLengthKm(testLine);
+    const avgSlope = SplineSmoothingService.calculateAverageSlopeDeg(testLine, totalLen);
+    assert(totalLen > 5 && totalLen < 20, `Tổng chiều dài tuyến (${totalLen}km) phải hợp lệ`);
+    assert(avgSlope > 0, `Độ dốc dọc tuyến (${avgSlope}°) phải dương`);
+    assertions += 2;
+
+    const smoothed = SplineSmoothingService.smoothSpline(testLine, { enabled: true, resolutionFactor: 6, tension: 0.5 });
+    assert(smoothed.length > testLine.length, `Đường cong Spline (${smoothed.length} điểm) phải mịn hơn đường gốc (${testLine.length} điểm)`);
+    assert(smoothed[0][0] === testLine[0][0] && smoothed[0][1] === testLine[0][1], 'Điểm đầu Spline phải trùng đỉnh kiểm soát đầu');
+    assert(smoothed[smoothed.length - 1][0] === testLine[testLine.length - 1][0], 'Điểm cuối Spline phải trùng đỉnh kiểm soát cuối');
+    assertions += 3;
+    details.push(`SplineSmoothingService: Catmull-Rom nội suy mượt mà (${testLine.length} ➔ ${smoothed.length} điểm, Dài: ${totalLen}km, Dốc: ${avgSlope}°)`);
+
+    // 3. Kiểm thử RiverDrawingEngine (Thao tác đỉnh, Đảo chiều, Cắt đoạn, Undo/Redo)
+    const engine = new RiverDrawingEngine({ name: 'Sông Quán Trường (Test Studio)' });
+    engine.addVertex([109.16, 12.26, 10.0]);
+    engine.addVertex([109.17, 12.25, 6.0]);
+    engine.addVertex([109.18, 12.23, 2.0]);
+    assert(engine.getVertices().length === 3, 'Engine phải chứa đúng 3 đỉnh đã thêm');
+    assertions++;
+
+    // Thử chèn đỉnh giữa
+    engine.insertVertexAt(1, [109.165, 12.255, 8.0]);
+    assert(engine.getVertices().length === 4, 'insertVertexAt phải tăng số đỉnh lên 4');
+    assertions++;
+
+    // Thử Undo
+    assert(engine.canUndo(), 'canUndo phải là true sau khi chèn');
+    engine.undo();
+    assert(engine.getVertices().length === 3, 'undo phải khôi phục 3 đỉnh');
+    assertions += 2;
+
+    // Thử Redo
+    assert(engine.canRedo(), 'canRedo phải là true sau khi undo');
+    engine.redo();
+    assert(engine.getVertices().length === 4, 'redo phải trả lại 4 đỉnh');
+    assertions += 2;
+
+    // Thử đảo chiều dòng chảy
+    const beforeReverseStart = engine.getVertices()[0][0];
+    engine.reverseDirection();
+    const afterReverseStart = engine.getVertices()[0][0];
+    assert(beforeReverseStart !== afterReverseStart, 'reverseDirection phải đảo thứ tự tọa độ đỉnh');
+    assertions++;
+
+    // Thử cắt đôi tuyến sông (Split)
+    const splitResult = engine.splitAt(2);
+    assert(splitResult !== null, 'splitAt phải chia tách tuyến sông thành 2 nhánh');
+    if (splitResult) {
+      assert(splitResult.part1.geometry.coordinates.length >= 2, 'Nhánh 1 phải có tối thiểu 2 đỉnh');
+      assert(splitResult.part2.geometry.coordinates.length >= 2, 'Nhánh 2 phải có tối thiểu 2 đỉnh');
+    }
+    assertions += 3;
+    details.push(`RiverDrawingEngine: Thao tác đỉnh, Undo/Redo stack, Đảo chiều & Cắt đoạn chia nhánh hoạt động hoàn hảo`);
+
+    // 4. Kiểm thử RiverExportManager (Lưu trữ, Import/Export GeoJSON)
+    const exportManager = RiverExportManager.getInstance();
+    const testFeature = engine.toGeoJsonFeature();
+    exportManager.saveRiver(testFeature);
+    const saved = exportManager.getSavedRivers();
+    assert(saved.length >= 1, 'RiverExportManager phải lưu trữ thành công tuyến sông');
+    assertions++;
+
+    const geoJsonStr = exportManager.exportToGeoJsonString();
+    assert(geoJsonStr.includes('FeatureCollection') && geoJsonStr.includes('khanhhoa_ninhthuan_custom_rivers'), 'GeoJSON xuất bản phải đúng format FVM');
+    assertions++;
+
+    const importRes = exportManager.importFromGeoJsonString(geoJsonStr);
+    assert(importRes.success && importRes.count >= 1, 'importFromGeoJsonString phải đọc và import thành công');
+    assertions += 2;
+    details.push(`RiverExportManager: Quản lý catalog sông tùy biến, Xuất/Nhập GeoJSON và tương thích MapLibre Hot-Reload`);
+
+    // 5. Kiểm thử RiverEditorController
+    assert(Boolean(EDITOR_SOURCES.PREVIEW_LINE && EDITOR_SOURCES.VERTICES && EDITOR_SOURCES.MIDPOINTS), 'EDITOR_SOURCES phải khai báo đầy đủ');
+    assert(Boolean(EDITOR_LAYERS.PREVIEW_LINE && EDITOR_LAYERS.VERTICES_CIRCLES && EDITOR_LAYERS.MIDPOINTS_CIRCLES), 'EDITOR_LAYERS phải khai báo đầy đủ');
+    assert(typeof RiverEditorController.setupEditorLayers === 'function', 'setupEditorLayers phải là hàm');
+    assert(typeof RiverEditorController.updateEditorGeometries === 'function', 'updateEditorGeometries phải là hàm');
+    assertions += 4;
+    details.push(`RiverEditorController: Đóng gói 7 lớp đồ họa WebGL tương tác (Preview, Vertices, Midpoints, Valley Ring)`);
+
+    return {
+      moduleNumber: 19,
+      name: 'Công Cụ Số Hóa & Biên Tập Sông Suối (FVM River Editor Studio)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 19,
+      name: 'Công Cụ Số Hóa & Biên Tập Sông Suối (FVM River Editor Studio)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // ĐIỀU PHỐI VÀ IN BÁO CÁO TỔNG HỢP KIỂM THỬ
 // ─────────────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('\n================================================================================');
-  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (18 PHÂN HỆ CHỨC NĂNG)');
+  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (19 PHÂN HỆ CHỨC NĂNG)');
   console.log('   Khu vực: Tỉnh Khánh Hòa & Ninh Thuận (8.500+ km2)');
   console.log('================================================================================\n');
 
@@ -1496,6 +1648,7 @@ async function main() {
     testModule16,
     testModule17,
     testModule18,
+    testModule19,
   ];
 
   for (const fn of testFns) {
@@ -1521,7 +1674,7 @@ async function main() {
   console.log('================================================================================');
   console.log('📊 BÁO CÁO TỔNG KẾT KIỂM THỬ HỆ THỐNG FVM 3D:');
   console.log('================================================================================');
-  console.log(`- Tổng số phân hệ đã kiểm thử : 18 / 18 phân hệ`);
+  console.log(`- Tổng số phân hệ đã kiểm thử : 19 / 19 phân hệ`);
   console.log(`- Số phân hệ ĐẠT (PASSED)    : ${passedCount} phân hệ`);
   console.log(`- Số phân hệ HỎNG (FAILED)   : ${failedCount} phân hệ`);
   console.log(`- Tổng số khẳng định kiểm tra: ${totalAssertions} assertions`);
@@ -1532,7 +1685,7 @@ async function main() {
     console.error(`❌ CÓ ${failedCount} PHÂN HỆ KHÔNG VƯỢT QUA KIỂM THỬ!`);
     process.exit(1);
   } else {
-    console.log('🎉 TẤT CẢ 18 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
+    console.log('🎉 TẤT CẢ 19 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
     process.exit(0);
   }
 }

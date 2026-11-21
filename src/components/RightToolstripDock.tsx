@@ -10,7 +10,9 @@ import {
   Satellite,
   TrendingDown,
   FileText,
-  Clock
+  Clock,
+  PenTool,
+  Waves
 } from 'lucide-react';
 
 export type ActiveToolType =
@@ -19,6 +21,7 @@ export type ActiveToolType =
   | 'hillshade'
   | 'symbols'
   | 'strahler_rivers'
+  | 'river_editor'
   | 'timeline'
   | 'forecast'
   | 'hazard'
@@ -66,6 +69,20 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       icon: Radio,
       label: 'Trạm Thủy Văn & Hồ Chứa',
       shortcut: 'Telemetry'
+    },
+    {
+      id: 'strahler_rivers' as const,
+      icon: Waves,
+      label: 'Mạng Sông & Thủy Văn 6 Tầng',
+      shortcut: 'GRASS • RAS 2D',
+      badge: 'Thủy Văn'
+    },
+    {
+      id: 'river_editor' as const,
+      icon: PenTool,
+      label: 'Biên Tập & Số Hóa Sông 3D',
+      shortcut: 'River Studio',
+      badge: 'MỚI'
     },
     {
       id: 'timeline' as const,

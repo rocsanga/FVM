@@ -81,19 +81,7 @@ export class RiverLayersController {
     map: MapLibreMap,
     options: RiverLayerOptions = {}
   ): Promise<void> {
-    if (!map) return;
-
-    if (!map.isStyleLoaded()) {
-      await new Promise<void>((resolve) => {
-        const onStyleReady = () => {
-          map.off('style.load', onStyleReady);
-          map.off('load', onStyleReady);
-          resolve();
-        };
-        map.once('style.load', onStyleReady);
-        map.once('load', onStyleReady);
-      });
-    }
+    if (!map || !map.style) return;
 
     const {
       showCenterlines = true,
@@ -106,236 +94,258 @@ export class RiverLayersController {
       onSelectStation,
     } = options;
 
+    // Nạp dữ liệu GeoJSON từ main thread trước để tránh lỗi Web Worker
+    let waterPolyData: any = null;
+    let riversData: any = null;
+    try {
+      const [waterRes, riversRes] = await Promise.all([
+        fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson'),
+        fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson'),
+      ]);
+      if (waterRes.ok) waterPolyData = await waterRes.json();
+      if (riversRes.ok) riversData = await riversRes.json();
+    } catch (err) {
+      console.warn('Lỗi nạp trực tiếp GeoJSON thủy văn:', err);
+    }
+
     // 1. Source & Layers: L4 Mặt Nước & Hồ Chứa LakeATLAS
-    if (!map.getSource(RIVER_SOURCES.WATER_POLY)) {
+    const waterSource = map.getSource(RIVER_SOURCES.WATER_POLY) as any;
+    if (!waterSource) {
       map.addSource(RIVER_SOURCES.WATER_POLY, {
         type: 'geojson',
-        data: '/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson',
+        data: waterPolyData || '/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson',
       });
+    } else if (waterPolyData && typeof waterSource.setData === 'function') {
+      waterSource.setData(waterPolyData);
     }
 
-    // Đảm bảo dữ liệu water poly nạp 100% đầy đủ vào Source
-    fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        if (!map || !map.getContainer()) return;
-        const src = map.getSource(RIVER_SOURCES.WATER_POLY) as any;
-        if (src && typeof src.setData === 'function') src.setData(data);
-      })
-      .catch((err) => console.warn('Lỗi fetch water surface poly:', err));
-
-    if (!map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
-      map.addLayer({
-        id: RIVER_LAYERS.WATER_POLY_FILL,
-        type: 'fill',
-        source: RIVER_SOURCES.WATER_POLY,
-        layout: { visibility: showWaterSurface ? 'visible' : 'none' },
-        paint: {
-          'fill-color': [
-            'case',
-            ['has', 'volume_mcm'], '#0284c7',
-            ['has', 'area_km2'], '#0284c7',
-            '#0369a1',
-          ],
-          'fill-opacity': 0.82,
-        },
-      });
+    try {
+      if (!map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
+        map.addLayer({
+          id: RIVER_LAYERS.WATER_POLY_FILL,
+          type: 'fill',
+          source: RIVER_SOURCES.WATER_POLY,
+          layout: { visibility: showWaterSurface ? 'visible' : 'none' },
+          paint: {
+            'fill-color': [
+              'case',
+              ['has', 'volume_mcm'], '#0284c7',
+              ['has', 'area_km2'], '#0284c7',
+              '#0369a1',
+            ],
+            'fill-opacity': 0.82,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp WATER_POLY_FILL:', e);
     }
 
-    if (!map.getLayer(RIVER_LAYERS.WATER_POLY_LINE)) {
-      map.addLayer({
-        id: RIVER_LAYERS.WATER_POLY_LINE,
-        type: 'line',
-        source: RIVER_SOURCES.WATER_POLY,
-        layout: { visibility: showWaterSurface ? 'visible' : 'none' },
-        paint: {
-          'line-color': '#38bdf8',
-          'line-width': 1.5,
-          'line-opacity': 0.88,
-        },
-      });
+    try {
+      if (!map.getLayer(RIVER_LAYERS.WATER_POLY_LINE)) {
+        map.addLayer({
+          id: RIVER_LAYERS.WATER_POLY_LINE,
+          type: 'line',
+          source: RIVER_SOURCES.WATER_POLY,
+          layout: { visibility: showWaterSurface ? 'visible' : 'none' },
+          paint: {
+            'line-color': '#38bdf8',
+            'line-width': 1.5,
+            'line-opacity': 0.88,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp WATER_POLY_LINE:', e);
     }
 
-    if (!map.getLayer(RIVER_LAYERS.WATER_POLY_LABEL)) {
-      map.addLayer({
-        id: RIVER_LAYERS.WATER_POLY_LABEL,
-        type: 'symbol',
-        source: RIVER_SOURCES.WATER_POLY,
-        layout: {
-          visibility: showWaterSurface ? 'visible' : 'none',
-          'text-field': [
-            'case',
-            ['>=', ['index-of', '#', ['get', 'name']], 0],
-            '',
-            ['get', 'name'],
-          ],
-          'text-size': [
-            'interpolate', ['linear'], ['zoom'],
-            8, 9.5,
-            11, 11.0,
-            14, 13.0,
-          ],
-          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-          'text-allow-overlap': false,
-        },
-        paint: {
-          'text-color': '#e0f2fe',
-          'text-halo-color': '#022c44',
-          'text-halo-width': 2.0,
-        },
-      });
+    try {
+      if (!map.getLayer(RIVER_LAYERS.WATER_POLY_LABEL)) {
+        map.addLayer({
+          id: RIVER_LAYERS.WATER_POLY_LABEL,
+          type: 'symbol',
+          source: RIVER_SOURCES.WATER_POLY,
+          layout: {
+            visibility: showWaterSurface ? 'visible' : 'none',
+            'text-field': [
+              'case',
+              ['>=', ['index-of', '#', ['coalesce', ['get', 'name'], '']], 0],
+              '',
+              ['coalesce', ['get', 'name'], ''],
+            ],
+            'text-size': [
+              'interpolate', ['linear'], ['zoom'],
+              8, 9.5,
+              11, 11.0,
+              14, 13.0,
+            ],
+            'text-font': ['Noto Sans Bold'],
+            'text-allow-overlap': false,
+          },
+          paint: {
+            'text-color': '#e0f2fe',
+            'text-halo-color': '#022c44',
+            'text-halo-width': 2.0,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp WATER_POLY_LABEL:', e);
     }
 
     // 2. Source & Layers: L2 Mạng Sông RiverATLAS 1.256 Đoạn & Lòng dẫn Khuyết Sâu
-    if (!map.getSource(RIVER_SOURCES.RIVERS)) {
+    const riversSource = map.getSource(RIVER_SOURCES.RIVERS) as any;
+    if (!riversSource) {
       map.addSource(RIVER_SOURCES.RIVERS, {
         type: 'geojson',
-        data: '/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson',
+        data: riversData || '/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson',
       });
+    } else if (riversData && typeof riversSource.setData === 'function') {
+      riversSource.setData(riversData);
     }
 
-    // Đảm bảo dữ liệu mạng sông RiverATLAS nạp 100% đầy đủ vào Source
-    fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        if (!map || !map.getContainer()) return;
-        const src = map.getSource(RIVER_SOURCES.RIVERS) as any;
-        if (src && typeof src.setData === 'function') src.setData(data);
-      })
-      .catch((err) => console.warn('Lỗi fetch mạng sông RiverATLAS:', err));
-
     // L0: Lòng dẫn khuyết sâu
-    if (!map.getLayer(RIVER_LAYERS.RIVER_TRENCH)) {
-      map.addLayer({
-        id: RIVER_LAYERS.RIVER_TRENCH,
-        type: 'line',
-        source: RIVER_SOURCES.RIVERS,
-        layout: {
-          visibility: showCenterlines ? 'visible' : 'none',
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
-        paint: {
-          'line-color': '#011726',
-          'line-opacity': 0.55,
-          'line-width': [
-            'interpolate', ['linear'], ['zoom'],
-            8, [
-              'interpolate', ['linear'], ['get', 'strahler'],
-              1, 1.8, 2, 2.8, 3, 4.5, 4, 7.0, 5, 10.5,
+    try {
+      if (!map.getLayer(RIVER_LAYERS.RIVER_TRENCH)) {
+        map.addLayer({
+          id: RIVER_LAYERS.RIVER_TRENCH,
+          type: 'line',
+          source: RIVER_SOURCES.RIVERS,
+          layout: {
+            visibility: showCenterlines ? 'visible' : 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': '#011726',
+            'line-opacity': 0.55,
+            'line-width': [
+              'interpolate', ['linear'], ['zoom'],
+              8, [
+                'interpolate', ['linear'], ['get', 'strahler'],
+                1, 1.8, 2, 2.8, 3, 4.5, 4, 7.0, 5, 10.5,
+              ],
+              13, [
+                'interpolate', ['linear'], ['get', 'strahler'],
+                1, 3.0, 2, 4.8, 3, 7.5, 4, 11.5, 5, 16.5,
+              ],
             ],
-            13, [
-              'interpolate', ['linear'], ['get', 'strahler'],
-              1, 3.0, 2, 4.8, 3, 7.5, 4, 11.5, 5, 16.5,
-            ],
-          ],
-          'line-blur': 2.5,
-        },
-      });
+            'line-blur': 2.5,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp RIVER_TRENCH:', e);
     }
 
     // L2 Halo Glow
-    if (!map.getLayer(RIVER_LAYERS.RIVER_GLOW)) {
-      map.addLayer({
-        id: RIVER_LAYERS.RIVER_GLOW,
-        type: 'line',
-        source: RIVER_SOURCES.RIVERS,
-        layout: {
-          visibility: showCenterlines ? 'visible' : 'none',
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
-        paint: {
-          'line-color': '#00f2fe',
-          'line-opacity': 0.68,
-          'line-width': [
-            'interpolate', ['linear'], ['zoom'],
-            8, [
-              'interpolate', ['linear'], ['get', 'strahler'],
-              1, 2.2, 2, 3.5, 3, 5.5, 4, 8.5, 5, 13.0,
+    try {
+      if (!map.getLayer(RIVER_LAYERS.RIVER_GLOW)) {
+        map.addLayer({
+          id: RIVER_LAYERS.RIVER_GLOW,
+          type: 'line',
+          source: RIVER_SOURCES.RIVERS,
+          layout: {
+            visibility: showCenterlines ? 'visible' : 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': '#00f2fe',
+            'line-opacity': 0.68,
+            'line-width': [
+              'interpolate', ['linear'], ['zoom'],
+              8, [
+                'interpolate', ['linear'], ['get', 'strahler'],
+                1, 2.2, 2, 3.5, 3, 5.5, 4, 8.5, 5, 13.0,
+              ],
+              13, [
+                'interpolate', ['linear'], ['get', 'strahler'],
+                1, 3.8, 2, 5.8, 3, 9.0, 4, 13.5, 5, 19.5,
+              ],
             ],
-            13, [
-              'interpolate', ['linear'], ['get', 'strahler'],
-              1, 3.8, 2, 5.8, 3, 9.0, 4, 13.5, 5, 19.5,
-            ],
-          ],
-          'line-blur': 3.2,
-        },
-      });
+            'line-blur': 3.2,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp RIVER_GLOW:', e);
     }
 
     // L2 Line: Tim sông phát quang
-    if (!map.getLayer(RIVER_LAYERS.RIVER_LINE)) {
-      map.addLayer({
-        id: RIVER_LAYERS.RIVER_LINE,
-        type: 'line',
-        source: RIVER_SOURCES.RIVERS,
-        layout: {
-          visibility: showCenterlines ? 'visible' : 'none',
-          'line-join': 'round',
-          'line-cap': 'round',
-        },
-        paint: {
-          'line-color': [
-            'interpolate', ['linear'], ['get', 'strahler'],
-            1, '#bae6fd',
-            2, '#7dd3fc',
-            3, '#38bdf8',
-            4, '#0ea5e9',
-            5, '#00f2fe',
-          ],
-          'line-width': [
-            'interpolate', ['linear'], ['zoom'],
-            8, [
+    try {
+      if (!map.getLayer(RIVER_LAYERS.RIVER_LINE)) {
+        map.addLayer({
+          id: RIVER_LAYERS.RIVER_LINE,
+          type: 'line',
+          source: RIVER_SOURCES.RIVERS,
+          layout: {
+            visibility: showCenterlines ? 'visible' : 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': [
               'interpolate', ['linear'], ['get', 'strahler'],
-              1, 1.2, 2, 1.8, 3, 2.8, 4, 4.5, 5, 7.0,
+              1, '#bae6fd',
+              2, '#7dd3fc',
+              3, '#38bdf8',
+              4, '#0ea5e9',
+              5, '#00f2fe',
             ],
-            13, [
-              'interpolate', ['linear'], ['get', 'strahler'],
-              1, 2.0, 2, 3.2, 3, 5.0, 4, 7.5, 5, 11.5,
+            'line-width': [
+              'interpolate', ['linear'], ['zoom'],
+              8, [
+                'interpolate', ['linear'], ['get', 'strahler'],
+                1, 1.2, 2, 1.8, 3, 2.8, 4, 4.5, 5, 7.0,
+              ],
+              13, [
+                'interpolate', ['linear'], ['get', 'strahler'],
+                1, 2.0, 2, 3.2, 3, 5.0, 4, 7.5, 5, 11.5,
+              ],
             ],
-          ],
-          'line-opacity': 0.98,
-        },
-      });
+            'line-opacity': 0.98,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp RIVER_LINE:', e);
     }
 
     // L2 Label
-    if (!map.getLayer(RIVER_LAYERS.RIVER_LABEL)) {
-      map.addLayer({
-        id: RIVER_LAYERS.RIVER_LABEL,
-        type: 'symbol',
-        source: RIVER_SOURCES.RIVERS,
-        minzoom: 8,
-        layout: {
-          visibility: showCenterlines ? 'visible' : 'none',
-          'symbol-placement': 'line',
-          'text-field': ['concat', ['get', 'name'], ' (Cấp ', ['to-string', ['get', 'strahler']], ')'],
-          'text-size': [
-            'interpolate', ['linear'], ['zoom'],
-            8, 9.0,
-            12, 11.0,
-            15, 13.5,
-          ],
-          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
-          'text-offset': [0, 0.8],
-          'symbol-spacing': 320,
-          'text-max-angle': 45,
-          'text-keep-upright': true,
-          'text-allow-overlap': false,
-        },
-        paint: {
-          'text-color': '#ffffff',
-          'text-halo-color': '#021a30',
-          'text-halo-width': 2.5,
-        },
-      });
+    try {
+      if (!map.getLayer(RIVER_LAYERS.RIVER_LABEL)) {
+        map.addLayer({
+          id: RIVER_LAYERS.RIVER_LABEL,
+          type: 'symbol',
+          source: RIVER_SOURCES.RIVERS,
+          minzoom: 8,
+          layout: {
+            visibility: showCenterlines ? 'visible' : 'none',
+            'symbol-placement': 'line',
+            'text-field': ['concat', ['coalesce', ['get', 'name'], ''], ' (Cấp ', ['to-string', ['coalesce', ['get', 'strahler'], '']], ')'],
+            'text-size': [
+              'interpolate', ['linear'], ['zoom'],
+              8, 9.0,
+              12, 11.0,
+              15, 13.5,
+            ],
+            'text-font': ['Noto Sans Bold'],
+            'text-offset': [0, 0.8],
+            'symbol-spacing': 320,
+            'text-max-angle': 45,
+            'text-keep-upright': true,
+            'text-allow-overlap': false,
+          },
+          paint: {
+            'text-color': '#ffffff',
+            'text-halo-color': '#021a30',
+            'text-halo-width': 2.5,
+          },
+        });
+      }
+    } catch (e) {
+      console.warn('Lỗi thêm lớp RIVER_LABEL:', e);
     }
 
     // 3. Source & Layers: L6 HEC-RAS (Source giữ để hỗ trợ tra cứu)
@@ -454,7 +464,7 @@ export class RiverLayersController {
                 visibility: showBathymetry ? 'visible' : 'none',
                 'text-field': ['get', 'name'],
                 'text-size': 11,
-                'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+                'text-font': ['Noto Sans Bold'],
                 'text-offset': [0, 1.3],
                 'text-anchor': 'top',
                 'text-allow-overlap': true,
@@ -526,6 +536,14 @@ export class RiverLayersController {
     map.on('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
     map.on('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
 
+    this.updateRiverVisibility(map, {
+      showCenterlines,
+      showWaterSurface,
+      showBathymetry,
+      showCoastalBathymetry,
+      showSatelliteCompare: options.showSatelliteCompare,
+    });
+
     if (strahlerFilter && strahlerFilter !== 'all') {
       this.applyStrahlerFilter(map, strahlerFilter);
     }
@@ -560,7 +578,7 @@ export class RiverLayersController {
       showSatelliteCompare?: boolean;
     }
   ): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     if (options.showCenterlines !== undefined) {
       const vis = options.showCenterlines ? 'visible' : 'none';
@@ -611,7 +629,7 @@ export class RiverLayersController {
    * Áp dụng bộ lọc cấp Strahler (1 - 5, major, medium, minor)
    */
   public static applyStrahlerFilter(map: MapLibreMap, filter: StrahlerFilterType): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     let riverFilter: any = null;
     if (filter === 'major') {
@@ -640,7 +658,7 @@ export class RiverLayersController {
    * Đồng bộ độ dâng/hạ mặt nước theo dòng thời gian Timeline
    */
   public static updateRiverTimeline(map: MapLibreMap, timelineHour: number): void {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !map.style) return;
 
     let waterRise = 0.0;
     if (timelineHour <= 0) waterRise = 0.0;

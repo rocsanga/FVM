@@ -43,6 +43,7 @@ import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
 import { ElevationHUD } from './map-hud/ElevationHUD';
 import { CameraCluster } from './map-hud/CameraCluster';
 import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
+import { RiverEditorStudioModal } from './RiverEditorStudioModal';
 import { useMapElevationHUD } from '../map/hooks/useMapElevationHUD';
 import { useMapNavigation, DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
 
@@ -513,8 +514,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
-      {/* Bảng Chi Tiết Thông Tin Dòng Sông khi click chọn */}
-      {selectedStrahlerRiver && (
+      {/* Bảng Điều Khiển Mạng Sông & Thủy Văn 6 Tầng hoặc khi click chọn */}
+      {(activeTool === 'strahler_rivers' || selectedStrahlerRiver) && (
         <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
           <StrahlerRiverControls
             visible={showStrahlerRivers}
@@ -545,7 +546,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               }
               flyTo(centerCoords, 13.0, 66, -20);
             }}
-            onClose={() => setSelectedStrahlerRiver(null)}
+            onClose={() => {
+              setSelectedStrahlerRiver(null);
+              if (activeTool === 'strahler_rivers') setActiveTool(null);
+            }}
           />
         </div>
       )}
@@ -686,6 +690,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         floodScenario={hydroFloodScenario}
         onSelectRiver={(river) => {
           setSelectedStrahlerRiver(river);
+          setActiveTool('strahler_rivers');
         }}
         onSelectLake={(lake) => {
           const telemetryService = TelemetryStreamService.getInstance();
@@ -825,6 +830,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         mapCanvasSnapshot={mapSnapshotUri}
         floodScenario={floodScenario}
         glofasDayOffset={3}
+      />
+
+      {/* Phân hệ Biên Tập & Số Hóa Sông Suối 3D */}
+      <RiverEditorStudioModal
+        isOpen={activeTool === 'river_editor'}
+        onClose={() => setActiveTool(null)}
+        map={mapRef.current}
       />
     </div>
   );
