@@ -48,7 +48,7 @@ const LAYER_IDS = {
   SHELTERS_LABEL: 'fvm-evac-shelters-label',
 };
 
-export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
+export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible,
@@ -120,7 +120,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
             'symbol-placement': 'line',
             'text-field': ['concat', '➔ ', ['get', 'name'], ' (', ['get', 'distance_km'], ' km)'],
             'text-size': 10,
-            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-font': ['Noto Sans Bold'],
             'text-offset': [0, 1],
             'text-allow-overlap': false,
           },
@@ -168,7 +168,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
             visibility: initialVisibility,
             'text-field': ['concat', '🛡️ ', ['get', 'name']],
             'text-size': 11,
-            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-font': ['Noto Sans Bold'],
             'text-offset': [0, 1.8],
             'text-anchor': 'top',
             'text-allow-overlap': false,
@@ -238,5 +238,5 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
   }, [map, isMapLoaded, visible]);
 
   return null;
-};
+});
 

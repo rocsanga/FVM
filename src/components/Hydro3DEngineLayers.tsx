@@ -35,7 +35,7 @@ export interface Hydro3DEngineLayersProps {
   onSelectFloodZone?: (zone: FloodDepthProperties) => void;
 }
 
-export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
+export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.memo(({
   map,
   isMapLoaded,
   showCenterlines = true,
@@ -50,7 +50,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   onSelectLake,
   onSelectStation,
 }) => {
-  // Khởi tạo các lớp thủy văn qua Map Controller
+  // Khởi tạo các lớp thủy văn qua Map Controller một lần khi map sẵn sàng
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
@@ -74,7 +74,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
     return () => {
       map.off('style.load', setup);
     };
-  }, [map, isMapLoaded, showCenterlines, showWaterSurface, showBathymetry, showCoastalBathymetry, strahlerFilter, floodScenario, onSelectRiver, onSelectLake, onSelectStation]);
+  }, [map, isMapLoaded]);
 
   // Cập nhật trạng thái hiển thị
   useEffect(() => {
@@ -102,6 +102,6 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = ({
   }, [map, isMapLoaded, timelineHour]);
 
   return null;
-};
+});
 
 export default Hydro3DEngineLayers;

@@ -28,7 +28,7 @@ export interface ElevatedSymbolsLayerProps {
   typeFilter?: 'all' | 'hydrology_station' | 'reservoir' | 'hydropower' | 'rain_station';
 }
 
-export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
+export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = React.memo(({
   map,
   isMapLoaded,
   geojsonData,
@@ -48,14 +48,14 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
     return { type: 'FeatureCollection', features: filtered };
   }, [geojsonData, regionFilter, typeFilter]);
 
-  // Khởi tạo các lớp biểu tượng nổi 3D qua Controller
+  // Khởi tạo các lớp biểu tượng nổi 3D qua Controller một lần
   useEffect(() => {
     if (!map || !isMapLoaded) return;
     Symbol3DController.setup3DSymbolLayers(map, filteredData, {
       visible,
       onFeatureClick,
     });
-  }, [map, isMapLoaded, filteredData, visible, onFeatureClick]);
+  }, [map, isMapLoaded]);
 
   // Cập nhật dữ liệu
   useEffect(() => {
@@ -76,6 +76,6 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = ({
   }, [map, isMapLoaded, regionFilter, typeFilter]);
 
   return null;
-};
+});
 
 export default ElevatedSymbolsLayer;

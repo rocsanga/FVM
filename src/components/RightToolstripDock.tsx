@@ -40,7 +40,7 @@ interface RightToolstripDockProps {
   onChangeBasemap: (type: 'satellite' | 'streets') => void;
 }
 
-export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
+export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(({
   activeTool,
   onToggleTool,
   showHUD,
@@ -227,4 +227,4 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       </div>
     </div>
   );
-};
+});

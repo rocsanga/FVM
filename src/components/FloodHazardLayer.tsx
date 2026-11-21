@@ -20,7 +20,7 @@ export interface FloodHazardLayerProps {
   onSelectZone?: (zone: FloodZoneProperties) => void;
 }
 
-export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
+export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible,
@@ -28,7 +28,7 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
   selectedDepthClass,
   onSelectZone,
 }) => {
-  // Khởi tạo các lớp ngập qua Controller
+  // Khởi tạo các lớp ngập qua Controller một lần
   useEffect(() => {
     if (!map || !isMapLoaded) return;
     FloodHazardController.setupFloodHazardLayers(map, {
@@ -37,7 +37,7 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
       selectedDepthClass,
       onSelectZone,
     });
-  }, [map, isMapLoaded, visible, selectedScenario, selectedDepthClass, onSelectZone]);
+  }, [map, isMapLoaded]);
 
   // Cập nhật trạng thái hiển thị
   useEffect(() => {
@@ -52,6 +52,6 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = ({
   }, [map, isMapLoaded, selectedScenario, selectedDepthClass]);
 
   return null;
-};
+});
 
 export default FloodHazardLayer;

@@ -49,9 +49,12 @@ export function useMapNavigation(
       cameraRafRef.current = requestAnimationFrame(() => {
         cameraRafRef.current = null;
         if (!map) return;
-        setCurrentPitch(Math.round(map.getPitch()));
-        setCurrentBearing(Math.round(map.getBearing()));
-        setCurrentZoom(parseFloat(map.getZoom().toFixed(1)));
+        const newPitch = Math.round(map.getPitch());
+        const newBearing = Math.round(map.getBearing());
+        const newZoom = parseFloat(map.getZoom().toFixed(1));
+        setCurrentPitch((prev) => (prev !== newPitch ? newPitch : prev));
+        setCurrentBearing((prev) => (prev !== newBearing ? newBearing : prev));
+        setCurrentZoom((prev) => (prev !== newZoom ? newZoom : prev));
       });
     };
 

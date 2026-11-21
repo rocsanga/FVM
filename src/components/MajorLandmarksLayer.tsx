@@ -48,7 +48,7 @@ const LAYER_IDS = {
   LABEL: 'fvm-major-landmarks-label',
 } as const;
 
-export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = ({
+export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible = true,
@@ -169,7 +169,7 @@ export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = ({
             9, 13,
             11.2, 14,
           ],
-          'text-font': ['Noto Sans Regular', 'Arial Unicode MS Bold'],
+          'text-font': ['Noto Sans Regular'],
           'text-offset': [0, 1.2],
           'text-anchor': 'top',
           'text-allow-overlap': true,
@@ -245,6 +245,6 @@ export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = ({
   }, [map, isMapLoaded, visible, onSelectLandmark]);
 
   return null;
-};
+});
 
 export default MajorLandmarksLayer;

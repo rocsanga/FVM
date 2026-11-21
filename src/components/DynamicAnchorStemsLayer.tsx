@@ -232,7 +232,7 @@ function updateBadgeText(marker: maplibregl.Marker, feature: HydrologyFeature): 
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = ({
+export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = React.memo(({
   map,
   isMapLoaded,
   geojsonData,
@@ -413,6 +413,6 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = (
   }, [map, isMapLoaded, geojsonData, visible, regionFilter, minZoomThreshold, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove, destroyAllMarkers]);
 
   return null;
-};
+});
 
 export default DynamicAnchorStemsLayer;

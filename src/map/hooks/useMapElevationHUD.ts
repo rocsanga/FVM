@@ -30,15 +30,19 @@ export function useMapElevationHUD(
   const fpsLastTime = useRef<number>(performance.now());
   const pendingCoordsRef = useRef<{ lon: number; lat: number } | null>(null);
 
-  // Vòng lặp đo FPS thời gian thực (cập nhật 1 giây/lần để tránh re-render thừa)
+  const lastCoordsRef = useRef<{ lon: number; lat: number } | null>(null);
+
+  // Vòng lặp đo FPS thời gian thực (chỉ chạy khi HUD đang hiển thị, tránh tiêu hao CPU nền)
   useEffect(() => {
+    if (!showElevationHUD) return;
+
     let animId: number;
     const updateFps = () => {
       fpsFrameCount.current++;
       const now = performance.now();
       if (now - fpsLastTime.current >= 1000) {
-        const calculatedFps = Math.round((fpsFrameCount.current * 1000) / (now - fpsLastTime.current));
-        setFps(Math.min(60, Math.max(1, calculatedFps)));
+        const calculatedFps = Math.min(60, Math.max(1, Math.round((fpsFrameCount.current * 1000) / (now - fpsLastTime.current))));
+        setFps((prev) => (Math.abs(prev - calculatedFps) >= 2 ? calculatedFps : prev));
         fpsFrameCount.current = 0;
         fpsLastTime.current = now;
       }
@@ -50,13 +54,14 @@ export function useMapElevationHUD(
       cancelAnimationFrame(animId);
       if (rafCursorRef.current !== null) {
         cancelAnimationFrame(rafCursorRef.current);
+        rafCursorRef.current = null;
       }
     };
-  }, []);
+  }, [showElevationHUD]);
 
-  // Xử lý sự kiện chuột với RAF throttle
+  // Xử lý sự kiện chuột với RAF throttle và lọc vi sai tọa độ
   const handleMouseMove = useCallback((e: any) => {
-    if (!e.lngLat) return;
+    if (!e.lngLat || !showElevationHUD) return;
     pendingCoordsRef.current = { lon: e.lngLat.lng, lat: e.lngLat.lat };
 
     if (rafCursorRef.current === null) {
@@ -65,13 +70,23 @@ export function useMapElevationHUD(
         const coords = pendingCoordsRef.current;
         if (!coords) return;
 
+        // Chỉ cập nhật khi khoảng cách dịch chuyển đủ ý nghĩa (~30m) để giảm thiểu re-render
+        if (
+          lastCoordsRef.current &&
+          Math.abs(lastCoordsRef.current.lon - coords.lon) < 0.0003 &&
+          Math.abs(lastCoordsRef.current.lat - coords.lat) < 0.0003
+        ) {
+          return;
+        }
+        lastCoordsRef.current = coords;
+
         setCursorCoords(coords);
         const elevService = ElevationService.getInstance();
         const result = elevService.lookup(coords.lon, coords.lat);
         setCursorElevation(result);
       });
     }
-  }, []);
+  }, [showElevationHUD]);
 
   const handleMouseLeave = useCallback(() => {
     if (rafCursorRef.current !== null) {

@@ -264,7 +264,7 @@ export class Symbol3DController {
         ],
         'text-offset': [0, 1.4],
         'text-anchor': 'top',
-        'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+        'text-font': ['Noto Sans Bold'],
         'text-allow-overlap': false,
         'text-pitch-alignment': 'viewport',
       },

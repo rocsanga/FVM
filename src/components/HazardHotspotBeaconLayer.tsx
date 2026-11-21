@@ -28,7 +28,7 @@ const CIRCLE_LAYER_ID = 'fvm-hazard-hotspot-circles';
 const ROUTE_SOURCE_ID = 'fvm-hotspot-evac-route-source';
 const ROUTE_LINE_LAYER_ID = 'fvm-hotspot-evac-route-line';
 
-export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> = ({
+export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> = React.memo(({
   map,
   visible,
   scenario,
@@ -336,4 +336,4 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
   }, [map, visible, scenario, onlyCriticalRed]);
 
   return null;
-};
+});

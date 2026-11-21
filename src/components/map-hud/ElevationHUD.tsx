@@ -18,7 +18,7 @@ export interface ElevationHUDProps {
   onToggleHUD: (show: boolean) => void;
 }
 
-export const ElevationHUD: React.FC<ElevationHUDProps> = ({
+export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
   cursorCoords,
   cursorElevation,
   fps: _fps,
@@ -134,4 +134,4 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = ({
       </div>
     </div>
   );
-};
+});

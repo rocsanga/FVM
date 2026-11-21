@@ -26,7 +26,7 @@ export interface CameraClusterProps {
   onToggleFullscreen?: () => void;
 }
 
-export const CameraCluster: React.FC<CameraClusterProps> = ({
+export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
   currentBearing,
   currentPitch,
   is3DMode,
@@ -134,4 +134,4 @@ export const CameraCluster: React.FC<CameraClusterProps> = ({
       )}
     </div>
   );
-};
+});

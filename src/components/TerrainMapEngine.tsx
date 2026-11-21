@@ -58,6 +58,8 @@ export interface TerrainMapEngineProps {
   onOpenReservoirDetail?: (reservoir: ReservoirTelemetry) => void;
 }
 
+const DEFAULT_STEM_CONFIG = { enablePulse: false };
+
 export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   targetCoordinates,
   onOpenReservoirDetail,
@@ -136,7 +138,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [timelineSpeed, setTimelineSpeed] = useState<1 | 2 | 5>(1);
   const [showSatelliteCompare, setShowSatelliteCompare] = useState<boolean>(false);
   const [showStreamflowVectors, setShowStreamflowVectors] = useState<boolean>(true);
-  const [showRainfallGrid, setShowRainfallGrid] = useState<boolean>(false);
   const [showCriticalInfra, setShowCriticalInfra] = useState<boolean>(true);
   const [showFloodForecastModal, setShowFloodForecastModal] = useState<boolean>(false);
 
@@ -169,6 +170,41 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       flyTo(targetCoordinates.coords, 12.8, 70, -25);
     }
   }, [targetCoordinates, flyTo]);
+
+  // Các callback xử lý tương tác được cố định tham chiếu (useCallback) để tránh re-render thừa
+  const handleSelectFeature = useCallback((f: HydrologyFeature) => {
+    setSelectedFeature(f);
+  }, []);
+
+  const handleSelectLandmark = useCallback((coords: [number, number], zoom?: number, pitch?: number) => {
+    flyTo(coords, zoom || 12.5, pitch || 58, 0);
+  }, [flyTo]);
+
+  const handleFlyToOpenMeteo = useCallback(() => {
+    flyTo([109.19, 12.25], 11.5, 60, -15);
+  }, [flyTo]);
+
+  const handleSelectRiver = useCallback((river: StrahlerRiverProperties) => {
+    setSelectedStrahlerRiver(river);
+    setActiveTool('strahler_rivers');
+  }, []);
+
+  const handleSelectLake = useCallback((lake: any) => {
+    const telemetryService = TelemetryStreamService.getInstance();
+    const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();
+    const found = telemetryService.getReservoirs().find(
+      (r: any) => r.id === lake.id || r.name.toLowerCase().includes(cleanName)
+    );
+    if (found) {
+      if (onOpenReservoirDetail) onOpenReservoirDetail(found);
+      else setInternalReservoirModal(found);
+    }
+  }, [onOpenReservoirDetail]);
+
+  const handleSelectStation = useCallback((stId: string) => {
+    setSelectedBathymetryStationId(stId);
+    setShowCrossSectionModal(true);
+  }, []);
 
   // Tạo Style Specification cho MapLibre GL
   const createMapStyle = useCallback((_type?: BasemapType): StyleSpecification => {
@@ -229,7 +265,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       maxPitch: 85,
       canvasContextAttributes: {
         antialias: true,
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: false,
         powerPreference: 'high-performance',
       },
     });
@@ -256,7 +292,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     });
 
     map.on('mousemove', (e) => {
-      const candidateLayers = ['fvm-flood-hazard-fill', 'fvm-hydro-sar-fill'].filter((id) => map.getLayer(id));
+      const candidateLayers = ['fvm-flood-hazard-fill', 'fvm-hydro-sar-fill'].filter((id) => {
+        const layer = map.getLayer(id);
+        if (!layer) return false;
+        return map.getLayoutProperty(id, 'visibility') === 'visible';
+      });
       if (candidateLayers.length > 0) {
         const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
         if (hits && hits.length > 0) {
@@ -270,18 +310,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               { label: 'Chu kỳ lặp', value: p.return_period ? `${p.return_period} năm` : '---' },
             ],
             warningMessage: 'Khu vực có nguy cơ ngập sâu theo mô hình tính toán thủy lực.',
-            screenPos: { x: e.point.x, y: e.point.y },
+            screenPos: { x: Math.round(e.point.x), y: Math.round(e.point.y) },
           });
-        } else {
-          setHoverAlertData(null);
+          return;
         }
-      } else {
-        setHoverAlertData(null);
       }
+      setHoverAlertData((prev) => (prev !== null ? null : prev));
     });
 
     map.on('mouseout', () => {
-      setHoverAlertData(null);
+      setHoverAlertData((prev) => (prev !== null ? null : prev));
     });
 
     return () => {
@@ -379,7 +417,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           } else if (tool === 'sitrep') {
             try {
               if (mapRef.current) {
-                setMapSnapshotUri(mapRef.current.getCanvas().toDataURL('image/png'));
+                mapRef.current.once('render', () => {
+                  if (mapRef.current) {
+                    setMapSnapshotUri(mapRef.current.getCanvas().toDataURL('image/png'));
+                  }
+                });
+                mapRef.current.triggerRepaint();
               }
             } catch (err) {
               console.warn('Lỗi snapshot SitRep:', err);
@@ -614,9 +657,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
       <OpenMeteoLiveHUD
-        showRainGrid={showRainfallGrid}
-        onToggleRainGrid={() => setShowRainfallGrid(!showRainfallGrid)}
-        onFlyToRegion={() => flyTo([109.19, 12.25], 11.5, 60, -15)}
+        onFlyToRegion={handleFlyToOpenMeteo}
       />
 
       {/* Lớp Chỉ Báo Địa Danh Trọng Điểm */}
@@ -624,7 +665,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         map={mapRef.current}
         isMapLoaded={isLoaded}
         visible={true}
-        onSelectLandmark={(coords, zoom, pitch) => flyTo(coords, zoom || 12.5, pitch || 58, 0)}
+        onSelectLandmark={handleSelectLandmark}
       />
 
       {/* Lớp Biểu Tượng Nổi 3D Trạm & Hồ Chứa */}
@@ -632,7 +673,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         map={mapRef.current}
         isMapLoaded={isLoaded}
         geojsonData={hydroGeojson}
-        onFeatureClick={(f) => setSelectedFeature(f)}
+        onFeatureClick={handleSelectFeature}
         visible={showSymbolsLayer}
         regionFilter={symbolRegionFilter}
       />
@@ -645,8 +686,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         visible={showAnchorStems}
         regionFilter={symbolRegionFilter}
         minZoomThreshold={11.2}
-        onFeatureClick={(f) => setSelectedFeature(f)}
-        stemConfig={{ enablePulse: true }}
+        onFeatureClick={handleSelectFeature}
+        stemConfig={DEFAULT_STEM_CONFIG}
       />
 
       {/* Smart Badge 3D khi chọn trạm */}
@@ -688,25 +729,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
         floodScenario={hydroFloodScenario}
-        onSelectRiver={(river) => {
-          setSelectedStrahlerRiver(river);
-          setActiveTool('strahler_rivers');
-        }}
-        onSelectLake={(lake) => {
-          const telemetryService = TelemetryStreamService.getInstance();
-          const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();
-          const found = telemetryService.getReservoirs().find(
-            (r) => r.id === lake.id || r.name.toLowerCase().includes(cleanName)
-          );
-          if (found) {
-            if (onOpenReservoirDetail) onOpenReservoirDetail(found);
-            else setInternalReservoirModal(found);
-          }
-        }}
-        onSelectStation={(stId) => {
-          setSelectedBathymetryStationId(stId);
-          setShowCrossSectionModal(true);
-        }}
+        onSelectRiver={handleSelectRiver}
+        onSelectLake={handleSelectLake}
+        onSelectStation={handleSelectStation}
       />
 
       {/* Thanh Dòng Thời Gian Lũ */}
@@ -722,8 +747,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           onToggleSatelliteCompare={() => setShowSatelliteCompare(!showSatelliteCompare)}
           showVectors={showStreamflowVectors}
           onToggleVectors={() => setShowStreamflowVectors(!showStreamflowVectors)}
-          showRainGrid={showRainfallGrid}
-          onToggleRainGrid={() => setShowRainfallGrid(!showRainfallGrid)}
           showInfra={showCriticalInfra}
           onToggleInfra={() => setShowCriticalInfra(!showCriticalInfra)}
           onOpenForecastModal={() => setShowFloodForecastModal(true)}
@@ -780,7 +803,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <RainfallGridLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
-        visible={showRainfallGrid}
+        visible={false}
         currentHour={timelineHour}
       />
 

@@ -25,7 +25,7 @@ const POI_LAYER_IDS = {
   SHELTER_LABELS: 'fvm-shelters-verified-labels',
 };
 
-export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerProps> = ({
+export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible,
@@ -79,7 +79,7 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
               visibility: initialVis,
               'text-field': ['get', 'name'],
               'text-size': 11,
-              'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+              'text-font': ['Noto Sans Bold'],
               'text-offset': [0, 1.2],
               'text-anchor': 'top',
             },
@@ -152,7 +152,7 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
               visibility: initialVis,
               'text-field': ['concat', '🛡️ ', ['get', 'name']],
               'text-size': 11,
-              'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+              'text-font': ['Noto Sans Bold'],
               'text-offset': [0, -1.4],
               'text-anchor': 'bottom',
             },
@@ -188,4 +188,4 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
   }, [map, isMapLoaded, visible, currentHour]);
 
   return null;
-};
+});

@@ -14,20 +14,17 @@ import {
   ChevronDown,
   ChevronUp,
   CheckCircle2,
-  Layers,
 } from 'lucide-react';
 import { WeatherApiLoader, RegionalLiveWeather } from '../../data/loaders/weatherApiLoader';
 import { TelemetryStreamService } from '../../data/repositories/HydrologyRepository';
 
 interface OpenMeteoLiveHUDProps {
-  showRainGrid: boolean;
-  onToggleRainGrid: () => void;
+  showRainGrid?: boolean;
+  onToggleRainGrid?: () => void;
   onFlyToRegion?: () => void;
 }
 
 export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
-  showRainGrid,
-  onToggleRainGrid,
   onFlyToRegion,
 }) => {
   const [weather, setWeather] = useState<RegionalLiveWeather | null>(null);
@@ -187,19 +184,6 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
               <span className="text-slate-400">Cập nhật:</span>
               <span className="font-mono text-slate-200">{weather?.fetchedAt}</span>
             </div>
-
-            {/* Công tắc Bật/Tắt Lưới Mưa Thực Tế Không Gian */}
-            <button
-              onClick={onToggleRainGrid}
-              className={`w-full py-1.5 px-3 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition ${
-                showRainGrid
-                  ? 'bg-cyan-500/20 border border-cyan-500/50 text-cyan-200'
-                  : 'bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 text-slate-300'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{showRainGrid ? 'Ẩn Lưới Mưa Không Gian' : 'Hiện Lưới Mưa Trên Địa Hình 3D'}</span>
-            </button>
 
             {/* Tag Xác Nhận Thực Tế */}
             <div className="flex items-center gap-1.5 text-[9px] text-emerald-400/90 justify-center">
