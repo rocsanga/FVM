@@ -42,7 +42,15 @@ export interface CustomRiverFeatureCollection {
   features: CustomRiverFeature[];
 }
 
-export type RiverEditorTool = 'draw' | 'select' | 'delete_vertex' | 'split';
+export type RiverEditorTool = 'draw' | 'select' | 'eraser' | 'pick_existing';
+
+export interface DeletedFeatureItem {
+  id: string | number;
+  name: string;
+  type: 'river' | 'lake';
+  deletedAt: string;
+  originalFeature?: any;
+}
 
 export interface EditorHistoryStep {
   description: string;

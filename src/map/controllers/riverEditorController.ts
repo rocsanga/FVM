@@ -1,6 +1,6 @@
 /**
  * src/map/controllers/riverEditorController.ts
- * Điều Khiển Lớp Bản Đồ Vẽ & Chỉnh Sửa Sông Tương Tác (River Editor Map Controller)
+ * Điều Khiển Lớp Bản Đồ Vẽ & Chỉnh Sửa Sông & Tẩy Xóa Tương Tác (River Editor & Eraser Controller)
  * Phân hệ: FVM River Editor Studio
  */
 
@@ -12,6 +12,8 @@ export const EDITOR_SOURCES = {
   VERTICES: 'fvm-editor-vertices-src',
   MIDPOINTS: 'fvm-editor-midpoints-src',
   SNAPPING_INDICATOR: 'fvm-editor-snap-indicator-src',
+  ERASER_TARGET: 'fvm-editor-eraser-target-src',
+  ERASER_BRUSH: 'fvm-editor-eraser-brush-src',
 } as const;
 
 export const EDITOR_LAYERS = {
@@ -22,6 +24,9 @@ export const EDITOR_LAYERS = {
   VERTICES_LABELS: 'fvm-editor-vertices-labels',
   MIDPOINTS_CIRCLES: 'fvm-editor-midpoints-circles',
   SNAP_INDICATOR_RING: 'fvm-editor-snap-indicator-ring',
+  ERASER_TARGET_FILL: 'fvm-editor-eraser-target-fill',
+  ERASER_TARGET_LINE: 'fvm-editor-eraser-target-line',
+  ERASER_BRUSH_RING: 'fvm-editor-eraser-brush-ring',
 } as const;
 
 export class RiverEditorController {
@@ -60,6 +65,78 @@ export class RiverEditorController {
       map.addSource(EDITOR_SOURCES.SNAPPING_INDICATOR, {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] }
+      });
+    }
+
+    // 5. Source cho đối tượng đang hover tẩy xóa / chọn từ bản đồ
+    if (!map.getSource(EDITOR_SOURCES.ERASER_TARGET)) {
+      map.addSource(EDITOR_SOURCES.ERASER_TARGET, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] }
+      });
+    }
+
+    // 6. Source cho đầu cọ tẩy xóa (Eraser Brush)
+    if (!map.getSource(EDITOR_SOURCES.ERASER_BRUSH)) {
+      map.addSource(EDITOR_SOURCES.ERASER_BRUSH, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] }
+      });
+    }
+
+    // Layer: Highlight Fill cho hồ đang hover tẩy xóa
+    if (!map.getLayer(EDITOR_LAYERS.ERASER_TARGET_FILL)) {
+      map.addLayer({
+        id: EDITOR_LAYERS.ERASER_TARGET_FILL,
+        type: 'fill',
+        source: EDITOR_SOURCES.ERASER_TARGET,
+        paint: {
+          'fill-color': [
+            'case',
+            ['==', ['get', 'highlightMode'], 'pick'],
+            '#06b6d4', // Cyan cho chọn sửa
+            '#ef4444'  // Đỏ cho tẩy xóa
+          ],
+          'fill-opacity': 0.45
+        }
+      });
+    }
+
+    // Layer: Highlight Line cho sông đang hover tẩy xóa
+    if (!map.getLayer(EDITOR_LAYERS.ERASER_TARGET_LINE)) {
+      map.addLayer({
+        id: EDITOR_LAYERS.ERASER_TARGET_LINE,
+        type: 'line',
+        source: EDITOR_SOURCES.ERASER_TARGET,
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round'
+        },
+        paint: {
+          'line-color': [
+            'case',
+            ['==', ['get', 'highlightMode'], 'pick'],
+            '#22d3ee',
+            '#f43f5e'
+          ],
+          'line-width': 7,
+          'line-opacity': 0.85
+        }
+      });
+    }
+
+    // Layer: Đầu cọ tẩy xóa theo con trỏ
+    if (!map.getLayer(EDITOR_LAYERS.ERASER_BRUSH_RING)) {
+      map.addLayer({
+        id: EDITOR_LAYERS.ERASER_BRUSH_RING,
+        type: 'circle',
+        source: EDITOR_SOURCES.ERASER_BRUSH,
+        paint: {
+          'circle-radius': 18,
+          'circle-color': 'rgba(239, 68, 68, 0.18)',
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#f43f5e'
+        }
       });
     }
 
@@ -257,6 +334,66 @@ export class RiverEditorController {
           }
         : { type: 'FeatureCollection', features: [] };
       snapSource.setData(snapData);
+    }
+  }
+
+  /**
+   * Cập nhật highlight cho đối tượng sông/hồ đang hover tẩy xóa hoặc chọn sửa
+   */
+  public static updateEraserHighlight(
+    map: MapLibreMap,
+    feature: any | null,
+    mode: 'eraser' | 'pick' = 'eraser'
+  ): void {
+    if (!map) return;
+    const targetSource = map.getSource(EDITOR_SOURCES.ERASER_TARGET) as any;
+    if (targetSource && typeof targetSource.setData === 'function') {
+      if (!feature || !feature.geometry) {
+        targetSource.setData({ type: 'FeatureCollection', features: [] });
+      } else {
+        const highlightedFeature = {
+          type: 'Feature',
+          properties: {
+            ...feature.properties,
+            highlightMode: mode
+          },
+          geometry: feature.geometry
+        };
+        targetSource.setData({
+          type: 'FeatureCollection',
+          features: [highlightedFeature]
+        });
+      }
+    }
+  }
+
+  /**
+   * Cập nhật vị trí con trỏ cọ tẩy xóa
+   */
+  public static updateEraserBrush(
+    map: MapLibreMap,
+    coord: [number, number] | null
+  ): void {
+    if (!map) return;
+    const brushSource = map.getSource(EDITOR_SOURCES.ERASER_BRUSH) as any;
+    if (brushSource && typeof brushSource.setData === 'function') {
+      if (!coord) {
+        brushSource.setData({ type: 'FeatureCollection', features: [] });
+      } else {
+        brushSource.setData({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              properties: {},
+              geometry: {
+                type: 'Point',
+                coordinates: coord
+              }
+            }
+          ]
+        });
+      }
     }
   }
 

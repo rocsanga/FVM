@@ -37,9 +37,9 @@ flowchart TD
 ```
 
 ### Chỉ số Đo lường Trọng yếu (KPIs)
-* **Trạng thái kiểm thử tự động**: **19/19 phân hệ ĐẠT (100% PASSED)** với **434/434 khẳng định kiểm tra (assertions)**.
+* **Trạng thái kiểm thử tự động**: **19/19 phân hệ ĐẠT (100% PASSED)** với **442/442 khẳng định kiểm tra (assertions)**.
 * **Kiểm tra an toàn kiểu tĩnh (TypeScript)**: **0 lỗi** (`tsc --noEmit` đạt chuẩn nghiêm ngặt).
-* **Đóng gói sản phẩm (Production Build)**: **Thành công 100%** (`vite build` hoàn tất không có lỗi).
+* **Đóng gói sản phẩm (Production Build)**: **Thành công 100%** (`vite build` hoàn tất trong 5.38s).
 * **Độ trễ truy vấn độ cao DEM**: **0.00108 ms/truy vấn** (vượt xa chỉ tiêu $< 0.01\text{ ms}$ trên 5.000 mẫu ngẫu nhiên).
 * **Thời gian suy luận AI (GeoAI Decision Tree)**: **0.045 ms/lần** (nhanh gấp $1.000$ lần chỉ tiêu $< 50\text{ ms}$).
 * **Dung lượng tệp cấu trúc DEM**: **1.94 MB** (tối ưu nén, nhỏ hơn hạn mức $3.0\text{ MB}$).
@@ -100,13 +100,16 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
   * `CameraCluster.tsx`: Cụm điều khiển camera 3D (xoay la bàn hướng Bắc, góc nghiêng 2D/3D, phóng đại địa hình $\times 1.0 \rightarrow \times 3.0$).
   * `OpenMeteoLiveHUD.tsx`: Cập nhật thời tiết, lượng mưa và mây che phủ tức thời.
 
-### 3.5. Công cụ Số hóa & Biên tập Mạng lưới Sông suối (FVM River Editor Studio)
-* **Triển khai hoàn tất phân hệ số hóa và biên tập vector sông suối 3D trực tiếp trên trình duyệt**:
+### 3.5. Công cụ Số hóa & Biên tập Mạng lưới Sông suối (FVM River & Waterbody Studio)
+* **Triển khai hoàn tất phân hệ số hóa, biên tập vector sông suối và tẩy xóa hồ sông 3D trực tiếp trên trình duyệt**:
   * `RiverDrawingEngine.ts`: Động cơ quản lý thao tác đỉnh (thêm đỉnh, dời đỉnh, chèn đỉnh giữa đoạn, xóa đỉnh, đảo chiều dòng chảy, cắt đôi nhánh sông, hệ thống Undo/Redo đa tầng).
   * `DemSnappingService.ts`: Tự động dò tìm đáy thung lũng (Valley Snapping) trong bán kính $45\text{m}$ dựa trên ma trận DEM $30\text{m}$ và bắt dính nút mạng thủy văn (Topology Snapping).
   * `SplineSmoothingService.ts`: Thuật toán làm mượt Catmull-Rom Spline bảo toàn cao trình đáy $Z$ và tính toán chuẩn xác chiều dài thực tế (km) và độ dốc lòng dẫn ($^\circ$).
-  * `RiverEditorStudioModal.tsx`: Giao diện Studio chuyên nghiệp, hỗ trợ phím tắt (`Ctrl+Z`, `Ctrl+Y`, `Delete`, `Escape`), bảng thuộc tính thủy văn đầy đủ (cấp Strahler 1–5, $W$, $H$, $Q_{av}$, $Q_{max}$).
-  * `RiverExportManager.ts`: Tự động lưu trữ catalog sông tùy chỉnh, hỗ trợ xuất/nhập tệp GeoJSON và cơ chế **Hot-Reload nạp chồng trực tiếp vào WebGL Map** đang chạy mà không cần reload trang.
+  * **Chỉnh sửa lại hoặc Xóa tuyến đã lưu**: Hỗ trợ nạp lại bất kỳ tuyến sông nào trong danh mục đã lưu lên khung vẽ để sửa đỉnh, nắn dòng, lưu cập nhật tại chỗ (`Update`) hoặc lưu thành bản sao mới, kèm tính năng bay camera tới vị trí sông.
+  * **Công cụ Tẩy Xóa (Eraser Tool)**: Cho phép dùng đầu cọ tẩy xóa nhấp trực tiếp vào bất kỳ nhánh sông hoặc hồ chứa nước nào có sẵn trên bản đồ 3D để xóa bỏ tức thời khỏi sa bàn.
+  * **Chọn sông có sẵn trên bản đồ (Pick Existing)**: Cho phép click chọn một tuyến sông có sẵn trong dữ liệu RiverATLAS để nạp trực tiếp vào Studio nắn sửa các khúc cua và lưu lại.
+  * **Quản lý danh sách đã tẩy xóa & Khôi phục**: Lưu trữ catalog đối tượng đã xóa với khả năng khôi phục từng đối tượng hoặc khôi phục toàn bộ bản đồ về nguyên trạng.
+  * `RiverExportManager.ts`: Tự động lưu trữ catalog sông tùy chỉnh và đối tượng tẩy xóa, hỗ trợ xuất/nhập GeoJSON và cơ chế **Hot-Reload nạp chồng trực tiếp vào WebGL Map** đang chạy mà không cần reload trang.
 
 ---
 

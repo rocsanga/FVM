@@ -1,7 +1,7 @@
 /**
  * src/components/RiverEditorStudioModal.tsx
- * Giao Diện Không Gian Biên Tập & Số Hóa Mạng Lưới Sông Suối (FVM River Editor Studio)
- * Tích hợp MapLibre 3D, DEM Valley Snapping, Catmull-Rom Spline và Hot-Reload Runtime
+ * Giao Diện Không Gian Biên Tập & Số Hóa Sông Suối & Tẩy Xóa Hồ Sông (FVM River Editor Studio)
+ * Tích hợp MapLibre 3D, DEM Valley Snapping, Catmull-Rom Spline, Eraser & Hot-Reload Runtime
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -25,13 +25,21 @@ import {
   AlertTriangle,
   Info,
   Layers,
-  RotateCcw
+  RotateCcw,
+  Eraser,
+  MousePointerClick,
+  Eye,
+  Pencil,
+  PlusCircle,
+  Waves
 } from 'lucide-react';
 
 import type {
   RiverVertex,
   RiverFeatureProperties,
-  CustomRiverFeature
+  CustomRiverFeature,
+  DeletedFeatureItem,
+  RiverEditorTool
 } from '../types/riverEditor.types';
 import { RiverDrawingEngine } from '../models/riverEditor/riverDrawingEngine';
 import { DemSnappingService } from '../models/riverEditor/demSnappingService';
@@ -40,6 +48,7 @@ import {
   RiverEditorController,
   EDITOR_LAYERS
 } from '../map/controllers/riverEditorController';
+import { RIVER_LAYERS } from '../map/controllers/riverLayersController';
 
 interface RiverEditorStudioModalProps {
   isOpen: boolean;
@@ -57,11 +66,17 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const exportManager = RiverExportManager.getInstance();
   const snappingService = DemSnappingService.getInstance();
 
-  // State giao diện
-  const [activeTool, setActiveTool] = useState<'draw' | 'select'>('draw');
+  // State công cụ & chế độ
+  const [activeTool, setActiveTool] = useState<RiverEditorTool>('draw');
   const [autoValleySnap, setAutoValleySnap] = useState<boolean>(true);
   const [useSplineSmooth, setUseSplineSmooth] = useState<boolean>(true);
   const [selectedVertexIndex, setSelectedVertexIndex] = useState<number | null>(null);
+
+  // Quản lý tuyến sông đang chỉnh sửa lại từ thư viện
+  const [editingSavedRiverId, setEditingSavedRiverId] = useState<number | null>(null);
+
+  // Tab giao diện ngăn kéo bên phải
+  const [activeDrawerTab, setActiveDrawerTab] = useState<'attributes' | 'saved' | 'deleted'>('attributes');
 
   // Thuộc tính & Thống kê
   const [properties, setProperties] = useState<RiverFeatureProperties>(
@@ -69,18 +84,20 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   );
   const [vertices, setVertices] = useState<RiverVertex[]>([]);
   const [savedRivers, setSavedRivers] = useState<CustomRiverFeature[]>([]);
+  const [deletedFeatures, setDeletedFeatures] = useState<DeletedFeatureItem[]>([]);
   const [statusMessage, setStatusMessage] = useState<string>('Sẵn sàng. Click trên bản đồ để thêm đỉnh mới.');
   const [statusType, setStatusType] = useState<'info' | 'success' | 'warn'>('info');
 
   // Con trỏ chuột trực tiếp
   const [cursorInfo, setCursorInfo] = useState<{ lon: number; lat: number; ele: number } | null>(null);
 
-  // Danh sách lưu trữ đã lưu
-  const refreshSavedList = useCallback(() => {
+  // Làm mới danh sách lưu trữ và danh sách đã tẩy xóa
+  const refreshCatalogs = useCallback(() => {
     setSavedRivers(exportManager.getSavedRivers());
+    setDeletedFeatures(exportManager.getDeletedFeatures());
   }, [exportManager]);
 
-  // Đồng bộ hình học lên MapLibre Layers
+  // Đồng bộ hình học tuyến đang vẽ lên MapLibre Layers
   const syncToMap = useCallback(
     (snappedCoord: RiverVertex | null = null) => {
       if (!map) return;
@@ -102,7 +119,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     if (!isOpen || !map) return;
 
     RiverEditorController.setupEditorLayers(map);
-    refreshSavedList();
+    refreshCatalogs();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -121,6 +138,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         }
       } else if (e.key === 'Escape') {
         setSelectedVertexIndex(null);
+        RiverEditorController.updateEraserHighlight(map, null);
       }
     };
 
@@ -130,7 +148,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       RiverEditorController.clearEditorLayers(map);
     };
-  }, [isOpen, map, refreshSavedList]);
+  }, [isOpen, map, refreshCatalogs]);
 
   // Cập nhật Map khi vertices hoặc selectedIndex thay đổi
   useEffect(() => {
@@ -139,18 +157,140 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     }
   }, [isOpen, map, vertices, selectedVertexIndex, useSplineSmooth, syncToMap]);
 
-  // Lắng nghe sự kiện click và mousemove trên bản đồ
+  // ───────────────────────────────────────────────────────────────────────────
+  // LẮNG NGHE SỰ KIỆN CLICK VÀ MOUSEMOVE TRÊN BẢN ĐỒ
+  // ───────────────────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isOpen || !map) return;
 
-    const onMapClick = (e: MapMouseEvent) => {
+    const onMapClick = async (e: MapMouseEvent) => {
       const lon = Math.round(e.lngLat.lng * 100000) / 100000;
       const lat = Math.round(e.lngLat.lat * 100000) / 100000;
 
-      // 1. Kiểm tra nếu click trúng một đỉnh đã có (trong mode select)
+      // ── CHẾ ĐỘ 1: TẨY XÓA SÔNG HOẶC HỒ CÓ SẴN (Eraser Mode) ──
+      if (activeTool === 'eraser') {
+        const candidateLayers = [
+          RIVER_LAYERS.RIVER_LINE,
+          RIVER_LAYERS.RIVER_GLOW,
+          RIVER_LAYERS.WATER_POLY_FILL,
+          EDITOR_LAYERS.VERTICES_CIRCLES
+        ].filter((id) => map.getLayer(id));
+
+        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
+
+        if (hits && hits.length > 0) {
+          const hit = hits[0];
+
+          // Nếu click trúng đỉnh của tuyến đang vẽ -> Xóa đỉnh đó
+          if (hit.layer.id === EDITOR_LAYERS.VERTICES_CIRCLES) {
+            const idx = hit.properties?.index;
+            if (typeof idx === 'number') {
+              engineRef.current.deleteVertex(idx);
+              setVertices(engineRef.current.getVertices());
+              setProperties(engineRef.current.getProperties());
+              setSelectedVertexIndex(null);
+              setStatusMessage(`Đã tẩy xóa đỉnh #${idx + 1}.`);
+              setStatusType('warn');
+              return;
+            }
+          }
+
+          // Nếu click trúng sông hoặc hồ có sẵn trên bản đồ -> Tẩy xóa đối tượng
+          const p = hit.properties || {};
+          const isRiver = hit.geometry?.type === 'LineString' || hit.layer.id.includes('river');
+          const id = p.hyriv_id || p.id || p.name || `feature_${Date.now()}`;
+          const name = p.name || p.river_system || (isRiver ? `Nhánh Sông #${id}` : `Hồ Chứa #${id}`);
+          const type: 'river' | 'lake' = isRiver ? 'river' : 'lake';
+
+          exportManager.eraseFeature(id, name, type, hit);
+          await exportManager.applyToRuntimeMap(map);
+          refreshCatalogs();
+          RiverEditorController.updateEraserHighlight(map, null);
+
+          setStatusMessage(`Đã tẩy xóa thành công: "${name}" (${isRiver ? 'Sông' : 'Hồ chứa'}). Đối tượng đã được loại bỏ khỏi sa bàn 3D!`);
+          setStatusType('success');
+          return;
+        } else {
+          setStatusMessage('Không có đối tượng sông hoặc hồ nào tại vị trí con trỏ để tẩy xóa.');
+          setStatusType('info');
+          return;
+        }
+      }
+
+      // ── CHẾ ĐỘ 2: CHỌN SÔNG CÓ SẴN ĐỂ SỬA LẠI (Pick Existing River) ──
+      if (activeTool === 'pick_existing') {
+        const candidateLayers = [
+          RIVER_LAYERS.RIVER_LINE,
+          RIVER_LAYERS.RIVER_GLOW
+        ].filter((id) => map.getLayer(id));
+
+        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
+        if (hits && hits.length > 0) {
+          const hit = hits[0];
+          const p = hit.properties || {};
+          const coords = hit.geometry && hit.geometry.type === 'LineString'
+            ? (hit.geometry as any).coordinates
+            : null;
+
+          if (coords && Array.isArray(coords) && coords.length >= 2) {
+            const hyrivId = p.hyriv_id ? Number(p.hyriv_id) : Math.floor(930000 + Math.random() * 60000);
+            const riverToEdit: CustomRiverFeature = {
+              type: 'Feature',
+              properties: {
+                hyriv_id: hyrivId,
+                name: p.name ? `${p.name} (Tùy biến)` : `Sông #${hyrivId} (Tùy biến)`,
+                river_system: p.river_system || 'Sông Cái Nha Trang',
+                basin_name: p.basin_name || 'Lưu Vực Tỉnh',
+                province: p.province || 'Khánh Hòa',
+                strahler: p.strahler ? Number(p.strahler) : 3,
+                length_km: p.length_km ? Number(p.length_km) : 0,
+                width_m: p.width_m ? Number(p.width_m) : 25,
+                depth_m: p.depth_m ? Number(p.depth_m) : 2.5,
+                dis_av_cms: p.dis_av_cms ? Number(p.dis_av_cms) : 15,
+                dis_max_cms: p.dis_max_cms ? Number(p.dis_max_cms) : 100,
+                slope_deg: p.slope_deg ? Number(p.slope_deg) : 0.5,
+                is_custom_edited: true,
+                edited_timestamp: new Date().toISOString()
+              },
+              geometry: {
+                type: 'LineString',
+                coordinates: coords.map((c: any) => [
+                  c[0],
+                  c[1],
+                  c[2] !== undefined ? c[2] : snappingService.sampleElevation(c[0], c[1])
+                ])
+              }
+            };
+
+            // Nạp vào engine
+            engineRef.current.loadFromFeature(riverToEdit);
+            setVertices(engineRef.current.getVertices());
+            setProperties(engineRef.current.getProperties());
+            setEditingSavedRiverId(hyrivId);
+
+            // Tự động ẩn tuyến sông gốc để tránh trùng lặp
+            if (p.hyriv_id) {
+              exportManager.eraseFeature(p.hyriv_id, riverToEdit.properties.name, 'river', hit);
+              await exportManager.applyToRuntimeMap(map);
+              refreshCatalogs();
+            }
+
+            // Chuyển sang chế độ chọn đỉnh để người dùng uốn nắn ngay
+            setActiveTool('select');
+            setActiveDrawerTab('attributes');
+            RiverEditorController.updateEraserHighlight(map, null);
+
+            setStatusMessage(`Đã nạp tuyến "${riverToEdit.properties.name}" vào Studio! Bạn có thể chọn và kéo các đỉnh để nắn dòng ngay.`);
+            setStatusType('success');
+            return;
+          }
+        }
+      }
+
+      // ── CHẾ ĐỘ 3: CHỌN & SỬA ĐỈNH (Select & Move Vertices) ──
       if (activeTool === 'select') {
         const hits = map.queryRenderedFeatures(e.point, {
-          layers: [EDITOR_LAYERS.VERTICES_CIRCLES, EDITOR_LAYERS.MIDPOINTS_CIRCLES].filter(id => map.getLayer(id))
+          layers: [EDITOR_LAYERS.VERTICES_CIRCLES, EDITOR_LAYERS.MIDPOINTS_CIRCLES].filter((id) => map.getLayer(id))
         });
 
         if (hits && hits.length > 0) {
@@ -193,7 +333,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         }
       }
 
-      // 2. Chế độ vẽ mới (Draw mode) -> Thêm đỉnh tiếp theo vào tuyến
+      // ── CHẾ ĐỘ 4: VẼ TUYẾN MỚI (Draw Mode) ──
       if (activeTool === 'draw') {
         let newVertex: RiverVertex = [lon, lat, snappingService.sampleElevation(lon, lat)];
         if (autoValleySnap) {
@@ -216,6 +356,54 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       const ele = snappingService.sampleElevation(lon, lat);
       setCursorInfo({ lon, lat, ele });
 
+      // 1. Phản hồi hover trong chế độ Tẩy Xóa (Eraser)
+      if (activeTool === 'eraser') {
+        RiverEditorController.updateEraserBrush(map, [lon, lat]);
+
+        const candidateLayers = [
+          RIVER_LAYERS.RIVER_LINE,
+          RIVER_LAYERS.RIVER_GLOW,
+          RIVER_LAYERS.WATER_POLY_FILL
+        ].filter((id) => map.getLayer(id));
+
+        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
+        if (hits && hits.length > 0) {
+          const hit = hits[0];
+          RiverEditorController.updateEraserHighlight(map, hit, 'eraser');
+          const p = hit.properties || {};
+          const isRiver = hit.geometry?.type === 'LineString' || hit.layer.id.includes('river');
+          setStatusMessage(`🚨 Tẩy Xóa: Click để xóa ${isRiver ? 'sông' : 'hồ'} "${p.name || p.river_system || 'không tên'}"`);
+          setStatusType('warn');
+        } else {
+          RiverEditorController.updateEraserHighlight(map, null);
+        }
+        return;
+      }
+
+      // 2. Phản hồi hover trong chế độ Chọn Sông Có Sẵn (Pick Existing)
+      if (activeTool === 'pick_existing') {
+        const candidateLayers = [
+          RIVER_LAYERS.RIVER_LINE,
+          RIVER_LAYERS.RIVER_GLOW
+        ].filter((id) => map.getLayer(id));
+
+        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
+        if (hits && hits.length > 0) {
+          const hit = hits[0];
+          RiverEditorController.updateEraserHighlight(map, hit, 'pick');
+          const p = hit.properties || {};
+          setStatusMessage(`🔍 Chọn Sông: Click để nắn sửa "${p.name || 'Sông'}"`);
+          setStatusType('info');
+        } else {
+          RiverEditorController.updateEraserHighlight(map, null);
+        }
+        return;
+      }
+
+      // 3. Trong chế độ vẽ hoặc sửa thông thường, dọn dẹp highlight eraser
+      RiverEditorController.updateEraserHighlight(map, null);
+      RiverEditorController.updateEraserBrush(map, null);
+
       if (autoValleySnap && activeTool === 'draw') {
         const valleyPoint = snappingService.snapToValley(lon, lat, 45);
         syncToMap(valleyPoint);
@@ -229,9 +417,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       map.off('click', onMapClick);
       map.off('mousemove', onMapMouseMove);
     };
-  }, [isOpen, map, activeTool, autoValleySnap, selectedVertexIndex, vertices, snappingService, syncToMap]);
+  }, [isOpen, map, activeTool, autoValleySnap, selectedVertexIndex, vertices, snappingService, exportManager, refreshCatalogs, syncToMap]);
 
-  // Các thao tác nút bấm (Actions)
+  // ───────────────────────────────────────────────────────────────────────────
+  // CÁC THAO TÁC NÚT BẤM (ACTIONS)
+  // ───────────────────────────────────────────────────────────────────────────
+
   const handleUndo = () => {
     if (engineRef.current.undo()) {
       setVertices(engineRef.current.getVertices());
@@ -281,7 +472,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     if (splitRes) {
       exportManager.saveRiver(splitRes.part1);
       exportManager.saveRiver(splitRes.part2);
-      refreshSavedList();
+      refreshCatalogs();
       engineRef.current.loadFromFeature(splitRes.part1);
       setVertices(engineRef.current.getVertices());
       setProperties(engineRef.current.getProperties());
@@ -296,13 +487,15 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       setVertices([]);
       setProperties(engineRef.current.getProperties());
       setSelectedVertexIndex(null);
+      setEditingSavedRiverId(null);
       if (map) RiverEditorController.clearEditorLayers(map);
       setStatusMessage('Đã xóa trắng bản vẽ.');
       setStatusType('info');
     }
   };
 
-  const handleSaveCurrentRiver = () => {
+  // Lưu hoặc Cập nhật tuyến sông
+  const handleSaveCurrentRiver = async () => {
     if (vertices.length < 2) {
       setStatusMessage('Tuyến sông cần tối thiểu 2 đỉnh tọa độ để lưu trữ!');
       setStatusType('warn');
@@ -310,27 +503,149 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     }
     const feature = engineRef.current.toGeoJsonFeature(useSplineSmooth);
     exportManager.saveRiver(feature);
-    refreshSavedList();
-    setStatusMessage(`Đã lưu tuyến "${feature.properties.name}" (${feature.properties.length_km} km) thành công.`);
+    refreshCatalogs();
+
+    // Nạp chồng tức thời vào bản đồ
+    if (map) {
+      await exportManager.applyToRuntimeMap(map);
+    }
+
+    setStatusMessage(`Đã lưu ${editingSavedRiverId ? 'cập nhật' : ''} tuyến "${feature.properties.name}" (${feature.properties.length_km} km) thành công.`);
     setStatusType('success');
   };
 
+  // Lưu thành bản sao mới (khi đang sửa tuyến cũ)
+  const handleSaveAsNewCopy = async () => {
+    if (vertices.length < 2) return;
+    const newId = Math.floor(940000 + Math.random() * 50000);
+    const newFeature = engineRef.current.toGeoJsonFeature(useSplineSmooth);
+    newFeature.properties.hyriv_id = newId;
+    newFeature.properties.name = `${newFeature.properties.name} (Bản sao)`;
+    exportManager.saveRiver(newFeature);
+    refreshCatalogs();
+    setEditingSavedRiverId(newId);
+    setProperties({ ...newFeature.properties });
+
+    if (map) {
+      await exportManager.applyToRuntimeMap(map);
+    }
+
+    setStatusMessage(`Đã lưu thành tuyến mới: "${newFeature.properties.name}" (#${newId}).`);
+    setStatusType('success');
+  };
+
+  // Áp dụng tất cả vào sa bàn 3D
   const handleApplyTo3DMap = async () => {
     if (!map) return;
-    const count = exportManager.getSavedRivers().length;
-    if (count === 0 && vertices.length >= 2) {
-      handleSaveCurrentRiver();
+    if (vertices.length >= 2) {
+      await handleSaveCurrentRiver();
     }
     const success = await exportManager.applyToRuntimeMap(map);
     if (success) {
-      setStatusMessage(`Đã áp dụng các tuyến sông tùy chỉnh vào sa bàn 3D thành công!`);
+      setStatusMessage(`Đã áp dụng các tuyến sông tùy chỉnh & loại bỏ đối tượng đã tẩy xóa vào sa bàn 3D!`);
       setStatusType('success');
     } else {
-      setStatusMessage(`Đã lưu dữ liệu. Lưu ý: Lớp sông 3D sẽ tự động cập nhật khi tải dữ liệu.`);
+      setStatusMessage(`Đã đồng bộ bản đồ.`);
       setStatusType('info');
     }
   };
 
+  // Chỉnh sửa lại một tuyến sông đã lưu
+  const handleEditSavedRiver = (river: CustomRiverFeature) => {
+    engineRef.current.loadFromFeature(river);
+    setVertices(engineRef.current.getVertices());
+    setProperties(engineRef.current.getProperties());
+    setSelectedVertexIndex(null);
+    setEditingSavedRiverId(river.properties.hyriv_id);
+    setActiveTool('select');
+    setActiveDrawerTab('attributes');
+
+    // Bay camera tới vị trí sông
+    if (map && river.geometry.coordinates.length > 0) {
+      const firstCoord = river.geometry.coordinates[0];
+      map.flyTo({
+        center: [firstCoord[0], firstCoord[1]],
+        zoom: 12.8,
+        pitch: 60,
+        essential: true
+      });
+    }
+
+    setStatusMessage(`Đang chỉnh sửa tuyến đã lưu: "${river.properties.name}". Nhấp Cập Nhật khi hoàn thành.`);
+    setStatusType('info');
+  };
+
+  // Hủy chế độ chỉnh sửa tuyến đã lưu
+  const handleCancelEditingSaved = () => {
+    engineRef.current.clear();
+    setVertices([]);
+    setProperties(engineRef.current.getProperties());
+    setSelectedVertexIndex(null);
+    setEditingSavedRiverId(null);
+    if (map) RiverEditorController.clearEditorLayers(map);
+    setStatusMessage('Đã thoát chế độ chỉnh sửa. Bạn có thể vẽ tuyến mới.');
+    setStatusType('info');
+  };
+
+  // Xóa tuyến sông đã lưu
+  const handleDeleteSavedRiver = async (hyrivId: number) => {
+    const target = exportManager.getRiverById(hyrivId);
+    const riverName = target?.properties.name || `#${hyrivId}`;
+
+    if (confirm(`Bạn có chắc chắn muốn XÓA vĩnh viễn tuyến sông "${riverName}" khỏi thư viện?`)) {
+      exportManager.deleteRiver(hyrivId);
+      if (editingSavedRiverId === hyrivId) {
+        handleCancelEditingSaved();
+      }
+      refreshCatalogs();
+      if (map) {
+        await exportManager.applyToRuntimeMap(map);
+      }
+      setStatusMessage(`Đã xóa vĩnh viễn tuyến sông "${riverName}".`);
+      setStatusType('warn');
+    }
+  };
+
+  // Bay tới vị trí tuyến sông đã lưu
+  const handleZoomToRiver = (river: CustomRiverFeature) => {
+    if (!map || !river.geometry.coordinates || river.geometry.coordinates.length === 0) return;
+    const midIdx = Math.floor(river.geometry.coordinates.length / 2);
+    const midCoord = river.geometry.coordinates[midIdx];
+    map.flyTo({
+      center: [midCoord[0], midCoord[1]],
+      zoom: 13.2,
+      pitch: 65,
+      essential: true
+    });
+    setStatusMessage(`Đã bay camera tới: "${river.properties.name}".`);
+    setStatusType('info');
+  };
+
+  // Khôi phục đối tượng sông/hồ đã tẩy xóa
+  const handleRestoreFeature = async (id: string | number) => {
+    exportManager.restoreFeature(id);
+    refreshCatalogs();
+    if (map) {
+      await exportManager.applyToRuntimeMap(map);
+    }
+    setStatusMessage(`Đã khôi phục thành công đối tượng #${id} về bản đồ 3D!`);
+    setStatusType('success');
+  };
+
+  // Khôi phục toàn bộ đối tượng đã tẩy xóa
+  const handleRestoreAllFeatures = async () => {
+    if (confirm('Khôi phục toàn bộ sông và hồ đã tẩy xóa về nguyên trạng bản đồ ban đầu?')) {
+      exportManager.restoreAllFeatures();
+      refreshCatalogs();
+      if (map) {
+        await exportManager.applyToRuntimeMap(map);
+      }
+      setStatusMessage('Đã khôi phục toàn bộ đối tượng thủy văn về nguyên trạng ban đầu!');
+      setStatusType('success');
+    }
+  };
+
+  // Xuất file GeoJSON
   const handleExportGeoJson = () => {
     const geoJsonStr = exportManager.exportToGeoJsonString();
     const blob = new Blob([geoJsonStr], { type: 'application/geo+json' });
@@ -346,16 +661,18 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setStatusType('success');
   };
 
+  // Nhập file GeoJSON
   const handleImportGeoJson = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const content = event.target?.result as string;
       if (content) {
         const res = exportManager.importFromGeoJsonString(content);
         if (res.success) {
-          refreshSavedList();
+          refreshCatalogs();
+          if (map) await exportManager.applyToRuntimeMap(map);
           setStatusMessage(`Đã nhập thành công ${res.count} tuyến sông từ tệp GeoJSON.`);
           setStatusType('success');
         } else {
@@ -368,24 +685,6 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     e.target.value = '';
   };
 
-  const handleLoadSavedRiver = (river: CustomRiverFeature) => {
-    engineRef.current.loadFromFeature(river);
-    setVertices(engineRef.current.getVertices());
-    setProperties(engineRef.current.getProperties());
-    setSelectedVertexIndex(null);
-    setStatusMessage(`Đã nạp tuyến "${river.properties.name}" lên không gian biên tập.`);
-    setStatusType('info');
-  };
-
-  const handleDeleteSavedRiver = (hyrivId: number) => {
-    if (confirm('Bạn có muốn xóa vĩnh viễn tuyến sông này khỏi bộ nhớ?')) {
-      exportManager.deleteRiver(hyrivId);
-      refreshSavedList();
-      setStatusMessage(`Đã xóa tuyến sông #${hyrivId}.`);
-      setStatusType('warn');
-    }
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -393,36 +692,66 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       {/* ── Top Bar: Header & Controls ── */}
       <div className="pointer-events-auto flex items-center justify-between glass-panel bg-slate-950/90 border border-sky-500/30 rounded-2xl p-3 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-sky-500 to-indigo-600 rounded-xl shadow-lg shadow-sky-500/20 text-white">
+          <div className="p-2 bg-gradient-to-tr from-sky-500 via-indigo-600 to-rose-600 rounded-xl shadow-lg shadow-sky-500/20 text-white">
             <PenTool className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-black tracking-wide text-white uppercase">
-                FVM River Editor Studio
+                FVM River & Waterbody Studio
               </h2>
               <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-950 text-sky-400 border border-sky-700/60 font-mono">
-                Số Hóa & Biên Tập Sông 3D
+                Số Hóa • Tẩy Xóa • Nắn Sông Hồ 3D
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Uốn nắn khúc sông • Tự động bắt dính thung lũng DEM 30m • Nội suy Catmull-Rom Spline
+              Biên tập sông hồ • Tẩy xóa đối tượng tùy ý • Bắt dính DEM 30m • Nạp chồng Runtime 3D
             </p>
           </div>
         </div>
 
-        {/* Status Indicator */}
+        {/* Status Indicator & Mode Display */}
         <div className="hidden md:flex items-center gap-4 text-xs">
+          {editingSavedRiverId && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-600/60 text-amber-300 font-semibold animate-pulse">
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Đang Sửa Tuyến: #{editingSavedRiverId}</span>
+            </div>
+          )}
+
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Đang vẽ: <strong className="text-white">{properties.name}</strong></span>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                activeTool === 'eraser'
+                  ? 'bg-rose-500 animate-ping'
+                  : activeTool === 'pick_existing'
+                  ? 'bg-cyan-400 animate-ping'
+                  : 'bg-emerald-400 animate-pulse'
+              }`}
+            />
+            <span>
+              Chế độ:{' '}
+              <strong className="text-white">
+                {activeTool === 'draw' && 'Vẽ Mới'}
+                {activeTool === 'select' && 'Sửa & Dời Đỉnh'}
+                {activeTool === 'eraser' && 'Tẩy Xóa Sông/Hồ'}
+                {activeTool === 'pick_existing' && 'Chọn Sông Bản Đồ'}
+              </strong>
+            </span>
           </div>
+
           <div className="flex items-center gap-2 font-mono text-slate-300">
             <span>Đỉnh: <strong className="text-sky-400">{vertices.length}</strong></span>
             <span>•</span>
             <span>Dài: <strong className="text-amber-400">{properties.length_km} km</strong></span>
             <span>•</span>
-            <span>Dốc: <strong className="text-cyan-400">{properties.slope_deg}°</strong></span>
+            <span>Đã Lưu: <strong className="text-emerald-400">{savedRivers.length}</strong></span>
+            {deletedFeatures.length > 0 && (
+              <>
+                <span>•</span>
+                <span>Đã Xóa: <strong className="text-rose-400">{deletedFeatures.length}</strong></span>
+              </>
+            )}
           </div>
         </div>
 
@@ -448,7 +777,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             }}
             className={`w-10 h-10 rounded-xl flex items-center justify-center transition ${
               activeTool === 'draw'
-                ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40'
+                ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40 ring-1 ring-sky-300'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
             title="Chế độ Vẽ Tuyến Mới (Click để thêm đỉnh)"
@@ -461,12 +790,44 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             onClick={() => setActiveTool('select')}
             className={`w-10 h-10 rounded-xl flex items-center justify-center transition ${
               activeTool === 'select'
-                ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40'
+                ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40 ring-1 ring-sky-300'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
             }`}
-            title="Chế độ Chọn & Dời Đỉnh (Click đỉnh để chọn hoặc dời vị trí)"
+            title="Chế độ Chọn & Dời Đỉnh (Click đỉnh để dời hoặc chèn đỉnh giữa)"
           >
             <Move className="w-5 h-5" />
+          </button>
+
+          {/* Mode: Pick Existing River from Map */}
+          <button
+            onClick={() => {
+              setActiveTool('pick_existing');
+              setSelectedVertexIndex(null);
+            }}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition ${
+              activeTool === 'pick_existing'
+                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/40 ring-2 ring-cyan-400 animate-pulse'
+                : 'text-cyan-400 hover:text-cyan-200 hover:bg-cyan-950/50'
+            }`}
+            title="Chọn Sông Có Sẵn Trên Bản Đồ (Click bất kỳ nhánh sông nào để đưa vào sửa)"
+          >
+            <MousePointerClick className="w-5 h-5" />
+          </button>
+
+          {/* Mode: Eraser (Tẩy Xóa) */}
+          <button
+            onClick={() => {
+              setActiveTool('eraser');
+              setSelectedVertexIndex(null);
+            }}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition ${
+              activeTool === 'eraser'
+                ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/50 ring-2 ring-rose-400 animate-pulse'
+                : 'text-rose-400 hover:text-rose-200 hover:bg-rose-950/50'
+            }`}
+            title="CÔNG CỤ TẨY XÓA (Eraser): Click vào sông hoặc hồ bất kỳ để xóa bỏ khỏi bản đồ"
+          >
+            <Eraser className="w-5 h-5" />
           </button>
 
           <div className="w-6 h-px bg-slate-800 my-1" />
@@ -517,7 +878,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             <Scissors className="w-5 h-5" />
           </button>
 
-          {/* Delete Vertex */}
+          {/* Delete Selected Vertex */}
           <button
             onClick={handleDeleteSelectedVertex}
             disabled={selectedVertexIndex === null}
@@ -553,282 +914,487 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           <button
             onClick={handleClear}
             className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition"
-            title="Xóa trắng tuyến"
+            title="Xóa trắng bản vẽ"
           >
             <RotateCcw className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Right Attributes Drawer */}
-        <div className="pointer-events-auto w-84 max-h-full flex flex-col glass-panel bg-slate-950/90 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden">
-          <div className="p-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-sky-400" />
-              <span>Thuộc Tính Thủy Văn</span>
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">
-              Cấp Strahler {properties.strahler}
-            </span>
+        {/* Right Attributes & Catalog Drawer */}
+        <div className="pointer-events-auto w-96 max-h-full flex flex-col glass-panel bg-slate-950/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden">
+          {/* Drawer Navigation Tabs */}
+          <div className="p-1.5 border-b border-slate-800 flex items-center gap-1 bg-slate-900/80">
+            <button
+              onClick={() => setActiveDrawerTab('attributes')}
+              className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                activeDrawerTab === 'attributes'
+                  ? 'bg-sky-600 text-white shadow-md shadow-sky-600/30'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Thuộc Tính</span>
+            </button>
+
+            <button
+              onClick={() => setActiveDrawerTab('saved')}
+              className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                activeDrawerTab === 'saved'
+                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Đã Lưu ({savedRivers.length})</span>
+            </button>
+
+            <button
+              onClick={() => setActiveDrawerTab('deleted')}
+              className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                activeDrawerTab === 'deleted'
+                  ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+              }`}
+            >
+              <Eraser className="w-3.5 h-3.5" />
+              <span>Đã Xóa ({deletedFeatures.length})</span>
+            </button>
           </div>
 
           <div className="p-3 space-y-3 overflow-y-auto text-xs flex-1 custom-scrollbar">
-            {/* Tên sông */}
-            <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Tên Tuyến Sông</label>
-              <input
-                type="text"
-                value={properties.name}
-                onChange={(e) => {
-                  engineRef.current.setProperties({ name: e.target.value });
-                  setProperties(engineRef.current.getProperties());
-                }}
-                className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-sky-500"
-                placeholder="Ví dụ: Sông Quán Trường..."
-              />
-            </div>
+            {/* ── TAB 1: THUỘC TÍNH SÔNG ĐANG VẼ / ĐANG SỬA ── */}
+            {activeDrawerTab === 'attributes' && (
+              <>
+                {/* Banner cảnh báo đang sửa tuyến cũ */}
+                {editingSavedRiverId && (
+                  <div className="p-2.5 rounded-xl bg-amber-950/80 border border-amber-600/60 flex items-center justify-between text-xs text-amber-200">
+                    <div className="truncate pr-2">
+                      <span className="font-bold block text-[11px] text-amber-400 uppercase tracking-wide">
+                        Đang Chỉnh Sửa Tuyến Đã Lưu:
+                      </span>
+                      <strong className="text-white truncate block">{properties.name}</strong>
+                    </div>
+                    <button
+                      onClick={handleCancelEditingSaved}
+                      className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700 transition shrink-0"
+                    >
+                      Hủy / Tạo Mới
+                    </button>
+                  </div>
+                )}
 
-            {/* Lưu vực & Tỉnh */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Lưu Vực Chính</label>
-                <select
-                  value={properties.basin_name}
-                  onChange={(e) => {
-                    engineRef.current.setProperties({ basin_name: e.target.value });
-                    setProperties(engineRef.current.getProperties());
-                  }}
-                  className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-sky-500"
-                >
-                  <option value="Lưu Vực Sông Cái Nha Trang">Sông Cái Nha Trang</option>
-                  <option value="Lưu Vực Sông Dinh Ninh Hòa">Sông Dinh Ninh Hòa</option>
-                  <option value="Lưu Vực Sông Cái Phan Rang">Sông Cái Phan Rang</option>
-                  <option value="Lưu Vực Vịnh Cam Ranh">Vịnh Cam Ranh</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Tỉnh Thành</label>
-                <select
-                  value={properties.province}
-                  onChange={(e) => {
-                    engineRef.current.setProperties({ province: e.target.value });
-                    setProperties(engineRef.current.getProperties());
-                  }}
-                  className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-sky-500"
-                >
-                  <option value="Khánh Hòa">Khánh Hòa</option>
-                  <option value="Ninh Thuận">Ninh Thuận</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Cấp Strahler */}
-            <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                Cấp Phân Nhánh Strahler (1 - 5)
-              </label>
-              <div className="grid grid-cols-5 gap-1.5">
-                {[1, 2, 3, 4, 5].map((order) => (
-                  <button
-                    key={order}
-                    onClick={() => {
-                      const widths: Record<number, number> = { 1: 5, 2: 12, 3: 25, 4: 60, 5: 140 };
-                      const depths: Record<number, number> = { 1: 0.8, 2: 1.5, 3: 2.5, 4: 4.0, 5: 6.5 };
-                      engineRef.current.setProperties({
-                        strahler: order,
-                        width_m: widths[order] || 25,
-                        depth_m: depths[order] || 2.5
-                      });
+                {/* Tên sông */}
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-400 mb-1">Tên Tuyến Sông</label>
+                  <input
+                    type="text"
+                    value={properties.name}
+                    onChange={(e) => {
+                      engineRef.current.setProperties({ name: e.target.value });
                       setProperties(engineRef.current.getProperties());
                     }}
-                    className={`py-1.5 rounded-lg font-bold font-mono text-center transition ${
-                      properties.strahler === order
-                        ? 'bg-sky-600 text-white shadow-md shadow-sky-600/40'
-                        : 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800'
-                    }`}
-                  >
-                    C{order}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Bề rộng & Độ sâu */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Rộng Đáy W (m)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={properties.width_m}
-                  onChange={(e) => {
-                    engineRef.current.setProperties({ width_m: parseFloat(e.target.value) || 10 });
-                    setProperties(engineRef.current.getProperties());
-                  }}
-                  className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Sâu Lòng H (m)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={properties.depth_m}
-                  onChange={(e) => {
-                    engineRef.current.setProperties({ depth_m: parseFloat(e.target.value) || 1 });
-                    setProperties(engineRef.current.getProperties());
-                  }}
-                  className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
-                />
-              </div>
-            </div>
-
-            {/* Lưu lượng dòng chảy */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Q_tb (m³/s)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={properties.dis_av_cms}
-                  onChange={(e) => {
-                    engineRef.current.setProperties({ dis_av_cms: parseFloat(e.target.value) || 0 });
-                    setProperties(engineRef.current.getProperties());
-                  }}
-                  className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Q_lũ Max (m³/s)</label>
-                <input
-                  type="number"
-                  step="1"
-                  value={properties.dis_max_cms}
-                  onChange={(e) => {
-                    engineRef.current.setProperties({ dis_max_cms: parseFloat(e.target.value) || 0 });
-                    setProperties(engineRef.current.getProperties());
-                  }}
-                  className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
-                />
-              </div>
-            </div>
-
-            {/* Bảng tổng hợp trắc địa */}
-            <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1 font-mono text-[11px]">
-              <div className="flex justify-between text-slate-400">
-                <span>Số đỉnh kiểm soát:</span>
-                <span className="text-white font-bold">{vertices.length}</span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Chiều dài thực địa:</span>
-                <span className="text-amber-400 font-bold">{properties.length_km} km</span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Độ cao nguồn ➔ hạ lưu:</span>
-                <span className="text-cyan-400 font-bold">
-                  {vertices[0]?.[2] ?? 0}m ➔ {vertices[vertices.length - 1]?.[2] ?? 0}m
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Độ dốc dọc lòng dẫn:</span>
-                <span className="text-emerald-400 font-bold">{properties.slope_deg}°</span>
-              </div>
-            </div>
-
-            {/* Nhóm nút Hành động */}
-            <div className="space-y-1.5 pt-1">
-              <button
-                onClick={handleSaveCurrentRiver}
-                className="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-sky-600/30 transition"
-              >
-                <Save className="w-4 h-4" />
-                <span>Lưu Tuyến Vào Thư Viện</span>
-              </button>
-
-              <button
-                onClick={handleApplyTo3DMap}
-                className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition"
-              >
-                <Play className="w-4 h-4" />
-                <span>Áp Dụng Vào Bản Đồ 3D</span>
-              </button>
-
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  onClick={handleExportGeoJson}
-                  className="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition text-[11px]"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Xuất GeoJSON</span>
-                </button>
-
-                <label className="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition text-[11px] cursor-pointer">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Nhập File</span>
-                  <input
-                    type="file"
-                    accept=".json,.geojson"
-                    onChange={handleImportGeoJson}
-                    className="hidden"
+                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-sky-500"
+                    placeholder="Ví dụ: Sông Quán Trường..."
                   />
-                </label>
-              </div>
-            </div>
-
-            {/* Danh sách tuyến sông đã lưu */}
-            {savedRivers.length > 0 && (
-              <div className="border-t border-slate-800 pt-2 mt-2">
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
-                  Đã Lưu ({savedRivers.length} tuyến)
                 </div>
-                <div className="max-h-32 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
-                  {savedRivers.map((r) => (
-                    <div
-                      key={r.properties.hyriv_id}
-                      className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-sky-500/50 flex items-center justify-between transition group"
+
+                {/* Lưu vực & Tỉnh */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-400 mb-1">Lưu Vực Chính</label>
+                    <select
+                      value={properties.basin_name}
+                      onChange={(e) => {
+                        engineRef.current.setProperties({ basin_name: e.target.value });
+                        setProperties(engineRef.current.getProperties());
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-sky-500"
                     >
+                      <option value="Lưu Vực Sông Cái Nha Trang">Sông Cái Nha Trang</option>
+                      <option value="Lưu Vực Sông Dinh Ninh Hòa">Sông Dinh Ninh Hòa</option>
+                      <option value="Lưu Vực Sông Cái Phan Rang">Sông Cái Phan Rang</option>
+                      <option value="Lưu Vực Vịnh Cam Ranh">Vịnh Cam Ranh</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-400 mb-1">Tỉnh Thành</label>
+                    <select
+                      value={properties.province}
+                      onChange={(e) => {
+                        engineRef.current.setProperties({ province: e.target.value });
+                        setProperties(engineRef.current.getProperties());
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                    >
+                      <option value="Khánh Hòa">Khánh Hòa</option>
+                      <option value="Ninh Thuận">Ninh Thuận</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Cấp Strahler */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-medium text-slate-400">
+                      Cấp Phân Nhánh Strahler (1 - 5)
+                    </label>
+                    <span className="text-[10px] text-sky-400 font-mono">
+                      Cấp {properties.strahler}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {[1, 2, 3, 4, 5].map((order) => (
                       <button
-                        onClick={() => handleLoadSavedRiver(r)}
-                        className="text-left font-medium text-slate-300 hover:text-white truncate flex-1 pr-1"
-                        title={r.properties.name}
+                        key={order}
+                        onClick={() => {
+                          const widths: Record<number, number> = { 1: 5, 2: 12, 3: 25, 4: 60, 5: 140 };
+                          const depths: Record<number, number> = { 1: 0.8, 2: 1.5, 3: 2.5, 4: 4.0, 5: 6.5 };
+                          engineRef.current.setProperties({
+                            strahler: order,
+                            width_m: widths[order] || 25,
+                            depth_m: depths[order] || 2.5
+                          });
+                          setProperties(engineRef.current.getProperties());
+                        }}
+                        className={`py-1.5 rounded-lg font-bold font-mono text-center transition ${
+                          properties.strahler === order
+                            ? 'bg-sky-600 text-white shadow-md shadow-sky-600/40'
+                            : 'bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800'
+                        }`}
                       >
-                        {r.properties.name}
-                        <span className="text-[10px] text-slate-500 ml-1">({r.properties.length_km}km)</span>
+                        C{order}
                       </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bề rộng & Độ sâu */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-400 mb-1">Rộng Đáy W (m)</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={properties.width_m}
+                      onChange={(e) => {
+                        engineRef.current.setProperties({ width_m: parseFloat(e.target.value) || 10 });
+                        setProperties(engineRef.current.getProperties());
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-400 mb-1">Sâu Lòng H (m)</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={properties.depth_m}
+                      onChange={(e) => {
+                        engineRef.current.setProperties({ depth_m: parseFloat(e.target.value) || 1 });
+                        setProperties(engineRef.current.getProperties());
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Lưu lượng dòng chảy */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-400 mb-1">Q_tb (m³/s)</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={properties.dis_av_cms}
+                      onChange={(e) => {
+                        engineRef.current.setProperties({ dis_av_cms: parseFloat(e.target.value) || 0 });
+                        setProperties(engineRef.current.getProperties());
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-400 mb-1">Q_lũ Max (m³/s)</label>
+                    <input
+                      type="number"
+                      step="1"
+                      value={properties.dis_max_cms}
+                      onChange={(e) => {
+                        engineRef.current.setProperties({ dis_max_cms: parseFloat(e.target.value) || 0 });
+                        setProperties(engineRef.current.getProperties());
+                      }}
+                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Bảng tổng hợp trắc địa */}
+                <div className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1 font-mono text-[11px]">
+                  <div className="flex justify-between text-slate-400">
+                    <span>Số đỉnh kiểm soát:</span>
+                    <span className="text-white font-bold">{vertices.length}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-400">
+                    <span>Chiều dài thực địa:</span>
+                    <span className="text-amber-400 font-bold">{properties.length_km} km</span>
+                  </div>
+                  <div className="flex justify-between text-slate-400">
+                    <span>Độ cao nguồn ➔ hạ lưu:</span>
+                    <span className="text-cyan-400 font-bold">
+                      {vertices[0]?.[2] ?? 0}m ➔ {vertices[vertices.length - 1]?.[2] ?? 0}m
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-slate-400">
+                    <span>Độ dốc dọc lòng dẫn:</span>
+                    <span className="text-emerald-400 font-bold">{properties.slope_deg}°</span>
+                  </div>
+                </div>
+
+                {/* Nhóm nút Hành động */}
+                <div className="space-y-1.5 pt-1">
+                  {editingSavedRiverId ? (
+                    <div className="grid grid-cols-2 gap-1.5">
                       <button
-                        onClick={() => handleDeleteSavedRiver(r.properties.hyriv_id)}
-                        className="text-slate-500 hover:text-rose-400 p-1 transition opacity-0 group-hover:opacity-100"
-                        title="Xóa tuyến này"
+                        onClick={handleSaveCurrentRiver}
+                        className="py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-amber-600/30 transition text-xs"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Cập Nhật Tuyến</span>
+                      </button>
+
+                      <button
+                        onClick={handleSaveAsNewCopy}
+                        className="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-sky-600/30 transition text-xs"
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" />
+                        <span>Lưu Bản Sao</span>
                       </button>
                     </div>
-                  ))}
+                  ) : (
+                    <button
+                      onClick={handleSaveCurrentRiver}
+                      className="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-sky-600/30 transition"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>Lưu Tuyến Vào Thư Viện</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={handleApplyTo3DMap}
+                    className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 transition"
+                  >
+                    <Play className="w-4 h-4" />
+                    <span>Áp Dụng Vào Bản Đồ 3D</span>
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      onClick={handleExportGeoJson}
+                      className="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition text-[11px]"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Xuất GeoJSON</span>
+                    </button>
+
+                    <label className="py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold flex items-center justify-center gap-1.5 transition text-[11px] cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Nhập File</span>
+                      <input
+                        type="file"
+                        accept=".json,.geojson"
+                        onChange={handleImportGeoJson}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
                 </div>
+              </>
+            )}
+
+            {/* ── TAB 2: QUẢN LÝ CÁC TUYẾN ĐÃ LƯU (Chỉnh sửa lại hoặc Xóa) ── */}
+            {activeDrawerTab === 'saved' && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pb-1 border-b border-slate-800">
+                  <span>DANH SÁCH TUYẾN ĐÃ LƯU</span>
+                  <span className="font-mono text-emerald-400">{savedRivers.length} tuyến</span>
+                </div>
+
+                {savedRivers.length === 0 ? (
+                  <div className="text-center py-8 text-slate-500 text-xs">
+                    <p>Chưa có tuyến sông nào được lưu.</p>
+                    <p className="mt-1 text-[11px]">Hãy vẽ hoặc chọn sông trên bản đồ để lưu vào đây.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {savedRivers.map((river) => {
+                      const isCurrentEditing = editingSavedRiverId === river.properties.hyriv_id;
+                      return (
+                        <div
+                          key={river.properties.hyriv_id}
+                          className={`p-2.5 rounded-xl border transition ${
+                            isCurrentEditing
+                              ? 'bg-amber-950/40 border-amber-500/80 shadow-md shadow-amber-500/20'
+                              : 'bg-slate-900 border-slate-800 hover:border-sky-500/50'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2 mb-1.5">
+                            <div>
+                              <h4 className="font-bold text-white text-xs truncate max-w-[200px]" title={river.properties.name}>
+                                {river.properties.name}
+                              </h4>
+                              <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                                <span className="px-1.5 py-0.2 rounded bg-sky-950 text-sky-400 border border-sky-800">
+                                  Cấp {river.properties.strahler}
+                                </span>
+                                <span>{river.properties.length_km} km</span>
+                                <span>•</span>
+                                <span>{river.properties.province}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Action Buttons for Each Saved River */}
+                          <div className="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                            {/* Chỉnh sửa lại */}
+                            <button
+                              onClick={() => handleEditSavedRiver(river)}
+                              className={`flex-1 py-1 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 text-[11px] transition ${
+                                isCurrentEditing
+                                  ? 'bg-amber-600 text-white'
+                                  : 'bg-sky-600/80 hover:bg-sky-500 text-white'
+                              }`}
+                              title="Tải tuyến sông này lên khung vẽ để sửa đỉnh, nắn dòng hoặc thay đổi thuộc tính"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              <span>{isCurrentEditing ? 'Đang Sửa' : 'Chỉnh Sửa'}</span>
+                            </button>
+
+                            {/* Bay tới vị trí */}
+                            <button
+                              onClick={() => handleZoomToRiver(river)}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                              title="Bay camera tới vị trí tuyến sông trên bản đồ"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                            </button>
+
+                            {/* Xóa */}
+                            <button
+                              onClick={() => handleDeleteSavedRiver(river.properties.hyriv_id)}
+                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-300 transition"
+                              title="Xóa vĩnh viễn tuyến sông này"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ── TAB 3: QUẢN LÝ ĐỐI TƯỢNG ĐÃ BỊ TẨY XÓA (Khôi phục) ── */}
+            {activeDrawerTab === 'deleted' && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pb-1 border-b border-slate-800">
+                  <span>ĐỐI TƯỢNG SÔNG & HỒ ĐÃ XÓA</span>
+                  {deletedFeatures.length > 0 && (
+                    <button
+                      onClick={handleRestoreAllFeatures}
+                      className="text-[10px] text-rose-400 hover:text-rose-300 underline font-semibold"
+                    >
+                      Khôi phục tất cả
+                    </button>
+                  )}
+                </div>
+
+                {deletedFeatures.length === 0 ? (
+                  <div className="text-center py-8 text-slate-500 text-xs">
+                    <p>Chưa có đối tượng nào bị xóa.</p>
+                    <p className="mt-1 text-[11px]">
+                      Dùng công cụ <strong className="text-rose-400">Tẩy Xóa (Eraser)</strong> để click xóa bất kỳ nhánh sông hoặc hồ nào trên sa bàn.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {deletedFeatures.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-2 rounded-xl bg-slate-900 border border-rose-900/40 flex items-center justify-between gap-2"
+                      >
+                        <div className="truncate flex-1">
+                          <div className="flex items-center gap-1.5">
+                            {item.type === 'river' ? (
+                              <Waves className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                            ) : (
+                              <Layers className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                            )}
+                            <span className="font-semibold text-white text-xs truncate" title={item.name}>
+                              {item.name}
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-slate-500 font-mono block ml-5">
+                            Loại: {item.type === 'river' ? 'Sông/Suối' : 'Hồ Chứa'} • ID: #{item.id}
+                          </span>
+                        </div>
+
+                        {/* Nút Khôi Phục */}
+                        <button
+                          onClick={() => handleRestoreFeature(item.id)}
+                          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[10px] font-bold flex items-center gap-1 transition shrink-0"
+                          title="Khôi phục lại đối tượng này lên bản đồ 3D"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Khôi Phục</span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* ── Bottom Bar: Status, Snapping & Coordinates ── */}
+      {/* ── Bottom Bar: Status, Coordinates & Tooltip ── */}
       <div className="pointer-events-auto flex items-center justify-between glass-panel bg-slate-950/90 border border-white/10 rounded-2xl px-4 py-2 shadow-2xl backdrop-blur-xl text-xs font-mono">
         <div className="flex items-center gap-2">
-          {statusType === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-          {statusType === 'warn' && <AlertTriangle className="w-4 h-4 text-amber-400" />}
-          {statusType === 'info' && <Info className="w-4 h-4 text-sky-400" />}
-          <span className="text-slate-300 font-sans">{statusMessage}</span>
+          {statusType === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+          {statusType === 'warn' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
+          {statusType === 'info' && <Info className="w-4 h-4 text-sky-400 shrink-0" />}
+          <span className="text-slate-300 font-sans truncate">{statusMessage}</span>
         </div>
 
         {cursorInfo && (
-          <div className="hidden sm:flex items-center gap-4 text-slate-400">
+          <div className="hidden sm:flex items-center gap-4 text-slate-400 shrink-0">
             <span>Kinh độ: <strong className="text-slate-200">{cursorInfo.lon}°E</strong></span>
             <span>Vĩ độ: <strong className="text-slate-200">{cursorInfo.lat}°N</strong></span>
             <span>Cao độ DEM: <strong className="text-cyan-400">{cursorInfo.ele}m AMSL</strong></span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-bold">
-              {autoValleySnap ? 'DEM Snapped' : 'Raw GPS'}
+            <span
+              className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                activeTool === 'eraser'
+                  ? 'bg-rose-950 text-rose-400 border border-rose-800'
+                  : activeTool === 'pick_existing'
+                  ? 'bg-cyan-950 text-cyan-400 border border-cyan-800'
+                  : autoValleySnap
+                  ? 'bg-emerald-950 text-emerald-400'
+                  : 'bg-slate-800 text-slate-400'
+              }`}
+            >
+              {activeTool === 'eraser'
+                ? 'Chế Độ Tẩy Xóa'
+                : activeTool === 'pick_existing'
+                ? 'Chọn Sông Sửa'
+                : autoValleySnap
+                ? 'DEM Snapped'
+                : 'Raw GPS'}
             </span>
           </div>
         )}

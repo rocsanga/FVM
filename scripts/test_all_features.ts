@@ -1572,13 +1572,33 @@ async function testModule19(): Promise<TestResult> {
     assertions += 3;
     details.push(`RiverDrawingEngine: Thao tác đỉnh, Undo/Redo stack, Đảo chiều & Cắt đoạn chia nhánh hoạt động hoàn hảo`);
 
-    // 4. Kiểm thử RiverExportManager (Lưu trữ, Import/Export GeoJSON)
+    // 4. Kiểm thử RiverExportManager (Lưu trữ, Cập nhật, Tẩy xóa sông/hồ & Import/Export GeoJSON)
     const exportManager = RiverExportManager.getInstance();
     const testFeature = engine.toGeoJsonFeature();
     exportManager.saveRiver(testFeature);
     const saved = exportManager.getSavedRivers();
     assert(saved.length >= 1, 'RiverExportManager phải lưu trữ thành công tuyến sông');
-    assertions++;
+    
+    // Kiểm tra lấy theo ID và cập nhật
+    const fetched = exportManager.getRiverById(testFeature.properties.hyriv_id);
+    assert(Boolean(fetched && fetched.properties.name === testFeature.properties.name), 'getRiverById phải lấy chính xác tuyến sông');
+    fetched!.properties.name = 'Sông Đã Cập Nhật Lại';
+    exportManager.updateRiver(fetched!);
+    const updated = exportManager.getRiverById(testFeature.properties.hyriv_id);
+    assert(Boolean(updated && updated.properties.name === 'Sông Đã Cập Nhật Lại'), 'updateRiver phải cập nhật tên tuyến sông');
+    assertions += 3;
+
+    // Kiểm tra tính năng Tẩy Xóa (Eraser) sông và hồ
+    exportManager.eraseFeature('riv_test_41351444', 'Suối Thủy Văn Test', 'river');
+    assert(exportManager.isFeatureDeleted('riv_test_41351444') === true, 'isFeatureDeleted phải trả về true sau khi tẩy xóa');
+    const deletedList = exportManager.getDeletedFeatures();
+    assert(deletedList.some(d => d.id === 'riv_test_41351444'), 'getDeletedFeatures phải chứa đối tượng vừa tẩy xóa');
+
+    // Khôi phục đối tượng đã xóa
+    const restored = exportManager.restoreFeature('riv_test_41351444');
+    assert(restored === true, 'restoreFeature phải trả về true');
+    assert(exportManager.isFeatureDeleted('riv_test_41351444') === false, 'isFeatureDeleted phải là false sau khi khôi phục');
+    assertions += 4;
 
     const geoJsonStr = exportManager.exportToGeoJsonString();
     assert(geoJsonStr.includes('FeatureCollection') && geoJsonStr.includes('khanhhoa_ninhthuan_custom_rivers'), 'GeoJSON xuất bản phải đúng format FVM');
@@ -1587,15 +1607,17 @@ async function testModule19(): Promise<TestResult> {
     const importRes = exportManager.importFromGeoJsonString(geoJsonStr);
     assert(importRes.success && importRes.count >= 1, 'importFromGeoJsonString phải đọc và import thành công');
     assertions += 2;
-    details.push(`RiverExportManager: Quản lý catalog sông tùy biến, Xuất/Nhập GeoJSON và tương thích MapLibre Hot-Reload`);
+    details.push(`RiverExportManager: Chỉnh sửa lại tuyến đã lưu, Tẩy xóa sông/hồ tùy ý & Khôi phục nguyên trạng`);
 
-    // 5. Kiểm thử RiverEditorController
-    assert(Boolean(EDITOR_SOURCES.PREVIEW_LINE && EDITOR_SOURCES.VERTICES && EDITOR_SOURCES.MIDPOINTS), 'EDITOR_SOURCES phải khai báo đầy đủ');
-    assert(Boolean(EDITOR_LAYERS.PREVIEW_LINE && EDITOR_LAYERS.VERTICES_CIRCLES && EDITOR_LAYERS.MIDPOINTS_CIRCLES), 'EDITOR_LAYERS phải khai báo đầy đủ');
+    // 5. Kiểm thử RiverEditorController (7 lớp đồ họa & Eraser Highlight)
+    assert(Boolean(EDITOR_SOURCES.PREVIEW_LINE && EDITOR_SOURCES.VERTICES && EDITOR_SOURCES.ERASER_TARGET), 'EDITOR_SOURCES phải khai báo đầy đủ');
+    assert(Boolean(EDITOR_LAYERS.PREVIEW_LINE && EDITOR_LAYERS.ERASER_TARGET_FILL && EDITOR_LAYERS.ERASER_BRUSH_RING), 'EDITOR_LAYERS phải khai báo đầy đủ');
     assert(typeof RiverEditorController.setupEditorLayers === 'function', 'setupEditorLayers phải là hàm');
     assert(typeof RiverEditorController.updateEditorGeometries === 'function', 'updateEditorGeometries phải là hàm');
-    assertions += 4;
-    details.push(`RiverEditorController: Đóng gói 7 lớp đồ họa WebGL tương tác (Preview, Vertices, Midpoints, Valley Ring)`);
+    assert(typeof RiverEditorController.updateEraserHighlight === 'function', 'updateEraserHighlight phải là hàm');
+    assert(typeof RiverEditorController.updateEraserBrush === 'function', 'updateEraserBrush phải là hàm');
+    assertions += 6;
+    details.push(`RiverEditorController: Đóng gói 9 lớp đồ họa WebGL tương tác (Preview, Vertices, Eraser Target, Brush Ring)`);
 
     return {
       moduleNumber: 19,
