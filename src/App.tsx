@@ -21,6 +21,9 @@ const HydrologyDashboard = lazy(() =>
 const ReservoirDetailModal = lazy(() =>
   import('./components/ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
 );
+const RiverEditorStudioPage = lazy(() =>
+  import('./components/RiverEditorStudioPage').then((m) => ({ default: m.RiverEditorStudioPage }))
+);
 
 export default function App() {
   const [demData, setDemData] = useState<DemGridPayload | null>(null);
@@ -28,7 +31,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   // App Navigation Tabs: Chỉ giữ 2 tab nghiệp vụ chuẩn theo KE_HOACH_TRIEN_KHAI
-  const [currentAppTab, setCurrentAppTab] = useState<'map3d' | 'hydrology'>('map3d');
+  const [currentAppTab, setCurrentAppTab] = useState<'map3d' | 'hydrology' | 'river_studio'>('map3d');
 
   // Flight Coordinates State
   const [targetFlightCoords, setTargetFlightCoords] = useState<{ coords: [number, number]; name?: string } | null>(null);
@@ -69,6 +72,16 @@ export default function App() {
     setTargetFlightCoords({ coords, name });
     setCurrentAppTab('map3d');
   };
+
+  // Lắng nghe event từ River Studio để hot-reload bản đồ chính
+  useEffect(() => {
+    const handleRiverDataUpdated = () => {
+      // TerrainMapEngine sẽ tự re-apply qua RiverExportManager
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
+    };
+    window.addEventListener('fvm:river-data-updated', handleRiverDataUpdated);
+    return () => window.removeEventListener('fvm:river-data-updated', handleRiverDataUpdated);
+  }, []);
 
   if (loading) {
     return (
@@ -145,6 +158,18 @@ export default function App() {
           >
             <Activity className="w-3.5 h-3.5" />
             <span>Bảng Giám Sát</span>
+          </button>
+
+          <button
+            onClick={() => setCurrentAppTab('river_studio')}
+            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+              currentAppTab === 'river_studio'
+                ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/30'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+            }`}
+          >
+            <Waves className="w-3.5 h-3.5" />
+            <span>River Studio</span>
           </button>
         </div>
 
@@ -269,6 +294,13 @@ export default function App() {
             </footer>
           </div>
         </div>
+
+        {/* VIEW 3: RIVER & WATERBODY STUDIO (Trang riêng biệt) */}
+        {currentAppTab === 'river_studio' && (
+          <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center bg-slate-950"><div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"/></div>}>
+            <RiverEditorStudioPage onBack={() => setCurrentAppTab('map3d')} />
+          </Suspense>
+        )}
       </main>
 
       {/* Global Reservoir Technical Modal */}

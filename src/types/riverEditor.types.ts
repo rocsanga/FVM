@@ -42,7 +42,7 @@ export interface CustomRiverFeatureCollection {
   features: CustomRiverFeature[];
 }
 
-export type RiverEditorTool = 'draw' | 'select' | 'eraser' | 'pick_existing';
+export type RiverEditorTool = 'draw' | 'draw_lake' | 'select' | 'eraser' | 'pick_existing';
 
 export interface DeletedFeatureItem {
   id: string | number;
@@ -68,4 +68,29 @@ export interface SplineSmoothingOptions {
   enabled: boolean;
   resolutionFactor: number; // number of interpolated points per segment (e.g. 5 - 10)
   tension: number; // Catmull-Rom tension (default 0.5)
+}
+
+export type LakeVertex = [number, number, number]; // [lon, lat, elevation_m]
+
+export interface LakeFeatureProperties {
+  lake_id: number;
+  name: string;
+  lake_type: 'reservoir' | 'natural' | 'pond' | 'canal';
+  basin_name: string;
+  province: string;
+  area_km2: number;
+  perimeter_km: number;
+  avg_depth_m: number;
+  capacity_million_m3: number;
+  is_custom_edited: boolean;
+  edited_timestamp: string;
+}
+
+export interface CustomLakeFeature {
+  type: 'Feature';
+  properties: LakeFeatureProperties;
+  geometry: {
+    type: 'Polygon';
+    coordinates: LakeVertex[][];
+  };
 }

@@ -14,6 +14,7 @@ export const EDITOR_SOURCES = {
   SNAPPING_INDICATOR: 'fvm-editor-snap-indicator-src',
   ERASER_TARGET: 'fvm-editor-eraser-target-src',
   ERASER_BRUSH: 'fvm-editor-eraser-brush-src',
+  LAKE_PREVIEW: 'fvm-editor-lake-preview-src',
 } as const;
 
 export const EDITOR_LAYERS = {
@@ -27,6 +28,9 @@ export const EDITOR_LAYERS = {
   ERASER_TARGET_FILL: 'fvm-editor-eraser-target-fill',
   ERASER_TARGET_LINE: 'fvm-editor-eraser-target-line',
   ERASER_BRUSH_RING: 'fvm-editor-eraser-brush-ring',
+  LAKE_PREVIEW_FILL: 'fvm-editor-lake-preview-fill',
+  LAKE_PREVIEW_OUTLINE: 'fvm-editor-lake-preview-outline',
+  LAKE_VERTICES: 'fvm-editor-lake-vertices',
 } as const;
 
 export class RiverEditorController {
@@ -136,6 +140,42 @@ export class RiverEditorController {
           'circle-color': 'rgba(239, 68, 68, 0.18)',
           'circle-stroke-width': 2,
           'circle-stroke-color': '#f43f5e'
+        }
+      });
+    }
+
+    // Source cho polygon hồ đang vẽ
+    if (!map.getSource(EDITOR_SOURCES.LAKE_PREVIEW)) {
+      map.addSource(EDITOR_SOURCES.LAKE_PREVIEW, {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] }
+      });
+    }
+
+    // Layer: Fill hồ đang vẽ
+    if (!map.getLayer(EDITOR_LAYERS.LAKE_PREVIEW_FILL)) {
+      map.addLayer({
+        id: EDITOR_LAYERS.LAKE_PREVIEW_FILL,
+        type: 'fill',
+        source: EDITOR_SOURCES.LAKE_PREVIEW,
+        paint: {
+          'fill-color': '#06b6d4',
+          'fill-opacity': 0.25
+        }
+      });
+    }
+
+    // Layer: Outline hồ đang vẽ
+    if (!map.getLayer(EDITOR_LAYERS.LAKE_PREVIEW_OUTLINE)) {
+      map.addLayer({
+        id: EDITOR_LAYERS.LAKE_PREVIEW_OUTLINE,
+        type: 'line',
+        source: EDITOR_SOURCES.LAKE_PREVIEW,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#22d3ee',
+          'line-width': 2.5,
+          'line-dasharray': [3, 2]
         }
       });
     }
@@ -395,6 +435,45 @@ export class RiverEditorController {
         });
       }
     }
+  }
+
+  /**
+   * Cập nhật polygon hồ đang vẽ lên bản đồ
+   */
+  public static updateLakePreview(
+    map: MapLibreMap,
+    vertices: [number, number, number][],
+    closingPreviewCoord?: [number, number] | null
+  ): void {
+    if (!map) return;
+    const src = map.getSource(EDITOR_SOURCES.LAKE_PREVIEW) as any;
+    if (!src || typeof src.setData !== 'function') return;
+
+    if (vertices.length < 2) {
+      src.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+
+    // Tạo ring khép kín (thêm điểm preview và đóng về vertex[0])
+    const ring: [number, number][] = vertices.map((v) => [v[0], v[1]]);
+    if (closingPreviewCoord) {
+      ring.push(closingPreviewCoord);
+    }
+    ring.push(ring[0]); // close ring
+
+    src.setData({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {},
+          geometry: {
+            type: 'Polygon',
+            coordinates: [ring]
+          }
+        }
+      ]
+    });
   }
 
   /**

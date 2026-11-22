@@ -185,11 +185,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   }, [flyTo]);
 
   const handleSelectRiver = useCallback((river: StrahlerRiverProperties) => {
+    if (activeTool === 'river_editor') return;
     setSelectedStrahlerRiver(river);
     setActiveTool('strahler_rivers');
-  }, []);
+  }, [activeTool]);
 
   const handleSelectLake = useCallback((lake: any) => {
+    if (activeTool === 'river_editor') return;
     const telemetryService = TelemetryStreamService.getInstance();
     const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();
     const found = telemetryService.getReservoirs().find(
@@ -199,7 +201,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       if (onOpenReservoirDetail) onOpenReservoirDetail(found);
       else setInternalReservoirModal(found);
     }
-  }, [onOpenReservoirDetail]);
+  }, [activeTool, onOpenReservoirDetail]);
 
   const handleSelectStation = useCallback((stId: string) => {
     setSelectedBathymetryStationId(stId);
@@ -351,6 +353,18 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
     }
   };
+
+  // Lắng nghe tín hiệu đồng bộ từ River Studio độc lập
+  useEffect(() => {
+    const handleApplyFromStudio = async () => {
+      if (!mapRef.current) return;
+      const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
+      const manager = RiverExportManager.getInstance();
+      await manager.applyToRuntimeMap(mapRef.current);
+    };
+    window.addEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
+    return () => window.removeEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
+  }, []);
 
   // Phím tắt bàn phím
   useEffect(() => {

@@ -31,7 +31,8 @@ import {
   Eye,
   Pencil,
   PlusCircle,
-  Waves
+  Waves,
+  Square
 } from 'lucide-react';
 
 import type {
@@ -39,7 +40,10 @@ import type {
   RiverFeatureProperties,
   CustomRiverFeature,
   DeletedFeatureItem,
-  RiverEditorTool
+  RiverEditorTool,
+  LakeVertex,
+  LakeFeatureProperties,
+  CustomLakeFeature
 } from '../types/riverEditor.types';
 import { RiverDrawingEngine } from '../models/riverEditor/riverDrawingEngine';
 import { DemSnappingService } from '../models/riverEditor/demSnappingService';
@@ -83,7 +87,22 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     engineRef.current.getProperties()
   );
   const [vertices, setVertices] = useState<RiverVertex[]>([]);
+  const [lakeVertices, setLakeVertices] = useState<LakeVertex[]>([]);
+  const [lakeProperties, setLakeProperties] = useState<LakeFeatureProperties>({
+    lake_id: Math.floor(800000 + Math.random() * 99999),
+    name: 'Hồ Mới (Chưa đặt tên)',
+    lake_type: 'reservoir',
+    basin_name: 'Lưu Vực Sông Cái Nha Trang',
+    province: 'Khánh Hòa',
+    area_km2: 0,
+    perimeter_km: 0,
+    avg_depth_m: 5.0,
+    capacity_million_m3: 0,
+    is_custom_edited: true,
+    edited_timestamp: new Date().toISOString(),
+  });
   const [savedRivers, setSavedRivers] = useState<CustomRiverFeature[]>([]);
+  const [savedLakes, setSavedLakes] = useState<CustomLakeFeature[]>([]);
   const [deletedFeatures, setDeletedFeatures] = useState<DeletedFeatureItem[]>([]);
   const [statusMessage, setStatusMessage] = useState<string>('Sẵn sàng. Click trên bản đồ để thêm đỉnh mới.');
   const [statusType, setStatusType] = useState<'info' | 'success' | 'warn'>('info');
@@ -94,6 +113,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   // Làm mới danh sách lưu trữ và danh sách đã tẩy xóa
   const refreshCatalogs = useCallback(() => {
     setSavedRivers(exportManager.getSavedRivers());
+    setSavedLakes(exportManager.getSavedLakes());
     setDeletedFeatures(exportManager.getDeletedFeatures());
   }, [exportManager]);
 
@@ -139,6 +159,10 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       } else if (e.key === 'Escape') {
         setSelectedVertexIndex(null);
         RiverEditorController.updateEraserHighlight(map, null);
+      } else if (e.key === 'Enter') {
+        if (activeTool === 'draw_lake') {
+          handleFinishLake();
+        }
       }
     };
 
@@ -348,6 +372,22 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         setStatusMessage(`Đã thêm đỉnh #${updated.length} (Cao độ: ${newVertex[2]}m).`);
         setStatusType('info');
       }
+
+      // ── CHẾ ĐỘ 5: VẼ HỒ (Polygon) ──
+      if (activeTool === 'draw_lake') {
+        const ele = snappingService.sampleElevation(lon, lat);
+        const newVertex: LakeVertex = [lon, lat, ele];
+        setLakeVertices(prev => {
+          const updated = [...prev, newVertex];
+          RiverEditorController.updateLakePreview(map, updated);
+          // Cập nhật vertices vòng tròn cho display
+          RiverEditorController.updateEditorGeometries(map, updated, updated.length - 1);
+          return updated;
+        });
+        setStatusMessage(`Đã thêm điểm hồ #${lakeVertices.length + 1}. Double-click hoặc nhấn Enter để đóng vòng hồ.`);
+        setStatusType('info');
+        return;
+      }
     };
 
     const onMapMouseMove = (e: MapMouseEvent) => {
@@ -404,20 +444,40 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       RiverEditorController.updateEraserHighlight(map, null);
       RiverEditorController.updateEraserBrush(map, null);
 
+      if (activeTool === 'draw_lake' && lakeVertices.length >= 1) {
+        RiverEditorController.updateLakePreview(map, lakeVertices, [lon, lat]);
+      }
+
       if (autoValleySnap && activeTool === 'draw') {
         const valleyPoint = snappingService.snapToValley(lon, lat, 45);
         syncToMap(valleyPoint);
       }
     };
 
+    const onMapDblClick = (e: MapMouseEvent) => {
+      if (activeTool === 'draw_lake') {
+        e.preventDefault();
+        handleFinishLake();
+      }
+    };
+
+    if (activeTool === 'draw_lake') {
+      map.doubleClickZoom.disable();
+    } else {
+      map.doubleClickZoom.enable();
+    }
+
     map.on('click', onMapClick);
+    map.on('dblclick', onMapDblClick);
     map.on('mousemove', onMapMouseMove);
 
     return () => {
       map.off('click', onMapClick);
+      map.off('dblclick', onMapDblClick);
       map.off('mousemove', onMapMouseMove);
+      map.doubleClickZoom.enable();
     };
-  }, [isOpen, map, activeTool, autoValleySnap, selectedVertexIndex, vertices, snappingService, exportManager, refreshCatalogs, syncToMap]);
+  }, [isOpen, map, activeTool, autoValleySnap, selectedVertexIndex, vertices, lakeVertices, snappingService, exportManager, refreshCatalogs, syncToMap]);
 
   // ───────────────────────────────────────────────────────────────────────────
   // CÁC THAO TÁC NÚT BẤM (ACTIONS)
@@ -492,6 +552,64 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       setStatusMessage('Đã xóa trắng bản vẽ.');
       setStatusType('info');
     }
+  };
+
+  const handleFinishLake = async () => {
+    if (lakeVertices.length < 3) {
+      setStatusMessage('Hồ cần tối thiểu 3 điểm để đóng vòng polygon!');
+      setStatusType('warn');
+      return;
+    }
+    // Tạo ring đóng vòng
+    const ring: LakeVertex[] = [...lakeVertices, lakeVertices[0]];
+    const lakeFeature: CustomLakeFeature = {
+      type: 'Feature',
+      properties: {
+        ...lakeProperties,
+        lake_id: Math.floor(800000 + Math.random() * 99999),
+        edited_timestamp: new Date().toISOString(),
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [ring]
+      }
+    };
+
+    exportManager.saveLake(lakeFeature);
+    refreshCatalogs();
+
+    // Áp dụng vào map
+    if (map) {
+      await exportManager.applyToRuntimeMap(map);
+      RiverEditorController.updateLakePreview(map, []);
+      RiverEditorController.clearEditorLayers(map);
+    }
+
+    setLakeVertices([]);
+    setStatusMessage(`Đã lưu hồ "${lakeProperties.name}" (${lakeVertices.length} đỉnh) lên bản đồ!`);
+    setStatusType('success');
+  };
+
+  const handleDeleteSavedLake = async (lakeId: number) => {
+    if (confirm('Bạn có chắc chắn muốn xóa hồ này khỏi thư viện?')) {
+      exportManager.deleteLake(lakeId);
+      refreshCatalogs();
+      if (map) {
+        await exportManager.applyToRuntimeMap(map);
+      }
+      setStatusMessage('Đã xóa hồ thành công.');
+      setStatusType('warn');
+    }
+  };
+
+  const handleClearLake = () => {
+    setLakeVertices([]);
+    if (map) {
+      RiverEditorController.updateLakePreview(map, []);
+      RiverEditorController.clearEditorLayers(map);
+    }
+    setStatusMessage('Đã xóa polygon hồ đang vẽ.');
+    setStatusType('info');
   };
 
   // Lưu hoặc Cập nhật tuyến sông
@@ -621,6 +739,23 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setStatusType('info');
   };
 
+  // Bay tới vị trí hồ đã lưu
+  const handleZoomToLake = (lake: CustomLakeFeature) => {
+    if (!map || !lake.geometry.coordinates || lake.geometry.coordinates.length === 0) return;
+    const ring = lake.geometry.coordinates[0];
+    if (ring && ring.length > 0) {
+      const mid = ring[0];
+      map.flyTo({
+        center: [mid[0], mid[1]],
+        zoom: 13.5,
+        pitch: 45,
+        essential: true
+      });
+      setStatusMessage(`Đã bay camera tới hồ: "${lake.properties.name}".`);
+      setStatusType('info');
+    }
+  };
+
   // Khôi phục đối tượng sông/hồ đã tẩy xóa
   const handleRestoreFeature = async (id: string | number) => {
     exportManager.restoreFeature(id);
@@ -736,6 +871,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
                 {activeTool === 'select' && 'Sửa & Dời Đỉnh'}
                 {activeTool === 'eraser' && 'Tẩy Xóa Sông/Hồ'}
                 {activeTool === 'pick_existing' && 'Chọn Sông Bản Đồ'}
+                {activeTool === 'draw_lake' && 'Vẽ Hồ/Mặt Nước'}
               </strong>
             </span>
           </div>
@@ -745,7 +881,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             <span>•</span>
             <span>Dài: <strong className="text-amber-400">{properties.length_km} km</strong></span>
             <span>•</span>
-            <span>Đã Lưu: <strong className="text-emerald-400">{savedRivers.length}</strong></span>
+            <span>Đã Lưu: <strong className="text-emerald-400">{savedRivers.length + savedLakes.length}</strong></span>
             {deletedFeatures.length > 0 && (
               <>
                 <span>•</span>
@@ -828,6 +964,22 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             title="CÔNG CỤ TẨY XÓA (Eraser): Click vào sông hoặc hồ bất kỳ để xóa bỏ khỏi bản đồ"
           >
             <Eraser className="w-5 h-5" />
+          </button>
+
+          {/* Mode: Draw Lake (Polygon) */}
+          <button
+            onClick={() => {
+              setActiveTool('draw_lake');
+              setSelectedVertexIndex(null);
+            }}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition ${
+              activeTool === 'draw_lake'
+                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/40 ring-2 ring-cyan-300'
+                : 'text-cyan-300 hover:text-white hover:bg-cyan-950/60'
+            }`}
+            title="Vẽ Hồ / Mặt Nước (Polygon): Click từng đỉnh, Enter hoặc Double-click để đóng vòng"
+          >
+            <Square className="w-5 h-5" />
           </button>
 
           <div className="w-6 h-px bg-slate-800 my-1" />
@@ -945,7 +1097,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
               }`}
             >
               <Save className="w-3.5 h-3.5" />
-              <span>Đã Lưu ({savedRivers.length})</span>
+              <span>Đã Lưu ({savedRivers.length + savedLakes.length})</span>
             </button>
 
             <button
@@ -980,6 +1132,68 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
                     >
                       Hủy / Tạo Mới
                     </button>
+                  </div>
+                )}
+
+                {/* Panel thông tin hồ khi ở chế độ vẽ hồ */}
+                {activeTool === 'draw_lake' && (
+                  <div className="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-700/50 space-y-2">
+                    <div className="flex items-center gap-2 text-cyan-300 text-[11px] font-bold uppercase">
+                      <Square className="w-3.5 h-3.5" />
+                      <span>Vẽ Hồ / Mặt Nước ({lakeVertices.length} điểm)</span>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-slate-400 mb-1">Tên Hồ / Mặt Nước</label>
+                      <input
+                        type="text"
+                        value={lakeProperties.name}
+                        onChange={(e) => setLakeProperties(p => ({ ...p, name: e.target.value }))}
+                        className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-medium focus:outline-none focus:border-cyan-500 text-xs"
+                        placeholder="Ví dụ: Hồ Cam Ranh..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-400 mb-1">Loại</label>
+                        <select
+                          value={lakeProperties.lake_type}
+                          onChange={(e) => setLakeProperties(p => ({ ...p, lake_type: e.target.value as any }))}
+                          className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 text-xs"
+                        >
+                          <option value="reservoir">Hồ Chứa (Thủy Lợi)</option>
+                          <option value="natural">Hồ Tự Nhiên</option>
+                          <option value="pond">Ao / Đầm</option>
+                          <option value="canal">Kênh / Mương</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-400 mb-1">Độ sâu TB (m)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={lakeProperties.avg_depth_m}
+                          onChange={(e) => setLakeProperties(p => ({ ...p, avg_depth_m: parseFloat(e.target.value) || 0 }))}
+                          className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-cyan-500 text-xs"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        onClick={handleFinishLake}
+                        disabled={lakeVertices.length < 3}
+                        className="flex-1 py-1.5 px-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold flex items-center justify-center gap-1.5 disabled:opacity-30 transition text-[11px]"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Đóng Vòng & Lưu</span>
+                      </button>
+                      <button
+                        onClick={handleClearLake}
+                        className="p-1.5 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition"
+                        title="Xóa polygon hồ đang vẽ"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1223,77 +1437,134 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
                   <span className="font-mono text-emerald-400">{savedRivers.length} tuyến</span>
                 </div>
 
-                {savedRivers.length === 0 ? (
+                {savedRivers.length === 0 && savedLakes.length === 0 ? (
                   <div className="text-center py-8 text-slate-500 text-xs">
-                    <p>Chưa có tuyến sông nào được lưu.</p>
-                    <p className="mt-1 text-[11px]">Hãy vẽ hoặc chọn sông trên bản đồ để lưu vào đây.</p>
+                    <p>Chưa có tuyến sông hoặc hồ nào được lưu.</p>
+                    <p className="mt-1 text-[11px]">Hãy vẽ hoặc chọn sông/hồ trên bản đồ để lưu vào đây.</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    {savedRivers.map((river) => {
-                      const isCurrentEditing = editingSavedRiverId === river.properties.hyriv_id;
-                      return (
-                        <div
-                          key={river.properties.hyriv_id}
-                          className={`p-2.5 rounded-xl border transition ${
-                            isCurrentEditing
-                              ? 'bg-amber-950/40 border-amber-500/80 shadow-md shadow-amber-500/20'
-                              : 'bg-slate-900 border-slate-800 hover:border-sky-500/50'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2 mb-1.5">
-                            <div>
-                              <h4 className="font-bold text-white text-xs truncate max-w-[200px]" title={river.properties.name}>
-                                {river.properties.name}
-                              </h4>
-                              <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
-                                <span className="px-1.5 py-0.2 rounded bg-sky-950 text-sky-400 border border-sky-800">
-                                  Cấp {river.properties.strahler}
-                                </span>
-                                <span>{river.properties.length_km} km</span>
-                                <span>•</span>
-                                <span>{river.properties.province}</span>
+                  <div className="space-y-3">
+                    {/* Danh sách sông */}
+                    {savedRivers.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="text-[10px] uppercase font-bold text-sky-400 tracking-wider">
+                          Tuyến Sông Đã Lưu ({savedRivers.length})
+                        </div>
+                        {savedRivers.map((river) => {
+                          const isCurrentEditing = editingSavedRiverId === river.properties.hyriv_id;
+                          return (
+                            <div
+                              key={river.properties.hyriv_id}
+                              className={`p-2.5 rounded-xl border transition ${
+                                isCurrentEditing
+                                  ? 'bg-amber-950/40 border-amber-500/80 shadow-md shadow-amber-500/20'
+                                  : 'bg-slate-900 border-slate-800 hover:border-sky-500/50'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-2 mb-1.5">
+                                <div>
+                                  <h4 className="font-bold text-white text-xs line-clamp-2 leading-snug" title={river.properties.name}>
+                                    {river.properties.name}
+                                  </h4>
+                                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                                    <span className="px-1.5 py-0.2 rounded bg-sky-950 text-sky-400 border border-sky-800">
+                                      Cấp {river.properties.strahler}
+                                    </span>
+                                    <span>{river.properties.length_km} km</span>
+                                    <span>•</span>
+                                    <span>{river.properties.province}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Action Buttons for Each Saved River */}
+                              <div className="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                                {/* Chỉnh sửa lại */}
+                                <button
+                                  onClick={() => handleEditSavedRiver(river)}
+                                  className={`flex-1 py-1 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 text-[11px] transition ${
+                                    isCurrentEditing
+                                      ? 'bg-amber-600 text-white'
+                                      : 'bg-sky-600/80 hover:bg-sky-500 text-white'
+                                  }`}
+                                  title="Tải tuyến sông này lên khung vẽ để sửa đỉnh, nắn dòng hoặc thay đổi thuộc tính"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  <span>{isCurrentEditing ? 'Đang Sửa' : 'Chỉnh Sửa'}</span>
+                                </button>
+
+                                {/* Bay tới vị trí */}
+                                <button
+                                  onClick={() => handleZoomToRiver(river)}
+                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                                  title="Bay camera tới vị trí tuyến sông trên bản đồ"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </button>
+
+                                {/* Xóa */}
+                                <button
+                                  onClick={() => handleDeleteSavedRiver(river.properties.hyriv_id)}
+                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-300 transition"
+                                  title="Xóa vĩnh viễn tuyến sông này"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
-                          </div>
+                          );
+                        })}
+                      </div>
+                    )}
 
-                          {/* Action Buttons for Each Saved River */}
-                          <div className="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
-                            {/* Chỉnh sửa lại */}
-                            <button
-                              onClick={() => handleEditSavedRiver(river)}
-                              className={`flex-1 py-1 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 text-[11px] transition ${
-                                isCurrentEditing
-                                  ? 'bg-amber-600 text-white'
-                                  : 'bg-sky-600/80 hover:bg-sky-500 text-white'
-                              }`}
-                              title="Tải tuyến sông này lên khung vẽ để sửa đỉnh, nắn dòng hoặc thay đổi thuộc tính"
-                            >
-                              <Pencil className="w-3 h-3" />
-                              <span>{isCurrentEditing ? 'Đang Sửa' : 'Chỉnh Sửa'}</span>
-                            </button>
-
-                            {/* Bay tới vị trí */}
-                            <button
-                              onClick={() => handleZoomToRiver(river)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                              title="Bay camera tới vị trí tuyến sông trên bản đồ"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                            </button>
-
-                            {/* Xóa */}
-                            <button
-                              onClick={() => handleDeleteSavedRiver(river.properties.hyriv_id)}
-                              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-300 transition"
-                              title="Xóa vĩnh viễn tuyến sông này"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                    {/* Danh sách hồ đã lưu */}
+                    {savedLakes.length > 0 && (
+                      <div className="space-y-2 pt-1 border-t border-slate-800">
+                        <div className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider">
+                          Hồ Chứa & Mặt Nước ({savedLakes.length})
                         </div>
-                      );
-                    })}
+                        {savedLakes.map((lake) => (
+                          <div
+                            key={lake.properties.lake_id}
+                            className="p-2.5 rounded-xl border bg-slate-900 border-slate-800 hover:border-cyan-500/50 transition"
+                          >
+                            <div className="flex items-start justify-between gap-2 mb-1.5">
+                              <div>
+                                <h4 className="font-bold text-white text-xs line-clamp-2 leading-snug" title={lake.properties.name}>
+                                  {lake.properties.name}
+                                </h4>
+                                <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono mt-0.5">
+                                  <span className="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
+                                    {lake.properties.lake_type}
+                                  </span>
+                                  <span>Sâu TB: {lake.properties.avg_depth_m}m</span>
+                                  <span>•</span>
+                                  <span>ID #{lake.properties.lake_id}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                              <button
+                                onClick={() => handleZoomToLake(lake)}
+                                className="flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1 text-[11px] transition"
+                                title="Bay camera tới vị trí hồ"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Xem Vị Trí</span>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteSavedLake(lake.properties.lake_id)}
+                                className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-300 transition"
+                                title="Xóa hồ này"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1383,6 +1654,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
                   ? 'bg-rose-950 text-rose-400 border border-rose-800'
                   : activeTool === 'pick_existing'
                   ? 'bg-cyan-950 text-cyan-400 border border-cyan-800'
+                  : activeTool === 'draw_lake'
+                  ? 'bg-cyan-950 text-cyan-300 border border-cyan-700'
                   : autoValleySnap
                   ? 'bg-emerald-950 text-emerald-400'
                   : 'bg-slate-800 text-slate-400'
@@ -1392,6 +1665,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
                 ? 'Chế Độ Tẩy Xóa'
                 : activeTool === 'pick_existing'
                 ? 'Chọn Sông Sửa'
+                : activeTool === 'draw_lake'
+                ? 'Vẽ Hồ/Mặt Nước'
                 : autoValleySnap
                 ? 'DEM Snapped'
                 : 'Raw GPS'}
