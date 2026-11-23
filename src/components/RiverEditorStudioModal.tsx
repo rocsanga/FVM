@@ -78,6 +78,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
   // Quản lý tuyến sông đang chỉnh sửa lại từ thư viện
   const [editingSavedRiverId, setEditingSavedRiverId] = useState<number | null>(null);
+  // Quản lý hồ đang chỉnh sửa / đổi tên lại từ thư viện hoặc lớp nền
+  const [editingSavedLakeId, setEditingSavedLakeId] = useState<number | null>(null);
 
   // Tab giao diện ngăn kéo bên phải
   const [activeDrawerTab, setActiveDrawerTab] = useState<'attributes' | 'saved' | 'deleted'>('attributes');
@@ -134,6 +136,10 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     [map, vertices, useSplineSmooth, selectedVertexIndex]
   );
 
+  const handleUpdateSavedLakeRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const handleSaveCurrentRiverRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const handleEditSavedLakeRef = useRef<(lake: CustomLakeFeature) => void>(() => {});
+
   // Khởi tạo Editor Layers trên Map khi Modal mở
   useEffect(() => {
     if (!isOpen || !map) return;
@@ -142,6 +148,21 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     refreshCatalogs();
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      const targetTag = (e.target as HTMLElement)?.tagName;
+      const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(targetTag);
+      if (isInput) {
+        if (e.key === 'Enter') {
+          if (editingSavedLakeId) {
+            e.preventDefault();
+            handleUpdateSavedLakeRef.current();
+          } else if (editingSavedRiverId) {
+            e.preventDefault();
+            handleSaveCurrentRiverRef.current();
+          }
+        }
+        return;
+      }
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
@@ -241,17 +262,63 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         }
       }
 
-      // ── CHẾ ĐỘ 2: CHỌN SÔNG CÓ SẴN ĐỂ SỬA LẠI (Pick Existing River) ──
+      // ── CHẾ ĐỘ 2: CHỌN SÔNG/HỒ CÓ SẴN ĐỂ SỬA LẠI (Pick Existing Feature) ──
       if (activeTool === 'pick_existing') {
         const candidateLayers = [
           RIVER_LAYERS.RIVER_LINE,
-          RIVER_LAYERS.RIVER_GLOW
+          RIVER_LAYERS.RIVER_GLOW,
+          RIVER_LAYERS.WATER_POLY_FILL
         ].filter((id) => map.getLayer(id));
 
         const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
         if (hits && hits.length > 0) {
           const hit = hits[0];
           const p = hit.properties || {};
+
+          // 2A. Nếu click trúng Hồ Chứa / Mặt Nước (Polygon)
+          if (hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL || hit.geometry?.type === 'Polygon') {
+            const lakeId = p.lake_id ? Number(p.lake_id) : (typeof p.id === 'number' ? p.id : Math.floor(800000 + Math.random() * 99999));
+            const existingSaved = exportManager.getLakeById(lakeId);
+            if (existingSaved) {
+              handleEditSavedLakeRef.current(existingSaved);
+              RiverEditorController.updateEraserHighlight(map, null);
+              return;
+            }
+
+            // Nạp từ hồ có sẵn trong lớp nền sang hồ tùy biến để người dùng sửa đổi
+            const coords = (hit.geometry as any)?.coordinates;
+            const lakeToEdit: CustomLakeFeature = {
+              type: 'Feature',
+              properties: {
+                lake_id: lakeId,
+                name: p.name || `Hồ #${lakeId}`,
+                lake_type: (p.water_body_type && p.water_body_type.includes('đầm')) ? 'natural' : 'reservoir',
+                basin_name: p.basin_name || 'Lưu Vực Tỉnh',
+                province: p.province || 'Khánh Hòa',
+                area_km2: p.area_km2 ? Number(p.area_km2) : 1.2,
+                perimeter_km: 0,
+                avg_depth_m: p.depth_m ? Number(p.depth_m) : 5.0,
+                capacity_million_m3: p.capacity_mil_m3 ? Number(p.capacity_mil_m3) : 10,
+                is_custom_edited: true,
+                edited_timestamp: new Date().toISOString()
+              },
+              geometry: {
+                type: 'Polygon',
+                coordinates: coords || []
+              }
+            };
+
+            exportManager.saveLake(lakeToEdit);
+            if (p.id) {
+              exportManager.eraseFeature(p.id, lakeToEdit.properties.name, 'lake', hit);
+              await exportManager.applyToRuntimeMap(map);
+            }
+            handleEditSavedLakeRef.current(lakeToEdit);
+            RiverEditorController.updateEraserHighlight(map, null);
+            return;
+          }
+
+          // 2B. Nếu click trúng Tuyến Sông (LineString)
           const coords = hit.geometry && hit.geometry.type === 'LineString'
             ? (hit.geometry as any).coordinates
             : null;
@@ -291,6 +358,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             setVertices(engineRef.current.getVertices());
             setProperties(engineRef.current.getProperties());
             setEditingSavedRiverId(hyrivId);
+            setEditingSavedLakeId(null);
 
             // Tự động ẩn tuyến sông gốc để tránh trùng lặp
             if (p.hyriv_id) {
@@ -420,11 +488,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         return;
       }
 
-      // 2. Phản hồi hover trong chế độ Chọn Sông Có Sẵn (Pick Existing)
+      // 2. Phản hồi hover trong chế độ Chọn Sông/Hồ Có Sẵn (Pick Existing)
       if (activeTool === 'pick_existing') {
         const candidateLayers = [
           RIVER_LAYERS.RIVER_LINE,
-          RIVER_LAYERS.RIVER_GLOW
+          RIVER_LAYERS.RIVER_GLOW,
+          RIVER_LAYERS.WATER_POLY_FILL
         ].filter((id) => map.getLayer(id));
 
         const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
@@ -432,7 +501,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           const hit = hits[0];
           RiverEditorController.updateEraserHighlight(map, hit, 'pick');
           const p = hit.properties || {};
-          setStatusMessage(`🔍 Chọn Sông: Click để nắn sửa "${p.name || 'Sông'}"`);
+          const isLake = hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL || hit.geometry?.type === 'Polygon';
+          setStatusMessage(`🔍 Chọn ${isLake ? 'Hồ' : 'Sông'}: Click để nắn sửa / đổi tên "${p.name || (isLake ? 'Hồ' : 'Sông')}"`);
           setStatusType('info');
         } else {
           RiverEditorController.updateEraserHighlight(map, null);
@@ -555,20 +625,42 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   };
 
   const handleFinishLake = async () => {
+    // Nếu không có đỉnh đang vẽ nhưng đang chọn một hồ đã lưu, cho phép bấm nút này để cập nhật hồ
     if (lakeVertices.length < 3) {
+      if (editingSavedLakeId) {
+        await handleUpdateSavedLake();
+        return;
+      }
       setStatusMessage('Hồ cần tối thiểu 3 điểm để đóng vòng polygon!');
       setStatusType('warn');
       return;
     }
     // Tạo ring đóng vòng
     const ring: LakeVertex[] = [...lakeVertices, lakeVertices[0]];
+    const newLakeId = Math.floor(800000 + Math.random() * 99999);
+
+    let finalName = (lakeProperties.name || '').trim();
+    if (!finalName || finalName === 'Hồ Mới (Chưa đặt tên)') {
+      const prompted = typeof window !== 'undefined'
+        ? window.prompt('Nhập tên cho hồ chứa / mặt nước mới tạo:', 'Hồ Thủy Lợi Mới')
+        : null;
+      if (prompted && prompted.trim()) {
+        finalName = prompted.trim();
+      } else {
+        finalName = `Hồ Chứa #${newLakeId}`;
+      }
+    }
+
+    const updatedLakeProps: LakeFeatureProperties = {
+      ...lakeProperties,
+      name: finalName,
+      lake_id: newLakeId,
+      edited_timestamp: new Date().toISOString(),
+    };
+
     const lakeFeature: CustomLakeFeature = {
       type: 'Feature',
-      properties: {
-        ...lakeProperties,
-        lake_id: Math.floor(800000 + Math.random() * 99999),
-        edited_timestamp: new Date().toISOString(),
-      },
+      properties: updatedLakeProps,
       geometry: {
         type: 'Polygon',
         coordinates: [ring]
@@ -578,6 +670,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     exportManager.saveLake(lakeFeature);
     refreshCatalogs();
 
+    // Giữ trạng thái chỉnh sửa hồ này để người dùng có thể đổi tên tiếp
+    setEditingSavedLakeId(newLakeId);
+    setEditingSavedRiverId(null);
+    setLakeProperties(updatedLakeProps);
+    setActiveDrawerTab('attributes');
+
     // Áp dụng vào map
     if (map) {
       await exportManager.applyToRuntimeMap(map);
@@ -586,8 +684,68 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     }
 
     setLakeVertices([]);
-    setStatusMessage(`Đã lưu hồ "${lakeProperties.name}" (${lakeVertices.length} đỉnh) lên bản đồ!`);
+    setStatusMessage(`Đã lưu thành công hồ "${finalName}" (${ring.length - 1} đỉnh) lên bản đồ! Bạn có thể tiếp tục đổi tên hoặc chỉnh sửa thuộc tính.`);
     setStatusType('success');
+  };
+
+  const handleUpdateSavedLake = async () => {
+    if (!editingSavedLakeId) return;
+    const existing = exportManager.getLakeById(editingSavedLakeId);
+    if (!existing) {
+      setStatusMessage('Không tìm thấy hồ trong bộ nhớ!');
+      setStatusType('warn');
+      return;
+    }
+    const updatedName = (lakeProperties.name || '').trim() || `Hồ #${editingSavedLakeId}`;
+    const updatedLake: CustomLakeFeature = {
+      ...existing,
+      properties: {
+        ...existing.properties,
+        ...lakeProperties,
+        name: updatedName,
+        lake_id: editingSavedLakeId,
+        edited_timestamp: new Date().toISOString(),
+      }
+    };
+    exportManager.saveLake(updatedLake);
+    setLakeProperties(updatedLake.properties);
+    refreshCatalogs();
+    if (map) {
+      await exportManager.applyToRuntimeMap(map);
+    }
+    setStatusMessage(`Đã cập nhật thành công tên & thuộc tính hồ "${updatedName}"!`);
+    setStatusType('success');
+  };
+  handleUpdateSavedLakeRef.current = handleUpdateSavedLake;
+
+  const handleEditSavedLake = (lake: CustomLakeFeature) => {
+    setEditingSavedLakeId(lake.properties.lake_id);
+    setEditingSavedRiverId(null);
+    setLakeProperties({ ...lake.properties });
+    setActiveDrawerTab('attributes');
+    handleZoomToLake(lake);
+    setStatusMessage(`Đang chỉnh sửa thuộc tính hồ "${lake.properties.name}". Nhập tên mới và bấm Cập Nhật Hồ.`);
+    setStatusType('info');
+  };
+  handleEditSavedLakeRef.current = handleEditSavedLake;
+
+  const handleCancelEditingLake = () => {
+    setEditingSavedLakeId(null);
+    setLakeProperties({
+      lake_id: Math.floor(800000 + Math.random() * 99999),
+      name: 'Hồ Mới (Chưa đặt tên)',
+      lake_type: 'reservoir',
+      basin_name: 'Lưu Vực Sông Cái Nha Trang',
+      province: 'Khánh Hòa',
+      area_km2: 0,
+      perimeter_km: 0,
+      avg_depth_m: 5.0,
+      capacity_million_m3: 0,
+      is_custom_edited: true,
+      edited_timestamp: new Date().toISOString(),
+    });
+    setStatusMessage('Đã đóng chế độ chỉnh sửa hồ.');
+    setStatusType('info');
   };
 
   const handleDeleteSavedLake = async (lakeId: number) => {
@@ -631,6 +789,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setStatusMessage(`Đã lưu ${editingSavedRiverId ? 'cập nhật' : ''} tuyến "${feature.properties.name}" (${feature.properties.length_km} km) thành công.`);
     setStatusType('success');
   };
+  handleSaveCurrentRiverRef.current = handleSaveCurrentRiver;
 
   // Lưu thành bản sao mới (khi đang sửa tuyến cũ)
   const handleSaveAsNewCopy = async () => {
@@ -658,7 +817,15 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     if (vertices.length >= 2) {
       await handleSaveCurrentRiver();
     }
+    if (editingSavedLakeId) {
+      await handleUpdateSavedLake();
+    }
     const success = await exportManager.applyToRuntimeMap(map);
+    // Luôn phát tín hiệu đồng bộ tức thì sang bản đồ chính
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('fvm:river-data-updated', { detail: { timestamp: Date.now() } }));
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', { detail: { timestamp: Date.now() } }));
+    }
     if (success) {
       setStatusMessage(`Đã áp dụng các tuyến sông tùy chỉnh & loại bỏ đối tượng đã tẩy xóa vào sa bàn 3D!`);
       setStatusType('success');
@@ -1117,6 +1284,113 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             {/* ── TAB 1: THUỘC TÍNH SÔNG ĐANG VẼ / ĐANG SỬA ── */}
             {activeDrawerTab === 'attributes' && (
               <>
+                {/* Banner & Form chỉnh sửa hồ đã lưu / chọn từ bản đồ */}
+                {editingSavedLakeId && (
+                  <div className="p-3 rounded-2xl bg-cyan-950/80 border border-cyan-500/70 space-y-2.5 shadow-lg shadow-cyan-950/50">
+                    <div className="flex items-center justify-between border-b border-cyan-800/60 pb-1.5">
+                      <div className="truncate pr-2">
+                        <span className="font-bold block text-[10px] text-cyan-400 uppercase tracking-wider">
+                          Đang Chỉnh Sửa Hồ:
+                        </span>
+                        <strong className="text-white text-xs truncate block">{lakeProperties.name}</strong>
+                      </div>
+                      <button
+                        onClick={handleCancelEditingLake}
+                        className="px-2 py-0.5 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-[10px] font-semibold border border-slate-700 transition shrink-0"
+                      >
+                        Đóng
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-cyan-200 mb-1">Tên Hồ / Mặt Nước</label>
+                      <input
+                        type="text"
+                        value={lakeProperties.name}
+                        onChange={(e) => setLakeProperties(p => ({ ...p, name: e.target.value }))}
+                        className="w-full px-3 py-1.5 bg-slate-900 border border-cyan-400 rounded-xl text-white font-bold focus:outline-none focus:ring-1 focus:ring-cyan-300 text-xs"
+                        placeholder="Nhập tên hồ mới..."
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-400 mb-1">Loại Hồ</label>
+                        <select
+                          value={lakeProperties.lake_type}
+                          onChange={(e) => setLakeProperties(p => ({ ...p, lake_type: e.target.value as any }))}
+                          className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 text-xs"
+                        >
+                          <option value="reservoir">Hồ Chứa (Thủy Lợi)</option>
+                          <option value="natural">Hồ Tự Nhiên</option>
+                          <option value="pond">Ao / Đầm</option>
+                          <option value="canal">Kênh / Mương</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-400 mb-1">Độ sâu TB (m)</label>
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={lakeProperties.avg_depth_m}
+                          onChange={(e) => setLakeProperties(p => ({ ...p, avg_depth_m: parseFloat(e.target.value) || 0 }))}
+                          className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-cyan-500 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-400 mb-1">Lưu Vực</label>
+                        <input
+                          type="text"
+                          value={lakeProperties.basin_name}
+                          onChange={(e) => setLakeProperties(p => ({ ...p, basin_name: e.target.value }))}
+                          className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-medium text-slate-400 mb-1">Dung tích (triệu m³)</label>
+                        <input
+                          type="number"
+                          step="1"
+                          value={lakeProperties.capacity_million_m3}
+                          onChange={(e) => setLakeProperties(p => ({ ...p, capacity_million_m3: parseFloat(e.target.value) || 0 }))}
+                          className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-1.5 space-y-1.5">
+                      <button
+                        onClick={handleUpdateSavedLake}
+                        className="w-full py-2 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold flex items-center justify-center gap-1.5 shadow-md shadow-cyan-600/30 transition text-xs"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Cập Nhật Tên Hồ</span>
+                      </button>
+
+                      <button
+                        onClick={handleCancelEditingLake}
+                        className="w-full py-1.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium flex items-center justify-center gap-1.5 transition text-xs"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Hủy Chỉnh Sửa Hồ</span>
+                      </button>
+
+                      <button
+                        onClick={handleApplyTo3DMap}
+                        className="w-full py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/30 transition text-xs"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>Áp Dụng Vào Bản Đồ 3D</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* Banner cảnh báo đang sửa tuyến cũ */}
                 {editingSavedRiverId && (
                   <div className="p-2.5 rounded-xl bg-amber-950/80 border border-amber-600/60 flex items-center justify-between text-xs text-amber-200">
@@ -1546,12 +1820,23 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
                             <div className="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
                               <button
+                                onClick={() => handleEditSavedLake(lake)}
+                                className={`flex-1 py-1 px-2 rounded-lg font-semibold flex items-center justify-center gap-1 text-[11px] transition ${
+                                  editingSavedLakeId === lake.properties.lake_id
+                                    ? 'bg-cyan-600 text-white shadow-sm'
+                                    : 'bg-cyan-950/80 hover:bg-cyan-900/90 text-cyan-200 border border-cyan-700/60'
+                                }`}
+                                title="Sửa tên hoặc thuộc tính của hồ này"
+                              >
+                                <Pencil className="w-3 h-3" />
+                                <span>{editingSavedLakeId === lake.properties.lake_id ? 'Đang Sửa' : 'Sửa / Đổi Tên'}</span>
+                              </button>
+                              <button
                                 onClick={() => handleZoomToLake(lake)}
-                                className="flex-1 py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1 text-[11px] transition"
+                                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
                                 title="Bay camera tới vị trí hồ"
                               >
                                 <Eye className="w-3.5 h-3.5" />
-                                <span>Xem Vị Trí</span>
                               </button>
                               <button
                                 onClick={() => handleDeleteSavedLake(lake.properties.lake_id)}

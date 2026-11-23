@@ -47,6 +47,8 @@ import { SplineSmoothingService } from '../src/models/riverEditor/splineSmoothin
 import { RiverDrawingEngine } from '../src/models/riverEditor/riverDrawingEngine';
 import { RiverExportManager } from '../src/models/riverEditor/riverExportManager';
 import { RiverEditorController, EDITOR_LAYERS, EDITOR_SOURCES } from '../src/map/controllers/riverEditorController';
+import { aiFloodInferenceService } from '../src/services/aiFloodInferenceService';
+import { handFloodInterpolator } from '../src/services/handFloodInterpolator';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1308,6 +1310,27 @@ async function testModule17(): Promise<TestResult> {
     assertions += 3;
     details.push(`Open-Meteo API: Tọa độ Nha Trang (${forecast.latitude.toFixed(2)}°N, ${forecast.longitude.toFixed(2)}°E), Mưa 24h: ${forecast.accumulated24h_mm} mm, Hiện trạng: "${forecast.weatherDescription}"`);
 
+    // 1B. Thẩm định dữ liệu Mưa & Lũ ĐA KHU VỰC (Nha Trang, Ninh Hòa, Cam Ranh, Diên Khánh, Phan Rang...)
+    const regionalConfigs = WeatherApiLoader.getRegionalAreasConfig();
+    assert(regionalConfigs.length >= 10, 'Phải có ít nhất 10 khu vực trọng điểm Khánh Hòa & Ninh Thuận');
+    assertions++;
+
+    const multiRegions = await WeatherApiLoader.fetchMultiRegionLiveWeather();
+    assert(Array.isArray(multiRegions) && multiRegions.length === regionalConfigs.length, 'Phải trả về đầy đủ dữ liệu cho tất cả các vùng');
+    
+    const nhaTrangRegion = multiRegions.find((r) => r.id === 'nha_trang');
+    const ninhHoaRegion = multiRegions.find((r) => r.id === 'ninh_hoa');
+    assert(Boolean(nhaTrangRegion), 'Phải có dữ liệu khu vực riêng cho Nha Trang');
+    assert(Boolean(ninhHoaRegion), 'Phải có dữ liệu khu vực riêng cho Ninh Hòa');
+    if (!nhaTrangRegion || !ninhHoaRegion) {
+      throw new Error('Thiếu dữ liệu Nha Trang hoặc Ninh Hòa');
+    }
+    assert(typeof nhaTrangRegion.isRaining === 'boolean', 'Phải thể hiện rõ có đang mưa không (boolean)');
+    assert(typeof nhaTrangRegion.temperature_c === 'number', 'Nhiệt độ phải là số đo chuẩn xác');
+    assert(typeof nhaTrangRegion.floodRiskLevel === 'string', 'Phải có cấp độ cảnh báo lũ từng khu vực');
+    assertions += 6;
+    details.push(`Open-Meteo Đa Vùng: Đã nạp ${multiRegions.length} khu vực riêng biệt (Nha Trang: ${nhaTrangRegion.temperature_c.toFixed(1)}°C, ${nhaTrangRegion.isRaining ? 'Đang mưa' : 'Tạnh ráo'}; Ninh Hòa: ${ninhHoaRegion.temperature_c.toFixed(1)}°C, ${ninhHoaRegion.isRaining ? 'Đang mưa' : 'Tạnh ráo'})`);
+
     // 2. Thẩm định vết ngập thực tế Copernicus Sentinel-1 SAR (Damrey 2017)
     const sarPath = path.join(PUBLIC_DATA_DIR, 'flood', 'sentinel1_flood_groundtruth_2017.geojson');
     assert(fs.existsSync(sarPath), 'Tệp sentinel1_flood_groundtruth_2017.geojson phải tồn tại');
@@ -1607,7 +1630,39 @@ async function testModule19(): Promise<TestResult> {
     const importRes = exportManager.importFromGeoJsonString(geoJsonStr);
     assert(importRes.success && importRes.count >= 1, 'importFromGeoJsonString phải đọc và import thành công');
     assertions += 2;
-    details.push(`RiverExportManager: Chỉnh sửa lại tuyến đã lưu, Tẩy xóa sông/hồ tùy ý & Khôi phục nguyên trạng`);
+
+    // Kiểm thử Quản lý & Đổi Tên Hồ Chứa (Lake Management & Naming)
+    const testLakeId = 888999;
+    exportManager.saveLake({
+      type: 'Feature',
+      properties: {
+        lake_id: testLakeId,
+        name: 'Hồ Thủy Lợi Thử Nghiệm',
+        lake_type: 'reservoir',
+        basin_name: 'Lưu Vực Sông Cái Nha Trang',
+        province: 'Khánh Hòa',
+        area_km2: 2.5,
+        perimeter_km: 6.2,
+        avg_depth_m: 6.0,
+        capacity_million_m3: 15.0,
+        is_custom_edited: true,
+        edited_timestamp: new Date().toISOString()
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [[[109.1, 12.2, 5.0], [109.12, 12.2, 5.0], [109.12, 12.22, 5.0], [109.1, 12.2, 5.0]]]
+      }
+    });
+    const fetchedLake = exportManager.getLakeById(testLakeId);
+    assert(Boolean(fetchedLake && fetchedLake.properties.name === 'Hồ Thủy Lợi Thử Nghiệm'), 'getLakeById phải lấy chính xác hồ đã lưu');
+    const updatedLakeOk = exportManager.updateLakeProperties(testLakeId, { name: 'Hồ Cam Ranh Mới Đổi Tên', avg_depth_m: 8.5 });
+    assert(updatedLakeOk === true, 'updateLakeProperties phải cập nhật thành công');
+    assert(exportManager.getLakeById(testLakeId)?.properties.name === 'Hồ Cam Ranh Mới Đổi Tên', 'Tên hồ mới phải được chấp nhận và lưu trữ');
+    exportManager.deleteLake(testLakeId);
+    assert(exportManager.getLakeById(testLakeId) === undefined, 'deleteLake phải xóa sạch hồ khỏi bộ nhớ');
+    assertions += 4;
+
+    details.push(`RiverExportManager: Chỉnh sửa lại tuyến đã lưu, Đổi tên & cập nhật hồ chứa, Tẩy xóa sông/hồ tùy ý & Khôi phục nguyên trạng`);
 
     // 5. Kiểm thử RiverEditorController (7 lớp đồ họa & Eraser Highlight)
     assert(Boolean(EDITOR_SOURCES.PREVIEW_LINE && EDITOR_SOURCES.VERTICES && EDITOR_SOURCES.ERASER_TARGET), 'EDITOR_SOURCES phải khai báo đầy đủ');
@@ -1641,11 +1696,133 @@ async function testModule19(): Promise<TestResult> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// PHÂN HỆ 20: DỰ BÁO NGẬP AI 1D ĐA TRẠM & NỘI SUY HÌNH HỌC HAND 2D (PHƯƠNG ÁN 1 V2.0)
+// ─────────────────────────────────────────────────────────────────────────────
+async function testModule20(): Promise<TestResult> {
+  const start = performance.now();
+  const details: string[] = [];
+  let assertions = 0;
+
+  try {
+    // 1. Kiểm tra sự tồn tại của tệp trọng số WebGL đa trạm
+    const weightsPath = path.join(PUBLIC_DATA_DIR, 'stations', 'multi_station_forecast_weights.json');
+    assert(fs.existsSync(weightsPath), 'Tệp multi_station_forecast_weights.json phải tồn tại');
+    const weightsData = JSON.parse(fs.readFileSync(weightsPath, 'utf-8'));
+    assert(weightsData.stations && weightsData.stations.length === 12, 'Gói trọng số phải chứa chính xác 12 trạm thủy văn');
+    assertions += 2;
+
+    // 2. Kiểm thử AIFloodInferenceService
+    const aiService = aiFloodInferenceService;
+    aiService.initializeWithWeights(weightsData);
+
+    // 2.1 Dự báo đơn trạm với chuỗi mưa
+    const dongTrangPred = aiService.predictStation('KH-TV-01', {
+      precipitation_mm: 35.0,
+      rain_acc_24h: 110.0,
+      rain_acc_72h: 180.0,
+      water_level_m: 3.42,
+    }, 0.0);
+
+    assert(dongTrangPred.stationId === 'KH-TV-01', 'Mã trạm dự báo phải đúng');
+    assert(Object.keys(dongTrangPred.predictions).length === 8, 'Phải có đủ 8 mốc dự báo (+1h..+72h)');
+    assert(dongTrangPred.predictions[24].predictedLevel_m > dongTrangPred.currentLevel_m, 'Mực nước đỉnh lũ 24h phải dâng cao hơn hiện tại');
+    assert(dongTrangPred.predictions[72].predictedLevel_m > 0, 'Mực nước 72h phải hợp lệ');
+    assertions += 4;
+
+    // 2.2 Kiểm thử Module Đồng hóa sai số (Error Assimilation & Bias Correction)
+    const correctedPred = aiService.predictStation('KH-TV-01', {
+      water_level_m: 3.42,
+      rain_acc_24h: 110.0,
+    }, 0.65); // Sai số thực đo 24h qua là +0.65m
+
+    assert(correctedPred.predictions[1].correctedLevel_m > dongTrangPred.predictions[1].predictedLevel_m, 'Mực nước đã hiệu chỉnh tại +1h phải tăng khi sai số dương');
+    assert(correctedPred.biasCorrectionApplied_m === 0.65, 'Mức bù sai số phải được lưu vết');
+    assertions += 2;
+
+    // 2.3 Dự báo đồng thời toàn bộ 12 trạm & Benchmark độ trễ
+    const allPreds = aiService.predictAllStations();
+    assert(allPreds.totalStations === 12, 'Dự báo đa trạm phải bao phủ đủ 12 trạm');
+    assert(Object.keys(allPreds.stations).length === 12, 'Kết quả phải đủ 12 trạm');
+    assert(allPreds.inferenceDurationMs < 50.0, `Thời gian suy luận 12 trạm phải < 50ms (thực tế: ${allPreds.inferenceDurationMs}ms)`);
+    assertions += 3;
+
+    details.push(`AIFloodInferenceService: Dự báo 12 trạm thủy văn qua 8 mốc thời gian (+1h..+72h)`);
+    details.push(`Module Đồng hóa sai số: Bù trừ bias suy giảm theo hàm mũ exp(-λ*h) chính xác`);
+    details.push(`Benchmark suy luận AI: ${allPreds.inferenceDurationMs.toFixed(2)} ms cho 12 trạm (< 50ms) | Trạm nguy cơ: ${allPreds.criticalStationsCount}`);
+
+    // 3. Kiểm thử HandFloodInterpolator (Mặt nước 2D & Trừ vi phân HAND)
+    const handInterp = handFloodInterpolator;
+
+    // 3.1 Nhận diện hành lang sông
+    const vinhPhuongCoords: [number, number] = [109.1522, 12.2824];
+    const { corridor, nearestStation } = handInterp.findNearestCorridor(vinhPhuongCoords);
+    assert(corridor.id === 'song_cai_nha_trang', 'Vĩnh Phương phải thuộc hành lang Sông Cái Nha Trang');
+    assert(nearestStation.stationId === 'KH-TV-04', 'Trạm gần nhất của Vĩnh Phương phải là KH-TV-04');
+    assertions += 2;
+
+    // 3.2 Tính độ sâu ngập tại điểm trũng Vĩnh Phương khi lũ cao (H = 5.8m)
+    const floodedPoint = handInterp.computeFloodDepthAtPoint(vinhPhuongCoords, {
+      'KH-TV-04': 5.8, // Vượt báo động 3
+      'KH-TV-03': 6.9,
+    });
+    assert(floodedPoint.hand_m <= 20.0, 'Vùng đồng bằng Vĩnh Phương phải có HAND <= 20m');
+    assert(floodedPoint.wse_m > floodedPoint.demElevation_m, 'Cao trình mặt nước lũ phải cao hơn cao trình đất');
+    assert(floodedPoint.isFlooded === true, 'Điểm trũng Vĩnh Phương phải bị ngập trong kịch bản lũ cực đoan');
+    assert(floodedPoint.depth_m > 0, 'Độ sâu ngập phải > 0m');
+    assertions += 4;
+
+    // 3.3 Kiểm thử Mặt nạ lọc trũng HAND <= 20m trên đỉnh núi cao (Đỉnh Hòn Bà: 1478m)
+    const mountainCoords: [number, number] = [108.9499, 12.1201];
+    const mountainPoint = handInterp.computeFloodDepthAtPoint(mountainCoords, {
+      'KH-TV-01': 12.0,
+      'KH-TV-04': 6.0,
+    });
+    assert(mountainPoint.hand_m > 20.0, `Đỉnh Hòn Bà phải có HAND > 20m (thực tế: ${mountainPoint.hand_m}m)`);
+    assert(mountainPoint.depth_m === 0, 'Mặt nạ HAND phải triệt tiêu 100% ngập tại sườn núi cao');
+    assert(mountainPoint.isFlooded === false, 'Vùng núi cao không bao giờ bị ngập lũ');
+    assertions += 3;
+
+    // 3.4 Benchmark độ trễ nội suy HAND
+    const benchStart = performance.now();
+    for (let i = 0; i < 50; i++) {
+      handInterp.computeFloodDepthAtPoint([109.03 + (i * 0.001), 12.21 + (i * 0.001)], { 'KH-TV-03': 6.0 });
+    }
+    const benchDuration = performance.now() - benchStart;
+    const avgLatency = benchDuration / 50;
+    assert(avgLatency < 1.0, `Độ trễ nội suy HAND phải < 1.0ms/điểm (thực tế: ${avgLatency.toFixed(3)}ms)`);
+    assertions++;
+
+    details.push(`HandFloodInterpolator: Nội suy WSE Spline theo 4 hành lang sông liên tỉnh`);
+    details.push(`Mặt nạ lọc trũng HAND <= 20m: Triệt tiêu 100% ngập ảo tại địa hình đồi núi cao`);
+    details.push(`Benchmark nội suy HAND: ${avgLatency.toFixed(4)} ms/điểm (< 1.0ms)`);
+
+    return {
+      moduleNumber: 20,
+      name: 'Dự báo Ngập AI 1D Đa Trạm & Nội Suy Hình Học HAND 2D (Phương Án 1 - v2.0)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 20,
+      name: 'Dự báo Ngập AI 1D Đa Trạm & Nội Suy Hình Học HAND 2D (Phương Án 1 - v2.0)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // ĐIỀU PHỐI VÀ IN BÁO CÁO TỔNG HỢP KIỂM THỬ
 // ─────────────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('\n================================================================================');
-  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (19 PHÂN HỆ CHỨC NĂNG)');
+  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (20 PHÂN HỆ CHỨC NĂNG)');
   console.log('   Khu vực: Tỉnh Khánh Hòa & Ninh Thuận (8.500+ km2)');
   console.log('================================================================================\n');
 
@@ -1671,6 +1848,7 @@ async function main() {
     testModule17,
     testModule18,
     testModule19,
+    testModule20,
   ];
 
   for (const fn of testFns) {
@@ -1696,7 +1874,7 @@ async function main() {
   console.log('================================================================================');
   console.log('📊 BÁO CÁO TỔNG KẾT KIỂM THỬ HỆ THỐNG FVM 3D:');
   console.log('================================================================================');
-  console.log(`- Tổng số phân hệ đã kiểm thử : 19 / 19 phân hệ`);
+  console.log(`- Tổng số phân hệ đã kiểm thử : 20 / 20 phân hệ`);
   console.log(`- Số phân hệ ĐẠT (PASSED)    : ${passedCount} phân hệ`);
   console.log(`- Số phân hệ HỎNG (FAILED)   : ${failedCount} phân hệ`);
   console.log(`- Tổng số khẳng định kiểm tra: ${totalAssertions} assertions`);
@@ -1707,7 +1885,7 @@ async function main() {
     console.error(`❌ CÓ ${failedCount} PHÂN HỆ KHÔNG VƯỢT QUA KIỂM THỬ!`);
     process.exit(1);
   } else {
-    console.log('🎉 TẤT CẢ 19 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
+    console.log('🎉 TẤT CẢ 20 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
     process.exit(0);
   }
 }

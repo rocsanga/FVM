@@ -3,15 +3,12 @@ import {
   Mountain,
   Sun,
   Radio,
-  ShieldAlert,
   Brain,
   Layers,
   Activity,
   Satellite,
   TrendingDown,
   FileText,
-  Clock,
-  PenTool,
   Waves
 } from 'lucide-react';
 
@@ -76,34 +73,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       label: 'Mạng Sông & Thủy Văn 6 Tầng',
       shortcut: 'GRASS • RAS 2D',
       badge: 'Thủy Văn'
-    },
-    {
-      id: 'river_editor' as const,
-      icon: PenTool,
-      label: 'Biên Tập & Số Hóa Sông 3D',
-      shortcut: 'River Studio',
-      badge: 'MỚI'
-    },
-    {
-      id: 'timeline' as const,
-      icon: Clock,
-      label: 'Dòng Thời Gian Lũ Tương Lai',
-      shortcut: 'T0 -> +72h',
-      badge: 'Dự Báo'
-    },
-    {
-      id: 'forecast' as const,
-      icon: Activity,
-      label: 'Dự Báo Lũ & Ngập Đa Tầng',
-      shortcut: '+1h .. +24h',
-      badge: 'MỚI'
-    },
-    {
-      id: 'hazard' as const,
-      icon: ShieldAlert,
-      label: 'Chỉ Huy Ngập Lụt & Hạ Tầng 3D',
-      shortcut: 'GeoRED • Tác Chiến',
-      badge: 'MỚI'
     },
     {
       id: 'geoai' as const,

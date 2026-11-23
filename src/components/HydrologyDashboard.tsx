@@ -24,6 +24,8 @@ import {
   ShieldAlert,
   ChevronDown,
   ChevronUp,
+  MapPin,
+  CloudSun,
 } from 'lucide-react';
 import {
   TelemetryStreamService,
@@ -32,6 +34,10 @@ import {
   RainStationTelemetry,
   TelemetrySummary
 } from '../data/repositories/HydrologyRepository';
+import {
+  WeatherApiLoader,
+  DistrictRegionalWeatherFlood,
+} from '../data/loaders/weatherApiLoader';
 
 export interface HydrologyDashboardProps {
   onFlyToPoint?: (coords: [number, number], name: string) => void;
@@ -49,9 +55,10 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
   const [reservoirs, setReservoirs] = useState<ReservoirTelemetry[]>([]);
   const [rainStations, setRainStations] = useState<RainStationTelemetry[]>([]);
   const [summary, setSummary] = useState<TelemetrySummary | null>(null);
+  const [regionalWeather, setRegionalWeather] = useState<DistrictRegionalWeatherFlood[]>([]);
 
   // Filters & Tabs
-  const [activeTab, setActiveTab] = useState<'all' | 'stations' | 'reservoirs' | 'rain'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'stations' | 'reservoirs' | 'rain' | 'regional'>('all');
   const [regionFilter, setRegionFilter] = useState<'all' | 'Khanh Hoa' | 'Ninh Thuan'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'alert' | 'normal'>('all');
@@ -63,6 +70,8 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
     try {
       setIsSyncingWeather(true);
       await telemetryService.syncWithRealWeatherApi();
+      const regData = await WeatherApiLoader.fetchMultiRegionLiveWeather(telemetryService.getStations());
+      setRegionalWeather(regData);
     } catch (e) {
       console.warn('Lỗi đồng bộ Open-Meteo:', e);
     } finally {
@@ -73,6 +82,11 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
   // Khởi tạo & subscribe stream
   useEffect(() => {
     telemetryService.initialize();
+
+    // Nạp dữ liệu khí tượng & lũ đa vùng Open-Meteo
+    WeatherApiLoader.fetchMultiRegionLiveWeather(telemetryService.getStations())
+      .then((data) => setRegionalWeather(data))
+      .catch((err) => console.warn('Lỗi nạp thời tiết vùng ban đầu:', err));
 
     const unsubscribe = telemetryService.subscribe((data) => {
       setStations(data.stations);
@@ -110,6 +124,29 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
   const filteredStations = useMemo(() => filterByCommon(stations), [filterByCommon, stations]);
   const filteredReservoirs = useMemo(() => filterByCommon(reservoirs), [filterByCommon, reservoirs]);
   const filteredRain = useMemo(() => filterByCommon(rainStations), [filterByCommon, rainStations]);
+
+  const filteredRegional = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return regionalWeather.filter((r) => {
+      const matchRegion =
+        regionFilter === 'all' ||
+        (regionFilter === 'Khanh Hoa' && r.province === 'Khánh Hòa') ||
+        (regionFilter === 'Ninh Thuan' && r.province === 'Ninh Thuận');
+      const matchSearch =
+        q === '' ||
+        r.name.toLowerCase().includes(q) ||
+        r.shortName.toLowerCase().includes(q) ||
+        r.relatedRiver.toLowerCase().includes(q) ||
+        r.floodVulnerableAreas.some((a) => a.toLowerCase().includes(q));
+      const matchStatus =
+        statusFilter === 'all'
+          ? true
+          : statusFilter === 'alert'
+          ? r.floodRiskLevel !== 'safe' || r.isRaining
+          : r.floodRiskLevel === 'safe' && !r.isRaining;
+      return matchRegion && matchSearch && matchStatus;
+    });
+  }, [regionalWeather, regionFilter, searchQuery, statusFilter]);
 
   const getAlertBadge = (status: string) => {
     switch (status) {
@@ -374,7 +411,18 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            Tất Cả ({stations.length + reservoirs.length + rainStations.length})
+            Tất Cả ({stations.length + reservoirs.length + rainStations.length + regionalWeather.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('regional')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              activeTab === 'regional'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            <span>Từng Khu Vực ({regionalWeather.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('stations')}
@@ -456,6 +504,142 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
       </div>
 
       {/* ── Content Sections ────────────────────────────────────────────── */}
+
+      {/* 0. Khí Tượng & Nguy Cơ Lũ Từng Khu Vực (Nha Trang, Ninh Hòa, Cam Ranh, Diên Khánh, Phan Rang...) */}
+      {(activeTab === 'all' || activeTab === 'regional') && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Khí Tượng & Nguy Cơ Lũ Từng Khu Vực ({filteredRegional.length} địa bàn)
+              </h3>
+            </div>
+            <span className="text-xs text-slate-400">
+              Open-Meteo Trực Tiếp • Thể Hiện Có Mưa / Tạnh Ráo & Báo Động Lũ Riêng Biệt
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredRegional.map((reg) => (
+              <div
+                key={reg.id}
+                className="glass-panel p-4 rounded-2xl border-white/5 space-y-3 hover:border-cyan-500/30 transition group"
+              >
+                {/* Header thẻ: Tên khu vực, tỉnh, nhiệt độ */}
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+                      <h4 className="font-bold text-white text-sm group-hover:text-cyan-300 transition">
+                        {reg.name}
+                      </h4>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {reg.province} • {reg.relatedRiver}
+                    </p>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="text-base font-black text-white font-mono">
+                      {reg.temperature_c.toFixed(1)}°C
+                    </span>
+                    <span className="text-[10px] text-slate-400 block">
+                      (Cảm nhận {reg.apparent_temperature_c.toFixed(1)}°C)
+                    </span>
+                  </div>
+                </div>
+
+                {/* THỂ HIỆN CÓ ĐANG MƯA KHÔNG (Rõ ràng trực quan) */}
+                <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={`p-1.5 rounded-lg ${
+                        reg.isRaining
+                          ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                          : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      }`}
+                    >
+                      {reg.isRaining ? (
+                        <CloudRain className="w-4 h-4 animate-bounce" />
+                      ) : (
+                        <CloudSun className="w-4 h-4" />
+                      )}
+                    </div>
+                    <div>
+                      <span
+                        className={`text-xs font-bold block ${
+                          reg.isRaining ? 'text-cyan-300' : 'text-emerald-400'
+                        }`}
+                      >
+                        {reg.isRaining ? `Đang Mưa (${reg.precipitation_1h_mm} mm/h)` : 'Tạnh Ráo (Không mưa)'}
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        {reg.weather_description}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="text-right text-[11px]">
+                    <span className="text-slate-400 block text-[10px]">Tích lũy 24h</span>
+                    <span className="font-mono font-bold text-white">
+                      {reg.accumulated_24h_mm} mm
+                    </span>
+                  </div>
+                </div>
+
+                {/* THỂ HIỆN CẢNH BÁO LŨ TỪNG KHU VỰC */}
+                <div className="space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Nguy cơ lũ vùng:</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                        reg.floodRiskLevel === 'alert3'
+                          ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                          : reg.floodRiskLevel === 'alert2'
+                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          : reg.floodRiskLevel === 'alert1'
+                          ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30'
+                          : 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
+                      }`}
+                    >
+                      {reg.floodRiskText}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-400">Trạm thủy văn:</span>
+                    <span className="text-slate-200 font-medium">
+                      {reg.relatedStationName}
+                      {reg.riverWaterLevel_m !== undefined && (
+                        <span className="font-mono text-cyan-300 ml-1">
+                          ({reg.riverWaterLevel_m.toFixed(2)}m)
+                        </span>
+                      )}
+                    </span>
+                  </div>
+
+                  {/* Vùng trũng dễ ngập lụt */}
+                  <div className="text-[10px] text-slate-400 line-clamp-1">
+                    <strong className="text-slate-300">Rốn lũ:</strong> {reg.floodVulnerableAreas.slice(0, 3).join(', ')}...
+                  </div>
+                </div>
+
+                {/* Footer thẻ: Nút bay tới sa bàn 3D */}
+                {onFlyToPoint && (
+                  <button
+                    onClick={() => onFlyToPoint(reg.coordinates, reg.name)}
+                    className="w-full py-1.5 px-3 rounded-xl bg-slate-900/90 hover:bg-cyan-600/30 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                  >
+                    <Compass className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Bay Tới Khu Vực Này Trên Bản Đồ 3D</span>
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 1. Trạm Thủy Văn */}
       {(activeTab === 'all' || activeTab === 'stations') && (

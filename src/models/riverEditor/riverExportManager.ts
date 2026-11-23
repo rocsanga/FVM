@@ -98,6 +98,17 @@ export class RiverExportManager {
     } catch (err) {
       console.warn('[RiverExportManager] Không thể ghi vào localStorage:', err);
     }
+    this.notifyChange();
+  }
+
+  /**
+   * Phát sự kiện đồng bộ tự động đến tất cả các cửa sổ / components đang lắng nghe
+   */
+  private notifyChange(): void {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('fvm:river-data-updated', { detail: { timestamp: Date.now() } }));
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', { detail: { timestamp: Date.now() } }));
+    }
   }
 
   /**
@@ -108,12 +119,41 @@ export class RiverExportManager {
   }
 
   /**
+   * Lấy một hồ chứa cụ thể theo ID
+   */
+  public getLakeById(lakeId: number): CustomLakeFeature | undefined {
+    return this.lakesCache.get(lakeId);
+  }
+
+  /**
    * Lưu hoặc cập nhật một hồ chứa / mặt nước
    */
   public saveLake(lake: CustomLakeFeature): void {
     if (!lake || !lake.properties || !lake.properties.lake_id) return;
     this.lakesCache.set(lake.properties.lake_id, lake);
     this.syncToStorage();
+  }
+
+  /**
+   * Cập nhật thông tin đè lên một hồ chứa sẵn có
+   */
+  public updateLake(lake: CustomLakeFeature): void {
+    this.saveLake(lake);
+  }
+
+  /**
+   * Cập nhật nhanh tên hoặc các thuộc tính của hồ chứa
+   */
+  public updateLakeProperties(lakeId: number, props: Partial<import('../../types/riverEditor.types').LakeFeatureProperties>): boolean {
+    const existing = this.lakesCache.get(lakeId);
+    if (!existing) return false;
+    existing.properties = {
+      ...existing.properties,
+      ...props,
+      edited_timestamp: new Date().toISOString()
+    };
+    this.saveLake(existing);
+    return true;
   }
 
   /**
@@ -315,6 +355,9 @@ export class RiverExportManager {
   public async applyToRuntimeMap(map: MapLibreMap): Promise<boolean> {
     if (!map) return false;
 
+    // Luôn đảm bảo nạp dữ liệu mới nhất từ bộ nhớ localStorage
+    this.loadFromStorage();
+
     let appliedRivers = false;
     let appliedWaterPoly = false;
 
@@ -378,7 +421,20 @@ export class RiverExportManager {
           return true;
         });
 
-        const customLakes = this.getSavedLakes();
+        // Chuẩn hóa thuộc tính hồ tùy biến để các lớp fill, line và label hiển thị chuẩn xác
+        const customLakes = this.getSavedLakes().map((l) => ({
+          ...l,
+          properties: {
+            ...l.properties,
+            id: `custom_lake_${l.properties.lake_id}`,
+            name: l.properties.name || `Hồ #${l.properties.lake_id}`,
+            water_body_type: l.properties.lake_type === 'reservoir' ? 'Hồ Chứa Thủy Lợi' : 'Hồ Tự Nhiên',
+            volume_mcm: l.properties.capacity_million_m3 || ((l.properties.area_km2 || 1.2) * (l.properties.avg_depth_m || 5.0)),
+            area_km2: l.properties.area_km2 || 1.2,
+            depth_m: l.properties.avg_depth_m || 5.0,
+          }
+        }));
+
         const updatedWaterGeoJson = {
           type: 'FeatureCollection',
           name: 'khanhhoa_ninhthuan_water_poly_filtered',
@@ -386,6 +442,10 @@ export class RiverExportManager {
         };
         waterSource.setData(updatedWaterGeoJson);
         appliedWaterPoly = true;
+      }
+
+      if (typeof map.triggerRepaint === 'function') {
+        map.triggerRepaint();
       }
 
       return appliedRivers || appliedWaterPoly;

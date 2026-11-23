@@ -174,12 +174,7 @@ export class RiverLayersController {
           source: RIVER_SOURCES.WATER_POLY,
           layout: {
             visibility: showWaterSurface ? 'visible' : 'none',
-            'text-field': [
-              'case',
-              ['>=', ['index-of', '#', ['coalesce', ['get', 'name'], '']], 0],
-              '',
-              ['coalesce', ['get', 'name'], ''],
-            ],
+            'text-field': ['coalesce', ['get', 'name'], ''],
             'text-size': [
               'interpolate', ['linear'], ['zoom'],
               8, 9.5,
@@ -574,6 +569,14 @@ export class RiverLayersController {
       map.off('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
       map.off('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
     });
+
+    // Tự động nạp chồng các sông & hồ tùy biến đã lưu từ River Studio
+    try {
+      const { RiverExportManager } = await import('../../models/riverEditor/riverExportManager');
+      await RiverExportManager.getInstance().applyToRuntimeMap(map);
+    } catch (e) {
+      console.warn('Lỗi tự động nạp RiverExportManager vào bản đồ:', e);
+    }
   }
 
   /**

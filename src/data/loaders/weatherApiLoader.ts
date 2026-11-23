@@ -55,6 +55,199 @@ export interface RegionalLiveWeather {
   isLive: boolean;
 }
 
+export type RainStatusState = 'dry' | 'light_rain' | 'moderate_rain' | 'heavy_rain' | 'torrential';
+export type FloodRiskLevel = 'safe' | 'alert1' | 'alert2' | 'alert3';
+
+export interface DistrictAreaConfig {
+  id: string;
+  name: string;
+  shortName: string;
+  province: 'Khánh Hòa' | 'Ninh Thuận';
+  coordinates: [number, number]; // [lon, lat]
+  camera: {
+    center: [number, number];
+    zoom: number;
+    pitch: number;
+    bearing: number;
+  };
+  relatedRiver: string;
+  relatedStationId?: string;
+  relatedStationName: string;
+  floodVulnerableAreas: string[];
+}
+
+export interface DistrictRegionalWeatherFlood {
+  id: string;
+  name: string;
+  shortName: string;
+  province: 'Khánh Hòa' | 'Ninh Thuận';
+  coordinates: [number, number];
+  camera: {
+    center: [number, number];
+    zoom: number;
+    pitch: number;
+    bearing: number;
+  };
+  isRaining: boolean;
+  rainState: RainStatusState;
+  rainStatusText: string;
+  temperature_c: number;
+  apparent_temperature_c: number;
+  precipitation_1h_mm: number;
+  accumulated_24h_mm: number;
+  forecast_24h_mm: number;
+  relative_humidity_pct: number;
+  wind_speed_kmh: number;
+  weather_code: number;
+  weather_description: string;
+  floodRiskLevel: FloodRiskLevel;
+  floodRiskText: string;
+  relatedRiver: string;
+  relatedStationId?: string;
+  relatedStationName: string;
+  riverWaterLevel_m?: number;
+  riverTrend?: 'up' | 'down' | 'stable';
+  floodVulnerableAreas: string[];
+  actionAdvice: string;
+  fetchedAt: string;
+  isLive: boolean;
+}
+
+export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
+  {
+    id: 'nha_trang',
+    name: 'TP. Nha Trang',
+    shortName: 'Nha Trang',
+    province: 'Khánh Hòa',
+    coordinates: [109.1967, 12.2388],
+    camera: { center: [109.1967, 12.2388], zoom: 12.5, pitch: 55, bearing: -10 },
+    relatedRiver: 'Sông Cái Nha Trang (Hạ lưu & Cửa biển)',
+    relatedStationId: 'KH-TV-04',
+    relatedStationName: 'Trạm Thủy văn Vĩnh Phương',
+    floodVulnerableAreas: ['Vĩnh Ngọc', 'Vĩnh Thạnh', 'Vĩnh Phương', 'KĐT Vĩnh Điềm Trung', 'Đường 23/10', 'Cồn Dừa'],
+  },
+  {
+    id: 'ninh_hoa',
+    name: 'TX. Ninh Hòa',
+    shortName: 'Ninh Hòa',
+    province: 'Khánh Hòa',
+    coordinates: [109.1167, 12.4883],
+    camera: { center: [109.1167, 12.4883], zoom: 12.0, pitch: 50, bearing: 0 },
+    relatedRiver: 'Sông Dinh Ninh Hòa',
+    relatedStationId: 'KH-TV-02',
+    relatedStationName: 'Trạm Thủy văn Ninh Hòa',
+    floodVulnerableAreas: ['Phường Ninh Giang', 'Ninh Đa', 'Xã Ninh Phú', 'Khu vực Đầm Nha Phu', 'Hạ lưu Cầu Dinh'],
+  },
+  {
+    id: 'dien_khanh',
+    name: 'Huyện Diên Khánh',
+    shortName: 'Diên Khánh',
+    province: 'Khánh Hòa',
+    coordinates: [109.0317, 12.2133],
+    camera: { center: [109.0317, 12.2133], zoom: 12.0, pitch: 52, bearing: -15 },
+    relatedRiver: 'Hợp lưu Sông Cái Nha Trang & Sông Chò',
+    relatedStationId: 'KH-TV-03',
+    relatedStationName: 'Trạm Thủy văn Diên Khánh',
+    floodVulnerableAreas: ['Xã Diên Lạc', 'Diên Đồng', 'Diên An', 'Thị trấn Diên Khánh', 'Khu Thành Cổ', 'Diên Điền'],
+  },
+  {
+    id: 'cam_ranh',
+    name: 'TP. Cam Ranh',
+    shortName: 'Cam Ranh',
+    province: 'Khánh Hòa',
+    coordinates: [109.1333, 11.9167],
+    camera: { center: [109.1333, 11.9167], zoom: 11.8, pitch: 50, bearing: 10 },
+    relatedRiver: 'Sông Ba Ngòi & Vịnh Cam Ranh',
+    relatedStationId: 'KH-MUA-05',
+    relatedStationName: 'Trạm Đo Mưa Cam Ranh & Hồ Cam Ranh',
+    floodVulnerableAreas: ['Phường Ba Ngòi', 'Cam Linh', 'Cam Thuận', 'Vùng trũng Đại lộ Hùng Vương'],
+  },
+  {
+    id: 'cam_lam',
+    name: 'Huyện Cam Lâm & Hòn Bà',
+    shortName: 'Cam Lâm',
+    province: 'Khánh Hòa',
+    coordinates: [108.9499, 12.1201],
+    camera: { center: [108.9499, 12.1201], zoom: 11.5, pitch: 58, bearing: 20 },
+    relatedRiver: 'Lưu vực Suối Dầu & Đầm Thủy Triều',
+    relatedStationId: 'KH-MUA-01',
+    relatedStationName: 'Trạm Túi Mưa Hòn Bà & Hồ Suối Dầu',
+    floodVulnerableAreas: ['Vùng trũng Suối Cát', 'Thị trấn Cam Đức', 'Ven Đầm Thủy Triều', 'Suối Tân'],
+  },
+  {
+    id: 'van_ninh',
+    name: 'Huyện Vạn Ninh',
+    shortName: 'Vạn Ninh',
+    province: 'Khánh Hòa',
+    coordinates: [109.2333, 12.6833],
+    camera: { center: [109.2333, 12.6833], zoom: 11.5, pitch: 45, bearing: -5 },
+    relatedRiver: 'Sông Đồng Điền & Vịnh Vân Phong',
+    relatedStationId: 'KH-MUA-06',
+    relatedStationName: 'Trạm Đo Mưa Vạn Ninh & Hồ Hoa Sơn',
+    floodVulnerableAreas: ['Xã Vạn Thắng', 'Vạn Long', 'Khu trũng Tu Bông', 'Cửa biển Đầm Môn', 'Đại Lãnh'],
+  },
+  {
+    id: 'khanh_vinh',
+    name: 'Huyện Khánh Vĩnh',
+    shortName: 'Khánh Vĩnh',
+    province: 'Khánh Hòa',
+    coordinates: [108.8033, 12.2767],
+    camera: { center: [108.8033, 12.2767], zoom: 11.8, pitch: 60, bearing: -30 },
+    relatedRiver: 'Thượng nguồn Sông Cái Nha Trang (Đồng Trăng)',
+    relatedStationId: 'KH-TV-01',
+    relatedStationName: 'Trạm Thủy văn Đồng Trăng',
+    floodVulnerableAreas: ['Cầu Sông Cầu', 'Thị trấn Khánh Vĩnh', 'Thung lũng Khánh Nam', 'Taluy Đèo Khánh Lê (Sạt lở)'],
+  },
+  {
+    id: 'khanh_son',
+    name: 'Huyện Khánh Sơn',
+    shortName: 'Khánh Sơn',
+    province: 'Khánh Hòa',
+    coordinates: [108.9667, 12.0333],
+    camera: { center: [108.9667, 12.0333], zoom: 11.5, pitch: 58, bearing: 15 },
+    relatedRiver: 'Lưu vực Sông Tô Hạp (Miền núi cao)',
+    relatedStationId: 'KH-MUA-03',
+    relatedStationName: 'Trạm Đo Mưa Khánh Sơn',
+    floodVulnerableAreas: ['Thung lũng Tô Hạp', 'Xã Ba Cụm Bắc', 'Ba Cụm Nam', 'Ngầm tràn Đèo Khánh Sơn'],
+  },
+  {
+    id: 'phan_rang',
+    name: 'TP. Phan Rang - Tháp Chàm',
+    shortName: 'Phan Rang',
+    province: 'Ninh Thuận',
+    coordinates: [108.9889, 11.5681],
+    camera: { center: [108.9889, 11.5681], zoom: 12.2, pitch: 52, bearing: 0 },
+    relatedRiver: 'Hạ lưu Sông Cái Phan Rang (Cầu Đạo Long)',
+    relatedStationId: 'NT-TV-01',
+    relatedStationName: 'Trạm Thủy văn Phan Rang',
+    floodVulnerableAreas: ['Phường Đạo Long', 'Thanh Sơn', 'Tấn Tài', 'Vùng trũng Mỹ Hải', 'Cửa sông Đông Hải'],
+  },
+  {
+    id: 'ninh_son',
+    name: 'Huyện Ninh Sơn & Bác Ái',
+    shortName: 'Ninh Sơn',
+    province: 'Ninh Thuận',
+    coordinates: [108.8000, 11.7833],
+    camera: { center: [108.8000, 11.7833], zoom: 11.5, pitch: 55, bearing: -20 },
+    relatedRiver: 'Trung lưu Sông Cái Phan Rang & Sông Ông',
+    relatedStationId: 'NT-TV-02',
+    relatedStationName: 'Trạm Thủy văn Tân Mỹ & Hồ Sông Sắt',
+    floodVulnerableAreas: ['Xã Lâm Sơn', 'Tân Sơn', 'Quảng Sơn', 'Hạ lưu hồ thủy điện Đa Nhim & Sông Than'],
+  },
+  {
+    id: 'thuan_nam',
+    name: 'Huyện Thuận Nam & Cà Ná',
+    shortName: 'Thuận Nam',
+    province: 'Ninh Thuận',
+    coordinates: [108.8667, 11.3167],
+    camera: { center: [108.8667, 11.3167], zoom: 11.5, pitch: 50, bearing: 10 },
+    relatedRiver: 'Hành lang thoát lũ Sông Lu & Suối Quán Thẻ',
+    relatedStationId: 'NT-TV-05',
+    relatedStationName: 'Trạm Thủy văn Quán Thẻ & Ba Tháp',
+    floodVulnerableAreas: ['Xã Phước Minh', 'Phước Diêm', 'Vùng cửa biển Cà Ná', 'Khu đồng muối Quán Thẻ'],
+  },
+];
+
 // Bảng giải mã WMO Weather Code chuẩn quốc tế sang tiếng Việt
 export function decodeWmoWeatherCode(code: number): string {
   switch (code) {
@@ -324,5 +517,265 @@ export class WeatherApiLoader {
       },
       15 * 60 * 1000 // Cache 15 phút cho thông tin thời tiết khu vực
     );
+  }
+
+  /**
+   * Lấy cấu hình danh mục các vùng/khu vực trọng điểm
+   */
+  public static getRegionalAreasConfig(): DistrictAreaConfig[] {
+    return REGIONAL_AREAS_CONFIG;
+  }
+
+  /**
+   * Tính toán cấp độ rủi ro lũ và khuyến cáo tác chiến theo lượng mưa và viễn trắc trạm
+   */
+  public static evaluateRegionalFloodRisk(
+    accum24: number,
+    precip1h: number,
+    stationAlert?: string,
+    areaName: string = 'Khu vực'
+  ): { floodRiskLevel: FloodRiskLevel; floodRiskText: string; actionAdvice: string } {
+    if (stationAlert === 'alert3' || accum24 >= 180 || precip1h >= 40) {
+      return {
+        floodRiskLevel: 'alert3',
+        floodRiskText: 'Báo Động 3 (Lũ Cực Đoan)',
+        actionAdvice: `Báo động đỏ khẩn cấp tại ${areaName}: Di dời người dân khỏi vùng trũng thấp ven sông, kê cao tài sản và sẵn sàng ứng cứu 24/24.`,
+      };
+    }
+    if (stationAlert === 'alert2' || accum24 >= 100 || precip1h >= 20) {
+      return {
+        floodRiskLevel: 'alert2',
+        floodRiskText: 'Báo Động 2 (Lũ Dâng Cao)',
+        actionAdvice: `Báo động cam tại ${areaName}: Nguy cơ ngập sâu đường giao thông đô thị và ngập cục bộ ven sông. Cắt cử lực lượng chốt chặn ngầm tràn.`,
+      };
+    }
+    if (stationAlert === 'alert1' || accum24 >= 50 || precip1h >= 10) {
+      return {
+        floodRiskLevel: 'alert1',
+        floodRiskText: 'Báo Động 1 (Cảnh Báo Lũ)',
+        actionAdvice: `Cảnh báo vàng tại ${areaName}: Dòng chảy sông dâng cao, chú ý ngập trũng ở các khu vực ruộng trũng và cống thoát nước.`,
+      };
+    }
+    return {
+      floodRiskLevel: 'safe',
+      floodRiskText: 'Mức An Toàn',
+      actionAdvice: `Thủy văn tại ${areaName} duy trì ngưỡng bình thường, các tuyến giao thông và vùng trũng lưu thông an toàn.`,
+    };
+  }
+
+  /**
+   * Lấy dữ liệu thời tiết & nguy cơ ngập lụt thực tế cho TẤT CẢ các khu vực riêng biệt
+   * (Nha Trang, Ninh Hòa, Diên Khánh, Cam Ranh, Vạn Ninh, Khánh Vĩnh, Khánh Sơn, Phan Rang...)
+   * Sử dụng truy vấn gộp tọa độ của Open-Meteo (1 HTTPS Request duy nhất, 0 API Key)
+   */
+  public static async fetchMultiRegionLiveWeather(
+    stationsRef?: Array<{ id: string; name: string; alert_status?: string; water_level_m?: number; trend?: 'up' | 'down' | 'stable' }>
+  ): Promise<DistrictRegionalWeatherFlood[]> {
+    const cacheKey = 'fvm_multi_regional_weather_v2';
+
+    return OfflineCacheService.getOrFetch<DistrictRegionalWeatherFlood[]>(
+      cacheKey,
+      async () => {
+        try {
+          const lats = REGIONAL_AREAS_CONFIG.map((a) => a.coordinates[1].toFixed(4)).join(',');
+          const lons = REGIONAL_AREAS_CONFIG.map((a) => a.coordinates[0].toFixed(4)).join(',');
+          const url = `${this.BASE_URL}?latitude=${lats}&longitude=${lons}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&forecast_days=2`;
+
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Open-Meteo API trả về lỗi HTTP ${res.status}`);
+          }
+          const raw = await res.json();
+          const list: any[] = Array.isArray(raw) ? raw : [raw];
+          const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+          return REGIONAL_AREAS_CONFIG.map((cfg, idx) => {
+            const data = list[idx] || list[0] || {};
+            const current = data.current || {};
+            const hourly = data.hourly || { precipitation: [], weather_code: [] };
+            const precipArray: number[] = hourly.precipitation || [];
+
+            let accum24 = 0;
+            for (let i = 0; i < Math.min(24, precipArray.length); i++) {
+              accum24 += precipArray[i] || 0;
+            }
+            let forecast24 = 0;
+            for (let i = 24; i < Math.min(48, precipArray.length); i++) {
+              forecast24 += precipArray[i] || 0;
+            }
+
+            const precip1h = typeof current.precipitation === 'number' ? current.precipitation : 0.0;
+            const isRaining = precip1h > 0 || (current.rain ?? 0) > 0;
+
+            let rainState: RainStatusState = 'dry';
+            let rainStatusText = 'Tạnh ráo, không mưa';
+            if (precip1h >= 30) {
+              rainState = 'torrential';
+              rainStatusText = 'Mưa rất to / Dông bão';
+            } else if (precip1h >= 15) {
+              rainState = 'heavy_rain';
+              rainStatusText = 'Đang mưa to diện rộng';
+            } else if (precip1h >= 5) {
+              rainState = 'moderate_rain';
+              rainStatusText = 'Đang có mưa vừa';
+            } else if (precip1h > 0) {
+              rainState = 'light_rain';
+              rainStatusText = 'Đang có mưa rào nhẹ';
+            }
+
+            const linkedStation = stationsRef?.find((st) => st.id === cfg.relatedStationId);
+            const stationAlert = linkedStation?.alert_status;
+            const waterLevel = linkedStation?.water_level_m;
+            const trend = linkedStation?.trend;
+
+            const { floodRiskLevel, floodRiskText, actionAdvice } = this.evaluateRegionalFloodRisk(
+              accum24,
+              precip1h,
+              stationAlert,
+              cfg.name
+            );
+
+            const wmoCode = current.weather_code ?? (hourly.weather_code?.[0] ?? 1);
+
+            return {
+              id: cfg.id,
+              name: cfg.name,
+              shortName: cfg.shortName,
+              province: cfg.province,
+              coordinates: cfg.coordinates,
+              camera: cfg.camera,
+              isRaining,
+              rainState,
+              rainStatusText,
+              temperature_c: current.temperature_2m ?? 27.5,
+              apparent_temperature_c: current.apparent_temperature ?? 30.2,
+              precipitation_1h_mm: parseFloat(precip1h.toFixed(1)),
+              accumulated_24h_mm: parseFloat(accum24.toFixed(1)),
+              forecast_24h_mm: parseFloat(forecast24.toFixed(1)),
+              relative_humidity_pct: current.relative_humidity_2m ?? 82,
+              wind_speed_kmh: current.wind_speed_10m ?? 12.0,
+              weather_code: wmoCode,
+              weather_description: decodeWmoWeatherCode(wmoCode),
+              floodRiskLevel,
+              floodRiskText,
+              relatedRiver: cfg.relatedRiver,
+              relatedStationId: cfg.relatedStationId,
+              relatedStationName: cfg.relatedStationName,
+              riverWaterLevel_m: waterLevel,
+              riverTrend: trend,
+              floodVulnerableAreas: cfg.floodVulnerableAreas,
+              actionAdvice,
+              fetchedAt: timeStr,
+              isLive: true,
+            };
+          });
+        } catch (err) {
+          console.warn('[WeatherApiLoader] Lỗi fetchMultiRegionLiveWeather, dùng fallback lưu đệm:', err);
+          return this.createFallbackMultiRegionWeather(stationsRef);
+        }
+      },
+      15 * 60 * 1000 // Cache 15 phút
+    );
+  }
+
+  /**
+   * Lấy dữ liệu thời tiết & lũ cho 1 khu vực cụ thể theo ID
+   */
+  public static async fetchAreaLiveWeather(
+    areaId: string,
+    stationsRef?: Array<{ id: string; name: string; alert_status?: string; water_level_m?: number; trend?: 'up' | 'down' | 'stable' }>
+  ): Promise<DistrictRegionalWeatherFlood> {
+    const list = await this.fetchMultiRegionLiveWeather(stationsRef);
+    const found = list.find((a) => a.id === areaId);
+    if (found) return found;
+    return list[0]; // Mặc định Nha Trang
+  }
+
+  /**
+   * Dữ liệu khí tượng & lũ dự phòng ngoại tuyến cho từng khu vực
+   */
+  private static createFallbackMultiRegionWeather(
+    stationsRef?: Array<{ id: string; name: string; alert_status?: string; water_level_m?: number; trend?: 'up' | 'down' | 'stable' }>
+  ): DistrictRegionalWeatherFlood[] {
+    const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+    // Các biến thiên địa phương chân thực
+    const localVariations: Record<string, { temp: number; appTemp: number; rain1h: number; rain24h: number; hum: number; wind: number; code: number }> = {
+      nha_trang: { temp: 28.5, appTemp: 31.0, rain1h: 0.0, rain24h: 3.2, hum: 78, wind: 14.5, code: 2 },
+      ninh_hoa: { temp: 28.0, appTemp: 30.5, rain1h: 1.2, rain24h: 12.5, hum: 82, wind: 9.8, code: 61 },
+      dien_khanh: { temp: 27.8, appTemp: 30.2, rain1h: 0.5, rain24h: 8.4, hum: 84, wind: 8.0, code: 61 },
+      cam_ranh: { temp: 29.2, appTemp: 32.1, rain1h: 0.0, rain24h: 1.5, hum: 74, wind: 18.0, code: 1 },
+      cam_lam: { temp: 27.0, appTemp: 29.5, rain1h: 6.5, rain24h: 38.0, hum: 88, wind: 12.0, code: 63 },
+      van_ninh: { temp: 28.2, appTemp: 31.0, rain1h: 0.0, rain24h: 4.8, hum: 79, wind: 15.2, code: 2 },
+      khanh_vinh: { temp: 25.4, appTemp: 27.2, rain1h: 12.0, rain24h: 64.0, hum: 92, wind: 10.5, code: 65 },
+      khanh_son: { temp: 24.8, appTemp: 26.5, rain1h: 4.5, rain24h: 42.0, hum: 90, wind: 7.2, code: 61 },
+      phan_rang: { temp: 30.2, appTemp: 33.5, rain1h: 0.0, rain24h: 0.5, hum: 68, wind: 20.0, code: 1 },
+      ninh_son: { temp: 29.0, appTemp: 31.8, rain1h: 0.8, rain24h: 6.2, hum: 72, wind: 11.0, code: 2 },
+      thuan_nam: { temp: 30.0, appTemp: 33.0, rain1h: 0.0, rain24h: 0.0, hum: 66, wind: 24.0, code: 0 },
+    };
+
+    return REGIONAL_AREAS_CONFIG.map((cfg) => {
+      const vars = localVariations[cfg.id] || { temp: 28.0, appTemp: 30.5, rain1h: 0.0, rain24h: 5.0, hum: 80, wind: 12.0, code: 2 };
+      const isRaining = vars.rain1h > 0;
+      let rainState: RainStatusState = 'dry';
+      let rainStatusText = 'Tạnh ráo, không mưa';
+      if (vars.rain1h >= 30) {
+        rainState = 'torrential';
+        rainStatusText = 'Mưa rất to / Dông bão';
+      } else if (vars.rain1h >= 15) {
+        rainState = 'heavy_rain';
+        rainStatusText = 'Đang mưa to diện rộng';
+      } else if (vars.rain1h >= 5) {
+        rainState = 'moderate_rain';
+        rainStatusText = 'Đang có mưa vừa';
+      } else if (vars.rain1h > 0) {
+        rainState = 'light_rain';
+        rainStatusText = 'Đang có mưa rào nhẹ';
+      }
+
+      const linkedStation = stationsRef?.find((st) => st.id === cfg.relatedStationId);
+      const stationAlert = linkedStation?.alert_status;
+      const waterLevel = linkedStation?.water_level_m;
+      const trend = linkedStation?.trend;
+
+      const { floodRiskLevel, floodRiskText, actionAdvice } = this.evaluateRegionalFloodRisk(
+        vars.rain24h,
+        vars.rain1h,
+        stationAlert,
+        cfg.name
+      );
+
+      return {
+        id: cfg.id,
+        name: cfg.name,
+        shortName: cfg.shortName,
+        province: cfg.province,
+        coordinates: cfg.coordinates,
+        camera: cfg.camera,
+        isRaining,
+        rainState,
+        rainStatusText,
+        temperature_c: vars.temp,
+        apparent_temperature_c: vars.appTemp,
+        precipitation_1h_mm: vars.rain1h,
+        accumulated_24h_mm: vars.rain24h,
+        forecast_24h_mm: parseFloat((vars.rain24h * 0.8).toFixed(1)),
+        relative_humidity_pct: vars.hum,
+        wind_speed_kmh: vars.wind,
+        weather_code: vars.code,
+        weather_description: decodeWmoWeatherCode(vars.code),
+        floodRiskLevel,
+        floodRiskText,
+        relatedRiver: cfg.relatedRiver,
+        relatedStationId: cfg.relatedStationId,
+        relatedStationName: cfg.relatedStationName,
+        riverWaterLevel_m: waterLevel,
+        riverTrend: trend,
+        floodVulnerableAreas: cfg.floodVulnerableAreas,
+        actionAdvice,
+        fetchedAt: timeStr,
+        isLive: false,
+      };
+    });
   }
 }

@@ -31,6 +31,7 @@ export interface TimelineDataPoint {
   hour: number;
   label: string;
   stage: string;
+  phase?: 'past' | 'now' | 'future';
   discharge_m3s: number;
   water_rise_m: number;
   is_overflow: boolean;
@@ -42,21 +43,62 @@ export interface TimelineDataPoint {
 
 export const TIMELINE_STAGES: TimelineDataPoint[] = [
   {
+    hour: -24,
+    label: '-24h',
+    stage: 'Mưa diện rộng bắt đầu (Quá khứ)',
+    phase: 'past',
+    discharge_m3s: 620,
+    water_rise_m: -0.35,
+    is_overflow: false,
+    affected_pop: 0,
+    inundated_ha: 0,
+    status_vn: 'Mưa rào xuất hiện tại thượng nguồn Khánh Vĩnh, Đa Nhim. Đất bắt đầu tích ẩm.',
+    color: '#64748b'
+  },
+  {
+    hour: -12,
+    label: '-12h',
+    stage: 'Đất bão hòa & Nước suối dâng',
+    phase: 'past',
+    discharge_m3s: 820,
+    water_rise_m: -0.1,
+    is_overflow: false,
+    affected_pop: 0,
+    inundated_ha: 0,
+    status_vn: 'Lượng mưa tích lũy 12h đạt 65mm, dòng chảy mặt hình thành, suối nhánh dồn nước.',
+    color: '#94a3b8'
+  },
+  {
+    hour: -3,
+    label: '-3h',
+    stage: 'Lũ cận kề lòng dẫn',
+    phase: 'past',
+    discharge_m3s: 980,
+    water_rise_m: 0.1,
+    is_overflow: false,
+    affected_pop: 0,
+    inundated_ha: 0,
+    status_vn: 'Quan trắc 12 trạm ghi nhận lưu lượng tăng nhanh, chuẩn bị vượt mức cơ sở.',
+    color: '#0284c7'
+  },
+  {
     hour: 0,
     label: 'T0 (Hiện Tại)',
-    stage: 'Lưu lượng bình thường',
+    stage: 'Lưu lượng bình thường & Đồng hóa',
+    phase: 'now',
     discharge_m3s: 1088,
     water_rise_m: 0.0,
     is_overflow: false,
     affected_pop: 0,
     inundated_ha: 0,
-    status_vn: 'Nước chảy an toàn trong lòng sông khuyết sâu',
+    status_vn: 'Thời điểm hiện tại - Đồng hóa số liệu quan trắc trạm cảm biến & hiệu chỉnh dự báo',
     color: '#38bdf8'
   },
   {
     hour: 1,
     label: '+1h',
     stage: 'Nghẽn tiêu thoát đô thị',
+    phase: 'future',
     discharge_m3s: 1220,
     water_rise_m: 0.35,
     is_overflow: false,
@@ -69,6 +111,7 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     hour: 3,
     label: '+3h',
     stage: 'Mưa to thượng nguồn',
+    phase: 'future',
     discharge_m3s: 1380,
     water_rise_m: 0.85,
     is_overflow: false,
@@ -81,6 +124,7 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     hour: 6,
     label: '+6h',
     stage: 'Đầy lòng dẫn (BĐ 1)',
+    phase: 'future',
     discharge_m3s: 1840,
     water_rise_m: 1.65,
     is_overflow: false,
@@ -93,6 +137,7 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     hour: 12,
     label: '+12h',
     stage: 'Bắt đầu tràn đê (BĐ 2)',
+    phase: 'future',
     discharge_m3s: 2420,
     water_rise_m: 2.75,
     is_overflow: true,
@@ -105,6 +150,7 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     hour: 24,
     label: '+24h',
     stage: 'Đỉnh lũ lịch sử (BĐ 3+)',
+    phase: 'future',
     discharge_m3s: 3250,
     water_rise_m: 4.20,
     is_overflow: true,
@@ -116,19 +162,21 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
   {
     hour: 36,
     label: '+36h',
-    stage: 'Lũ duy trì cao',
+    stage: 'Lũ duy trì cao (Xả hồ)',
+    phase: 'future',
     discharge_m3s: 2780,
     water_rise_m: 3.3,
     is_overflow: true,
     affected_pop: 118000,
     inundated_ha: 1720,
-    status_vn: 'Lũ đạt ngưỡng bão hòa, nước bắt đầu đứng dòng',
+    status_vn: 'Lũ đạt ngưỡng bão hòa, hồ Đá Bàn & Suối Dầu xả tràn',
     color: '#ea580c'
   },
   {
     hour: 48,
     label: '+48h',
     stage: 'Nước rút dần (BĐ 2)',
+    phase: 'future',
     discharge_m3s: 1950,
     water_rise_m: 1.9,
     is_overflow: true,
@@ -141,6 +189,7 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
     hour: 72,
     label: '+72h',
     stage: 'Hạ lưu thông suốt (An Toàn)',
+    phase: 'future',
     discharge_m3s: 1150,
     water_rise_m: 0.3,
     is_overflow: false,
@@ -210,7 +259,7 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
     const intervalMs = playSpeed === 5 ? 300 : playSpeed === 2 ? 600 : 1000;
     timerRef.current = setInterval(() => {
       const cur = currentHourRef.current;
-      const next = cur >= 72 ? 0 : Math.min(72, cur + 3);
+      const next = cur >= 72 ? -24 : Math.min(72, cur + (cur < 0 ? 6 : 3));
       onChangeHour(next);
     }, intervalMs);
 
@@ -218,6 +267,9 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [isPlaying, playSpeed, onChangeHour]);
+
+  // Hàm chuyển đổi giờ (-24h .. +72h) sang tọa độ x trên trục SVG [10 .. 710]
+  const getX = (h: number) => Math.max(10, Math.min(710, ((h + 24) / 96) * 700 + 10));
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-11/12 max-w-4xl select-none animate-in fade-in slide-in-from-bottom-5 duration-300">
@@ -237,14 +289,14 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-sky-100 uppercase tracking-wide">
-                  Dòng Thời Gian Lũ Tương Lai
+                  Dòng Thời Gian Lũ 96 Giờ
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                  Dự Báo T0 → +72h
+                  -24h (Quá Khứ) → T0 → +72h (3 Ngày)
                 </span>
               </div>
               <div className="text-[11px] text-slate-400 mt-0.5">
-                Mô phỏng mực nước sông Cái &amp; sông Dinh tăng/giảm theo giờ
+                Tái hiện thực đo &amp; Dự báo mực nước 12 trạm thủy văn Khánh Hòa - Ninh Thuận
               </div>
             </div>
           </div>
@@ -324,6 +376,14 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
                   </linearGradient>
                 </defs>
 
+                {/* Vùng phân định Quá khứ (-24h .. 0h) và Tương lai (0h .. +72h) */}
+                <rect x="10" y="0" width={getX(0) - 10} height="60" fill="#64748b" opacity="0.15" />
+                <text x="16" y="12" fill="#94a3b8" fontSize="8" fontWeight="bold">← Quá Khứ (-24h)</text>
+                <text x={getX(0) + 6} y="12" fill="#38bdf8" fontSize="8" fontWeight="bold">Tương Lai (+72h) →</text>
+                
+                {/* Vạch ranh giới thời điểm hiện tại T0 */}
+                <line x1={getX(0)} y1="0" x2={getX(0)} y2="60" stroke="#eab308" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.8" />
+
                 {/* Đường mức Báo động */}
                 <line x1="0" y1="38" x2="720" y2="38" stroke="#eab308" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
                 <line x1="0" y1="26" x2="720" y2="26" stroke="#f97316" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
@@ -331,13 +391,13 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
 
                 {/* Vùng diện tích tích lũy */}
                 <path
-                  d={`M 10,60 L ${TIMELINE_STAGES.map((pt) => `${(pt.hour / 72) * 700 + 10},${55 - ((pt.discharge_m3s - 1000) / 2300) * 45}`).join(' L ')} L 710,60 Z`}
+                  d={`M 10,60 L ${TIMELINE_STAGES.map((pt) => `${getX(pt.hour)},${55 - ((pt.discharge_m3s - 500) / 2800) * 45}`).join(' L ')} L 710,60 Z`}
                   fill="url(#hydroGrad)"
                 />
 
                 {/* Đường cong lưu lượng Q(t) */}
                 <path
-                  d={`M ${TIMELINE_STAGES.map((pt) => `${(pt.hour / 72) * 700 + 10},${55 - ((pt.discharge_m3s - 1000) / 2300) * 45}`).join(' L ')}`}
+                  d={`M ${TIMELINE_STAGES.map((pt) => `${getX(pt.hour)},${55 - ((pt.discharge_m3s - 500) / 2800) * 45}`).join(' L ')}`}
                   fill="none"
                   stroke="#38bdf8"
                   strokeWidth="2.2"
@@ -345,9 +405,9 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
 
                 {/* Vạch chỉ báo thời gian hiện tại */}
                 <line
-                  x1={(currentHour / 72) * 700 + 10}
+                  x1={getX(currentHour)}
                   y1="0"
-                  x2={(currentHour / 72) * 700 + 10}
+                  x2={getX(currentHour)}
                   y2="60"
                   stroke="#ffffff"
                   strokeWidth="1.5"
@@ -356,8 +416,8 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
 
                 {/* Điểm nút hiện tại */}
                 <circle
-                  cx={(currentHour / 72) * 700 + 10}
-                  cy={55 - ((currentStage.discharge_m3s - 1000) / 2300) * 45}
+                  cx={getX(currentHour)}
+                  cy={55 - ((currentStage.discharge_m3s - 500) / 2800) * 45}
                   r="4.5"
                   fill={currentStage.color}
                   stroke="#ffffff"
@@ -374,7 +434,7 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
           <div className="relative pt-1 pb-1">
             <input
               type="range"
-              min="0"
+              min="-24"
               max="72"
               step="3"
               value={currentHour}
@@ -432,7 +492,7 @@ export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = ({
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Mô Phỏng ({currentHour}h)</span>
+                  <span>Mô Phỏng ({currentHour > 0 ? `+${currentHour}h` : currentHour === 0 ? 'T0' : `${currentHour}h`})</span>
                 </>
               )}
             </button>

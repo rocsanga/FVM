@@ -83,6 +83,13 @@ export default function App() {
     return () => window.removeEventListener('fvm:river-data-updated', handleRiverDataUpdated);
   }, []);
 
+  // Tự động hot-reload bản đồ chính khi chuyển tab về Bản Đồ 3D
+  useEffect(() => {
+    if (currentAppTab === 'map3d') {
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
+    }
+  }, [currentAppTab]);
+
   if (loading) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-slate-950">

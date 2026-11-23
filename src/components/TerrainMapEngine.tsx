@@ -180,9 +180,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     flyTo(coords, zoom || 12.5, pitch || 58, 0);
   }, [flyTo]);
 
-  const handleFlyToOpenMeteo = useCallback(() => {
-    flyTo([109.19, 12.25], 11.5, 60, -15);
-  }, [flyTo]);
+  const handleFlyToOpenMeteo = useCallback(
+    (coords?: [number, number], zoom?: number, pitch?: number, bearing?: number) => {
+      flyTo(coords || [109.19, 12.25], zoom ?? 12.0, pitch ?? 55, bearing ?? -10);
+    },
+    [flyTo]
+  );
 
   const handleSelectRiver = useCallback((river: StrahlerRiverProperties) => {
     if (activeTool === 'river_editor') return;
@@ -193,7 +196,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const handleSelectLake = useCallback((lake: any) => {
     if (activeTool === 'river_editor') return;
     const telemetryService = TelemetryStreamService.getInstance();
-    const cleanName = lake.name.toLowerCase().replace('hồ', '').replace('đầm', '').trim();
+    const cleanName = (lake?.name || '').toLowerCase().replace('hồ', '').replace('đầm', '').trim();
+    if (!cleanName) return;
     const found = telemetryService.getReservoirs().find(
       (r: any) => r.id === lake.id || r.name.toLowerCase().includes(cleanName)
     );
@@ -361,9 +365,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
       const manager = RiverExportManager.getInstance();
       await manager.applyToRuntimeMap(mapRef.current);
+      if (typeof mapRef.current.triggerRepaint === 'function') {
+        mapRef.current.triggerRepaint();
+      }
     };
     window.addEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
-    return () => window.removeEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
+    window.addEventListener('fvm:river-data-updated', handleApplyFromStudio);
+    return () => {
+      window.removeEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
+      window.removeEventListener('fvm:river-data-updated', handleApplyFromStudio);
+    };
   }, []);
 
   // Phím tắt bàn phím

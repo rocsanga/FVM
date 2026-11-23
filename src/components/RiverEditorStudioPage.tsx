@@ -83,9 +83,23 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
     window.dispatchEvent(new CustomEvent('fvm:river-data-updated', {
       detail: { timestamp: Date.now() }
     }));
+    window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
+      detail: { timestamp: Date.now() }
+    }));
     setApplySuccess(true);
     setTimeout(() => setApplySuccess(false), 3000);
   }, []);
+
+  // Tự động đồng bộ sang bản đồ chính khi nhấn Trở Về
+  const handleBackToMainMap = useCallback(() => {
+    window.dispatchEvent(new CustomEvent('fvm:river-data-updated', {
+      detail: { timestamp: Date.now() }
+    }));
+    window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
+      detail: { timestamp: Date.now() }
+    }));
+    onBack();
+  }, [onBack]);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-950">
@@ -93,7 +107,7 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
       <header className="h-10 flex-shrink-0 flex items-center justify-between px-4 bg-slate-950/95 border-b border-sky-500/20 z-10">
         <div className="flex items-center gap-3">
           <button
-            onClick={onBack}
+            onClick={handleBackToMainMap}
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
