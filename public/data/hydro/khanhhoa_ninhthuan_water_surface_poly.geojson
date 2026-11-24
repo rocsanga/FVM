@@ -368,16 +368,16 @@
         "name": "Đầm Nha Phu (Cửa thoát lũ Ninh Hòa)",
         "reservoir_code": "KH-DP-01",
         "water_body_type": "Đầm phá ven biển & Cửa thoát lũ",
-        "capacity_mil_m3": 180.0,
+        "capacity_mil_m3": 180,
         "depth_m": 4.5,
-        "bed_ele_m": -4.0,
+        "bed_ele_m": -4,
         "bank_crest_m": 2.3,
         "mean_surface_ele_m": 0.5,
         "is_carved_water_body": true,
         "color_hex": "#0ea5e9",
         "opacity": 0.88,
         "area_km2": 58.4,
-        "volume_mcm": 180.0
+        "volume_mcm": 180
       }
     },
     {
@@ -388,9 +388,9 @@
         "water_body_type": "Hồ thủy điện lớn (LakeATLAS)",
         "strahler": 6,
         "area_km2": 33.14,
-        "volume_mcm": 357.0,
+        "volume_mcm": 357,
         "depth_m": 10.8,
-        "mean_surface_ele_m": 205.0,
+        "mean_surface_ele_m": 205,
         "province": "Khánh Hòa / Phú Yên",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -2360,14 +2360,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_179410",
-        "name": "Hồ Thủy văn #179410 (Khánh Hòa)",
+        "name": "Hồ Ea Knốp (Ea Kar)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 2.8,
         "volume_mcm": 12.31,
         "depth_m": 4.4,
-        "mean_surface_ele_m": 439.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 439,
+        "province": "Đắk Lắk (Giáp ranh Khánh Hòa)",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -2740,9 +2740,9 @@
         "water_body_type": "Hồ chứa thủy lợi (LakeATLAS)",
         "strahler": 6,
         "area_km2": 7.16,
-        "volume_mcm": 81.0,
+        "volume_mcm": 81,
         "depth_m": 7.7,
-        "mean_surface_ele_m": 58.0,
+        "mean_surface_ele_m": 58,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -2968,9 +2968,9 @@
         "water_body_type": "Đầm ven vịnh biển (LakeATLAS)",
         "strahler": 5,
         "area_km2": 58.4,
-        "volume_mcm": 180.0,
+        "volume_mcm": 180,
         "depth_m": 1.9,
-        "mean_surface_ele_m": 0.0,
+        "mean_surface_ele_m": 0,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -3338,7 +3338,7 @@
         "area_km2": 1.82,
         "volume_mcm": 9.8,
         "depth_m": 3.5,
-        "mean_surface_ele_m": 20.0,
+        "mean_surface_ele_m": 20,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -3526,7 +3526,7 @@
         "area_km2": 2.06,
         "volume_mcm": 33.2,
         "depth_m": 8.1,
-        "mean_surface_ele_m": 24.0,
+        "mean_surface_ele_m": 24,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -3714,7 +3714,7 @@
         "area_km2": 1.45,
         "volume_mcm": 9.5,
         "depth_m": 4.6,
-        "mean_surface_ele_m": 38.0,
+        "mean_surface_ele_m": 38,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -3860,9 +3860,9 @@
         "water_body_type": "Hồ thủy điện liên tỉnh (LakeATLAS)",
         "strahler": 6,
         "area_km2": 7.96,
-        "volume_mcm": 165.0,
+        "volume_mcm": 165,
         "depth_m": 20.7,
-        "mean_surface_ele_m": 1040.0,
+        "mean_surface_ele_m": 1040,
         "province": "Ninh Thuận / Lâm Đồng",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -4468,9 +4468,9 @@
         "water_body_type": "Đầm phá ven biển (LakeATLAS)",
         "strahler": 5,
         "area_km2": 6.2,
-        "volume_mcm": 12.0,
+        "volume_mcm": 12,
         "depth_m": 2.3,
-        "mean_surface_ele_m": 0.0,
+        "mean_surface_ele_m": 0,
         "province": "Ninh Thuận",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -4658,7 +4658,7 @@
         "area_km2": 0.24,
         "volume_mcm": 1.07,
         "depth_m": 4.4,
-        "mean_surface_ele_m": 208.0,
+        "mean_surface_ele_m": 208,
         "province": "Khánh Hòa / Phú Yên",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -4740,14 +4740,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399700",
-        "name": "Hồ Thủy văn #1399700 (Khánh Hòa)",
+        "name": "Hồ Ea Đar (Ea Kar)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.56,
         "volume_mcm": 1.95,
         "depth_m": 3.5,
-        "mean_surface_ele_m": 454.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 454,
+        "province": "Đắk Lắk",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -4848,14 +4848,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399727",
-        "name": "Hồ Thủy văn #1399727 (Khánh Hòa)",
+        "name": "Hồ C9 Cư Ni (Ea Kar)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.59,
         "volume_mcm": 2.08,
         "depth_m": 3.5,
-        "mean_surface_ele_m": 445.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 445,
+        "province": "Đắk Lắk",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -4960,14 +4960,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399749",
-        "name": "Hồ Thủy văn #1399749 (Khánh Hòa)",
+        "name": "Hồ Ea Ksung (M'Đrắk)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.19,
         "volume_mcm": 0.73,
         "depth_m": 3.9,
-        "mean_surface_ele_m": 461.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 461,
+        "province": "Đắk Lắk",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -5040,14 +5040,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399764",
-        "name": "Hồ Thủy văn #1399764 (Khánh Hòa)",
+        "name": "Hồ Krông Jing (M'Đrắk)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.12,
         "volume_mcm": 0.41,
         "depth_m": 3.3,
-        "mean_surface_ele_m": 419.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 419,
+        "province": "Đắk Lắk",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -5100,14 +5100,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399804",
-        "name": "Hồ Thủy văn #1399804 (Khánh Hòa)",
+        "name": "Hồ Ea M'Đoan (M'Đrắk)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.34,
         "volume_mcm": 0.99,
         "depth_m": 2.9,
-        "mean_surface_ele_m": 416.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 416,
+        "province": "Đắk Lắk",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -5208,14 +5208,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399813",
-        "name": "Hồ Thủy văn #1399813 (Khánh Hòa)",
+        "name": "Hồ Đồi 500 (Xuân Phú - Ea Kar)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.31,
         "volume_mcm": 0.89,
         "depth_m": 2.9,
-        "mean_surface_ele_m": 455.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 455,
+        "province": "Đắk Lắk",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -5292,9 +5292,9 @@
         "water_body_type": "Hồ chứa thủy lợi (LakeATLAS)",
         "strahler": 5,
         "area_km2": 1.15,
-        "volume_mcm": 22.0,
+        "volume_mcm": 22,
         "depth_m": 3.4,
-        "mean_surface_ele_m": 34.0,
+        "mean_surface_ele_m": 34,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -5416,14 +5416,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1399931",
-        "name": "Hồ Thủy văn #1399931 (Khánh Hòa)",
+        "name": "Hồ Krông Pách Thượng (Cư Yang)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.58,
         "volume_mcm": 2.03,
         "depth_m": 3.5,
-        "mean_surface_ele_m": 466.0,
-        "province": "Khánh Hòa",
+        "mean_surface_ele_m": 466,
+        "province": "Đắk Lắk (Giáp ranh Khánh Hòa)",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -5553,8 +5553,8 @@
         "strahler": 5,
         "area_km2": 0.3,
         "volume_mcm": 0.89,
-        "depth_m": 3.0,
-        "mean_surface_ele_m": 31.0,
+        "depth_m": 3,
+        "mean_surface_ele_m": 31,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -5642,7 +5642,7 @@
         "area_km2": 0.32,
         "volume_mcm": 1.55,
         "depth_m": 4.8,
-        "mean_surface_ele_m": 31.0,
+        "mean_surface_ele_m": 31,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -5709,8 +5709,8 @@
         "strahler": 5,
         "area_km2": 0.26,
         "volume_mcm": 1.31,
-        "depth_m": 5.0,
-        "mean_surface_ele_m": 43.0,
+        "depth_m": 5,
+        "mean_surface_ele_m": 43,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -5788,7 +5788,7 @@
         "water_body_type": "Đầm phá ven biển (LakeATLAS)",
         "strahler": 5,
         "area_km2": 24.5,
-        "volume_mcm": 48.0,
+        "volume_mcm": 48,
         "depth_m": 1.6,
         "mean_surface_ele_m": 0.2,
         "province": "Khánh Hòa",
@@ -6136,7 +6136,7 @@
         "water_body_type": "Đầm phá ven biển (LakeATLAS)",
         "strahler": 5,
         "area_km2": 24.5,
-        "volume_mcm": 48.0,
+        "volume_mcm": 48,
         "depth_m": 1.5,
         "mean_surface_ele_m": 0.2,
         "province": "Khánh Hòa",
@@ -6480,14 +6480,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1400983",
-        "name": "Hồ Thủy văn #1400983 (Ninh Thuận)",
+        "name": "Hồ Nước Ngọt (Bán đảo Cam Lập)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.31,
         "volume_mcm": 1.65,
         "depth_m": 5.3,
-        "mean_surface_ele_m": 33.0,
-        "province": "Ninh Thuận",
+        "mean_surface_ele_m": 33,
+        "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -6562,7 +6562,7 @@
         "area_km2": 0.39,
         "volume_mcm": 1.38,
         "depth_m": 3.6,
-        "mean_surface_ele_m": 0.0,
+        "mean_surface_ele_m": 0,
         "province": "Khánh Hòa",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -6644,14 +6644,14 @@
       "type": "Feature",
       "properties": {
         "id": "water_poly_lake_1401125",
-        "name": "Hồ Thủy văn #1401125 (Ninh Thuận)",
+        "name": "Hồ Cay An (Tà Năng)",
         "water_body_type": "Hồ tự nhiên (LakeATLAS)",
         "strahler": 5,
         "area_km2": 0.25,
         "volume_mcm": 1.23,
-        "depth_m": 5.0,
-        "mean_surface_ele_m": 1021.0,
-        "province": "Ninh Thuận",
+        "depth_m": 5,
+        "mean_surface_ele_m": 1021,
+        "province": "Lâm Đồng (Giáp ranh Ninh Thuận)",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
         "opacity": 0.88
@@ -6714,7 +6714,7 @@
         "area_km2": 2.85,
         "volume_mcm": 31.5,
         "depth_m": 2.1,
-        "mean_surface_ele_m": 26.0,
+        "mean_surface_ele_m": 26,
         "province": "Ninh Thuận",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -6861,8 +6861,8 @@
         "strahler": 5,
         "area_km2": 4.25,
         "volume_mcm": 69.3,
-        "depth_m": 2.0,
-        "mean_surface_ele_m": 17.0,
+        "depth_m": 2,
+        "mean_surface_ele_m": 17,
         "province": "Ninh Thuận",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -7010,7 +7010,7 @@
         "area_km2": 0.26,
         "volume_mcm": 1.15,
         "depth_m": 4.5,
-        "mean_surface_ele_m": 0.0,
+        "mean_surface_ele_m": 0,
         "province": "Ninh Thuận",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -7070,7 +7070,7 @@
         "area_km2": 0.95,
         "volume_mcm": 3.57,
         "depth_m": 3.7,
-        "mean_surface_ele_m": 26.0,
+        "mean_surface_ele_m": 26,
         "province": "Ninh Thuận",
         "is_carved_water_body": true,
         "color_hex": "#0284c7",
@@ -7143,6 +7143,275 @@
             [
               108.74391,
               11.32015
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "water_poly_lake_ea_krong_rou",
+        "name": "Hồ Thủy Điện Ea Krông Rou (TX. Ninh Hòa)",
+        "water_body_type": "Hồ thủy điện cột nước cao 507m",
+        "strahler": 5,
+        "area_km2": 3.16,
+        "volume_mcm": 35.91,
+        "depth_m": 16,
+        "mean_surface_ele_m": 606,
+        "province": "Khánh Hòa",
+        "district": "Xã Tây Ninh Hòa (TX. Ninh Hòa)",
+        "is_carved_water_body": true,
+        "color_hex": "#0284c7",
+        "opacity": 0.88
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9419,
+              12.6739
+            ],
+            [
+              108.9427,
+              12.6748
+            ],
+            [
+              108.9429,
+              12.677
+            ],
+            [
+              108.9416,
+              12.679
+            ],
+            [
+              108.9432,
+              12.6808
+            ],
+            [
+              108.946,
+              12.6815
+            ],
+            [
+              108.9495,
+              12.681
+            ],
+            [
+              108.9515,
+              12.6802
+            ],
+            [
+              108.9495,
+              12.6822
+            ],
+            [
+              108.9458,
+              12.6835
+            ],
+            [
+              108.947,
+              12.6852
+            ],
+            [
+              108.951,
+              12.6858
+            ],
+            [
+              108.955,
+              12.6865
+            ],
+            [
+              108.958,
+              12.686
+            ],
+            [
+              108.9545,
+              12.688
+            ],
+            [
+              108.95,
+              12.6888
+            ],
+            [
+              108.9455,
+              12.6892
+            ],
+            [
+              108.9482,
+              12.6918
+            ],
+            [
+              108.952,
+              12.6925
+            ],
+            [
+              108.954,
+              12.692
+            ],
+            [
+              108.9508,
+              12.694
+            ],
+            [
+              108.947,
+              12.6942
+            ],
+            [
+              108.944,
+              12.6932
+            ],
+            [
+              108.9455,
+              12.696
+            ],
+            [
+              108.9475,
+              12.6988
+            ],
+            [
+              108.945,
+              12.6995
+            ],
+            [
+              108.9425,
+              12.6975
+            ],
+            [
+              108.941,
+              12.6955
+            ],
+            [
+              108.9392,
+              12.698
+            ],
+            [
+              108.938,
+              12.7015
+            ],
+            [
+              108.937,
+              12.7042
+            ],
+            [
+              108.9355,
+              12.703
+            ],
+            [
+              108.9352,
+              12.7002
+            ],
+            [
+              108.9332,
+              12.697
+            ],
+            [
+              108.9305,
+              12.6972
+            ],
+            [
+              108.9272,
+              12.6992
+            ],
+            [
+              108.9238,
+              12.7015
+            ],
+            [
+              108.9205,
+              12.7032
+            ],
+            [
+              108.9182,
+              12.7042
+            ],
+            [
+              108.917,
+              12.7032
+            ],
+            [
+              108.9188,
+              12.7015
+            ],
+            [
+              108.9218,
+              12.6995
+            ],
+            [
+              108.925,
+              12.697
+            ],
+            [
+              108.928,
+              12.6942
+            ],
+            [
+              108.9258,
+              12.693
+            ],
+            [
+              108.9235,
+              12.6918
+            ],
+            [
+              108.9252,
+              12.6905
+            ],
+            [
+              108.9285,
+              12.691
+            ],
+            [
+              108.931,
+              12.6895
+            ],
+            [
+              108.928,
+              12.6882
+            ],
+            [
+              108.926,
+              12.687
+            ],
+            [
+              108.9282,
+              12.686
+            ],
+            [
+              108.9315,
+              12.6862
+            ],
+            [
+              108.9295,
+              12.6842
+            ],
+            [
+              108.9275,
+              12.683
+            ],
+            [
+              108.93,
+              12.6815
+            ],
+            [
+              108.9335,
+              12.68
+            ],
+            [
+              108.9358,
+              12.6775
+            ],
+            [
+              108.9385,
+              12.675
+            ],
+            [
+              108.9405,
+              12.674
+            ],
+            [
+              108.9419,
+              12.6739
             ]
           ]
         ]

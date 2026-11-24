@@ -46,6 +46,7 @@ export class RiverExportManager {
         if (raw) {
           const parsed = JSON.parse(raw) as CustomRiverFeatureCollection;
           if (parsed && Array.isArray(parsed.features)) {
+            this.memoryCache.clear();
             for (const f of parsed.features) {
               if (f.properties && f.properties.hyriv_id) {
                 this.memoryCache.set(f.properties.hyriv_id, f);
@@ -59,6 +60,7 @@ export class RiverExportManager {
         if (deletedRaw) {
           const parsedDeleted = JSON.parse(deletedRaw) as DeletedFeatureItem[];
           if (Array.isArray(parsedDeleted)) {
+            this.deletedCache.clear();
             for (const item of parsedDeleted) {
               this.deletedCache.set(item.id, item);
             }
@@ -70,6 +72,7 @@ export class RiverExportManager {
         if (lakesRaw) {
           const parsedLakes = JSON.parse(lakesRaw) as CustomLakeFeature[];
           if (Array.isArray(parsedLakes)) {
+            this.lakesCache.clear();
             for (const l of parsedLakes) {
               if (l.properties && l.properties.lake_id) {
                 this.lakesCache.set(l.properties.lake_id, l);
@@ -385,6 +388,7 @@ export class RiverExportManager {
           if (hyId && this.deletedCache.has(hyId)) return false;
           if (strId && this.deletedCache.has(strId)) return false;
           if (name && this.deletedCache.has(name)) return false;
+          if (f.properties?.strahler === 5 || f.properties?.name?.includes('nắn vệ tinh')) return false;
           return true;
         });
 

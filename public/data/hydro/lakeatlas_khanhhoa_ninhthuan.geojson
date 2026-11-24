@@ -2006,11 +2006,11 @@
       "properties": {
         "id": "lake_atlas_179410",
         "hylak_id": 179410,
-        "name": "Hồ Thủy văn #179410 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Ea Knốp (Ea Kar)",
+        "province": "Đắk Lắk (Giáp ranh Khánh Hòa)",
+        "district": "Huyện Ea Kar",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi lớn",
         "grand_id": 0,
         "area_km2": 2.8,
         "volume_mcm": 12.31,
@@ -2404,10 +2404,10 @@
         "water_body_type": "Hồ chứa thủy lợi",
         "grand_id": 0,
         "area_km2": 7.16,
-        "volume_mcm": 81.0,
+        "volume_mcm": 81,
         "depth_avg_m": 7.7,
         "dis_avg_cms": 3.8,
-        "elevation_m": 58.0,
+        "elevation_m": 58,
         "res_time_days": 167.2,
         "shore_len_km": 12.1,
         "watershed_area_km2": 122.5,
@@ -2647,7 +2647,7 @@
         "water_body_type": "Đầm ven vịnh biển",
         "grand_id": 0,
         "area_km2": 58.4,
-        "volume_mcm": 180.0,
+        "volume_mcm": 180,
         "depth_avg_m": 1.9,
         "dis_avg_cms": 0.05,
         "elevation_m": 0.5,
@@ -3033,7 +3033,7 @@
         "volume_mcm": 9.8,
         "depth_avg_m": 3.5,
         "dis_avg_cms": 1.78,
-        "elevation_m": 20.0,
+        "elevation_m": 20,
         "res_time_days": 41.3,
         "shore_len_km": 8.6,
         "watershed_area_km2": 59.7,
@@ -3236,7 +3236,7 @@
         "volume_mcm": 33.2,
         "depth_avg_m": 8.1,
         "dis_avg_cms": 1.47,
-        "elevation_m": 24.0,
+        "elevation_m": 24,
         "res_time_days": 131.7,
         "shore_len_km": 7.7,
         "watershed_area_km2": 61.5,
@@ -3439,7 +3439,7 @@
         "volume_mcm": 9.5,
         "depth_avg_m": 4.6,
         "dis_avg_cms": 0.74,
-        "elevation_m": 38.0,
+        "elevation_m": 38,
         "res_time_days": 74.4,
         "shore_len_km": 5,
         "watershed_area_km2": 34,
@@ -4237,10 +4237,10 @@
         "water_body_type": "Đầm phá ven biển",
         "grand_id": 0,
         "area_km2": 6.2,
-        "volume_mcm": 12.0,
+        "volume_mcm": 12,
         "depth_avg_m": 2.3,
         "dis_avg_cms": 1.41,
-        "elevation_m": 0.0,
+        "elevation_m": 0,
         "res_time_days": 74.5,
         "shore_len_km": 12.1,
         "watershed_area_km2": 103.3,
@@ -4536,11 +4536,11 @@
       "properties": {
         "id": "lake_atlas_1399700",
         "hylak_id": 1399700,
-        "name": "Hồ Thủy văn #1399700 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Ea Đar (Ea Kar)",
+        "province": "Đắk Lắk",
+        "district": "Huyện Ea Kar",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi",
         "grand_id": 0,
         "area_km2": 0.56,
         "volume_mcm": 1.95,
@@ -4659,11 +4659,11 @@
       "properties": {
         "id": "lake_atlas_1399727",
         "hylak_id": 1399727,
-        "name": "Hồ Thủy văn #1399727 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ C9 Cư Ni (Ea Kar)",
+        "province": "Đắk Lắk",
+        "district": "Huyện Ea Kar",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi",
         "grand_id": 0,
         "area_km2": 0.59,
         "volume_mcm": 2.08,
@@ -4786,11 +4786,11 @@
       "properties": {
         "id": "lake_atlas_1399749",
         "hylak_id": 1399749,
-        "name": "Hồ Thủy văn #1399749 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Ea Ksung (M'Đrắk)",
+        "province": "Đắk Lắk",
+        "district": "Huyện M'Đrắk",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi",
         "grand_id": 0,
         "area_km2": 0.19,
         "volume_mcm": 0.73,
@@ -4881,11 +4881,11 @@
       "properties": {
         "id": "lake_atlas_1399764",
         "hylak_id": 1399764,
-        "name": "Hồ Thủy văn #1399764 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Krông Jing (M'Đrắk)",
+        "province": "Đắk Lắk",
+        "district": "Huyện M'Đrắk",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi",
         "grand_id": 0,
         "area_km2": 0.12,
         "volume_mcm": 0.41,
@@ -4956,11 +4956,11 @@
       "properties": {
         "id": "lake_atlas_1399804",
         "hylak_id": 1399804,
-        "name": "Hồ Thủy văn #1399804 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Ea M'Đoan (M'Đrắk)",
+        "province": "Đắk Lắk",
+        "district": "Huyện M'Đrắk",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi",
         "grand_id": 0,
         "area_km2": 0.34,
         "volume_mcm": 0.99,
@@ -5079,11 +5079,11 @@
       "properties": {
         "id": "lake_atlas_1399813",
         "hylak_id": 1399813,
-        "name": "Hồ Thủy văn #1399813 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Đồi 500 (Xuân Phú - Ea Kar)",
+        "province": "Đắk Lắk",
+        "district": "Huyện Ea Kar",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ điều tiết",
         "grand_id": 0,
         "area_km2": 0.31,
         "volume_mcm": 0.89,
@@ -5181,10 +5181,10 @@
         "water_body_type": "Hồ chứa thủy lợi",
         "grand_id": 0,
         "area_km2": 1.15,
-        "volume_mcm": 22.0,
+        "volume_mcm": 22,
         "depth_avg_m": 3.4,
         "dis_avg_cms": 0.43,
-        "elevation_m": 34.0,
+        "elevation_m": 34,
         "res_time_days": 11.2,
         "shore_len_km": 1.5,
         "watershed_area_km2": 14,
@@ -5317,11 +5317,11 @@
       "properties": {
         "id": "lake_atlas_1399931",
         "hylak_id": 1399931,
-        "name": "Hồ Thủy văn #1399931 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Krông Pách Thượng (Cư Yang)",
+        "province": "Đắk Lắk (Giáp ranh Khánh Hòa)",
+        "district": "Huyện Ea Kar / M'Đrắk",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ đại thủy lợi",
         "grand_id": 0,
         "area_km2": 0.58,
         "volume_mcm": 2.03,
@@ -5752,7 +5752,7 @@
         "water_body_type": "Đầm phá ven biển",
         "grand_id": 0,
         "area_km2": 24.5,
-        "volume_mcm": 48.0,
+        "volume_mcm": 48,
         "depth_avg_m": 1.6,
         "dis_avg_cms": 0.03,
         "elevation_m": 0.2,
@@ -6115,7 +6115,7 @@
         "water_body_type": "Đầm phá ven biển",
         "grand_id": 0,
         "area_km2": 24.5,
-        "volume_mcm": 48.0,
+        "volume_mcm": 48,
         "depth_avg_m": 1.5,
         "dis_avg_cms": 0.02,
         "elevation_m": 0.2,
@@ -6471,11 +6471,11 @@
       "properties": {
         "id": "lake_atlas_1400983",
         "hylak_id": 1400983,
-        "name": "Hồ Thủy văn #1400983 (Khánh Hòa)",
+        "name": "Hồ Nước Ngọt (Bán đảo Cam Lập)",
         "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "district": "TP. Cam Ranh",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ chứa nước ngọt bán đảo",
         "grand_id": 0,
         "area_km2": 0.31,
         "volume_mcm": 1.65,
@@ -6665,11 +6665,11 @@
       "properties": {
         "id": "lake_atlas_1401125",
         "hylak_id": 1401125,
-        "name": "Hồ Thủy văn #1401125 (Khánh Hòa)",
-        "province": "Khánh Hòa",
-        "district": "Vùng núi cao / Nội địa",
+        "name": "Hồ Cay An (Tà Năng)",
+        "province": "Lâm Đồng (Giáp ranh Ninh Thuận)",
+        "district": "Huyện Đức Trọng / Đơn Dương",
         "lake_type": 1,
-        "water_body_type": "Hồ tự nhiên",
+        "water_body_type": "Hồ thủy lợi cao nguyên",
         "grand_id": 0,
         "area_km2": 0.25,
         "volume_mcm": 1.23,
@@ -6754,7 +6754,7 @@
         "volume_mcm": 31.5,
         "depth_avg_m": 2.1,
         "dis_avg_cms": 0.46,
-        "elevation_m": 26.0,
+        "elevation_m": 26,
         "res_time_days": 31.8,
         "shore_len_km": 3.4,
         "watershed_area_km2": 28.4,
@@ -6917,7 +6917,7 @@
         "volume_mcm": 69.3,
         "depth_avg_m": 2,
         "dis_avg_cms": 36.47,
-        "elevation_m": 17.0,
+        "elevation_m": 17,
         "res_time_days": 0.1,
         "shore_len_km": 1.8,
         "watershed_area_km2": 2189.7,
@@ -7238,6 +7238,289 @@
             [
               108.74391,
               11.32015
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lake_atlas_ea_krong_rou",
+        "hylak_id": 990001,
+        "name": "Hồ Thủy Điện Ea Krông Rou (TX. Ninh Hòa)",
+        "province": "Khánh Hòa",
+        "district": "TX. Ninh Hòa",
+        "lake_type": 2,
+        "water_body_type": "Hồ thủy điện lớn",
+        "grand_id": 9901,
+        "area_km2": 3.16,
+        "volume_mcm": 35.91,
+        "depth_avg_m": 16,
+        "dis_avg_cms": 3.25,
+        "elevation_m": 606,
+        "res_time_days": 128.5,
+        "shore_len_km": 18.6,
+        "watershed_area_km2": 74.5,
+        "center_coordinates": [
+          108.937,
+          12.688
+        ],
+        "bbox": [
+          108.917,
+          12.6739,
+          108.958,
+          12.705
+        ],
+        "source": "FVM Hydro / HydroATLAS v1.0 / Google Maps Ground Truth"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              108.9419,
+              12.6739
+            ],
+            [
+              108.9427,
+              12.6748
+            ],
+            [
+              108.9429,
+              12.677
+            ],
+            [
+              108.9416,
+              12.679
+            ],
+            [
+              108.9432,
+              12.6808
+            ],
+            [
+              108.946,
+              12.6815
+            ],
+            [
+              108.9495,
+              12.681
+            ],
+            [
+              108.9515,
+              12.6802
+            ],
+            [
+              108.9495,
+              12.6822
+            ],
+            [
+              108.9458,
+              12.6835
+            ],
+            [
+              108.947,
+              12.6852
+            ],
+            [
+              108.951,
+              12.6858
+            ],
+            [
+              108.955,
+              12.6865
+            ],
+            [
+              108.958,
+              12.686
+            ],
+            [
+              108.9545,
+              12.688
+            ],
+            [
+              108.95,
+              12.6888
+            ],
+            [
+              108.9455,
+              12.6892
+            ],
+            [
+              108.9482,
+              12.6918
+            ],
+            [
+              108.952,
+              12.6925
+            ],
+            [
+              108.954,
+              12.692
+            ],
+            [
+              108.9508,
+              12.694
+            ],
+            [
+              108.947,
+              12.6942
+            ],
+            [
+              108.944,
+              12.6932
+            ],
+            [
+              108.9455,
+              12.696
+            ],
+            [
+              108.9475,
+              12.6988
+            ],
+            [
+              108.945,
+              12.6995
+            ],
+            [
+              108.9425,
+              12.6975
+            ],
+            [
+              108.941,
+              12.6955
+            ],
+            [
+              108.9392,
+              12.698
+            ],
+            [
+              108.938,
+              12.7015
+            ],
+            [
+              108.937,
+              12.7042
+            ],
+            [
+              108.9355,
+              12.703
+            ],
+            [
+              108.9352,
+              12.7002
+            ],
+            [
+              108.9332,
+              12.697
+            ],
+            [
+              108.9305,
+              12.6972
+            ],
+            [
+              108.9272,
+              12.6992
+            ],
+            [
+              108.9238,
+              12.7015
+            ],
+            [
+              108.9205,
+              12.7032
+            ],
+            [
+              108.9182,
+              12.7042
+            ],
+            [
+              108.917,
+              12.7032
+            ],
+            [
+              108.9188,
+              12.7015
+            ],
+            [
+              108.9218,
+              12.6995
+            ],
+            [
+              108.925,
+              12.697
+            ],
+            [
+              108.928,
+              12.6942
+            ],
+            [
+              108.9258,
+              12.693
+            ],
+            [
+              108.9235,
+              12.6918
+            ],
+            [
+              108.9252,
+              12.6905
+            ],
+            [
+              108.9285,
+              12.691
+            ],
+            [
+              108.931,
+              12.6895
+            ],
+            [
+              108.928,
+              12.6882
+            ],
+            [
+              108.926,
+              12.687
+            ],
+            [
+              108.9282,
+              12.686
+            ],
+            [
+              108.9315,
+              12.6862
+            ],
+            [
+              108.9295,
+              12.6842
+            ],
+            [
+              108.9275,
+              12.683
+            ],
+            [
+              108.93,
+              12.6815
+            ],
+            [
+              108.9335,
+              12.68
+            ],
+            [
+              108.9358,
+              12.6775
+            ],
+            [
+              108.9385,
+              12.675
+            ],
+            [
+              108.9405,
+              12.674
+            ],
+            [
+              108.9419,
+              12.6739
             ]
           ]
         ]

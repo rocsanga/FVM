@@ -138,6 +138,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
   const handleUpdateSavedLakeRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const handleSaveCurrentRiverRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const handleApplyTo3DMapRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const handleEditSavedLakeRef = useRef<(lake: CustomLakeFeature) => void>(() => {});
 
   // Khởi tạo Editor Layers trên Map khi Modal mở
@@ -146,6 +147,14 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
     RiverEditorController.setupEditorLayers(map);
     refreshCatalogs();
+
+    // Tự động nạp chồng các sông & hồ đã lưu lên bản đồ Studio ngay khi mở
+    exportManager.applyToRuntimeMap(map);
+
+    const handleStudioRequestApply = async () => {
+      await handleApplyTo3DMapRef.current();
+    };
+    window.addEventListener('fvm:studio-request-apply', handleStudioRequestApply);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const targetTag = (e.target as HTMLElement)?.tagName;
@@ -190,6 +199,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      window.removeEventListener('fvm:studio-request-apply', handleStudioRequestApply);
       window.removeEventListener('keydown', handleKeyDown);
       RiverEditorController.clearEditorLayers(map);
     };
@@ -834,6 +844,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       setStatusType('info');
     }
   };
+  handleApplyTo3DMapRef.current = handleApplyTo3DMap;
 
   // Chỉnh sửa lại một tuyến sông đã lưu
   const handleEditSavedRiver = (river: CustomRiverFeature) => {

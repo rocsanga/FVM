@@ -9,7 +9,9 @@ import {
   Satellite,
   TrendingDown,
   FileText,
-  Waves
+  Waves,
+  Sparkles,
+  Clock
 } from 'lucide-react';
 
 export type ActiveToolType =
@@ -20,6 +22,7 @@ export type ActiveToolType =
   | 'strahler_rivers'
   | 'river_editor'
   | 'timeline'
+  | 'whatif'
   | 'forecast'
   | 'hazard'
   | 'geoai'
@@ -80,6 +83,20 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       label: 'Trí Tuệ Nhân Tạo GeoAI (500 Cây)',
       shortcut: 'Random Forest',
       badge: 'AI'
+    },
+    {
+      id: 'timeline' as const,
+      icon: Clock,
+      label: 'Dòng Thời Gian Lũ Windy 96h',
+      shortcut: 'Windy Player',
+      badge: 'Windy'
+    },
+    {
+      id: 'whatif' as const,
+      icon: Sparkles,
+      label: 'Sa Bàn AI What-If (Giả Lập Bão Lũ)',
+      shortcut: '4D Scenario',
+      badge: '4D AI'
     },
     {
       id: 'cross_section' as const,

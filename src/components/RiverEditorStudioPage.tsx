@@ -58,10 +58,10 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
 
     map.on('load', async () => {
       mapRef.current = map;
-      // Nạp các lớp sông hồ hiện có làm lớp tham chiếu trên bản đồ Studio
+      // Nạp các lớp sông hồ hiện có làm lớp tham chiếu trên bản đồ Studio (BẮT BUỘC await để tránh race condition)
       try {
         const { RiverLayersController } = await import('../map/controllers/riverLayersController');
-        RiverLayersController.setupRiverLayers(map);
+        await RiverLayersController.setupRiverLayers(map);
         const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
         const manager = RiverExportManager.getInstance();
         await manager.applyToRuntimeMap(map);
@@ -80,6 +80,10 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
 
   // Khi người dùng nhấn "Áp Dụng Vào Bản Đồ 3D", phát CustomEvent để bản đồ chính lắng nghe
   const handleApplyToMainMap = useCallback(() => {
+    // Phát tín hiệu yêu cầu Studio tự động lưu tuyến đang vẽ dở (nếu có)
+    window.dispatchEvent(new CustomEvent('fvm:studio-request-apply', {
+      detail: { timestamp: Date.now() }
+    }));
     window.dispatchEvent(new CustomEvent('fvm:river-data-updated', {
       detail: { timestamp: Date.now() }
     }));
@@ -92,6 +96,9 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
 
   // Tự động đồng bộ sang bản đồ chính khi nhấn Trở Về
   const handleBackToMainMap = useCallback(() => {
+    window.dispatchEvent(new CustomEvent('fvm:studio-request-apply', {
+      detail: { timestamp: Date.now() }
+    }));
     window.dispatchEvent(new CustomEvent('fvm:river-data-updated', {
       detail: { timestamp: Date.now() }
     }));

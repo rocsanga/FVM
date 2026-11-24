@@ -24,6 +24,7 @@ export const RIVER_SOURCES = {
   BATHYMETRY: 'fvm-hydro-bathymetry-src',
   SATELLITE_SAR: 'fvm-hydro-satellite-sar-src',
   GEBCO: 'fvm-hydro-gebco-src',
+  DYNAMIC_FLOOD: 'fvm-hydro-dynamic-flood-src',
 } as const;
 
 export const RIVER_LAYERS = {
@@ -41,6 +42,9 @@ export const RIVER_LAYERS = {
   FLOOD_FILL: 'fvm-hydro-flood-fill',
   FLOOD_LINE: 'fvm-hydro-flood-line',
   FLOOD_LABEL: 'fvm-hydro-flood-label',
+  // L6 Động: Đa giác lan tỏa ngập lũ theo thời gian thực (Dynamic Spreading)
+  DYNAMIC_FLOOD_FILL: 'fvm-hydro-dynamic-flood-fill',
+  DYNAMIC_FLOOD_LINE: 'fvm-hydro-dynamic-flood-line',
   // Vệ tinh Radar Sentinel-1 SAR thực tế
   SAR_FILL: 'fvm-hydro-sar-fill',
   SAR_LINE: 'fvm-hydro-sar-line',
@@ -97,10 +101,12 @@ export class RiverLayersController {
     // Nạp dữ liệu GeoJSON từ main thread trước để tránh lỗi Web Worker
     let waterPolyData: any = null;
     let riversData: any = null;
+    let dynamicFloodData: any = null;
     try {
-      const [waterRes, riversRes] = await Promise.all([
+      const [waterRes, riversRes, floodRes] = await Promise.all([
         fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson'),
         fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson'),
+        fetch('/data/flood_forecast_stages.json'),
       ]);
       if (waterRes.ok) waterPolyData = await waterRes.json();
       if (riversRes.ok) {
@@ -111,6 +117,7 @@ export class RiverLayersController {
           );
         }
       }
+      if (floodRes.ok) dynamicFloodData = await floodRes.json();
     } catch (err) {
       console.warn('Lỗi nạp trực tiếp GeoJSON thủy văn:', err);
     }
@@ -206,6 +213,13 @@ export class RiverLayersController {
       riversSource.setData(riversData);
     }
 
+    // Biểu thức lọc cho phép các tuyến sông tùy biến (is_custom_edited) hiển thị cả ở cấp Strahler 5
+    const baseStrahlerFilterExpr: any = [
+      'any',
+      ['!=', ['get', 'strahler'], 5],
+      ['==', ['get', 'is_custom_edited'], true]
+    ];
+
     // L0: Lòng dẫn khuyết sâu
     try {
       if (!map.getLayer(RIVER_LAYERS.RIVER_TRENCH)) {
@@ -213,7 +227,7 @@ export class RiverLayersController {
           id: RIVER_LAYERS.RIVER_TRENCH,
           type: 'line',
           source: RIVER_SOURCES.RIVERS,
-          filter: ['!=', ['get', 'strahler'], 5],
+          filter: baseStrahlerFilterExpr,
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'line-join': 'round',
@@ -248,7 +262,7 @@ export class RiverLayersController {
           id: RIVER_LAYERS.RIVER_GLOW,
           type: 'line',
           source: RIVER_SOURCES.RIVERS,
-          filter: ['!=', ['get', 'strahler'], 5],
+          filter: baseStrahlerFilterExpr,
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'line-join': 'round',
@@ -283,7 +297,7 @@ export class RiverLayersController {
           id: RIVER_LAYERS.RIVER_LINE,
           type: 'line',
           source: RIVER_SOURCES.RIVERS,
-          filter: ['!=', ['get', 'strahler'], 5],
+          filter: baseStrahlerFilterExpr,
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'line-join': 'round',
@@ -325,11 +339,11 @@ export class RiverLayersController {
           type: 'symbol',
           source: RIVER_SOURCES.RIVERS,
           minzoom: 8,
-          filter: ['!=', ['get', 'strahler'], 5],
+          filter: baseStrahlerFilterExpr,
           layout: {
             visibility: showCenterlines ? 'visible' : 'none',
             'symbol-placement': 'line',
-            'text-field': ['concat', ['coalesce', ['get', 'name'], ''], ' (Cấp ', ['to-string', ['coalesce', ['get', 'strahler'], '']], ')'],
+            'text-field': ['concat', ['coalesce', ['get', 'river_system'], ['get', 'name'], ''], ' (Cấp ', ['to-string', ['coalesce', ['get', 'strahler'], '']], ')'],
             'text-size': [
               'interpolate', ['linear'], ['zoom'],
               8, 9.0,
@@ -394,6 +408,57 @@ export class RiverLayersController {
           'line-width': 2.2,
           'line-dasharray': [4, 2],
           'line-opacity': 0.95,
+        },
+      });
+    }
+
+    // 4b. Source & Layers: L6 Động - Đa giác lan tỏa ngập lụt theo thời gian (Dynamic Flood Spreading)
+    const dynamicFloodSource = map.getSource(RIVER_SOURCES.DYNAMIC_FLOOD) as any;
+    if (!dynamicFloodSource) {
+      map.addSource(RIVER_SOURCES.DYNAMIC_FLOOD, {
+        type: 'geojson',
+        data: dynamicFloodData || '/data/flood_forecast_stages.json',
+      });
+    } else if (dynamicFloodData && typeof dynamicFloodSource.setData === 'function') {
+      dynamicFloodSource.setData(dynamicFloodData);
+    }
+
+    if (!map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_FILL)) {
+      map.addLayer({
+        id: RIVER_LAYERS.DYNAMIC_FLOOD_FILL,
+        type: 'fill',
+        source: RIVER_SOURCES.DYNAMIC_FLOOD,
+        layout: {
+          visibility: options.timelineHour && options.timelineHour > 0 && options.timelineHour < 72 ? 'visible' : 'none',
+        },
+        paint: {
+          'fill-color': [
+            'interpolate', ['linear'], ['coalesce', ['get', 'depth_m'], 0.5],
+            0.2, '#38bdf8',
+            0.5, '#0ea5e9',
+            1.0, '#2563eb',
+            2.0, '#1d4ed8',
+            3.5, '#1e3a8a',
+          ],
+          'fill-opacity': 0.0,
+        },
+      });
+    }
+
+    if (!map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_LINE)) {
+      map.addLayer({
+        id: RIVER_LAYERS.DYNAMIC_FLOOD_LINE,
+        type: 'line',
+        source: RIVER_SOURCES.DYNAMIC_FLOOD,
+        layout: {
+          visibility: options.timelineHour && options.timelineHour > 0 && options.timelineHour < 72 ? 'visible' : 'none',
+          'line-join': 'round',
+          'line-cap': 'round',
+        },
+        paint: {
+          'line-color': '#0284c7',
+          'line-width': 1.5,
+          'line-opacity': 0.8,
         },
       });
     }
@@ -521,6 +586,14 @@ export class RiverLayersController {
       }
     };
 
+    const handleFloodZoneClick = (e: any) => {
+      if (!e.features || e.features.length === 0) return;
+      const feat = e.features[0];
+      if (feat && feat.properties && options.onSelectFloodZone) {
+        options.onSelectFloodZone(feat.properties as unknown as FloodDepthProperties);
+      }
+    };
+
     const setCursorPointer = () => {
       if (map && map.getCanvas()) map.getCanvas().style.cursor = 'pointer';
     };
@@ -536,11 +609,16 @@ export class RiverLayersController {
     map.on('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
     map.on('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
     map.on('mouseleave', RIVER_LAYERS.BATHY_CIRCLES, resetCursor);
+    map.on('mouseenter', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, setCursorPointer);
+    map.on('mouseleave', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, resetCursor);
+    map.on('mouseenter', RIVER_LAYERS.SAR_FILL, setCursorPointer);
+    map.on('mouseleave', RIVER_LAYERS.SAR_FILL, resetCursor);
 
     map.on('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
     map.on('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
     map.on('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
     map.on('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
+    map.on('click', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, handleFloodZoneClick);
 
     this.updateRiverVisibility(map, {
       showCenterlines,
@@ -554,6 +632,10 @@ export class RiverLayersController {
       this.applyStrahlerFilter(map, strahlerFilter);
     }
 
+    if (options.timelineHour !== undefined) {
+      this.updateRiverTimeline(map, options.timelineHour);
+    }
+
     this.registeredEvents.set(map, () => {
       map.off('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
@@ -563,11 +645,16 @@ export class RiverLayersController {
       map.off('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
       map.off('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.BATHY_CIRCLES, resetCursor);
+      map.off('mouseenter', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, setCursorPointer);
+      map.off('mouseleave', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, resetCursor);
+      map.off('mouseenter', RIVER_LAYERS.SAR_FILL, setCursorPointer);
+      map.off('mouseleave', RIVER_LAYERS.SAR_FILL, resetCursor);
 
       map.off('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
       map.off('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
       map.off('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
       map.off('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
+      map.off('click', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, handleFloodZoneClick);
     });
 
     // Tự động nạp chồng các sông & hồ tùy biến đã lưu từ River Studio
@@ -658,7 +745,11 @@ export class RiverLayersController {
       riverFilter = ['==', ['get', 'strahler'], filter];
     }
 
-    const noStrahler5: any = ['!=', ['get', 'strahler'], 5];
+    const noStrahler5: any = [
+      'any',
+      ['!=', ['get', 'strahler'], 5],
+      ['==', ['get', 'is_custom_edited'], true]
+    ];
     const finalFilter = riverFilter ? ['all', riverFilter, noStrahler5] : noStrahler5;
 
     [
@@ -672,21 +763,113 @@ export class RiverLayersController {
   }
 
   /**
-   * Đồng bộ độ dâng/hạ mặt nước theo dòng thời gian Timeline
+   * Đồng bộ độ dâng/hạ mặt nước theo dòng thời gian Timeline 2 Trạng Thái
+   * 1. Trạng thái Tĩnh (Static Baseline): timelineHour <= 0 || timelineHour >= 72
+   *    - Nước thu trọn trong lòng dẫn tự nhiên (0 ha ngập tràn bờ, mép nước phẳng lặng)
+   *    - Lớp DYNAMIC_FLOOD_FILL & DYNAMIC_FLOOD_LINE ẩn hoàn toàn
+   * 2. Trạng thái Động (Dynamic Flood Spreading): timelineHour > 0 && timelineHour < 72
+   *    - Mực nước dâng lên theo vi phân mô hình AI thủy văn
+   *    - Lớp DYNAMIC_FLOOD_FILL lan tỏa đa giác ngập theo vi phân cao trình địa hình
+   *    - Dòng sông phình rộng lòng dẫn (surgeMultiplier lên đến 1.8x)
    */
   public static updateRiverTimeline(map: MapLibreMap, timelineHour: number): void {
     if (!map || !map.style) return;
 
-    let waterRise = 0.0;
-    if (timelineHour <= 0) waterRise = 0.0;
-    else if (timelineHour <= 3) waterRise = 0.8;
-    else if (timelineHour <= 6) waterRise = 1.6;
-    else if (timelineHour <= 12) waterRise = 2.7;
-    else if (timelineHour <= 24) waterRise = 4.2;
-    else if (timelineHour <= 36) waterRise = 3.3;
-    else if (timelineHour <= 48) waterRise = 1.9;
-    else if (timelineHour <= 72) waterRise = 0.6;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72;
 
+    if (isStatic) {
+      // ── TRẠNG THÁI TĨNH (STATIC BASELINE) ──
+      // Ẩn hoàn toàn đa giác ngập lan tỏa tràn bờ
+      if (map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_FILL)) {
+        map.setLayoutProperty(RIVER_LAYERS.DYNAMIC_FLOOD_FILL, 'visibility', 'none');
+        map.setPaintProperty(RIVER_LAYERS.DYNAMIC_FLOOD_FILL, 'fill-opacity', 0.0);
+      }
+      if (map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_LINE)) {
+        map.setLayoutProperty(RIVER_LAYERS.DYNAMIC_FLOOD_LINE, 'visibility', 'none');
+        map.setPaintProperty(RIVER_LAYERS.DYNAMIC_FLOOD_LINE, 'line-opacity', 0.0);
+      }
+
+      // Lòng sông và mặt nước trở về kích thước & màu sắc bình thường
+      if (map.getLayer(RIVER_LAYERS.RIVER_LINE)) {
+        map.setPaintProperty(
+          RIVER_LAYERS.RIVER_LINE,
+          'line-width',
+          [
+            'interpolate', ['linear'], ['zoom'],
+            8, [
+              'interpolate', ['linear'], ['get', 'strahler'],
+              1, 1.2, 2, 1.8, 3, 2.8, 4, 4.5, 5, 7.0,
+            ],
+            13, [
+              'interpolate', ['linear'], ['get', 'strahler'],
+              1, 2.0, 2, 3.2, 3, 5.0, 4, 7.5, 5, 11.5,
+            ],
+          ]
+        );
+      }
+
+      if (map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
+        map.setPaintProperty(RIVER_LAYERS.WATER_POLY_FILL, 'fill-color', '#0284c7');
+        map.setPaintProperty(RIVER_LAYERS.WATER_POLY_FILL, 'fill-opacity', 0.82);
+      }
+      return;
+    }
+
+    // ── TRẠNG THÁI ĐỘNG (DYNAMIC FLOOD SPREADING) ──
+    // Tính toán độ dâng mực nước theo timeline hour
+    let waterRise = 0.0;
+    if (timelineHour <= 1) {
+      waterRise = 0.35 * timelineHour;
+    } else if (timelineHour <= 3) {
+      waterRise = 0.35 + ((timelineHour - 1) / 2) * 0.50; // 0.85m tại 3h
+    } else if (timelineHour <= 6) {
+      waterRise = 0.85 + ((timelineHour - 3) / 3) * 0.80; // 1.65m tại 6h
+    } else if (timelineHour <= 12) {
+      waterRise = 1.65 + ((timelineHour - 6) / 6) * 1.10; // 2.75m tại 12h
+    } else if (timelineHour <= 24) {
+      waterRise = 2.75 + ((timelineHour - 12) / 12) * 1.45; // 4.20m đỉnh lũ tại 24h
+    } else if (timelineHour <= 36) {
+      waterRise = 4.20 - ((timelineHour - 24) / 12) * 0.90; // 3.30m tại 36h
+    } else if (timelineHour <= 48) {
+      waterRise = 3.30 - ((timelineHour - 36) / 12) * 1.40; // 1.90m tại 48h
+    } else {
+      waterRise = Math.max(0, 1.90 - ((timelineHour - 48) / 24) * 1.90); // Rút cạn về 0m tại 72h
+    }
+
+    // Tính opacity của vùng ngập lan tỏa theo chu kỳ lũ
+    let floodOpacity = 0.0;
+    if (timelineHour <= 24) {
+      // Pha lũ dâng: 0.35 -> 0.82
+      floodOpacity = 0.35 + (timelineHour / 24) * 0.47;
+    } else {
+      // Pha rút lũ: 0.82 -> 0.12
+      floodOpacity = Math.max(0.12, 0.82 - ((timelineHour - 24) / 48) * 0.70);
+    }
+
+    // Cập nhật lớp ngập lan tỏa động
+    if (map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_FILL)) {
+      map.setLayoutProperty(RIVER_LAYERS.DYNAMIC_FLOOD_FILL, 'visibility', 'visible');
+      map.setPaintProperty(RIVER_LAYERS.DYNAMIC_FLOOD_FILL, 'fill-opacity', floodOpacity);
+      map.setFilter(
+        RIVER_LAYERS.DYNAMIC_FLOOD_FILL,
+        ['<=', ['get', 'hour'], Math.min(24, Math.max(1, timelineHour))]
+      );
+    }
+
+    if (map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_LINE)) {
+      map.setLayoutProperty(RIVER_LAYERS.DYNAMIC_FLOOD_LINE, 'visibility', 'visible');
+      map.setPaintProperty(
+        RIVER_LAYERS.DYNAMIC_FLOOD_LINE,
+        'line-opacity',
+        Math.min(0.95, floodOpacity + 0.2)
+      );
+      map.setFilter(
+        RIVER_LAYERS.DYNAMIC_FLOOD_LINE,
+        ['<=', ['get', 'hour'], Math.min(24, Math.max(1, timelineHour))]
+      );
+    }
+
+    // Cập nhật phình to bề rộng dòng sông theo hệ số dâng lũ
     if (map.getLayer(RIVER_LAYERS.RIVER_LINE)) {
       const surgeMultiplier = 1.0 + (waterRise / 4.2) * 0.8;
       map.setPaintProperty(
@@ -700,11 +883,17 @@ export class RiverLayersController {
       );
     }
 
+    // Cập nhật màu sắc mặt nước hồ và sông chính khi lũ dâng cao
     if (map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
       map.setPaintProperty(
         RIVER_LAYERS.WATER_POLY_FILL,
         'fill-color',
         waterRise >= 2.5 ? '#1d4ed8' : '#0284c7'
+      );
+      map.setPaintProperty(
+        RIVER_LAYERS.WATER_POLY_FILL,
+        'fill-opacity',
+        Math.min(0.92, 0.82 + (waterRise / 4.2) * 0.1)
       );
     }
   }

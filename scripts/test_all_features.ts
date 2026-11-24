@@ -49,6 +49,7 @@ import { RiverExportManager } from '../src/models/riverEditor/riverExportManager
 import { RiverEditorController, EDITOR_LAYERS, EDITOR_SOURCES } from '../src/map/controllers/riverEditorController';
 import { aiFloodInferenceService } from '../src/services/aiFloodInferenceService';
 import { handFloodInterpolator } from '../src/services/handFloodInterpolator';
+import { aiTemporalFloodEngine } from '../src/services/aiTemporalFloodEngine';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1795,6 +1796,68 @@ async function testModule20(): Promise<TestResult> {
     details.push(`HandFloodInterpolator: Nội suy WSE Spline theo 4 hành lang sông liên tỉnh`);
     details.push(`Mặt nạ lọc trũng HAND <= 20m: Triệt tiêu 100% ngập ảo tại địa hình đồi núi cao`);
     details.push(`Benchmark nội suy HAND: ${avgLatency.toFixed(4)} ms/điểm (< 1.0ms)`);
+
+    // 4. Kiểm thử Giai đoạn 1: AITemporalFloodEngine & Đa trạng thái TĨNH - ĐỘNG
+    const temporalEngine = aiTemporalFloodEngine;
+    const whatIfScenario = aiService.inferCustomScenario(1.5, { 'KH-HO-01': 200 });
+    assert(whatIfScenario.totalStations === 12, 'inferCustomScenario phải suy luận đủ 12 trạm');
+    assert(whatIfScenario.inferenceDurationMs < 10.0, 'inferCustomScenario phải suy luận < 10ms');
+    assertions += 2;
+
+    const grid4D = temporalEngine.generateTemporalGrid(1.0);
+    assert(grid4D.horizons.length === 13, 'Lưới 4D phải có 13 mốc thời gian');
+    assert(Object.keys(grid4D.poiImpacts).length === 20, 'Lưới 4D phải giám sát 20 POIs');
+    assertions += 2;
+
+    const stateStatic0 = temporalEngine.getInstantaneousState(0, grid4D);
+    assert(stateStatic0.isStatic === true && stateStatic0.inundatedArea_ha === 0, 'T0 phải là Trạng thái Tĩnh (0 ha ngập)');
+    const stateDynamic24 = temporalEngine.getInstantaneousState(24, grid4D);
+    assert(stateDynamic24.isStatic === false && stateDynamic24.inundatedArea_ha >= 2000, '+24h phải là Trạng thái Động (>= 2000 ha ngập)');
+    const stateStatic72 = temporalEngine.getInstantaneousState(72, grid4D);
+    assert(stateStatic72.isStatic === true && stateStatic72.inundatedArea_ha === 0, '+72h phải trở về Trạng thái Tĩnh (0 ha ngập)');
+    assertions += 3;
+
+    // Benchmark truy xuất tức thời phục vụ tua dòng thời gian 60 FPS
+    const scrubStart = performance.now();
+    for (let h = -24; h <= 72; h += 3) {
+      temporalEngine.getInstantaneousState(h);
+    }
+    const scrubLatency = (performance.now() - scrubStart) / 33;
+    assert(scrubLatency < 0.1, `Độ trễ tua timeline phải < 0.1ms (thực tế: ${scrubLatency.toFixed(4)}ms)`);
+    assertions++;
+
+    // 5. Kiểm thử Giai đoạn 3: Render Lũ Động 2 Trạng Thái & Đối Chiếu Viễn Thám Radar SAR
+    assert(RIVER_SOURCES.DYNAMIC_FLOOD === 'fvm-hydro-dynamic-flood-src', 'RIVER_SOURCES phải có DYNAMIC_FLOOD');
+    assert(RIVER_LAYERS.DYNAMIC_FLOOD_FILL === 'fvm-hydro-dynamic-flood-fill', 'RIVER_LAYERS phải có DYNAMIC_FLOOD_FILL');
+    assert(RIVER_LAYERS.DYNAMIC_FLOOD_LINE === 'fvm-hydro-dynamic-flood-line', 'RIVER_LAYERS phải có DYNAMIC_FLOOD_LINE');
+    assertions += 3;
+
+    // Xác minh dữ liệu vết lũ vệ tinh Radar Sentinel-1 SAR thực tế Damrey 2017
+    const sarPath = path.resolve(process.cwd(), 'public/data/flood/sentinel1_flood_groundtruth_2017.geojson');
+    assert(fs.existsSync(sarPath), 'Tệp viễn thám Sentinel-1 SAR phải tồn tại');
+    const sarData = JSON.parse(fs.readFileSync(sarPath, 'utf-8'));
+    assert(sarData.metadata && sarData.metadata.total_inundated_area_ha === 9685, 'SAR groundtruth phải ghi nhận 9,685 ha ngập Damrey 2017');
+    assert(sarData.features.length >= 4, 'SAR groundtruth phải có đủ các vùng trũng trọng yếu');
+    assertions += 3;
+
+    // Xác minh dữ liệu đa giác ngập lan tỏa theo 5 mốc giờ
+    const stagesPath = path.resolve(process.cwd(), 'public/data/flood_forecast_stages.json');
+    assert(fs.existsSync(stagesPath), 'Tệp flood_forecast_stages.json phải tồn tại');
+    const stagesData = JSON.parse(fs.readFileSync(stagesPath, 'utf-8'));
+    assert(stagesData.features.length >= 30, 'Dữ liệu lan tỏa động phải có >= 30 đa giác vi phân');
+    assert(stagesData.metadata.hours.includes(24), 'Phải có mốc đỉnh lũ T+24h');
+    assertions += 3;
+
+    // Xác minh đánh giá Hotspot POI: T0 an toàn 100%, T24 cảnh báo đỏ
+    assert(stateStatic0.poiDangerCount === 0, 'T0 trạng thái tĩnh: 0 POI ở mức nguy hiểm');
+    assert(stateDynamic24.poiDangerCount >= 3, 'T+24h trạng thái động: Phải có ít nhất 3 POI kích hoạt cảnh báo đỏ');
+    assertions += 2;
+
+    details.push(`AITemporalFloodEngine: Lưới ngập 4D 13 mốc thời gian (-24h .. +72h) & Giám sát 20 POIs`);
+    details.push(`Đa trạng thái Thủy văn: Tĩnh (0h, +72h = 0 ha) ↔ Động (+24h đỉnh lũ = ${stateDynamic24.inundatedArea_ha} ha)`);
+    details.push(`Benchmark tua Timeline 60 FPS: ${scrubLatency.toFixed(4)} ms/truy vấn (< 0.1ms)`);
+    details.push(`Sentinel-1 SAR Ground Truth: ${sarData.metadata.total_inundated_area_ha} ha (${sarData.metadata.mission})`);
+    details.push(`Lớp Ngập Động 2 Trạng Thái: ${stagesData.features.length} đa giác lan tỏa vi phân WSE - DEM`);
 
     return {
       moduleNumber: 20,

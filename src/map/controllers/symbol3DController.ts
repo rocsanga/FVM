@@ -251,10 +251,12 @@ export class Symbol3DController {
           [
             'case',
             ['==', ['get', 'type'], 'reservoir'],
-            ['concat', ['to-string', ['get', 'capacity_pct']], '% dung tích'],
+            ['concat', ['to-string', ['coalesce', ['get', 'capacity_current_pct'], ['get', 'capacity_pct'], 0]], '% dung tích'],
+            ['==', ['get', 'type'], 'hydropower'],
+            ['concat', ['to-string', ['coalesce', ['get', 'power_output_mw'], 28]], ' MW • ', ['to-string', ['coalesce', ['get', 'capacity_current_pct'], ['get', 'capacity_pct'], 0]], '%'],
             ['==', ['get', 'type'], 'rain_station'],
-            ['concat', ['to-string', ['get', 'rainfall_24h']], ' mm/24h'],
-            ['concat', ['to-string', ['get', 'water_level']], ' m'],
+            ['concat', ['to-string', ['coalesce', ['get', 'rainfall_24h'], ['get', 'rainfall_1h_mm'], 0]], ' mm'],
+            ['concat', ['to-string', ['coalesce', ['get', 'water_level_m'], ['get', 'water_level'], 0]], ' m'],
           ],
         ],
         'text-size': [

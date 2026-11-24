@@ -372,6 +372,69 @@ export class AIFloodInferenceService {
       inferenceDurationMs: Math.round(duration * 100) / 100,
     };
   }
+
+  /**
+   * Suy luận kịch bản thời tiết & xả lũ tùy biến What-If (Phương án 1 - v2.0)
+   * @param rainfallMultiplier Hệ số nhân lượng mưa (0.5 = giảm 50%, 1.0 = chuẩn, 1.5 = tăng 50%, 2.0 = bão Damrey)
+   * @param reservoirAdjustments Lưu lượng xả thêm của các hồ chứa (m3/s) theo mã hồ
+   * @param externalBias_m Sai số ngoại sinh hoặc triều cường dâng (m)
+   */
+  public inferCustomScenario(
+    rainfallMultiplier: number = 1.0,
+    reservoirAdjustments: Record<string, number> = {},
+    externalBias_m: number = 0.0
+  ): MultiStationForecastResult {
+    // Ánh xạ ảnh hưởng xả lũ hồ chứa tới các trạm hạ du
+    const reservoirStationMap: Record<string, string[]> = {
+      'KH-HO-01': ['KH-TV-02', 'KH-TV-06'], // Hồ Đá Bàn -> Trạm Ninh Hòa, Đá Bàn
+      'KH-HO-02': ['KH-TV-03', 'KH-TV-05'], // Hồ Suối Dầu -> Trạm Diên Khánh, Suối Dầu
+      'KH-HO-03': ['KH-TV-07'],             // Hồ Hoa Sơn -> Trạm Vạn Giã
+      'KH-HO-04': ['KH-TV-01', 'KH-TV-04'], // Hồ Cam Ranh / Suối Hành -> Đồng Trăng, Vĩnh Phương
+      'NT-HO-01': ['NT-TV-01', 'NT-TV-02'], // Hồ Đa Nhim -> Trạm Phan Rang, Tân Mỹ
+      'NT-HO-02': ['NT-TV-02'],             // Hồ Sông Sắt -> Trạm Tân Mỹ
+      'NT-HO-03': ['NT-TV-03', 'NT-TV-04'], // Hồ Sông Than -> Trạm Phước Hà, Ba Tháp
+    };
+
+    const stationIds = Object.keys(this.defaultStationWeights);
+    const scaledFeaturesMap: Record<string, WeatherLagFeatures> = {};
+    const adjustedErrorsMap: Record<string, number> = {};
+
+    // Tính toán độ dâng phụ gia từ xả lũ hồ chứa cho từng trạm
+    const reservoirSurgeByStation: Record<string, number> = {};
+    for (const [resId, addQ] of Object.entries(reservoirAdjustments)) {
+      if (addQ > 0) {
+        const targetStations = reservoirStationMap[resId] || [];
+        for (const stId of targetStations) {
+          // Δh ≈ addQ * 0.0035m (Ví dụ: xả thêm 200 m3/s -> nước dâng thêm ~0.7m)
+          const surge_m = addQ * 0.0035;
+          reservoirSurgeByStation[stId] = (reservoirSurgeByStation[stId] || 0) + surge_m;
+        }
+      }
+    }
+
+    const mult = Math.max(0.1, Math.min(3.0, rainfallMultiplier));
+
+    for (const stId of stationIds) {
+      const meta = this.defaultStationWeights[stId];
+      const baseRain24 = 45.0;
+      const baseRain1 = 6.0;
+
+      scaledFeaturesMap[stId] = {
+        water_level_m: meta.baseWaterLevel + (reservoirSurgeByStation[stId] ? reservoirSurgeByStation[stId] * 0.2 : 0),
+        rain_lag_1h: baseRain1 * mult,
+        rain_acc_3h: 18.0 * mult,
+        rain_acc_6h: 35.0 * mult,
+        rain_acc_12h: 60.0 * mult,
+        rain_acc_24h: baseRain24 * mult,
+        rain_acc_72h: (baseRain24 * 1.8) * mult,
+      };
+
+      const resSurge = reservoirSurgeByStation[stId] || 0.0;
+      adjustedErrorsMap[stId] = externalBias_m + resSurge;
+    }
+
+    return this.predictAllStations(scaledFeaturesMap, adjustedErrorsMap);
+  }
 }
 
 export const aiFloodInferenceService = AIFloodInferenceService.getInstance();

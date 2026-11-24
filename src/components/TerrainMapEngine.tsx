@@ -13,6 +13,7 @@ import {
   Radio,
   X,
   Gauge,
+  Clock,
 } from 'lucide-react';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
@@ -40,6 +41,7 @@ import { RainfallGridLayer } from './RainfallGridLayer';
 import { CriticalInfrastructureLayer } from './CriticalInfrastructureLayer';
 import { HazardHotspotBeaconLayer } from './HazardHotspotBeaconLayer';
 import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
+import { AIWhatIfSimulatorModal } from './AIWhatIfSimulatorModal';
 import { ElevationHUD } from './map-hud/ElevationHUD';
 import { CameraCluster } from './map-hud/CameraCluster';
 import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
@@ -140,6 +142,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showStreamflowVectors, setShowStreamflowVectors] = useState<boolean>(true);
   const [showCriticalInfra, setShowCriticalInfra] = useState<boolean>(true);
   const [showFloodForecastModal, setShowFloodForecastModal] = useState<boolean>(false);
+  const [showWhatIfModal, setShowWhatIfModal] = useState<boolean>(false);
 
   // Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
@@ -377,6 +380,24 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
   }, []);
 
+  // Tự động nạp chồng các sông & hồ tùy biến đã lưu khi MapLibre khởi tạo xong (F5 / tải lại trang)
+  useEffect(() => {
+    if (!isLoaded || !mapRef.current) return;
+    const applySavedRiversOnStart = async () => {
+      try {
+        const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
+        const manager = RiverExportManager.getInstance();
+        await manager.applyToRuntimeMap(mapRef.current!);
+        if (typeof mapRef.current?.triggerRepaint === 'function') {
+          mapRef.current.triggerRepaint();
+        }
+      } catch (err) {
+        console.warn('Lỗi nạp sông đã lưu khi khởi tạo bản đồ chính:', err);
+      }
+    };
+    applySavedRiversOnStart();
+  }, [isLoaded]);
+
   // Phím tắt bàn phím
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -453,6 +474,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               console.warn('Lỗi snapshot SitRep:', err);
             }
             setActiveTool('sitrep');
+          } else if (tool === 'whatif') {
+            setShowWhatIfModal(true);
           } else if (tool === 'hazard') {
             const next = activeTool === 'hazard' ? null : 'hazard';
             setActiveTool(next);
@@ -759,6 +782,21 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onSelectStation={handleSelectStation}
       />
 
+      {/* Cơ Chế Kích Hoạt Nhanh Dòng Thời Gian Lũ Góc Dưới Bên Trái */}
+      {activeTool !== 'timeline' && (
+        <div className="fixed bottom-3 left-4 z-20 pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-1 duration-200">
+          <button
+            onClick={() => setActiveTool('timeline')}
+            className="glass-panel px-3 py-1.5 rounded-lg border border-slate-700/80 hover:border-sky-500/50 shadow-2xl flex items-center gap-2 backdrop-blur-md bg-slate-950/90 text-xs font-semibold text-slate-300 hover:text-white transition group hover:scale-[1.02]"
+            title="Mở Thanh Dòng Thời Gian Lũ Windy 4D (Góc Dưới Bên Trái)"
+          >
+            <Clock className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition" />
+            <span>Dòng Thời Gian Lũ</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          </button>
+        </div>
+      )}
+
       {/* Thanh Dòng Thời Gian Lũ */}
       {activeTool === 'timeline' && (
         <FutureTimelineBar
@@ -775,6 +813,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           showInfra={showCriticalInfra}
           onToggleInfra={() => setShowCriticalInfra(!showCriticalInfra)}
           onOpenForecastModal={() => setShowFloodForecastModal(true)}
+          onOpenWhatIfModal={() => setShowWhatIfModal(true)}
           onClose={() => {
             setTimelinePlaying(false);
             setActiveTool(null);
@@ -847,6 +886,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         visible={(activeTool === 'hazard' && showFloodBillboards) || activeTool === 'timeline'}
         scenario={activeTool === 'hazard' ? floodScenario : undefined}
         onlyCriticalRed={false}
+        timelineHour={activeTool === 'timeline' ? timelineHour : undefined}
         onSelectHotspot={(hotspot) => {
           console.log('[FVM 3D Hotspot]', hotspot.name, hotspot.alert_level);
         }}
@@ -858,6 +898,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         currentHour={timelineHour}
         onSelectHour={(h) => setTimelineHour(h)}
         onFlyToCoords={(coords) => flyTo(coords, 13.8, 65, 0)}
+      />
+
+      <AIWhatIfSimulatorModal
+        isOpen={showWhatIfModal}
+        onClose={() => setShowWhatIfModal(false)}
       />
 
       <ContextualHoverAlertCard

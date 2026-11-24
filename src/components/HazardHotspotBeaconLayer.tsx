@@ -14,12 +14,14 @@ import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import { HazardHotspotDetector, EvaluatedHotspotPOI } from '../models/hydrology/hazardHotspotDetector';
 import type { FloodScenario } from '../types/flood.types';
 import { TelemetryStreamService } from '../data/repositories/HydrologyRepository';
+import { aiTemporalFloodEngine } from '../services/aiTemporalFloodEngine';
 
 export interface HazardHotspotBeaconLayerProps {
   map: MapLibreMap | null;
   visible: boolean;
   scenario?: FloodScenario | string;
   onlyCriticalRed?: boolean;
+  timelineHour?: number;
   onSelectHotspot?: (hotspot: EvaluatedHotspotPOI) => void;
 }
 
@@ -33,6 +35,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
   visible,
   scenario,
   onlyCriticalRed = false,
+  timelineHour,
   onSelectHotspot,
 }) => {
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
@@ -145,16 +148,15 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
             <div>Vận tốc dòng: <b style="color: #38bdf8;">${props.flow_velocity_mps} m/s</b></div>
             <div>Hộ dân ảnh hưởng: <b style="color: #fbbf24;">${props.affected_households}</b></div>
           </div>
-          ${
-            props.nearest_shelter_name
-              ? `
+          ${props.nearest_shelter_name
+            ? `
             <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 11px;">
               <div style="color: #34d399; font-weight: 700; margin-bottom: 2px;">🛡️ Nơi sơ tán an toàn gần nhất:</div>
               <div style="color: #f8fafc; font-weight: 600;">${props.nearest_shelter_name}</div>
               <div style="color: #94a3b8; font-size: 10px;">Cự ly: ${props.nearest_shelter_distance_km} km | Cao độ: +${props.nearest_shelter_elev_m}m</div>
             </div>
           `
-              : ''
+            : ''
           }
         `;
 
@@ -256,7 +258,32 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
         let waterLevelByBasin: Record<string, number>;
         let defaultWaterLevel = 1.5;
 
-        if (scenario === 100 || scenario === 'RP100') {
+        if (timelineHour !== undefined) {
+          // CHẾ ĐỘ DÒNG THỜI GIAN 4D (Windy Forecast / Future Timeline):
+          if (timelineHour <= 0 || timelineHour >= 72) {
+            // Trạng thái Tĩnh (Static Baseline): Không ngập (0m ngập trên toàn bộ POI)
+            waterLevelByBasin = {
+              'TP. Nha Trang': 1.5,
+              'Huyện Diên Khánh': 3.0,
+              'TX. Ninh Hòa': 2.2,
+              'TP. Phan Rang - Tháp Chàm': 1.8,
+              'Ninh Phước': 1.2,
+            };
+            defaultWaterLevel = 1.5;
+          } else {
+            // Trạng thái Động (Dynamic Flood Spreading): Nước lũ dâng theo mô hình vi phân AI
+            const instantState = aiTemporalFloodEngine.getInstantaneousState(timelineHour);
+            const rise = instantState.waterRise_m;
+            waterLevelByBasin = {
+              'TP. Nha Trang': 1.5 + rise * 0.95,
+              'Huyện Diên Khánh': 3.0 + rise * 1.05,
+              'TX. Ninh Hòa': 2.2 + rise * 0.90,
+              'TP. Phan Rang - Tháp Chàm': 1.8 + rise * 0.85,
+              'Ninh Phước': 1.2 + rise * 0.80,
+            };
+            defaultWaterLevel = 1.5 + rise;
+          }
+        } else if (scenario === 100 || scenario === 'RP100') {
           // Kịch bản chu kỳ 100 năm
           waterLevelByBasin = {
             'TP. Nha Trang': 5.2,
@@ -333,7 +360,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
       .catch((err) => {
         console.error('Lỗi khi nạp Hotspot GeoJSON:', err);
       });
-  }, [map, visible, scenario, onlyCriticalRed]);
+  }, [map, visible, scenario, onlyCriticalRed, timelineHour]);
 
   return null;
 });

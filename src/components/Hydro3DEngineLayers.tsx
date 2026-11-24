@@ -60,6 +60,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
         showWaterSurface,
         showBathymetry,
         showCoastalBathymetry,
+        showSatelliteCompare,
+        timelineHour,
         strahlerFilter,
         floodScenario,
         onSelectRiver,
