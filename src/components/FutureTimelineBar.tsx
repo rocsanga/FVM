@@ -11,6 +11,7 @@
 
 import React from 'react';
 import { WindyForecastTimelineBar } from './WindyForecastTimelineBar';
+import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
 export { WindyForecastTimelineBar };
 
@@ -206,6 +207,9 @@ export interface FutureTimelineBarProps {
   onToggleInfra?: () => void;
   onOpenForecastModal?: () => void;
   onOpenWhatIfModal?: () => void;
+  showElevationHUD?: boolean;
+  onMinimizedChange?: (minimized: boolean) => void;
+  scenarioParams?: FloodScenarioParams;
 }
 
 export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = (props) => {

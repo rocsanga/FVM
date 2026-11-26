@@ -83,7 +83,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
 
   return (
     <div
-      className="glass-panel p-4 rounded-3xl border-cyan-500/30 space-y-4 w-84 md:w-92 shadow-2xl text-white select-none animate-in fade-in slide-in-from-right-3 duration-200"
+      className="glass-panel p-4 rounded-3xl border-cyan-500/30 space-y-4 w-84 md:w-92 max-h-[calc(100vh-176px)] overflow-y-auto shadow-2xl text-white select-none animate-in fade-in slide-in-from-right-3 duration-200"
       style={{ background: 'rgba(2, 12, 27, 0.95)', backdropFilter: 'blur(22px)' }}
     >
       {/* Header */}
@@ -185,7 +185,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
               <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-200">
                   <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                  Layer 4: Mặt Nước 3D & Hồ Đập
+                  Layer 4: Mặt Nước 3D WebGL &amp; Hồ Đập
                 </span>
                 <button
                   onClick={onToggleWaterSurface}

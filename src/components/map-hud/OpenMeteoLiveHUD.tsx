@@ -62,8 +62,10 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
       const data = await WeatherApiLoader.fetchMultiRegionLiveWeather(currentStations);
       setRegions(data);
 
-      // Đồng thời cập nhật các trạm đo mưa liên tỉnh
-      await telemetryService.syncWithRealWeatherApi();
+      // Chỉ đồng bộ lại trạm mưa khi người dùng bấm làm mới chủ động (tránh gọi trùng lúc khởi động với App.tsx)
+      if (forceRefresh) {
+        await telemetryService.syncWithRealWeatherApi();
+      }
     } catch (err) {
       console.warn('[OpenMeteoLiveHUD] Lỗi nạp thời tiết đa vùng:', err);
     } finally {
@@ -326,7 +328,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
 
         {/* ── 2. Expanded Detail / Comparative Matrix Panel ──────────── */}
         {isExpanded && activeRegion && (
-          <div className="p-3 space-y-3 bg-slate-900/50 text-xs max-h-[70vh] overflow-y-auto">
+          <div className="p-3 space-y-3 bg-slate-900/50 text-xs max-h-[min(54vh,460px)] overflow-y-auto">
             {/* View Mode Switcher Tabs */}
             <div className="flex items-center justify-between border-b border-slate-800 pb-2">
               <div className="flex items-center gap-1">

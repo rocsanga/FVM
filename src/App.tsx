@@ -13,6 +13,7 @@ import {
 import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
 import { TelemetryStreamService, ReservoirTelemetry } from './data/repositories/HydrologyRepository';
+import { hydroFloodSpreadEngine } from './services/hydroFloodSpreadEngine';
 
 // Lazy loading các module phụ để tối ưu bundle ban đầu
 const HydrologyDashboard = lazy(() =>
@@ -56,6 +57,11 @@ export default function App() {
         // Initialize Telemetry Stream Service
         const telemetryService = TelemetryStreamService.getInstance();
         await telemetryService.initialize();
+
+        // Preload Hydrological Connectivity Raster (~92m Priority-Flood) in background
+        hydroFloodSpreadEngine.ensureLoaded().catch((hydroErr) => {
+          console.warn('[App] Không thể nạp trước raster kết nối thủy văn:', hydroErr);
+        });
 
         setLoading(false);
       } catch (err: unknown) {

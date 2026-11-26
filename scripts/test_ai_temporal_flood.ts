@@ -9,8 +9,10 @@ import path from 'path';
 import { aiFloodInferenceService } from '../src/services/aiFloodInferenceService';
 import { aiTemporalFloodEngine } from '../src/services/aiTemporalFloodEngine';
 import { handFloodInterpolator } from '../src/services/handFloodInterpolator';
+import { hydroFloodSpreadEngine, HydroFloodSpreadEngine } from '../src/services/hydroFloodSpreadEngine';
 import { ElevationService, DemGridPayload } from '../src/data/repositories/DemRepository';
 import { RIVER_SOURCES, RIVER_LAYERS } from '../src/map/controllers/riverLayersController';
+import { WaterSurface3DLayer } from '../src/map/layers/WaterSurface3DLayer';
 
 function assert(cond: boolean, msg: string) {
   if (!cond) {
@@ -203,6 +205,65 @@ async function runComprehensivePhase4Tests() {
   assert(scrubAvgLatency < 0.1, `Độ trễ tua timeline (${scrubAvgLatency.toFixed(5)}ms) phải < 0.1ms`);
   totalAssertions += 1;
   console.log(`   ✅ Benchmark tua Scrubber (33 lần tua): ${scrubAvgLatency.toFixed(5)} ms/truy vấn (< 0.1ms, bảo đảm 60 FPS mượt mà)`);
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Test 8: Kiểm Chứng Kết Nối Thủy Văn, Không Ngập Cô Lập & WebGL WaterSurface3DLayer
+  // ────────────────────────────────────────────────────────────────────────────
+  console.log('\n8. Kiểm Thử Kết Nối Thủy Văn Priority-Flood & Lớp Mặt Nước 3D WebGL:');
+
+  // 8a. Kiểm chứng mô hình tổng hợp chặn vùng trũng cô lập sau đê/đồi cao
+  const syntheticEngine = new HydroFloodSpreadEngine();
+  const sRows = 1, sCols = 5;
+  syntheticEngine.initializeFromArrays(
+    {
+      title: 'Synthetic Isolation Test',
+      version: 1,
+      format: 'FVMH_v1_int16_decimeters',
+      bounds: { west: 109.0, south: 12.0, east: 109.05, north: 12.01 },
+      dimensions: { rows: sRows, cols: sCols, cellWidth: 0.01, cellHeight: 0.01, cellMeters: 1000, totalPoints: 5 },
+      stats: { riverSeedCells: 1, lakeSeedCells: 0, oceanCells: 0, connectedFloodplainCells: 4, maxSpillRiseMeters: 16, binaryRawBytes: 0, binaryGzipBytes: 0 },
+      stations: [{ index: 0, id: 'KH-TV-04', lon: 109.005, lat: 12.005 }],
+    },
+    {
+      // Col0=river(1m), Col1=low bank(3m, spill=1.0m), Col2=connected plain(2.2m, spill=1.0m),
+      // Col3=15m hill(15m, spill=13.0m), Col4=isolated 1.5m depression behind hill(1.5m, spill=13.0m)
+      demDm: new Int16Array([10, 30, 22, 150, 15]),
+      spillRiseDm: new Int16Array([0, 10, 10, 130, 130]),
+      valleyBaseWseDm: new Int16Array([20, 20, 20, 20, 20]),
+      flagsStation: new Uint8Array([0x13, 0x03, 0x03, 0x03, 0x03]), // stIdx=3 (KH-TV-04), col0=river(seedType=1)
+      arrivalQ: new Uint8Array([0, 1, 2, 10, 15]),
+      flowDir: new Uint8Array([255, 0, 0, 0, 0]),
+    }
+  );
+  const sRise24 = syntheticEngine.updateFloodField(24);
+  assert(sRise24 !== null, 'Synthetic engine phải cập nhật được trường ngập');
+  const connPlain = syntheticEngine.evaluatePoint(109.025, 12.005, 24);
+  const isolatedDep = syntheticEngine.evaluatePoint(109.045, 12.005, 24);
+  assert(connPlain !== null && connPlain.isFlooded === true, 'Vùng trũng nối thông với sông phải bị ngập khi tràn bờ');
+  assert(isolatedDep !== null && isolatedDep.isFlooded === false && isolatedDep.depth_m === 0, 'Vùng trũng cô lập sau đồi 15m tuyệt đối KHÔNG được tự xuất hiện nước ngập');
+  totalAssertions += 3;
+
+  // 8b. Kiểm chứng trên Raster thực tế 92m Khánh Hòa - Ninh Thuận
+  await hydroFloodSpreadEngine.ensureLoaded();
+  assert(hydroFloodSpreadEngine.isLoaded(), 'HydroFloodSpreadEngine phải nạp thành công fvm_hydro_raster_90m.bin.gz');
+  const f0 = hydroFloodSpreadEngine.updateFloodField(0);
+  const f6 = hydroFloodSpreadEngine.updateFloodField(6);
+  const f12 = hydroFloodSpreadEngine.updateFloodField(12);
+  const f24 = hydroFloodSpreadEngine.updateFloodField(24);
+  const f48 = hydroFloodSpreadEngine.updateFloodField(48);
+  const f72 = hydroFloodSpreadEngine.updateFloodField(72);
+  assert(f0 !== null && f0.floodedAreaHa === 0, 'Tại T0: 0 ha tràn bờ ngoài lòng sông/hồ');
+  assert(f6 !== null && f12 !== null && f24 !== null && f48 !== null && f72 !== null, 'Các mốc giờ đều phải cập nhật được trường ngập');
+  assert(f6!.floodedAreaHa <= f12!.floodedAreaHa && f12!.floodedAreaHa <= f24!.floodedAreaHa, 'Vùng ngập phải mở rộng liên tục từ +6h đến đỉnh lũ +24h');
+  assert(f48!.floodedAreaHa < f24!.floodedAreaHa && f72!.floodedAreaHa === 0, 'Vùng ngập phải thu hẹp khi nước rút và về 0 ha tại +72h');
+  const realHonBa = hydroFloodSpreadEngine.evaluatePoint(108.9499, 12.1201, 24);
+  assert(realHonBa !== null && !realHonBa.isHydrologicallyConnected && realHonBa.depth_m === 0, 'Đỉnh Hòn Bà không có kết nối thủy văn phải hoàn toàn khô');
+  assert(RIVER_LAYERS.WATER_SURFACE_3D === 'fvm-water-surface-3d-layer', 'RIVER_LAYERS phải xuất WATER_SURFACE_3D');
+  const wLayer = new WaterSurface3DLayer();
+  assert(wLayer.renderingMode === '3d' && wLayer.type === 'custom', 'WaterSurface3DLayer phải là CustomLayer WebGL 3D');
+  totalAssertions += 7;
+  console.log(`   ✅ Chống ngập vùng cô lập: Vùng trũng 1.5m sau đê 15m -> depth = 0.0m (Khô ráo)`);
+  console.log(`   ✅ Mở rộng & thu hẹp liên tục: T0=0 ha -> +6h=${f6!.floodedAreaHa} ha -> +12h=${f12!.floodedAreaHa} ha -> +24h=${f24!.floodedAreaHa} ha -> +48h=${f48!.floodedAreaHa} ha -> +72h=${f72!.floodedAreaHa} ha`);
 
   const totalTime = performance.now() - t0;
   console.log('\n================================================================================');

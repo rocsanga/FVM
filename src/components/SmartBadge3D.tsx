@@ -29,6 +29,7 @@ export interface SmartBadge3DProps {
   feature: HydrologyFeature | null;
   onClose: () => void;
   onOpenReservoirDetail?: (feature: HydrologyFeature) => void;
+  timelineExpanded?: boolean;
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -136,6 +137,7 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
   feature,
   onClose,
   onOpenReservoirDetail,
+  timelineExpanded = false,
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -378,7 +380,7 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
   return (
     <div
       ref={panelRef}
-      className="absolute bottom-20 left-4 z-30 w-80 pointer-events-auto"
+      className={`absolute ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-30 w-80 pointer-events-auto transition-[bottom] duration-200`}
       style={{
         background: 'rgba(2,8,20,0.88)',
         backdropFilter: 'blur(16px)',

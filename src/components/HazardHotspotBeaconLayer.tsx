@@ -15,6 +15,7 @@ import { HazardHotspotDetector, EvaluatedHotspotPOI } from '../models/hydrology/
 import type { FloodScenario } from '../types/flood.types';
 import { TelemetryStreamService } from '../data/repositories/HydrologyRepository';
 import { aiTemporalFloodEngine } from '../services/aiTemporalFloodEngine';
+import { hydroFloodSpreadEngine, type FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
 export interface HazardHotspotBeaconLayerProps {
   map: MapLibreMap | null;
@@ -22,6 +23,7 @@ export interface HazardHotspotBeaconLayerProps {
   scenario?: FloodScenario | string;
   onlyCriticalRed?: boolean;
   timelineHour?: number;
+  scenarioParams?: FloodScenarioParams;
   onSelectHotspot?: (hotspot: EvaluatedHotspotPOI) => void;
 }
 
@@ -36,6 +38,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
   scenario,
   onlyCriticalRed = false,
   timelineHour,
+  scenarioParams,
   onSelectHotspot,
 }) => {
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
@@ -271,8 +274,13 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
             };
             defaultWaterLevel = 1.5;
           } else {
-            // Trạng thái Động (Dynamic Flood Spreading): Nước lũ dâng theo mô hình vi phân AI
-            const instantState = aiTemporalFloodEngine.getInstantaneousState(timelineHour);
+            // Trạng thái Động (Dynamic Flood Spreading): Nước lũ dâng theo mô hình kết nối thủy văn
+            const activeGrid = aiTemporalFloodEngine.generateTemporalGrid(
+              scenarioParams?.rainfallMultiplier ?? 1.0,
+              scenarioParams?.reservoirAdjustments ?? {},
+              scenarioParams?.externalBias_m ?? 0.0
+            );
+            const instantState = aiTemporalFloodEngine.getInstantaneousState(timelineHour, activeGrid);
             const rise = instantState.waterRise_m;
             waterLevelByBasin = {
               'TP. Nha Trang': 1.5 + rise * 0.95,
@@ -344,6 +352,31 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
           shelters
         );
 
+        // Nếu lưới kết nối thủy văn đã nạp và đang ở chế độ dòng thời gian: đồng bộ độ sâu thực từ Priority-Flood
+        if (timelineHour !== undefined && hydroFloodSpreadEngine.isLoaded()) {
+          for (const h of evalSummary.hotspots) {
+            const pt = hydroFloodSpreadEngine.evaluatePoint(
+              h.coords[0],
+              h.coords[1],
+              timelineHour,
+              scenarioParams ?? {}
+            );
+            if (pt && pt.isInside) {
+              if (!pt.isHydrologicallyConnected || pt.depth_m <= 0.02) {
+                h.current_depth_m = 0;
+                h.flow_velocity_mps = 0;
+                h.hazard_index = 0;
+                h.alert_level = 'SAFE_GREEN';
+                h.is_red_alert = false;
+              } else {
+                h.current_depth_m = pt.depth_m;
+                h.flow_velocity_mps = pt.flowVelocity_mps;
+                h.hazard_index = Math.round(pt.depth_m * pt.flowVelocity_mps * 100) / 100;
+              }
+            }
+          }
+        }
+
         dataCacheRef.current = evalSummary.hotspots;
 
         const targetHotspots = onlyCriticalRed
@@ -360,7 +393,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
       .catch((err) => {
         console.error('Lỗi khi nạp Hotspot GeoJSON:', err);
       });
-  }, [map, visible, scenario, onlyCriticalRed, timelineHour]);
+  }, [map, visible, scenario, onlyCriticalRed, timelineHour, scenarioParams]);
 
   return null;
 });

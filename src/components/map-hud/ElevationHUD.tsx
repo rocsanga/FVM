@@ -16,6 +16,7 @@ export interface ElevationHUDProps {
   currentPitch: number;
   showHUD: boolean;
   onToggleHUD: (show: boolean) => void;
+  compact?: boolean;
 }
 
 export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
@@ -26,13 +27,14 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
   currentPitch,
   showHUD,
   onToggleHUD,
+  compact = false,
 }) => {
   if (!showHUD) {
     return (
       <div className="absolute bottom-3 right-4 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200">
         <button
           onClick={() => onToggleHUD(true)}
-          className="glass-panel px-3 py-1.5 rounded-lg border border-slate-700/70 hover:border-cyan-500/40 text-xs font-medium text-slate-300 hover:text-cyan-300 flex items-center gap-2 shadow-2xl backdrop-blur-md bg-slate-950/90 transition group"
+          className="glass-panel h-9 px-3 rounded-lg border border-white/12 hover:border-cyan-500/40 text-xs font-medium text-slate-300 hover:text-cyan-300 flex items-center gap-2 shadow-lg bg-slate-950/88 transition group"
           title="Hiện thanh HUD cao độ & tọa độ"
         >
           <Activity className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition" />
@@ -54,16 +56,18 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
 
   return (
     <div className="absolute bottom-3 right-4 z-20 pointer-events-auto">
-      <div className="glass-panel w-[760px] max-w-[calc(100vw-2rem)] h-9 px-3.5 rounded-lg border border-slate-700/80 shadow-2xl flex items-center justify-between gap-3 backdrop-blur-md bg-slate-950/90 select-none">
+      <div className={`glass-panel w-fit max-w-[calc(100vw-2rem)] h-9 px-3 rounded-lg border border-white/12 shadow-lg flex items-center bg-slate-950/88 select-none ${compact ? 'gap-2' : 'gap-2.5'}`}>
         {/* Cao độ DEM Kép tức thời (FABDEM DTM & NASADEM DSM) */}
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] text-slate-400 font-medium shrink-0">Cao độ:</span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!compact && (
+            <span className="text-[11px] text-slate-400 font-medium shrink-0 hidden xl:inline">Cao độ:</span>
+          )}
           
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {/* FABDEM Bare-Earth DTM */}
-            <div className="flex items-center gap-1 shrink-0" title="FABDEM Bare-Earth DTM (Độ cao mặt đất trần tự nhiên)">
+            <div className="flex items-center gap-1 shrink-0" title={badge ? `${badge.label} — FABDEM Bare-Earth DTM` : 'FABDEM Bare-Earth DTM (Độ cao mặt đất trần tự nhiên)'}>
               <span className="text-[10px] text-cyan-400 font-bold uppercase shrink-0">DTM</span>
-              <span className="font-mono tabular-nums font-extrabold text-sm text-cyan-300">
+              <span className="font-mono tabular-nums font-bold text-xs text-cyan-300">
                 {cursorElevation
                   ? (cursorElevation.dtmElevation !== undefined
                       ? (cursorElevation.dtmElevation >= 0 ? `+${cursorElevation.dtmElevation.toFixed(1)}` : cursorElevation.dtmElevation.toFixed(1))
@@ -72,7 +76,7 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
               </span>
             </div>
 
-            <span className="text-slate-600 shrink-0">/</span>
+            <span className="text-slate-600 shrink-0 text-xs">/</span>
 
             {/* NASADEM Surface DSM */}
             <div
@@ -84,7 +88,7 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
               }
             >
               <span className="text-[10px] text-emerald-400 font-bold uppercase shrink-0">DSM</span>
-              <span className="font-mono tabular-nums font-bold text-xs text-emerald-300">
+              <span className="font-mono tabular-nums font-semibold text-xs text-emerald-300">
                 {cursorElevation
                   ? (cursorElevation.dsmElevation !== undefined
                       ? (cursorElevation.dsmElevation >= 0 ? `+${cursorElevation.dsmElevation.toFixed(1)}` : cursorElevation.dsmElevation.toFixed(1))
@@ -93,41 +97,43 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
               </span>
             </div>
 
-            {/* Phân loại địa hình */}
-            <div className="w-[126px] shrink-0 flex items-center justify-center">
-              {badge ? (
-                <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium border text-center w-full truncate ${badge.color}`}>
-                  {badge.label}
-                </span>
-              ) : (
-                <span className="text-[9px] px-1.5 py-0.5 rounded font-medium border text-center w-full truncate text-slate-500 bg-slate-900/40 border-slate-800/60">
-                  Chờ Vị Trí
-                </span>
-              )}
-            </div>
+            {/* Phân loại địa hình (tự động ẩn khi compact hoặc màn nhỏ để nhường chỗ) */}
+            {!compact && (
+              <div className="hidden xl:flex items-center justify-center ml-0.5">
+                {badge ? (
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium border whitespace-nowrap ${badge.color}`}>
+                    {badge.label}
+                  </span>
+                ) : (
+                  <span className="text-[9px] px-1.5 py-0.5 rounded font-medium border whitespace-nowrap text-slate-500 bg-slate-900/40 border-slate-800/60">
+                    Chờ Vị Trí
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Tọa độ Lon/Lat */}
-        <div className="h-4 w-px bg-slate-800 shrink-0" />
-        <div className="w-[170px] shrink-0 text-xs font-mono tabular-nums text-slate-400 flex items-center justify-center">
+        <div className="h-4 w-px bg-white/10 shrink-0 hidden sm:block" />
+        <div className="shrink-0 text-[11px] font-mono tabular-nums text-slate-300 hidden sm:flex items-center whitespace-nowrap">
           <span>{cursorCoords ? `${cursorCoords.lat.toFixed(4)}°N, ${cursorCoords.lon.toFixed(4)}°E` : '---'}</span>
         </div>
 
         {/* Camera Info */}
-        <div className="h-4 w-px bg-slate-800 shrink-0" />
-        <div className="w-[120px] shrink-0 text-xs font-mono text-slate-400 flex items-center justify-center gap-1.5">
+        <div className="h-4 w-px bg-white/10 shrink-0 hidden md:block" />
+        <div className="shrink-0 text-[11px] font-mono text-slate-400 hidden md:flex items-center gap-1 whitespace-nowrap">
           <span>z<span className="text-cyan-300 font-bold tabular-nums">{currentZoom.toFixed(1)}</span></span>
-          <span>•</span>
-          <span><span className="text-cyan-300 font-bold tabular-nums">{Math.round(currentPitch)}°</span> nghiêng</span>
+          <span>·</span>
+          <span><span className="text-cyan-300 font-bold tabular-nums">{Math.round(currentPitch)}°</span>{!compact && <span className="hidden xl:inline"> nghiêng</span>}</span>
         </div>
 
-        <div className="h-4 w-px bg-slate-800 shrink-0" />
+        <div className="h-4 w-px bg-white/10 shrink-0" />
 
         {/* Nút Thu gọn HUD */}
         <button
           onClick={() => onToggleHUD(false)}
-          className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition shrink-0"
+          className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0"
           title="Ẩn thanh HUD cao độ"
         >
           <EyeOff className="w-3.5 h-3.5 text-slate-400 hover:text-cyan-300" />

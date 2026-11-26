@@ -13,7 +13,7 @@
  * 3. Màu sắc thân neo đồng bộ theo alert_status.
  */
 
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useMemo } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import { HydrologyFeature, HydrologyFeatureCollection, ALERT_COLORS } from './ElevatedSymbolsLayer';
 
@@ -248,12 +248,17 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = R
   const markersRef = useRef<maplibregl.Marker[]>([]);
   // Cờ camera đang bay (in-flight transition)
   const isTransitioningRef = useRef(false);
+  const onFeatureClickRef = useRef(onFeatureClick);
+  onFeatureClickRef.current = onFeatureClick;
 
-  const config: AnchorStemConfig = {
-    stemHeightPx: stemConfig.stemHeightPx ?? 52,
-    stemWidthPx: stemConfig.stemWidthPx ?? 3,
-    enablePulse: false, // VÔ HIỆU HÓA HOÀN TOÀN NHẤP NHÁY / CHỚP NHÁY
-  };
+  const config: AnchorStemConfig = useMemo(
+    () => ({
+      stemHeightPx: stemConfig.stemHeightPx ?? 52,
+      stemWidthPx: stemConfig.stemWidthPx ?? 3,
+      enablePulse: false, // VÔ HIỆU HÓA HOÀN TOÀN NHẤP NHÁY / CHỚP NHÁY
+    }),
+    [stemConfig.stemHeightPx, stemConfig.stemWidthPx]
+  );
 
   // ── Ẩn toàn bộ marker (giữ trong pool để tái sử dụng) ────────────────────
   const clearMarkers = useCallback(() => {
@@ -332,7 +337,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = R
           updateBadgeText(existingMarker, feature);
         } else {
           // Lần đầu tạo marker mới cho feature này trong tầm nhìn
-          const { container } = createStemElement(feature, scaledConfig, onFeatureClick);
+          const { container } = createStemElement(feature, scaledConfig, (feat) => onFeatureClickRef.current?.(feat));
 
           const marker = new maplibregl.Marker({
             element: container,
@@ -347,7 +352,7 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = R
         }
       });
     },
-    [config, minZoomThreshold, onFeatureClick, clearMarkers]
+    [config, minZoomThreshold, clearMarkers]
   );
 
   // ── Lọc features theo region ─────────────────────────────────────────────
@@ -408,9 +413,15 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = R
       map.off('moveend', onMoveEnd);
       map.off('zoomend', onMapMove);
       map.off('pitchend', onMapMove);
-      destroyAllMarkers(); // Khi unmount thật sự mới xóa hẳn DOM
     };
-  }, [map, isMapLoaded, geojsonData, visible, regionFilter, minZoomThreshold, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove, destroyAllMarkers]);
+  }, [map, isMapLoaded, geojsonData, visible, regionFilter, minZoomThreshold, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove]);
+
+  // Chỉ hủy toàn bộ pool DOM Marker khi component unmount thật sự
+  useEffect(() => {
+    return () => {
+      destroyAllMarkers();
+    };
+  }, [destroyAllMarkers]);
 
   return null;
 });

@@ -15,6 +15,7 @@
 
 import { aiFloodInferenceService, MultiStationForecastResult } from './aiFloodInferenceService';
 import { handFloodInterpolator } from './handFloodInterpolator';
+import { hydroFloodSpreadEngine } from './hydroFloodSpreadEngine';
 
 export interface POITemporalStatus {
   poiId: string;
@@ -130,7 +131,8 @@ export class AITemporalFloodEngine {
   ): string {
     const resKeys = Object.keys(reservoirAdjustments).sort();
     const resStr = resKeys.map((k) => `${k}:${reservoirAdjustments[k]}`).join(',');
-    return `${rainfallMultiplier.toFixed(2)}|${resStr}|${externalBias_m.toFixed(2)}`;
+    const hydroTag = hydroFloodSpreadEngine.isLoaded() ? 'H1' : 'H0';
+    return `${hydroTag}|${rainfallMultiplier.toFixed(2)}|${resStr}|${externalBias_m.toFixed(2)}`;
   }
 
   /**
@@ -258,6 +260,18 @@ export class AITemporalFloodEngine {
         color = '#22c55e';
       }
 
+      if (hydroFloodSpreadEngine.isLoaded() && !isStatic) {
+        const fieldStats = hydroFloodSpreadEngine.updateFloodField(h, {
+          rainfallMultiplier,
+          reservoirAdjustments,
+          externalBias_m,
+        });
+        if (fieldStats) {
+          floodedHa = fieldStats.floodedAreaHa;
+          waterRise = fieldStats.meanRise_m > 0 ? fieldStats.meanRise_m : waterRise;
+        }
+      }
+
       stageSummaries[h] = {
         hour: h,
         label: isNow ? 'T0 (Hiện tại)' : h > 0 ? `+${h}h` : `${h}h`,
@@ -277,10 +291,13 @@ export class AITemporalFloodEngine {
       poiImpacts[poi.id] = [];
       for (const h of horizons) {
         const levels = stationWaterLevelsByHorizon[h];
-        // Tính WSE bằng HandFloodInterpolator
+        // Tính WSE bằng HandFloodInterpolator (đã tích hợp cổng kết nối Priority-Flood)
         const depthResult = handFloodInterpolator.computeFloodDepthAtPoint(poi.coordinates, levels);
         const groundElevation = poi.elevation_m ?? depthResult.demElevation_m;
-        let depth_m = Math.max(0, Math.round((depthResult.wse_m - groundElevation) * 100) / 100);
+        let depth_m =
+          depthResult.isHydrologicallyConnected === false
+            ? 0.0
+            : Math.max(0, Math.round((depthResult.wse_m - groundElevation) * 100) / 100);
         
         // Trạng thái tĩnh (h <= 0 hoặc h >= 72): Triệt tiêu ngập hoàn toàn
         if (h <= 0 || h >= 72) {

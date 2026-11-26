@@ -12,7 +12,6 @@ import {
   Filter,
   Radio,
   X,
-  Gauge,
   Clock,
 } from 'lucide-react';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
@@ -42,12 +41,12 @@ import { CriticalInfrastructureLayer } from './CriticalInfrastructureLayer';
 import { HazardHotspotBeaconLayer } from './HazardHotspotBeaconLayer';
 import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
 import { AIWhatIfSimulatorModal } from './AIWhatIfSimulatorModal';
-import { ElevationHUD } from './map-hud/ElevationHUD';
-import { CameraCluster } from './map-hud/CameraCluster';
 import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
+import { MapLiveTelemetryHUD } from './map-hud/MapLiveTelemetryHUD';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
-import { useMapElevationHUD } from '../map/hooks/useMapElevationHUD';
-import { useMapNavigation, DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
+import { DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
+import { appStore } from '../store/useAppStore';
+import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -74,31 +73,25 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [basemapType, setBasemapType] = useState<BasemapType>('satellite');
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Hook điều hướng camera và chuyển đổi 2D/3D
-  const {
-    is3DMode,
-    currentPitch,
-    currentBearing,
-    currentZoom,
-    exaggeration,
-    flyTo,
-    resetNorth,
-    toggle2D3D,
-    zoomIn,
-    zoomOut,
-    setExaggeration,
-  } = useMapNavigation(mapRef.current, isLoaded);
+  // Trạng thái HUD & phóng đại địa hình tách khỏi các cập nhật 60 FPS (đưa sang MapLiveTelemetryHUD)
+  const [showElevationHUD, setShowElevationHUD] = useState<boolean>(true);
+  const [exaggeration, setExaggeration] = useState<number>(1.5);
 
-  // Hook tra cứu cao độ DEM chuột và đo FPS thời gian thực
-  const {
-    cursorCoords,
-    cursorElevation,
-    fps,
-    showElevationHUD,
-    setShowElevationHUD,
-  } = useMapElevationHUD(mapRef.current, isLoaded);
+  const flyTo = useCallback(
+    (coords: [number, number], zoom = 12.8, pitch = 68, bearing = -15) => {
+      mapRef.current?.flyTo({
+        center: coords,
+        zoom,
+        pitch,
+        bearing,
+        duration: 2200,
+        essential: true,
+      });
+    },
+    []
+  );
 
-  // Trạng thái Hillshade
+  // Trạng thái Hillshade (dùng ref cho createMapStyle để chỉnh ánh sáng không tạo lại WebGL context)
   const [hillshadeSettings, setHillshadeSettings] = useState<HillshadeSettings>({
     enabled: true,
     exaggeration: 0.55,
@@ -106,6 +99,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     shadowColor: '#475569',
     highlightColor: '#ffffff',
   });
+  const hillshadeSettingsRef = useRef(hillshadeSettings);
+  hillshadeSettingsRef.current = hillshadeSettings;
 
   // Trạng thái Right Toolstrip Dock & Hover Card
   const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
@@ -143,6 +138,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showCriticalInfra, setShowCriticalInfra] = useState<boolean>(true);
   const [showFloodForecastModal, setShowFloodForecastModal] = useState<boolean>(false);
   const [showWhatIfModal, setShowWhatIfModal] = useState<boolean>(false);
+  const [whatIfScenario, setWhatIfScenario] = useState<FloodScenarioParams>({
+    rainfallMultiplier: 1.0,
+    reservoirAdjustments: {},
+    externalBias_m: 0.0,
+  });
+  const [isTimelineMinimized, setIsTimelineMinimized] = useState<boolean>(false);
+  const isTimelineExpanded = activeTool === 'timeline' && !isTimelineMinimized;
 
   // Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
@@ -215,8 +217,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     setShowCrossSectionModal(true);
   }, []);
 
-  // Tạo Style Specification cho MapLibre GL
+  // Tạo Style Specification cho MapLibre GL (tham chiếu bất biến để không hủy map khi kéo Hillshade)
   const createMapStyle = useCallback((_type?: BasemapType): StyleSpecification => {
+    const hs = hillshadeSettingsRef.current;
     const rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
     return {
       version: 8,
@@ -248,17 +251,17 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           id: 'hillshade-layer',
           type: 'hillshade',
           source: 'terrain-source',
-          layout: { visibility: hillshadeSettings.enabled ? 'visible' : 'none' },
+          layout: { visibility: hs.enabled ? 'visible' : 'none' },
           paint: {
-            'hillshade-exaggeration': hillshadeSettings.exaggeration,
-            'hillshade-illumination-direction': hillshadeSettings.illuminationDirection,
-            'hillshade-shadow-color': hillshadeSettings.shadowColor,
-            'hillshade-highlight-color': hillshadeSettings.highlightColor,
+            'hillshade-exaggeration': hs.exaggeration,
+            'hillshade-illumination-direction': hs.illuminationDirection,
+            'hillshade-shadow-color': hs.shadowColor,
+            'hillshade-highlight-color': hs.highlightColor,
           },
         },
       ],
     };
-  }, [hillshadeSettings]);
+  }, []);
 
   // Khởi tạo MapLibre một lần duy nhất
   useEffect(() => {
@@ -300,38 +303,60 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       setIsLoaded(true);
     });
 
-    map.on('mousemove', (e) => {
+    let hoverRafId: number | null = null;
+    let lastHoverEvent: any = null;
+
+    const processHoverCheck = () => {
+      hoverRafId = null;
+      const e = lastHoverEvent;
+      if (!e || !mapRef.current) return;
+
       const candidateLayers = ['fvm-flood-hazard-fill', 'fvm-hydro-sar-fill'].filter((id) => {
         const layer = map.getLayer(id);
         if (!layer) return false;
         return map.getLayoutProperty(id, 'visibility') === 'visible';
       });
-      if (candidateLayers.length > 0) {
-        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
-        if (hits && hits.length > 0) {
-          const p = hits[0].properties || {};
-          setHoverAlertData({
-            type: 'hazard',
-            title: p.zone_name || p.name || 'Vùng Rủi Ro Ngập Lụt',
-            severity: 'high',
-            metrics: [
-              { label: 'Mức ngập', value: p.depth_range_m || p.depth_range || '---', highlight: true },
-              { label: 'Chu kỳ lặp', value: p.return_period ? `${p.return_period} năm` : '---' },
-            ],
-            warningMessage: 'Khu vực có nguy cơ ngập sâu theo mô hình tính toán thủy lực.',
-            screenPos: { x: Math.round(e.point.x), y: Math.round(e.point.y) },
-          });
-          return;
-        }
+      if (candidateLayers.length === 0) {
+        setHoverAlertData((prev) => (prev !== null ? null : prev));
+        return;
+      }
+
+      const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
+      if (hits && hits.length > 0) {
+        const p = hits[0].properties || {};
+        setHoverAlertData({
+          type: 'hazard',
+          title: p.zone_name || p.name || 'Vùng Rủi Ro Ngập Lụt',
+          severity: 'high',
+          metrics: [
+            { label: 'Mức ngập', value: p.depth_range_m || p.depth_range || '---', highlight: true },
+            { label: 'Chu kỳ lặp', value: p.return_period ? `${p.return_period} năm` : '---' },
+          ],
+          warningMessage: 'Khu vực có nguy cơ ngập sâu theo mô hình tính toán thủy lực.',
+          screenPos: { x: Math.round(e.point.x), y: Math.round(e.point.y) },
+        });
+        return;
+      }
+      setHoverAlertData((prev) => (prev !== null ? null : prev));
+    };
+
+    map.on('mousemove', (e) => {
+      lastHoverEvent = e;
+      if (hoverRafId === null) {
+        hoverRafId = requestAnimationFrame(processHoverCheck);
+      }
+    });
+
+    map.on('mouseout', () => {
+      if (hoverRafId !== null) {
+        cancelAnimationFrame(hoverRafId);
+        hoverRafId = null;
       }
       setHoverAlertData((prev) => (prev !== null ? null : prev));
     });
 
-    map.on('mouseout', () => {
-      setHoverAlertData((prev) => (prev !== null ? null : prev));
-    });
-
     return () => {
+      if (hoverRafId !== null) cancelAnimationFrame(hoverRafId);
       map.remove();
       mapRef.current = null;
     };
@@ -353,13 +378,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   };
 
   // Toàn màn hình (Fullscreen)
-  const toggleFullscreen = () => {
+  const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => { });
     } else {
-      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => { });
     }
-  };
+  }, []);
 
   // Lắng nghe tín hiệu đồng bộ từ River Studio độc lập
   useEffect(() => {
@@ -380,51 +405,20 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
   }, []);
 
-  // Tự động nạp chồng các sông & hồ tùy biến đã lưu khi MapLibre khởi tạo xong (F5 / tải lại trang)
-  useEffect(() => {
-    if (!isLoaded || !mapRef.current) return;
-    const applySavedRiversOnStart = async () => {
-      try {
-        const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
-        const manager = RiverExportManager.getInstance();
-        await manager.applyToRuntimeMap(mapRef.current!);
-        if (typeof mapRef.current?.triggerRepaint === 'function') {
-          mapRef.current.triggerRepaint();
-        }
-      } catch (err) {
-        console.warn('Lỗi nạp sông đã lưu khi khởi tạo bản đồ chính:', err);
-      }
-    };
-    applySavedRiversOnStart();
-  }, [isLoaded]);
-
-  // Phím tắt bàn phím
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (['INPUT', 'TEXTAREA'].includes(tag)) return;
-      if (e.key === 'n' || e.key === 'N') resetNorth();
-      else if (e.key === '3') toggle2D3D();
-      else if (e.key === '+' || e.key === '=') zoomIn();
-      else if (e.key === '-' || e.key === '_') zoomOut();
-      else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [resetNorth, toggle2D3D, zoomIn, zoomOut]);
-
   return (
     <div className="relative w-full h-full overflow-hidden select-none bg-slate-950">
       {/* Container WebGL Canvas */}
       <div ref={mapContainerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Thanh Tìm Kiếm Thông Minh & Hotspot Chips */}
-      <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
-        <SmartSearchBar
-          onSelectLocation={(coords, zoom, pitch) => flyTo(coords, zoom || 13.5, pitch || 60, 0)}
-        />
+      <div className="absolute top-4 left-4 right-24 z-20 flex items-center gap-2 pointer-events-none">
+        <div className="pointer-events-auto">
+          <SmartSearchBar
+            onSelectLocation={(coords, zoom, pitch) => flyTo(coords, zoom || 13.5, pitch || 60, 0)}
+          />
+        </div>
 
-        <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5">
+        <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5 pointer-events-auto">
           {[
             { label: '🌐 Toàn cảnh', coords: DEFAULT_CAMERA.CENTER, zoom: DEFAULT_CAMERA.ZOOM, pitch: DEFAULT_CAMERA.PITCH },
             { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
@@ -442,11 +436,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               {chip.label}
             </button>
           ))}
-        </div>
-
-        <div className="glass-panel px-3 py-1.5 rounded-xl border-white/10 text-xs font-mono text-slate-300 flex items-center gap-1.5 shadow-md ml-auto select-none pointer-events-auto">
-          <Gauge className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-[11px] font-bold text-emerald-400">{fps} FPS</span>
         </div>
       </div>
 
@@ -492,7 +481,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* Slide-in Panels cho Toolstrip */}
       {activeTool === 'terrain' && (
-        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
+        <div className="absolute top-16 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <TerrainExaggerationControls
             currentExaggeration={exaggeration}
             onExaggerationChange={setExaggeration}
@@ -502,7 +491,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       )}
 
       {activeTool === 'hillshade' && (
-        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
+        <div className="absolute top-16 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <HillshadeTerrainLayer
             settings={hillshadeSettings}
             onSettingsChange={(newSettings) => {
@@ -521,7 +510,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       )}
 
       {activeTool === 'symbols' && (
-        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
+        <div className="absolute top-16 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <div
             className="glass-panel p-4 rounded-2xl border-emerald-500/30 space-y-3 w-64 shadow-2xl shadow-emerald-900/30"
             style={{ background: 'rgba(2,15,10,0.92)', backdropFilter: 'blur(16px)' }}
@@ -575,11 +564,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
                   <button
                     key={r}
                     onClick={() => setSymbolRegionFilter(r)}
-                    className={`px-1.5 py-1 rounded-lg text-[10px] font-medium transition ${
-                      symbolRegionFilter === r
+                    className={`px-1.5 py-1 rounded-lg text-[10px] font-medium transition ${symbolRegionFilter === r
                         ? 'bg-emerald-600/80 text-white border border-emerald-500'
                         : 'text-slate-400 border border-slate-700 hover:border-slate-500'
-                    }`}
+                      }`}
                   >
                     {r === 'all' ? 'Toàn Tỉnh' : r === 'Khanh Hoa' ? 'Phía Bắc' : 'Phía Nam'}
                   </button>
@@ -607,7 +595,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* Bảng Điều Khiển Mạng Sông & Thủy Văn 6 Tầng hoặc khi click chọn */}
       {(activeTool === 'strahler_rivers' || selectedStrahlerRiver) && (
-        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
+        <div className="absolute top-16 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200 pointer-events-auto">
           <StrahlerRiverControls
             visible={showStrahlerRivers}
             onToggleVisible={() => setShowStrahlerRivers(!showStrahlerRivers)}
@@ -647,7 +635,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* Bảng Điều Khiển Rủi Ro Ngập Lụt */}
       {activeTool === 'hazard' && (
-        <div className="absolute top-20 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
+        <div className="absolute top-16 right-16 z-30 animate-in fade-in slide-in-from-right-3 duration-200">
           <FloodRiskControls
             showFloodHazard={showFloodHazardLayer}
             onToggleFloodHazard={() => setShowFloodHazardLayer(!showFloodHazardLayer)}
@@ -668,6 +656,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             showBillboards={showFloodBillboards}
             onToggleBillboards={() => setShowFloodBillboards(!showFloodBillboards)}
             onClose={() => setActiveTool(null)}
+            timelineExpanded={isTimelineExpanded}
           />
         </div>
       )}
@@ -678,29 +667,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         visible={activeTool === 'hazard' && showFloodBillboards}
       />
 
-      {/* Cụm Điều Khiển Camera Tác Chiến (La Bàn, 2D/3D, Zoom) */}
-      <CameraCluster
-        currentBearing={currentBearing}
-        currentPitch={currentPitch}
-        is3DMode={is3DMode}
-        onResetNorth={resetNorth}
-        onToggle2D3D={toggle2D3D}
-        onPitchChange={(p) => mapRef.current?.easeTo({ pitch: p, duration: 400 })}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
+      {/* Cụm HUD Telemetry Tần Số Cao (FPS, CameraCluster, ElevationHUD - cô lập re-render) */}
+      <MapLiveTelemetryHUD
+        map={mapRef.current}
+        isLoaded={isLoaded}
+        showElevationHUD={showElevationHUD}
+        onToggleElevationHUD={setShowElevationHUD}
+        compactTimeline={isTimelineExpanded}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
-      />
-
-      {/* Thanh HUD Cao Độ DEM & Tọa Độ */}
-      <ElevationHUD
-        cursorCoords={cursorCoords}
-        cursorElevation={cursorElevation}
-        fps={fps}
-        currentZoom={currentZoom}
-        currentPitch={currentPitch}
-        showHUD={showElevationHUD}
-        onToggleHUD={setShowElevationHUD}
+        exaggeration={exaggeration}
       />
 
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
@@ -742,6 +718,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <SmartBadge3D
         feature={selectedFeature}
         onClose={() => setSelectedFeature(null)}
+        timelineExpanded={isTimelineExpanded}
         onOpenReservoirDetail={(feature) => {
           const service = TelemetryStreamService.getInstance();
           const found = service.getReservoirs().find((r) => r.id === feature.properties.id);
@@ -777,6 +754,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
         floodScenario={hydroFloodScenario}
+        scenarioParams={whatIfScenario}
         onSelectRiver={handleSelectRiver}
         onSelectLake={handleSelectLake}
         onSelectStation={handleSelectStation}
@@ -784,13 +762,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       {/* Cơ Chế Kích Hoạt Nhanh Dòng Thời Gian Lũ Góc Dưới Bên Trái */}
       {activeTool !== 'timeline' && (
-        <div className="fixed bottom-3 left-4 z-20 pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-1 duration-200">
+        <div className="absolute bottom-3 left-4 z-20 pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-1 duration-200">
           <button
-            onClick={() => setActiveTool('timeline')}
-            className="glass-panel px-3 py-1.5 rounded-lg border border-slate-700/80 hover:border-sky-500/50 shadow-2xl flex items-center gap-2 backdrop-blur-md bg-slate-950/90 text-xs font-semibold text-slate-300 hover:text-white transition group hover:scale-[1.02]"
-            title="Mở Thanh Dòng Thời Gian Lũ Windy 4D (Góc Dưới Bên Trái)"
+            onClick={() => {
+              setIsTimelineMinimized(false);
+              setActiveTool('timeline');
+            }}
+            className="glass-panel h-9 px-3 rounded-lg border border-white/12 hover:border-cyan-500/40 shadow-lg flex items-center gap-2 backdrop-blur-xl bg-slate-950/82 text-xs font-medium text-slate-300 hover:text-white transition group"
+            title="Mở Thanh Dòng Thời Gian Lũ 96h"
           >
-            <Clock className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition" />
+            <Clock className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition" />
             <span>Dòng Thời Gian Lũ</span>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           </button>
@@ -814,8 +795,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           onToggleInfra={() => setShowCriticalInfra(!showCriticalInfra)}
           onOpenForecastModal={() => setShowFloodForecastModal(true)}
           onOpenWhatIfModal={() => setShowWhatIfModal(true)}
+          showElevationHUD={showElevationHUD}
+          onMinimizedChange={setIsTimelineMinimized}
+          scenarioParams={whatIfScenario}
           onClose={() => {
             setTimelinePlaying(false);
+            setIsTimelineMinimized(false);
             setActiveTool(null);
           }}
         />
@@ -887,6 +872,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         scenario={activeTool === 'hazard' ? floodScenario : undefined}
         onlyCriticalRed={false}
         timelineHour={activeTool === 'timeline' ? timelineHour : undefined}
+        scenarioParams={whatIfScenario}
         onSelectHotspot={(hotspot) => {
           console.log('[FVM 3D Hotspot]', hotspot.name, hotspot.alert_level);
         }}
@@ -903,6 +889,14 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <AIWhatIfSimulatorModal
         isOpen={showWhatIfModal}
         onClose={() => setShowWhatIfModal(false)}
+        onApplyScenario={(params) => {
+          setWhatIfScenario(params);
+          appStore.setWhatIfScenario(params);
+          if (timelineHour <= 0 || timelineHour >= 72) {
+            setTimelineHour(24);
+          }
+          setActiveTool('timeline');
+        }}
       />
 
       <ContextualHoverAlertCard

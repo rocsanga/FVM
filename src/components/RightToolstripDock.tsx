@@ -10,8 +10,7 @@ import {
   TrendingDown,
   FileText,
   Waves,
-  Sparkles,
-  Clock
+  Sparkles
 } from 'lucide-react';
 
 export type ActiveToolType =
@@ -85,13 +84,6 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       badge: 'AI'
     },
     {
-      id: 'timeline' as const,
-      icon: Clock,
-      label: 'Dòng Thời Gian Lũ Windy 96h',
-      shortcut: 'Windy Player',
-      badge: 'Windy'
-    },
-    {
       id: 'whatif' as const,
       icon: Sparkles,
       label: 'Sa Bàn AI What-If (Giả Lập Bão Lũ)',
@@ -115,7 +107,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
   ];
 
   return (
-    <div className="absolute top-20 right-4 z-30 flex flex-col items-end gap-2 pointer-events-none select-none">
+    <div className="absolute top-16 right-4 z-30 flex flex-col items-end gap-1.5 pointer-events-none select-none">
       {/* ── Submenu Bản Đồ Nền (Chỉ dùng Vệ Tinh 3D ESRI) ── */}
       {showBasemapSubmenu && (
         <div className="pointer-events-auto mr-1 mb-1 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-48">
@@ -139,12 +131,12 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       )}
 
       {/* ── Dock Cạnh Phải Chứa Các Icon ── */}
-      <div className="pointer-events-auto glass-panel p-1.5 rounded-2xl border-white/10 shadow-2xl backdrop-blur-xl bg-slate-950/85 flex flex-col items-center gap-1.5">
+      <div className="pointer-events-auto glass-panel p-1 rounded-xl border border-white/12 shadow-xl backdrop-blur-xl bg-slate-950/82 flex flex-col items-center gap-1">
         {/* Nút Bản Đồ Nền */}
         <div className="relative group">
           <button
             onClick={() => setShowBasemapSubmenu(!showBasemapSubmenu)}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
               showBasemapSubmenu
                 ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40 ring-2 ring-sky-400'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800/90'
@@ -154,12 +146,12 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
             <Layers className="w-4 h-4" />
           </button>
           {/* Tooltip */}
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+          <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Bản Đồ Nền: <span className="text-emerald-400 font-bold">Vệ Tinh 3D</span>
           </div>
         </div>
 
-        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+        <div className="w-5 h-px bg-slate-800/80 my-0.5" />
 
         {/* Danh sách các Công Cụ Chính (Single-Active Accordion) */}
         {tools.map((t) => {
@@ -169,9 +161,9 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
             <div key={t.id} className="relative group">
               <button
                 onClick={() => onToggleTool(isActive ? null : t.id)}
-                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                   isActive
-                    ? 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-bold shadow-lg shadow-cyan-500/30 ring-2 ring-cyan-400 scale-105'
+                    ? 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-bold shadow-md shadow-cyan-500/30 ring-1 ring-cyan-400'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
                 }`}
               >
@@ -179,7 +171,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
               </button>
 
               {/* Tooltip Hover tinh tế */}
-              <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs text-slate-100 whitespace-nowrap shadow-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all z-40 flex items-center gap-2">
+              <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs text-slate-100 whitespace-nowrap shadow-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all z-40 flex items-center gap-2">
                 <span>{t.label}</span>
                 {t.badge && (
                   <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono font-semibold">
@@ -191,22 +183,22 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
           );
         })}
 
-        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+        <div className="w-5 h-px bg-slate-800/80 my-0.5" />
 
         {/* Nút Bật/Tắt Thanh HUD */}
         <div className="relative group">
           <button
             onClick={onToggleHUD}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
               showHUD
-                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30'
+                ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30'
                 : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800/80'
             }`}
             title="Bật/Tắt Thanh HUD Cao Độ & Tọa Độ"
           >
             <Activity className="w-4 h-4" />
           </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+          <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Thanh HUD Cao Độ: <span className={showHUD ? 'text-cyan-300 font-bold' : 'text-slate-400'}>{showHUD ? 'Bật' : 'Tắt'}</span>
           </div>
         </div>

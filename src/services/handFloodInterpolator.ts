@@ -10,6 +10,7 @@
  */
 
 import { DemRepository } from '../data/repositories/DemRepository';
+import { hydroFloodSpreadEngine } from './hydroFloodSpreadEngine';
 
 export interface RiverReachStation {
   stationId: string;
@@ -40,6 +41,8 @@ export interface InundationDepthResult {
   flowVelocity_mps: number;
   hazardIntensity_m2s: number; // Chỉ số nguy hiểm cuốn trôi v * h
   nearestCorridorId: string;
+  isHydrologicallyConnected?: boolean;
+  spillThresholdRise_m?: number;
 }
 
 export class HandFloodInterpolator {
@@ -207,11 +210,36 @@ export class HandFloodInterpolator {
     // 3. Tính chiều cao tương đối so với lòng dẫn (HAND)
     const hand = Math.max(0, demElevation - riverBed_m);
 
-    // 4. Áp dụng mặt nạ lọc trũng HAND <= 20m
-    // Nếu điểm cao hơn đáy sông > 20m, nước lũ tự nhiên không thể tràn tới
+    // 4. Áp dụng mặt nạ lọc trũng HAND <= 20m & Cổng kết nối thủy văn Priority-Flood
+    // Nếu điểm cao hơn đáy sông > 20m hoặc bị cô lập sau đê/đồi không có đường tràn nối thông -> depth = 0
     let depth = 0;
+    let isConnected = hand <= 20.0;
+    let spillThresholdRise_m = hand;
+
     if (hand <= 20.0) {
-      depth = Math.max(0, Math.round((wse_m - demElevation) * 100) / 100);
+      if (hydroFloodSpreadEngine.isLoaded()) {
+        const conn = hydroFloodSpreadEngine.evaluatePoint(point[0], point[1], 0);
+        if (conn && conn.isInside) {
+          spillThresholdRise_m = conn.spillThresholdRise_m;
+          if (conn.isOcean || !conn.isHydrologicallyConnected) {
+            isConnected = false;
+            depth = 0;
+          } else if (conn.isSeedWaterBody) {
+            isConnected = true;
+            depth = Math.max(0, Math.round((wse_m - conn.demElevation_m) * 100) / 100);
+          } else {
+            const localRise = Math.max(0, wse_m - conn.valleyBaseWse_m);
+            isConnected = localRise > conn.spillThresholdRise_m;
+            depth = isConnected
+              ? Math.max(0, Math.round((wse_m - demElevation) * 100) / 100)
+              : 0;
+          }
+        } else {
+          depth = Math.max(0, Math.round((wse_m - demElevation) * 100) / 100);
+        }
+      } else {
+        depth = Math.max(0, Math.round((wse_m - demElevation) * 100) / 100);
+      }
     }
 
     // 5. Phân cấp độ sâu nguy hiểm
@@ -248,6 +276,8 @@ export class HandFloodInterpolator {
       flowVelocity_mps: velocity,
       hazardIntensity_m2s: Math.round(velocity * depth * 100) / 100,
       nearestCorridorId: corridor.id,
+      isHydrologicallyConnected: isConnected,
+      spillThresholdRise_m,
     };
   }
 

@@ -13,6 +13,7 @@ import {
   type LakeProperties,
   type FloodDepthProperties,
 } from '../map/controllers/riverLayersController';
+import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
 export type { StrahlerRiverProperties, StrahlerFilterType, LakeProperties, FloodDepthProperties };
 
@@ -29,6 +30,7 @@ export interface Hydro3DEngineLayersProps {
   showSatelliteCompare?: boolean;
   strahlerFilter?: StrahlerFilterType;
   floodScenario?: 'all' | 'RP10' | 'RP50' | 'RP100';
+  scenarioParams?: FloodScenarioParams;
   onSelectRiver?: (river: StrahlerRiverProperties) => void;
   onSelectLake?: (lake: LakeProperties) => void;
   onSelectStation?: (stationId: string) => void;
@@ -46,6 +48,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
   timelineHour = 0,
   strahlerFilter = 'all',
   floodScenario = 'all',
+  scenarioParams,
   onSelectRiver,
   onSelectLake,
   onSelectStation,
@@ -64,6 +67,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
         timelineHour,
         strahlerFilter,
         floodScenario,
+        scenarioParams: { ...scenarioParams, floodScenario },
         onSelectRiver,
         onSelectLake,
         onSelectStation,
@@ -97,11 +101,14 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
     RiverLayersController.applyStrahlerFilter(map, strahlerFilter);
   }, [map, isMapLoaded, strahlerFilter]);
 
-  // Đồng bộ thời gian dâng/hạ mực nước theo Timeline
+  // Đồng bộ thời gian dâng/hạ mực nước & kịch bản What-If theo Timeline
   useEffect(() => {
     if (!map || !isMapLoaded) return;
-    RiverLayersController.updateRiverTimeline(map, timelineHour);
-  }, [map, isMapLoaded, timelineHour]);
+    RiverLayersController.updateRiverTimeline(map, timelineHour, {
+      ...scenarioParams,
+      floodScenario,
+    });
+  }, [map, isMapLoaded, timelineHour, scenarioParams, floodScenario]);
 
   return null;
 });

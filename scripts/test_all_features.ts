@@ -50,6 +50,8 @@ import { RiverEditorController, EDITOR_LAYERS, EDITOR_SOURCES } from '../src/map
 import { aiFloodInferenceService } from '../src/services/aiFloodInferenceService';
 import { handFloodInterpolator } from '../src/services/handFloodInterpolator';
 import { aiTemporalFloodEngine } from '../src/services/aiTemporalFloodEngine';
+import { hydroFloodSpreadEngine, HydroFloodSpreadEngine } from '../src/services/hydroFloodSpreadEngine';
+import { WaterSurface3DLayer } from '../src/map/layers/WaterSurface3DLayer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1430,13 +1432,15 @@ async function testModule18(): Promise<TestResult> {
 
     // 2. Kiểm thử RiverLayersController
     assert(Boolean(RIVER_SOURCES.RIVERS && RIVER_SOURCES.WATER_POLY && RIVER_SOURCES.BATHYMETRY), 'RIVER_SOURCES phải chứa đầy đủ nguồn sông, mặt nước, trắc diện');
-    assert(Boolean(RIVER_LAYERS.RIVER_LINE && RIVER_LAYERS.WATER_POLY_FILL && RIVER_LAYERS.BATHY_CIRCLES), 'RIVER_LAYERS phải chứa đầy đủ ID các lớp WebGL');
+    assert(Boolean(RIVER_LAYERS.RIVER_LINE && RIVER_LAYERS.WATER_POLY_FILL && RIVER_LAYERS.BATHY_CIRCLES && RIVER_LAYERS.WATER_SURFACE_3D), 'RIVER_LAYERS phải chứa đầy đủ ID các lớp WebGL kể cả WATER_SURFACE_3D');
     assert(typeof RiverLayersController.setupRiverLayers === 'function', 'RiverLayersController.setupRiverLayers phải là hàm');
     assert(typeof RiverLayersController.updateRiverVisibility === 'function', 'RiverLayersController.updateRiverVisibility phải là hàm');
     assert(typeof RiverLayersController.applyStrahlerFilter === 'function', 'RiverLayersController.applyStrahlerFilter phải là hàm');
     assert(typeof RiverLayersController.updateRiverTimeline === 'function', 'RiverLayersController.updateRiverTimeline phải là hàm');
-    assertions += 6;
-    details.push(`RiverLayersController: Đóng gói 6 tầng thủy văn RiverATLAS & LakeATLAS thuần túy MapLibre`);
+    const previewWaterLayer = new WaterSurface3DLayer();
+    assert(previewWaterLayer.renderingMode === '3d' && previewWaterLayer.type === 'custom', 'WaterSurface3DLayer phải cài đặt CustomLayerInterface 3D');
+    assertions += 7;
+    details.push(`RiverLayersController & WaterSurface3DLayer: Đóng gói 6 tầng thủy văn + Mặt nước liên tục WebGL2 3D`);
 
     // 3. Kiểm thử Symbol3DController
     assert(Boolean(ALERT_COLORS.normal && ALERT_COLORS.alert1 && ALERT_COLORS.alert2 && ALERT_COLORS.alert3), 'ALERT_COLORS phải định nghĩa đủ 4 cấp độ');
@@ -1853,11 +1857,46 @@ async function testModule20(): Promise<TestResult> {
     assert(stateDynamic24.poiDangerCount >= 3, 'T+24h trạng thái động: Phải có ít nhất 3 POI kích hoạt cảnh báo đỏ');
     assertions += 2;
 
+    // 6. Kiểm thử Động cơ Kết Nối Thủy Văn Priority-Flood (~92m) & Chống ngập cô lập
+    await hydroFloodSpreadEngine.ensureLoaded();
+    assert(hydroFloodSpreadEngine.isLoaded(), 'HydroFloodSpreadEngine phải nạp thành công lưới kết nối thủy văn');
+    const hydro0 = hydroFloodSpreadEngine.updateFloodField(0);
+    const hydro12 = hydroFloodSpreadEngine.updateFloodField(12);
+    const hydro24 = hydroFloodSpreadEngine.updateFloodField(24);
+    const hydro72 = hydroFloodSpreadEngine.updateFloodField(72);
+    assert(hydro0 !== null && hydro0.floodedAreaHa === 0, 'Raster thủy văn T0: 0 ha tràn bờ');
+    assert(hydro12 !== null && hydro24 !== null && hydro24.floodedAreaHa >= hydro12.floodedAreaHa && hydro24.floodedAreaHa > 0, 'Vùng ngập phải mở rộng liên tục từ +12h đến +24h');
+    assert(hydro72 !== null && hydro72.floodedAreaHa === 0, 'Vùng ngập phải thu hẹp về 0 ha khi rút cạn tại +72h');
+    const synTest = new HydroFloodSpreadEngine();
+    synTest.initializeFromArrays(
+      {
+        title: 'IsoCheck',
+        version: 1,
+        format: 'FVMH_v1_int16_decimeters',
+        bounds: { west: 109.0, south: 12.0, east: 109.04, north: 12.01 },
+        dimensions: { rows: 1, cols: 4, cellWidth: 0.01, cellHeight: 0.01, cellMeters: 1000, totalPoints: 4 },
+        stats: { riverSeedCells: 1, lakeSeedCells: 0, oceanCells: 0, connectedFloodplainCells: 3, maxSpillRiseMeters: 16, binaryRawBytes: 0, binaryGzipBytes: 0 },
+        stations: [{ index: 0, id: 'KH-TV-04', lon: 109.005, lat: 12.005 }],
+      },
+      {
+        demDm: new Int16Array([10, 22, 150, 12]),
+        spillRiseDm: new Int16Array([0, 10, 130, 130]),
+        valleyBaseWseDm: new Int16Array([20, 20, 20, 20]),
+        flagsStation: new Uint8Array([0x13, 0x03, 0x03, 0x03]),
+        arrivalQ: new Uint8Array([0, 2, 10, 15]),
+        flowDir: new Uint8Array([255, 0, 0, 0]),
+      }
+    );
+    assert(synTest.evaluatePoint(109.015, 12.005, 24)?.isFlooded === true, 'Vùng thấp nối thông phải ngập');
+    assert(synTest.evaluatePoint(109.035, 12.005, 24)?.isFlooded === false, 'Vùng trũng cô lập sau đê cao 15m tuyệt đối không ngập');
+    assertions += 6;
+
     details.push(`AITemporalFloodEngine: Lưới ngập 4D 13 mốc thời gian (-24h .. +72h) & Giám sát 20 POIs`);
     details.push(`Đa trạng thái Thủy văn: Tĩnh (0h, +72h = 0 ha) ↔ Động (+24h đỉnh lũ = ${stateDynamic24.inundatedArea_ha} ha)`);
     details.push(`Benchmark tua Timeline 60 FPS: ${scrubLatency.toFixed(4)} ms/truy vấn (< 0.1ms)`);
     details.push(`Sentinel-1 SAR Ground Truth: ${sarData.metadata.total_inundated_area_ha} ha (${sarData.metadata.mission})`);
     details.push(`Lớp Ngập Động 2 Trạng Thái: ${stagesData.features.length} đa giác lan tỏa vi phân WSE - DEM`);
+    details.push(`HydroFloodSpreadEngine: Priority-Flood 2-Pass (~92m), chống ngập cô lập 100%, mở rộng/rút cạn liên tục (${hydro24!.floodedAreaHa} ha đỉnh lũ)`);
 
     return {
       moduleNumber: 20,

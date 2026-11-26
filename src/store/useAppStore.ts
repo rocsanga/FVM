@@ -42,6 +42,11 @@ export interface AppState {
   timelineSpeed: 1 | 2 | 5;
   floodScenario: 'all' | 'RP10' | 'RP50' | 'RP100';
   isSimulatingFlood: boolean;
+  whatIfScenario: {
+    rainfallMultiplier: number;
+    reservoirAdjustments: Record<string, number>;
+    externalBias_m: number;
+  };
   
   // Modals
   activeModal: string | null;
@@ -77,6 +82,11 @@ const initialState: AppState = {
   timelineSpeed: 1,
   floodScenario: 'all',
   isSimulatingFlood: false,
+  whatIfScenario: {
+    rainfallMultiplier: 1.0,
+    reservoirAdjustments: {},
+    externalBias_m: 0.0,
+  },
   activeModal: null,
   cursorCoords: null,
   cursorElevation: null,
@@ -111,6 +121,7 @@ export const appStore = {
   setTimelinePlaying: (playing: boolean) => appStore.setState({ isTimelinePlaying: playing }),
   setTimelineSpeed: (speed: 1 | 2 | 5) => appStore.setState({ timelineSpeed: speed }),
   setFloodScenario: (scenario: 'all' | 'RP10' | 'RP50' | 'RP100') => appStore.setState({ floodScenario: scenario }),
+  setWhatIfScenario: (whatIfScenario: AppState['whatIfScenario']) => appStore.setState({ whatIfScenario }),
   setTerrainExaggeration: (exaggeration: number) => appStore.setState({ terrainExaggeration: exaggeration }),
   set3DMode: (is3D: boolean) => appStore.setState({ is3DMode: is3D }),
   setShowElevationHUD: (show: boolean) => appStore.setState({ showElevationHUD: show }),

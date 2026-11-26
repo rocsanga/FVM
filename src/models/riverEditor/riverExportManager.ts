@@ -11,7 +11,8 @@ import type {
   DeletedFeatureItem,
   CustomLakeFeature
 } from '../../types/riverEditor.types';
-import { RIVER_SOURCES } from '../../map/controllers/riverLayersController';
+import { RIVER_SOURCES, RiverLayersController } from '../../map/controllers/riverLayersController';
+import { hydroFloodSpreadEngine } from '../../services/hydroFloodSpreadEngine';
 
 const STORAGE_KEY = 'fvm_custom_rivers_catalog_v1';
 const DELETED_STORAGE_KEY = 'fvm_deleted_hydro_features_v1';
@@ -361,11 +362,18 @@ export class RiverExportManager {
     // Luôn đảm bảo nạp dữ liệu mới nhất từ bộ nhớ localStorage
     this.loadFromStorage();
 
+    const customFeatures = this.getSavedRivers();
+    const savedLakes = this.getSavedLakes();
+
+    // Tối ưu khởi động: Nếu không có sông/hồ tùy biến hoặc đối tượng đã xóa, bỏ qua việc tải lại 1.6MB GeoJSON
+    if (customFeatures.length === 0 && savedLakes.length === 0 && this.deletedCache.size === 0) {
+      return false;
+    }
+
     let appliedRivers = false;
     let appliedWaterPoly = false;
 
     try {
-      const customFeatures = this.getSavedRivers();
 
       // 1. Cập nhật Mạng Lưới Sông (RIVERS)
       const riverSource = map.getSource(RIVER_SOURCES.RIVERS) as any;
@@ -446,6 +454,12 @@ export class RiverExportManager {
         };
         waterSource.setData(updatedWaterGeoJson);
         appliedWaterPoly = true;
+      }
+
+      // 3. Đồng bộ nguồn sông/hồ tùy biến vào động cơ mặt nước WebGL 3D
+      if (hydroFloodSpreadEngine.isLoaded() && (customFeatures.length > 0 || this.getSavedLakes().length > 0)) {
+        hydroFloodSpreadEngine.applyCustomHydroFeatures(customFeatures, this.getSavedLakes());
+        RiverLayersController.refreshWaterSurfaceGeometry(map);
       }
 
       if (typeof map.triggerRepaint === 'function') {

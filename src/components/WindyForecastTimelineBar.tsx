@@ -1,17 +1,7 @@
 /**
  * src/components/WindyForecastTimelineBar.tsx
- * Thanh Dòng Thời Gian Dự Báo Động Chuẩn Windy (Windy-Style Calendar & Forecast Timeline Player)
- * Phân hệ Thủy Văn & Sa Bàn 4D FVM 3D (Giai đoạn 2)
- *
- * Tính năng chính:
- * 1. Bố cục Dock mỏng sát đáy toàn chiều rộng (Full-width Dock), tông màu tối kính mờ (Dark Glassmorphism).
- * 2. Nút Play/Pause vòng tròn đỏ nổi bật phong cách Windy.
- * 3. Lưới ngày thực tế (Tue 24, Wed 25...) chia theo từng phân đoạn 3 giờ (00h, 03h, 06h, 09h, 12h, 15h, 18h, 21h).
- * 4. Thanh tiến trình Scrubber mượt mà kèm Thẻ ghim cam (Callout Tooltip) bám theo vị trí chuột khi hover/drag.
- * 5. Tự động hiển thị 2 trạng thái:
- *    - TĨNH (<= 0h hoặc +72h): Nước trong lòng dẫn tự nhiên, 0 ha ngập tràn.
- *    - ĐỘNG (+1h .. +48h): Lan tỏa ngập theo vi phân DEM & Vệ tinh, hiển thị mốc Báo động 1, 2, 3+.
- * 6. Tối ưu hiệu năng 60 FPS, không dùng hạt GPU nặng nề.
+ * Thanh Dòng Thời Gian Dự Báo Thủy Văn 96h Phong Cách Map-Native (Gọn Nhẹ, Tinh Tế)
+ * Phân hệ Thủy Văn & Sa Bàn 4D FVM 3D
  */
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
@@ -21,14 +11,13 @@ import {
   RotateCcw,
   Sparkles,
   Satellite,
-  Waves,
   X,
-  AlertTriangle,
-  Clock,
-  Maximize2,
   Minimize2,
+  Maximize2,
+  Clock,
 } from 'lucide-react';
 import { aiTemporalFloodEngine, InstantaneousFloodState } from '../services/aiTemporalFloodEngine';
+import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
 export interface WindyForecastTimelineBarProps {
   currentHour: number;
@@ -48,21 +37,37 @@ export interface WindyForecastTimelineBarProps {
   onToggleInfra?: () => void;
   onOpenForecastModal?: () => void;
   onOpenWhatIfModal?: () => void;
+  showElevationHUD?: boolean;
+  onMinimizedChange?: (minimized: boolean) => void;
+  scenarioParams?: FloodScenarioParams;
 }
 
-interface DayColumn {
-  dayLabel: string; // e.g. "Thứ Ba 24"
-  dateNumber: number; // 24
-  dayOfWeek: string; // "Tue"
+interface DaySegment {
+  key: string;
+  dayLabel: string;
+  startHour: number;
+  endHour: number;
   isWeekend: boolean;
-  startHour: number; // e.g. -24
-  slots: {
-    hour: number;
-    subLabel: string; // e.g. "03h"
-    isPeak: boolean;
-    isNow: boolean;
-  }[];
+  hasNow: boolean;
+  hasPeak: boolean;
 }
+
+const TOTAL_HOURS = 96; // -24h .. +72h = 4 ngày x 24h
+const MIN_HOUR = -24;
+const MAX_HOUR = 72;
+
+const formatHourLabel = (hour: number): string => {
+  if (hour === 0) return 'T0';
+  return hour > 0 ? `+${hour}h` : `${hour}h`;
+};
+
+const formatDateTimeLabel = (hour: number): string => {
+  const baseMs = new Date(2026, 10, 25, 0, 0, 0).getTime(); // T0 = 25/11 00:00
+  const d = new Date(baseMs + hour * 3600 * 1000);
+  const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const hh = d.getHours().toString().padStart(2, '0');
+  return `${dayNames[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} · ${hh}:00`;
+};
 
 export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> = React.memo(({
   currentHour,
@@ -74,218 +79,211 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
   showSatelliteCompare,
   onToggleSatelliteCompare,
   onClose,
-  showVectors: _showVectors = true,
-  onToggleVectors: _onToggleVectors,
   onOpenWhatIfModal,
+  showElevationHUD = true,
+  onMinimizedChange,
+  scenarioParams,
 }) => {
   const [hoverHour, setHoverHour] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  // Sinh danh sách 4 ngày liên tục bao phủ khung 96 giờ (-24h .. +72h)
-  const days: DayColumn[] = useMemo(() => {
-    // Neo theo ngày thực tế bắt đầu kịch bản bão lũ (Tue 24)
-    const baseDate = new Date(2026, 10, 24); // 24/11/2026 (Tuesday)
-    const dayNamesEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const updateMinimized = useCallback((next: boolean) => {
+    setIsMinimized(next);
+    onMinimizedChange?.(next);
+  }, [onMinimizedChange]);
 
-    const result: DayColumn[] = [];
-    const dayOffsets = [-1, 0, 1, 2, 3]; // 5 ngày bao phủ -24h đến +72h
+  useEffect(() => {
+    return () => {
+      onMinimizedChange?.(false);
+    };
+  }, [onMinimizedChange]);
 
-    for (let i = 0; i < dayOffsets.length; i++) {
-      const offset = dayOffsets[i];
-      const d = new Date(baseDate);
-      d.setDate(baseDate.getDate() + offset + 1); // Bắt đầu từ 24/11
+  // 4 phân đoạn ngày đều nhau (mỗi cột đúng 24 giờ = 25% chiều rộng trục)
+  const daySegments: DaySegment[] = useMemo(() => {
+    const t0Date = new Date(2026, 10, 25); // T0 = Thứ 4 25/11/2026
+    const dayNamesVi = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
+    return [-1, 0, 1, 2].map((dayOffset) => {
+      const d = new Date(t0Date);
+      d.setDate(t0Date.getDate() + dayOffset);
       const dayIdx = d.getDay();
-      const dateNum = d.getDate();
-      const dayEn = dayNamesEn[dayIdx];
-      const isWeekend = dayIdx === 0 || dayIdx === 6;
+      const startHour = dayOffset * 24;
+      const endHour = startHour + 24;
 
-      const dayStartHour = offset * 24;
-      const slots = [];
-
-      for (let s = 0; s < 24; s += 3) {
-        const slotHour = dayStartHour + s;
-        if (slotHour >= -24 && slotHour <= 72) {
-          slots.push({
-            hour: slotHour,
-            subLabel: `${s.toString().padStart(2, '0')}:00`,
-            isPeak: slotHour === 24,
-            isNow: slotHour === 0,
-          });
-        }
-      }
-
-      if (slots.length > 0) {
-        result.push({
-          dayLabel: `${dayEn} ${dateNum}`,
-          dateNumber: dateNum,
-          dayOfWeek: dayEn,
-          isWeekend,
-          startHour: dayStartHour,
-          slots,
-        });
-      }
-    }
-
-    return result;
+      return {
+        key: `${dayOffset}`,
+        dayLabel: `${dayNamesVi[dayIdx]} ${d.getDate()}/${d.getMonth() + 1}`,
+        startHour,
+        endHour,
+        isWeekend: dayIdx === 0 || dayIdx === 6,
+        hasNow: startHour === 0,
+        hasPeak: startHour === 24,
+      };
+    });
   }, []);
 
-  // Vòng lặp phát animation thời gian mượt mà
+  // Vòng lặp phát animation thời gian mượt mà theo tốc độ 1x / 2x / 5x
   const currentHourRef = useRef(currentHour);
   currentHourRef.current = currentHour;
 
   useEffect(() => {
     if (!isPlaying) return;
 
-    const intervalMs = playSpeed === 5 ? 250 : playSpeed === 2 ? 500 : 900;
+    // Tua bước 1h liên tục để mặt nước dâng/lan/rút mượt mà theo mực nước thay đổi
+    const intervalMs = playSpeed === 5 ? 90 : playSpeed === 2 ? 200 : 380;
     const timer = setInterval(() => {
       const cur = currentHourRef.current;
-      const next = cur >= 72 ? -24 : Math.min(72, cur + (cur < 0 ? 6 : 3));
+      const next = cur >= MAX_HOUR ? MIN_HOUR : Math.min(MAX_HOUR, cur + 1);
       onChangeHour(next);
     }, intervalMs);
 
     return () => clearInterval(timer);
   }, [isPlaying, playSpeed, onChangeHour]);
 
-  // Lấy trạng thái thủy văn tức thời từ AITemporalFloodEngine
-  const activeHour = hoverHour !== null ? hoverHour : currentHour;
-  const floodState: InstantaneousFloodState = useMemo(() => {
-    return aiTemporalFloodEngine.getInstantaneousState(activeHour);
-  }, [activeHour]);
+  const activeGrid = useMemo(() => {
+    return aiTemporalFloodEngine.generateTemporalGrid(
+      scenarioParams?.rainfallMultiplier ?? 1.0,
+      scenarioParams?.reservoirAdjustments ?? {},
+      scenarioParams?.externalBias_m ?? 0.0
+    );
+  }, [scenarioParams]);
 
-  // Tính phần trăm vị trí trên trục thời gian (-24h .. +72h)
+  const displayHour = hoverHour !== null ? hoverHour : currentHour;
+  const floodState: InstantaneousFloodState = useMemo(() => {
+    return aiTemporalFloodEngine.getInstantaneousState(displayHour, activeGrid);
+  }, [displayHour, activeGrid]);
+
+  const committedState: InstantaneousFloodState = useMemo(() => {
+    return aiTemporalFloodEngine.getInstantaneousState(currentHour, activeGrid);
+  }, [currentHour, activeGrid]);
+
   const getPercentageForHour = useCallback((hour: number) => {
-    const clamped = Math.max(-24, Math.min(72, hour));
-    return ((clamped + 24) / 96) * 100;
+    const clamped = Math.max(MIN_HOUR, Math.min(MAX_HOUR, hour));
+    return ((clamped - MIN_HOUR) / TOTAL_HOURS) * 100;
   }, []);
 
-  // Xử lý kéo / nhấp chuột trên thanh Scrubber
-  const handlePointerInteraction = useCallback((clientX: number) => {
-    if (!trackRef.current) return;
+  const getSnappedHourFromClientX = useCallback((clientX: number): number | null => {
+    if (!trackRef.current) return null;
     const rect = trackRef.current.getBoundingClientRect();
+    if (rect.width <= 0) return null;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const rawHour = -24 + ratio * 96;
-    // Bắt dính (Snap) theo bước 3 giờ
-    const snappedHour = Math.round(rawHour / 3) * 3;
-    const finalHour = Math.max(-24, Math.min(72, snappedHour));
-    onChangeHour(finalHour);
-  }, [onChangeHour]);
+    const rawHour = MIN_HOUR + ratio * TOTAL_HOURS;
+    const snapped = Math.round(rawHour);
+    return Math.max(MIN_HOUR, Math.min(MAX_HOUR, snapped));
+  }, []);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handlePointerDown = (e: React.PointerEvent) => {
+    e.preventDefault();
     setIsDragging(true);
-    handlePointerInteraction(e.clientX);
+    const snapped = getSnappedHourFromClientX(e.clientX);
+    if (snapped !== null) {
+      setHoverHour(snapped);
+      onChangeHour(snapped);
+    }
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const rawHour = -24 + ratio * 96;
-    const snappedHour = Math.max(-24, Math.min(72, Math.round(rawHour / 3) * 3));
-    setHoverHour(snappedHour);
-
-    if (isDragging) {
-      handlePointerInteraction(e.clientX);
+  const handlePointerMoveLocal = (e: React.PointerEvent) => {
+    const snapped = getSnappedHourFromClientX(e.clientX);
+    if (snapped !== null) {
+      setHoverHour(snapped);
     }
   };
 
   useEffect(() => {
-    const handleGlobalMouseUp = () => {
-      if (isDragging) setIsDragging(false);
+    if (!isDragging) return;
+
+    const handleGlobalMove = (e: PointerEvent) => {
+      const snapped = getSnappedHourFromClientX(e.clientX);
+      if (snapped !== null) {
+        setHoverHour(snapped);
+        onChangeHour(snapped);
+      }
     };
-    window.addEventListener('mouseup', handleGlobalMouseUp);
-    return () => window.removeEventListener('mouseup', handleGlobalMouseUp);
-  }, [isDragging]);
 
-  const activePercent = getPercentageForHour(activeHour);
+    const handleGlobalUp = () => {
+      setIsDragging(false);
+    };
+
+    window.addEventListener('pointermove', handleGlobalMove);
+    window.addEventListener('pointerup', handleGlobalUp);
+    window.addEventListener('pointercancel', handleGlobalUp);
+    return () => {
+      window.removeEventListener('pointermove', handleGlobalMove);
+      window.removeEventListener('pointerup', handleGlobalUp);
+      window.removeEventListener('pointercancel', handleGlobalUp);
+    };
+  }, [isDragging, getSnappedHourFromClientX, onChangeHour]);
+
   const currentPercent = getPercentageForHour(currentHour);
+  const hoverPercent = hoverHour !== null ? getPercentageForHour(hoverHour) : null;
+  const showPreviewTooltip = hoverHour !== null || isDragging;
 
-  // Chế độ Thu gọn: Capsule Mini-Player thông minh thực tế ở góc dưới bên trái
+  // Chế độ Thu Gọn: Capsule cùng chiều cao h-9 (36px) đồng bộ với ElevationHUD
   if (isMinimized) {
     return (
-      <div className="fixed bottom-3 left-4 z-40 select-none animate-in fade-in slide-in-from-bottom-2 duration-200 pointer-events-auto">
-        <div className="glass-panel px-3 py-1.5 rounded-lg border border-slate-700/80 hover:border-sky-500/50 shadow-2xl flex items-center gap-2.5 backdrop-blur-md bg-slate-950/92">
-          {/* Nút Play/Pause mini */}
+      <div className="absolute bottom-3 left-4 z-30 select-none pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200">
+        <div className="glass-panel h-9 px-2.5 rounded-lg border border-white/12 hover:border-cyan-500/40 shadow-lg flex items-center gap-2 bg-slate-950/88">
           <button
             onClick={onTogglePlay}
-            className={`w-7 h-7 rounded-full flex items-center justify-center transition-all shadow-md ${
+            className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
               isPlaying
-                ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 ring-2 ring-amber-400/40'
-                : 'bg-red-600 hover:bg-red-500 text-white ring-2 ring-red-500/40'
+                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
             }`}
-            title={isPlaying ? 'Tạm dừng mô phỏng (Phím cách)' : 'Bấm để phát dòng thời gian lũ'}
+            title={isPlaying ? 'Tạm dừng mô phỏng' : 'Phát dòng thời gian lũ'}
           >
             {isPlaying ? (
-              <Pause className="w-3.5 h-3.5 fill-current" />
+              <Pause className="w-3 h-3 fill-current" />
             ) : (
-              <Play className="w-3.5 h-3.5 fill-current translate-x-0.5 text-white" />
+              <Play className="w-3 h-3 fill-current translate-x-[0.5px]" />
             )}
           </button>
 
-          {/* Nhãn Giờ & Lịch */}
-          <div
-            onClick={() => setIsMinimized(false)}
-            className="flex items-center gap-1.5 cursor-pointer hover:text-sky-300 transition border-r border-slate-800 pr-2.5"
-            title="Nhấp để mở rộng thanh thời gian"
+          <button
+            onClick={() => updateMinimized(false)}
+            className="flex items-center gap-1.5 text-left hover:text-cyan-300 transition pr-2 border-r border-white/10"
+            title="Mở rộng thanh dòng thời gian 96h"
           >
-            <Clock className="w-3.5 h-3.5 text-sky-400" />
-            <span className="font-mono font-bold text-xs text-white">
-              {currentHour === 0 ? 'T0' : currentHour > 0 ? `+${currentHour}h` : `${currentHour}h`}
+            <Clock className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="font-mono font-bold text-xs text-white tabular-nums">
+              {formatHourLabel(currentHour)}
             </span>
-            <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">
-              ({currentHour === 0 ? 'Hiện tại' : currentHour === 24 ? 'Đỉnh Lũ' : `${currentHour}h`})
-            </span>
-          </div>
+          </button>
 
-          {/* Trạng thái Thủy văn Tĩnh / Động */}
-          <div
-            onClick={() => setIsMinimized(false)}
-            className="flex items-center gap-1.5 cursor-pointer"
-            title="Trạng thái thủy văn 2 pha"
+          <button
+            onClick={() => updateMinimized(false)}
+            className="flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap"
+            title={committedState.status_vn}
           >
-            <Waves className={`w-3.5 h-3.5 ${floodState.isStatic ? 'text-sky-400' : 'text-amber-400'}`} />
-            <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide border ${
-              floodState.isStatic
-                ? 'bg-sky-950/70 text-sky-300 border-sky-700/50'
-                : 'bg-amber-950/80 text-amber-300 border-amber-600/50 animate-pulse'
-            }`}>
-              {floodState.isStatic ? 'TĨNH (0 ha)' : `ĐỘNG (+${floodState.waterRise_m}m)`}
+            <span
+              className="w-1.5 h-1.5 rounded-full shrink-0"
+              style={{ backgroundColor: committedState.isStatic ? '#34d399' : committedState.color }}
+            />
+            <span className="font-mono tabular-nums text-slate-200">
+              {committedState.isStatic ? 'Tĩnh' : `+${committedState.waterRise_m.toFixed(2)}m`}
             </span>
-            {!floodState.isStatic && floodState.inundatedArea_ha > 0 && (
-              <span className="text-[11px] font-mono font-bold text-red-400 hidden md:inline">
-                • {floodState.inundatedArea_ha} ha
+            {!committedState.isStatic && committedState.inundatedArea_ha > 0 && (
+              <span className="text-[11px] font-mono text-slate-400 hidden sm:inline tabular-nums">
+                · {committedState.inundatedArea_ha.toLocaleString()} ha
               </span>
             )}
-          </div>
-
-          {/* Nút Mở What-If */}
-          {onOpenWhatIfModal && (
-            <button
-              onClick={onOpenWhatIfModal}
-              className="p-1 rounded bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-500/50 text-indigo-300 text-xs transition"
-              title="Mở Sa Bàn AI What-If"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            </button>
-          )}
-
-          {/* Nút Mở Rộng */}
-          <button
-            onClick={() => setIsMinimized(false)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center gap-1"
-            title="Mở rộng Thanh Dòng Thời Gian Windy 96h"
-          >
-            <Maximize2 className="w-3.5 h-3.5" />
-            <span className="text-[11px] font-medium hidden lg:inline">Mở Rộng</span>
           </button>
 
-          {/* Nút Đóng */}
+          <div className="h-4 w-px bg-white/10" />
+
+          <button
+            onClick={() => updateMinimized(false)}
+            className="p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition"
+            title="Mở rộng"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+          </button>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 transition ml-0.5"
-            title="Đóng thanh thời gian"
+            className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-white/10 transition"
+            title="Đóng"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -294,207 +292,253 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
     );
   }
 
-  // Chế độ Mở Rộng: Neo khu vực bên dưới góc trái, giới hạn bề rộng không đè ElevationHUD góc phải
+  // Giới hạn bề rộng động để không bao giờ chạm ElevationHUD (góc dưới phải) hay CameraCluster
+  const responsiveWidthClass = showElevationHUD
+    ? 'bottom-14 left-3 right-[4.5rem] lg:right-auto lg:bottom-3 lg:left-4 lg:w-[650px] lg:max-w-[calc(100%-540px)]'
+    : 'bottom-14 left-3 right-[4.5rem] lg:right-auto lg:bottom-3 lg:left-4 lg:w-[680px] lg:max-w-[calc(100%-210px)]';
+
   return (
-    <div className="fixed bottom-3 left-4 z-40 select-none animate-in fade-in slide-in-from-bottom-2 duration-300 w-[860px] max-w-[calc(100vw-480px)] pointer-events-auto">
-      <div
-        className="glass-panel p-2.5 rounded-xl border border-sky-500/40 shadow-2xl text-white backdrop-blur-2xl"
-        style={{
-          background: 'rgba(5, 15, 30, 0.94)',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(2, 132, 199, 0.28)',
-        }}
-      >
-        {/* Hàng 1: Nút Play tròn + Thanh Timeline Lưới Ngày + Thẻ Ghim Cam */}
-        <div className="flex items-center gap-3">
-          {/* Nút Play/Pause vòng tròn đỏ nổi bật chuẩn phong cách Windy */}
-          <div className="flex-shrink-0 flex items-center justify-center pl-1">
-            <button
-              onClick={onTogglePlay}
-              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all transform hover:scale-105 active:scale-95 shadow-xl ${
-                isPlaying
-                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 ring-4 ring-amber-400/40'
-                  : 'bg-gradient-to-br from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white ring-4 ring-red-500/40 shadow-red-900/50'
-              }`}
-              title={isPlaying ? 'Tạm dừng mô phỏng (Phím cách)' : 'Bấm để phát dòng thời gian lũ'}
-            >
-              {isPlaying ? (
-                <Pause className="w-5 h-5 fill-current" />
-              ) : (
-                <Play className="w-5 h-5 fill-current translate-x-0.5 text-white" />
-              )}
-            </button>
-          </div>
+    <div
+      className={`absolute z-30 select-none pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-200 ${responsiveWidthClass}`}
+    >
+      <div className="glass-panel px-3 py-2 rounded-xl border border-white/12 bg-slate-950/88 shadow-[0_8px_30px_rgba(0,0,0,0.55)] text-slate-100">
+        {/* Hàng 1: Nút Play/Pause gọn + Thanh Scrubber 96h chính xác từng giờ */}
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={onTogglePlay}
+            className={`w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center transition-all border border-white/20 shadow-sm active:scale-95 ${
+              isPlaying
+                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+            }`}
+            title={isPlaying ? 'Tạm dừng mô phỏng' : 'Phát dòng thời gian lũ 96h'}
+          >
+            {isPlaying ? (
+              <Pause className="w-3.5 h-3.5 fill-current" />
+            ) : (
+              <Play className="w-3.5 h-3.5 fill-current translate-x-[0.5px]" />
+            )}
+          </button>
 
-          {/* Vùng Trục Thời Gian Lưới Ngày (Windy Track Grid) */}
-          <div className="flex-1 relative pt-5 pb-1">
-            {/* Thẻ Ghim Cam (Callout Pin / Indicator Tooltip) nổi trên Scrubber */}
-            <div
-              className="absolute top-0 -translate-x-1/2 pointer-events-none transition-all duration-75 z-20 flex flex-col items-center"
-              style={{ left: `${activePercent}%` }}
-            >
-              {/* Thẻ thông tin */}
-              <div className="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-mono font-bold text-[11px] shadow-lg flex items-center gap-1.5 whitespace-nowrap border border-amber-300">
-                <span>{activeHour === 0 ? 'T0 (Hiện tại)' : activeHour > 0 ? `+${activeHour}h` : `${activeHour}h`}</span>
-                <span className="w-1 h-1 rounded-full bg-slate-950" />
-                <span>{floodState.isStatic ? 'Mực nước tĩnh' : `Dâng +${floodState.waterRise_m}m`}</span>
-                {!floodState.isStatic && floodState.inundatedArea_ha > 0 && (
-                  <span className="text-[10px] text-amber-950 font-extrabold hidden sm:inline">
-                    ({floodState.inundatedArea_ha} ha)
-                  </span>
-                )}
-              </div>
-              {/* Mũi tên tam giác chỉ xuống */}
-              <div className="w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-amber-500" />
-            </div>
-
-            {/* Thanh Tiến Trình Scrubber Track */}
-            <div
-              ref={trackRef}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={() => setHoverHour(null)}
-              className="relative w-full h-11 bg-slate-900/90 rounded-xl overflow-hidden cursor-pointer border border-slate-700/80 flex"
-            >
-              {/* Dải tiến trình đã qua (Progress Fill) */}
+          {/* Trục thời gian 4 ngày (96h: -24h .. +72h) */}
+          <div
+            ref={trackRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMoveLocal}
+            onPointerLeave={() => {
+              if (!isDragging) setHoverHour(null);
+            }}
+            className="flex-1 min-w-0 relative cursor-pointer touch-none pt-1"
+          >
+            {/* Tooltip mảnh gọn nổi phía trên chỉ xuất hiện khi hover hoặc kéo */}
+            {showPreviewTooltip && (
               <div
-                className="absolute top-0 bottom-0 left-0 bg-sky-500/20 border-r-2 border-white pointer-events-none transition-all duration-100"
-                style={{ width: `${currentPercent}%` }}
+                className="absolute -top-8 -translate-x-1/2 pointer-events-none z-20 flex flex-col items-center"
+                style={{
+                  left: `clamp(72px, ${hoverPercent ?? currentPercent}%, calc(100% - 72px))`,
+                }}
+              >
+                <div className="px-2 py-0.5 rounded-md bg-slate-900/95 border border-white/15 text-slate-100 font-mono text-[10px] shadow-lg flex items-center gap-1.5 whitespace-nowrap backdrop-blur-md">
+                  <span className="font-bold text-cyan-300">{formatHourLabel(displayHour)}</span>
+                  <span className="text-slate-500">·</span>
+                  <span className="text-slate-300 hidden sm:inline">{formatDateTimeLabel(displayHour)}</span>
+                  <span className="text-slate-500 hidden sm:inline">·</span>
+                  <span
+                    className="font-semibold"
+                    style={{ color: floodState.isStatic ? '#34d399' : floodState.color }}
+                  >
+                    {floodState.isStatic ? 'Tĩnh' : `+${floodState.waterRise_m.toFixed(2)}m`}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Thanh Rail Tiến Trình */}
+            <div className="relative h-2.5 flex items-center">
+              <div className="w-full h-1.5 rounded-full bg-slate-800/90 border border-white/5 relative overflow-hidden">
+                {/* Lớp nền cường độ lũ nhẹ dọc trục */}
+                <div
+                  className="absolute inset-0 opacity-30 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(100,116,139,0.25) 0%, rgba(56,189,248,0.45) 25%, rgba(245,158,11,0.65) 40%, rgba(239,68,68,0.85) 50%, rgba(245,158,11,0.5) 70%, rgba(34,197,94,0.35) 100%)',
+                  }}
+                />
+                {/* Dải tiến trình đã qua */}
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full pointer-events-none transition-[width] duration-75"
+                  style={{
+                    width: `${currentPercent}%`,
+                    background:
+                      currentHour > 0 && currentHour < 72
+                        ? 'linear-gradient(90deg, #38bdf8 0%, #f59e0b 100%)'
+                        : 'linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%)',
+                  }}
+                />
+              </div>
+
+              {/* Mốc T0 (25%) */}
+              <div
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-0.5 h-3 bg-cyan-400/80 rounded-full pointer-events-none"
+                style={{ left: '25%' }}
+                title="T0 (Hiện tại)"
               />
 
-              {/* Vạch chia các ngày & sub-ticks */}
-              {days.map((day) => (
-                <div
-                  key={day.dayLabel}
-                  className={`flex-1 border-r border-slate-700/60 relative flex flex-col justify-between py-1 px-1.5 ${
-                    day.isWeekend ? 'bg-slate-800/30' : ''
-                  }`}
-                >
-                  {/* Nhãn Ngày */}
-                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-300 leading-tight">
-                    <span className={day.isWeekend ? 'text-amber-400' : 'text-sky-200'}>
-                      {day.dayLabel}
-                    </span>
-                    {day.startHour <= 24 && day.startHour + 24 > 24 && (
-                      <span className="px-1 py-0.2 rounded bg-red-950/80 text-red-400 border border-red-700 text-[8px] font-bold">
-                        Đỉnh Lũ
-                      </span>
-                    )}
-                  </div>
+              {/* Mốc Đỉnh Lũ +24h (50%) */}
+              <div
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 ring-1 ring-slate-950 pointer-events-none"
+                style={{ left: '50%' }}
+                title="Đỉnh lũ dự báo (+24h)"
+              />
 
-                  {/* Vạch chia 3 giờ (Sub-ticks) */}
-                  <div className="flex items-end justify-between gap-0.5 pt-1">
-                    {day.slots.map((slot) => {
-                      const isActiveSlot = activeHour === slot.hour;
-                      return (
-                        <div
-                          key={slot.hour}
-                          className="flex-1 flex flex-col items-center group/tick py-0.5"
-                          title={`Mốc ${slot.subLabel} (${slot.hour >= 0 ? `+${slot.hour}h` : `${slot.hour}h`})`}
-                        >
-                          <div
-                            className={`w-full h-2 rounded-sm transition-all ${
-                              isActiveSlot
-                                ? 'bg-amber-400 h-3 scale-110'
-                                : slot.isNow
-                                ? 'bg-cyan-400 h-2.5'
-                                : slot.isPeak
-                                ? 'bg-red-500'
-                                : 'bg-slate-700 hover:bg-slate-500'
-                            }`}
-                          />
-                          <span className="text-[8px] font-mono text-slate-500 hidden lg:inline mt-0.5">
-                            {slot.subLabel.slice(0, 2)}
-                          </span>
-                        </div>
-                      );
-                    })}
+              {/* Con trỏ hover mờ */}
+              {hoverPercent !== null && hoverHour !== currentHour && (
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white/45 pointer-events-none"
+                  style={{ left: `${hoverPercent}%` }}
+                />
+              )}
+
+              {/* Núm kéo chính (Scrubber Thumb) */}
+              <div
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-white ring-2 ring-cyan-400 shadow-[0_0_8px_rgba(56,189,248,0.7)] pointer-events-none transition-[left] duration-75"
+                style={{ left: `${currentPercent}%` }}
+              />
+            </div>
+
+            {/* Lưới 4 Ngày Đều Nhau (25% / ngày, không bao giờ bị cắt chữ) */}
+            <div className="grid grid-cols-4 pt-1 select-none">
+              {daySegments.map((day, idx) => {
+                const isActiveDay =
+                  currentHour >= day.startHour &&
+                  (idx === daySegments.length - 1
+                    ? currentHour <= day.endHour
+                    : currentHour < day.endHour);
+
+                return (
+                  <div
+                    key={day.key}
+                    className={`border-r border-white/8 last:border-r-0 px-1.5 flex flex-col gap-0.5 ${
+                      day.isWeekend ? 'bg-white/[0.015]' : ''
+                    }`}
+                  >
+                    {/* Vạch chia giờ thoáng (00, 06, 12, 18) */}
+                    <div className="flex items-center justify-between text-[9px] font-mono text-slate-500 leading-none">
+                      <span>00</span>
+                      <span className="hidden sm:inline text-slate-600">06</span>
+                      <span>12</span>
+                      <span className="hidden sm:inline text-slate-600">18</span>
+                      {idx === daySegments.length - 1 && (
+                        <span className="text-slate-500">+72</span>
+                      )}
+                    </div>
+
+                    {/* Nhãn ngày gọn */}
+                    <div className="flex items-center justify-between gap-1 text-[10px] leading-tight">
+                      <span
+                        className={`truncate font-medium ${
+                          isActiveDay
+                            ? 'text-cyan-300 font-semibold'
+                            : 'text-slate-400'
+                        }`}
+                      >
+                        {day.dayLabel}
+                      </span>
+                      {day.hasNow && (
+                        <span className="text-[9px] font-mono text-cyan-400/90 shrink-0">
+                          T0
+                        </span>
+                      )}
+                      {day.hasPeak && (
+                        <span className="text-[9px] font-medium text-rose-400/90 shrink-0 hidden sm:inline">
+                          Đỉnh
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Hàng 2: Trạng Thái Thủy Văn + Cảnh Báo + Nút Điều Khiển Tác Chiến */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 mt-1 border-t border-sky-950/60 text-xs">
-          {/* Trạng thái Thủy văn Tĩnh / Động */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80">
-              <Waves className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="text-slate-400">Trạng thái:</span>
+        {/* Hàng 2: Thông số thủy văn gọn trên 1 dòng & Cụm điều khiển */}
+        <div className="flex items-center justify-between gap-2 pt-1.5 mt-1.5 border-t border-white/8">
+          {/* Trái: Thời gian & Trạng thái Thủy văn */}
+          <div
+            className="flex items-center gap-1.5 min-w-0 overflow-hidden"
+            title={floodState.status_vn}
+          >
+            <span className="px-1.5 py-0.5 rounded bg-white/8 border border-white/10 font-mono font-bold text-[11px] text-cyan-300 tabular-nums shrink-0">
+              {formatHourLabel(displayHour)}
+            </span>
+
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/8 text-[11px] min-w-0">
               <span
-                className="font-bold font-mono"
-                style={{ color: floodState.isStatic ? '#22c55e' : floodState.color }}
-              >
-                {floodState.isStatic ? 'TĨNH (Trong lòng dẫn)' : `ĐỘNG (+${floodState.waterRise_m}m)`}
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: floodState.isStatic ? '#34d399' : floodState.color }}
+              />
+              <span className="font-mono font-semibold tabular-nums whitespace-nowrap text-slate-100">
+                {floodState.isStatic
+                  ? 'Tĩnh (0 ha)'
+                  : `Dâng +${floodState.waterRise_m.toFixed(2)}m`}
               </span>
+              {!floodState.isStatic && floodState.inundatedArea_ha > 0 && (
+                <span className="text-slate-400 font-mono tabular-nums whitespace-nowrap hidden sm:inline">
+                  · {floodState.inundatedArea_ha.toLocaleString()} ha
+                </span>
+              )}
             </div>
 
-            {/* Thông số Ngập tràn */}
-            {!floodState.isStatic && floodState.inundatedArea_ha > 0 && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-950/70 border border-red-500/50 text-red-300 animate-pulse">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
-                <span>Ngập tràn:</span>
-                <span className="font-bold font-mono text-white">{floodState.inundatedArea_ha.toLocaleString()} ha</span>
-                {floodState.poiDangerCount > 0 && (
-                  <span className="text-[10px] bg-red-600 text-white px-1.5 rounded font-extrabold ml-1">
-                    {floodState.poiDangerCount} POI khẩn
-                  </span>
-                )}
-              </div>
+            {!floodState.isStatic && floodState.poiDangerCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold whitespace-nowrap shrink-0 hidden xl:inline-flex">
+                {floodState.poiDangerCount} POI
+              </span>
             )}
-
-            <div className="hidden xl:flex items-center text-[11px] text-slate-400 italic">
-              {floodState.status_vn}
-            </div>
           </div>
 
-          {/* Cụm công cụ bên phải: Tua Tốc độ, What-If, Vệ Tinh, Đóng */}
-          <div className="flex items-center gap-2">
-            {/* Nút Kích hoạt Modal What-If */}
+          {/* Phải: Nút chức năng đồng bộ hệ thống HUD */}
+          <div className="flex items-center gap-1 shrink-0">
             {onOpenWhatIfModal && (
               <button
                 onClick={onOpenWhatIfModal}
-                className="px-2.5 py-1 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-500/50 text-indigo-200 text-xs font-semibold flex items-center gap-1.5 transition shadow-md"
-                title="Mở bảng điều khiển giả lập kịch bản bão lũ và xả hồ chứa"
+                className="h-6 px-2 rounded-md bg-white/[0.05] hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/40 text-slate-200 text-[11px] font-medium flex items-center gap-1 transition"
+                title="Mở Sa Bàn AI What-If"
               >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Sa Bàn What-If</span>
+                <Sparkles className="w-3 h-3 text-indigo-400" />
+                <span className="hidden xl:inline">What-If</span>
               </button>
             )}
 
-            {/* Công tắc Đối chiếu Vệ tinh Radar Sentinel-1 SAR */}
             <button
               onClick={onToggleSatelliteCompare}
-              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${
+              className={`h-6 px-2 rounded-md border text-[11px] font-medium transition flex items-center gap-1 ${
                 showSatelliteCompare
-                  ? 'bg-purple-950/90 border-purple-400 text-purple-200 ring-2 ring-purple-500/30'
-                  : 'bg-slate-900/80 border-slate-700 text-slate-400 hover:text-slate-200'
+                  ? 'bg-purple-500/20 border-purple-400/50 text-purple-200'
+                  : 'bg-white/[0.05] hover:bg-white/10 border-white/10 text-slate-300'
               }`}
-              title="Bật/tắt đối chiếu vết lũ lịch sử vệ tinh Radar Sentinel-1 SAR"
+              title="Bật/tắt đối chiếu Radar Sentinel-1 SAR"
             >
-              <Satellite className="w-3.5 h-3.5 text-purple-400" />
-              <span className="hidden sm:inline">Radar SAR</span>
+              <Satellite className="w-3 h-3 text-purple-400" />
+              <span className="hidden xl:inline">SAR</span>
             </button>
 
-            {/* Về mốc T0 Hiện tại */}
             <button
               onClick={() => onChangeHour(0)}
-              className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 transition"
-              title="Trở về thời điểm hiện tại (T0)"
+              className="w-6 h-6 rounded-md bg-white/[0.05] hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center transition"
+              title="Về thời điểm hiện tại (T0)"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3 h-3" />
             </button>
 
-            {/* Bộ chọn tốc độ phát */}
-            <div className="flex items-center bg-slate-900/90 border border-slate-700 rounded-lg p-0.5 text-[11px]">
+            <div className="flex items-center h-6 bg-slate-900/90 border border-white/10 rounded-md p-0.5 text-[10px]">
               {([1, 2, 5] as const).map((spd) => (
                 <button
                   key={spd}
                   onClick={() => onChangeSpeed(spd)}
-                  className={`px-2 py-0.5 rounded font-medium transition ${
+                  className={`px-1.5 h-full rounded transition font-mono ${
                     playSpeed === spd
-                      ? 'bg-sky-600 text-white font-bold'
+                      ? 'bg-cyan-500/25 text-cyan-200 font-bold'
                       : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -503,22 +547,20 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
               ))}
             </div>
 
-            {/* Nút Thu Gọn thành Capsule góc dưới trái */}
             <button
-              onClick={() => setIsMinimized(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
-              title="Thu gọn thành widget góc trái"
+              onClick={() => updateMinimized(true)}
+              className="w-6 h-6 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition"
+              title="Thu gọn thành thanh mini"
             >
-              <Minimize2 className="w-3.5 h-3.5" />
+              <Minimize2 className="w-3 h-3" />
             </button>
 
-            {/* Nút Đóng */}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 transition ml-0.5"
-              title="Đóng thanh thời gian"
+              className="w-6 h-6 rounded-md text-slate-400 hover:text-rose-400 hover:bg-white/10 flex items-center justify-center transition"
+              title="Đóng dòng thời gian"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

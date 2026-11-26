@@ -18,11 +18,14 @@ export interface UseMapElevationHUDResult {
 
 export function useMapElevationHUD(
   map: MapLibreMap | null,
-  isMapLoaded: boolean
+  isMapLoaded: boolean,
+  externalShowHUD?: boolean
 ): UseMapElevationHUDResult {
   const [cursorCoords, setCursorCoords] = useState<{ lon: number; lat: number } | null>(null);
   const [cursorElevation, setCursorElevation] = useState<ElevationLookupResult | null>(null);
-  const [showElevationHUD, setShowElevationHUD] = useState<boolean>(true);
+  const [internalShowHUD, setInternalShowHUD] = useState<boolean>(true);
+  const showElevationHUD = externalShowHUD !== undefined ? externalShowHUD : internalShowHUD;
+  const setShowElevationHUD = setInternalShowHUD;
   const [fps, setFps] = useState<number>(60);
 
   const rafCursorRef = useRef<number | null>(null);
