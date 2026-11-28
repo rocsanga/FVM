@@ -7,6 +7,14 @@
 import { useState, useEffect } from 'react';
 import type { ElevationLookupResult } from '../data/repositories/DemRepository';
 import type { ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
+import type {
+  InspectionRadiusMeters,
+  NearbyFloodSummary,
+  PointWeatherWindSummary,
+  UserLocationConsent,
+  UserLocationPoint,
+  UserLocationStatus,
+} from '../types/location.types';
 
 export interface AppState {
   // Navigation & Tabs
@@ -55,6 +63,17 @@ export interface AppState {
   cursorCoords: { lon: number; lat: number } | null;
   cursorElevation: ElevationLookupResult | null;
   fps: number;
+
+  // User Location, Consent, Proximity Flood & Point Weather State
+  userLocationConsent: UserLocationConsent;
+  userLocation: UserLocationPoint | null;
+  userLocationStatus: UserLocationStatus;
+  userLocationError: string | null;
+  userInspectionRadiusM: InspectionRadiusMeters;
+  userFloodSummary: NearbyFloodSummary | null;
+  userPointWeather: PointWeatherWindSummary | null;
+  showUserLocationDot: boolean;
+  isPinningUserLocation: boolean;
 }
 
 const initialState: AppState = {
@@ -91,6 +110,15 @@ const initialState: AppState = {
   cursorCoords: null,
   cursorElevation: null,
   fps: 60,
+  userLocationConsent: 'pending',
+  userLocation: null,
+  userLocationStatus: 'idle',
+  userLocationError: null,
+  userInspectionRadiusM: 1000,
+  userFloodSummary: null,
+  userPointWeather: null,
+  showUserLocationDot: true,
+  isPinningUserLocation: false,
 };
 
 let globalState = { ...initialState };
@@ -134,6 +162,30 @@ export const appStore = {
       selectedReservoir: reservoir,
       selectedReservoirId: reservoir?.id || null,
     });
+  },
+  setUserLocationConsent: (userLocationConsent: UserLocationConsent) => {
+    appStore.setState({ userLocationConsent });
+  },
+  setUserLocation: (userLocation: UserLocationPoint | null, status: UserLocationStatus = userLocation ? 'ready' : 'idle', error: string | null = null) => {
+    appStore.setState({ userLocation, userLocationStatus: status, userLocationError: error });
+  },
+  setUserLocationStatus: (userLocationStatus: UserLocationStatus, userLocationError: string | null = null) => {
+    appStore.setState({ userLocationStatus, userLocationError });
+  },
+  setUserInspectionRadiusM: (userInspectionRadiusM: InspectionRadiusMeters) => {
+    appStore.setState({ userInspectionRadiusM });
+  },
+  setUserFloodSummary: (userFloodSummary: NearbyFloodSummary | null) => {
+    appStore.setState({ userFloodSummary });
+  },
+  setUserPointWeather: (userPointWeather: PointWeatherWindSummary | null) => {
+    appStore.setState({ userPointWeather });
+  },
+  setShowUserLocationDot: (showUserLocationDot: boolean) => {
+    appStore.setState({ showUserLocationDot });
+  },
+  setPinningUserLocation: (isPinningUserLocation: boolean) => {
+    appStore.setState({ isPinningUserLocation });
   },
 };
 

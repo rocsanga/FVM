@@ -43,8 +43,10 @@ import { DynamicFloodForecastModal } from './DynamicFloodForecastModal';
 import { AIWhatIfSimulatorModal } from './AIWhatIfSimulatorModal';
 import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
 import { MapLiveTelemetryHUD } from './map-hud/MapLiveTelemetryHUD';
+import { UserLocationInspectorCard } from './UserLocationInspectorCard';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
 import { DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
+import { useUserLocationMonitor } from '../map/hooks/useUserLocationMonitor';
 import { appStore } from '../store/useAppStore';
 import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
@@ -145,6 +147,31 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   });
   const [isTimelineMinimized, setIsTimelineMinimized] = useState<boolean>(false);
   const isTimelineExpanded = activeTool === 'timeline' && !isTimelineMinimized;
+
+  const {
+    userLocation,
+    status: userLocationStatus,
+    errorMessage: userLocationError,
+    radiusMeters: userInspectionRadiusM,
+    floodSummary: userFloodSummary,
+    weather: userPointWeather,
+    weatherLoading: userWeatherLoading,
+    isInspectorOpen: isUserInspectorOpen,
+    setIsInspectorOpen: setIsUserInspectorOpen,
+    isPinningMode: isPinningUserLocation,
+    handleTogglePinMode: handleToggleUserPinMode,
+    handleChangeRadius: handleChangeUserRadius,
+    flyToUser,
+    requestGpsAndFly,
+    locateAndFlyToUser,
+    refreshWeather: refreshUserWeather,
+  } = useUserLocationMonitor({
+    map: mapRef.current,
+    isMapLoaded: isLoaded,
+    timelineHour,
+    whatIfScenario,
+    flyTo,
+  });
 
   // Phân Vùng Rủi Ro Ngập Lụt & Tuyến Sơ Tán
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
@@ -419,6 +446,17 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
 
         <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5 pointer-events-auto">
+          <button
+            onClick={locateAndFlyToUser}
+            className={`px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-semibold transition shadow-sm whitespace-nowrap border ${
+              isUserInspectorOpen
+                ? 'bg-sky-600/80 text-white border-sky-400/60'
+                : 'text-sky-300 border-sky-500/30 hover:text-white hover:border-sky-400/60 hover:bg-sky-900/60'
+            }`}
+            title="Định vị vị trí truy cập, bay tới gần & xem ngập lụt - mưa - gió"
+          >
+            📍 Vị trí của tôi
+          </button>
           {[
             { label: '🌐 Toàn cảnh', coords: DEFAULT_CAMERA.CENTER, zoom: DEFAULT_CAMERA.ZOOM, pitch: DEFAULT_CAMERA.PITCH },
             { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
@@ -677,7 +715,34 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         exaggeration={exaggeration}
+        hasUserLocation={Boolean(userLocation)}
+        isLocatingUser={userLocationStatus === 'locating'}
+        userLocationSource={userLocation?.source}
+        onLocateAndFlyToUser={locateAndFlyToUser}
       />
+
+      {/* Thẻ Giám Sát Vị Trí Người Dùng (Ngập lụt xung quanh & Mưa - Gió tại chỗ) */}
+      <div className={`absolute left-4 z-30 pointer-events-none transition-all duration-200 ${isTimelineExpanded ? 'bottom-44' : 'bottom-14'}`}>
+        <UserLocationInspectorCard
+          location={userLocation}
+          status={userLocationStatus}
+          errorMessage={userLocationError}
+          radiusMeters={userInspectionRadiusM}
+          floodSummary={userFloodSummary}
+          weather={userPointWeather}
+          weatherLoading={userWeatherLoading}
+          timelineHour={timelineHour}
+          isPinningMode={isPinningUserLocation}
+          isOpen={isUserInspectorOpen}
+          onClose={() => setIsUserInspectorOpen(false)}
+          onChangeRadius={handleChangeUserRadius}
+          onFlyToUser={flyToUser}
+          onRequestGps={requestGpsAndFly}
+          onTogglePinMode={handleToggleUserPinMode}
+          onRefreshWeather={refreshUserWeather}
+          onFlyToStudyDomain={() => flyTo(DEFAULT_CAMERA.CENTER, DEFAULT_CAMERA.ZOOM, DEFAULT_CAMERA.PITCH, DEFAULT_CAMERA.BEARING)}
+        />
+      </div>
 
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
       <OpenMeteoLiveHUD

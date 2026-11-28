@@ -8,3 +8,4 @@ export * from './hydrology.types';
 export * from './flood.types';
 export * from './geoai.types';
 export * from './riverEditor.types';
+export * from './location.types';

@@ -36,7 +36,15 @@ import { SolarLightingService } from '../src/map/controllers/terrainController';
 import { OfflineCacheService } from '../src/data/cache/offlineCache';
 import { floodForecastingService } from '../src/models/hydrology/floodForecastingService';
 import { HazardHotspotDetector } from '../src/models/hydrology/hazardHotspotDetector';
-import { WeatherApiLoader } from '../src/data/loaders/weatherApiLoader';
+import { WeatherApiLoader, kmhToBeaufort, classifyRainState } from '../src/data/loaders/weatherApiLoader';
+import { createUserLocationPoint, getFlyZoomForUserLocation, isInsideHydroDomain } from '../src/data/loaders/userLocationLoader';
+import { degreesToCompassSector } from '../src/types/location.types';
+import {
+  buildUserLocationFeatureCollection,
+  resolveFloodVisualState,
+  USER_LOCATION_LAYERS,
+  USER_LOCATION_SOURCE_ID,
+} from '../src/map/controllers/userLocationController';
 import { HistoricalReplayEngine } from '../src/models/simulation/historicalReplayEngine';
 import { appStore } from '../src/store/useAppStore';
 import { RiverLayersController, RIVER_LAYERS, RIVER_SOURCES } from '../src/map/controllers/riverLayersController';
@@ -1320,7 +1328,7 @@ async function testModule17(): Promise<TestResult> {
 
     const multiRegions = await WeatherApiLoader.fetchMultiRegionLiveWeather();
     assert(Array.isArray(multiRegions) && multiRegions.length === regionalConfigs.length, 'Phải trả về đầy đủ dữ liệu cho tất cả các vùng');
-    
+
     const nhaTrangRegion = multiRegions.find((r) => r.id === 'nha_trang');
     const ninhHoaRegion = multiRegions.find((r) => r.id === 'ninh_hoa');
     assert(Boolean(nhaTrangRegion), 'Phải có dữ liệu khu vực riêng cho Nha Trang');
@@ -1446,7 +1454,7 @@ async function testModule18(): Promise<TestResult> {
     assert(Boolean(ALERT_COLORS.normal && ALERT_COLORS.alert1 && ALERT_COLORS.alert2 && ALERT_COLORS.alert3), 'ALERT_COLORS phải định nghĩa đủ 4 cấp độ');
     assert(Boolean(ALERT_LABELS.normal && ALERT_LABELS.alert3), 'ALERT_LABELS phải có nhãn An Toàn và Báo Động 3');
     assert(Boolean(SYMBOL_LAYER_IDS.SOURCE && SYMBOL_LAYER_IDS.CIRCLE && SYMBOL_LAYER_IDS.LABEL), 'SYMBOL_LAYER_IDS phải định nghĩa đầy đủ');
-    
+
     // Kiểm tra bộ sinh SVG Data URI
     const svgStation = Symbol3DController.createSvgDataUri('station', '#22d3ee');
     const svgRes = Symbol3DController.createSvgDataUri('reservoir', '#ef4444');
@@ -1475,13 +1483,22 @@ async function testModule18(): Promise<TestResult> {
     assertions += 2;
     details.push(`MapViewport.tsx: Tái cấu trúc thành công sa bàn 3D tinh gọn (${viewportLines} dòng < 200 dòng)`);
 
-    // 6. Thẩm định phân rã UI Overlays (ElevationHUD & CameraCluster)
+    // 6. Thẩm định phân rã UI Overlays (ElevationHUD & CameraCluster) & UserLocationController
     const hudPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'ElevationHUD.tsx');
     const cameraPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'CameraCluster.tsx');
+    const userInspectorPath = path.join(ROOT_DIR, 'src', 'components', 'UserLocationInspectorCard.tsx');
     assert(fs.existsSync(hudPath), 'ElevationHUD.tsx phải tồn tại trong src/components/map-hud/');
     assert(fs.existsSync(cameraPath), 'CameraCluster.tsx phải tồn tại trong src/components/map-hud/');
-    assertions += 2;
-    details.push(`UI Overlays: Bóc tách thành công ElevationHUD và CameraCluster độc lập`);
+    assert(fs.existsSync(userInspectorPath), 'UserLocationInspectorCard.tsx phải tồn tại');
+    assert(USER_LOCATION_SOURCE_ID === 'fvm-user-location-src' && Boolean(USER_LOCATION_LAYERS.DOT && USER_LOCATION_LAYERS.RADIUS_FILL && USER_LOCATION_LAYERS.WIND_ARROW), 'USER_LOCATION_LAYERS phải định nghĩa đầy đủ chấm 3D, vòng bán kính & hướng gió');
+    const sampleIpLoc = createUserLocationPoint({ lon: 109.19, lat: 12.24, source: 'ip', accuracyMeters: 12000 });
+    const sampleGpsLoc = createUserLocationPoint({ lon: 109.19, lat: 12.24, source: 'gps', accuracyMeters: 20 });
+    assert(getFlyZoomForUserLocation(sampleIpLoc) < getFlyZoomForUserLocation(sampleGpsLoc), 'Zoom bay cận cảnh GPS phải sâu hơn zoom ước lượng IP');
+    assert(resolveFloodVisualState(sampleGpsLoc, null) === 'safe', 'Trạng thái mặc định khi chưa ngập phải là safe');
+    const sampleFc = buildUserLocationFeatureCollection(sampleGpsLoc, 1000, null, null);
+    assert(sampleFc.features.length >= 2, 'FeatureCollection vị trí phải gồm vòng bán kính & dấu chấm điểm đứng');
+    assertions += 7;
+    details.push(`UI Overlays & UserLocationController: Dấu chấm 3D, vòng bán kính khảo sát, hướng gió & Camera Fly-To`);
 
     return {
       moduleNumber: 18,
@@ -1606,7 +1623,7 @@ async function testModule19(): Promise<TestResult> {
     exportManager.saveRiver(testFeature);
     const saved = exportManager.getSavedRivers();
     assert(saved.length >= 1, 'RiverExportManager phải lưu trữ thành công tuyến sông');
-    
+
     // Kiểm tra lấy theo ID và cập nhật
     const fetched = exportManager.getRiverById(testFeature.properties.hyriv_id);
     assert(Boolean(fetched && fetched.properties.name === testFeature.properties.name), 'getRiverById phải lấy chính xác tuyến sông');
@@ -1891,12 +1908,37 @@ async function testModule20(): Promise<TestResult> {
     assert(synTest.evaluatePoint(109.035, 12.005, 24)?.isFlooded === false, 'Vùng trũng cô lập sau đê cao 15m tuyệt đối không ngập');
     assertions += 6;
 
+    // 7. Kiểm thử Cơ chế Định vị Người Dùng, Quét Ngập Lân Cận 8 Hướng & Mưa - Gió tại điểm
+    assert(isInsideHydroDomain(109.19, 12.24) === true, 'Nha Trang phải thuộc miền thủy lực Khánh Hòa - Ninh Thuận');
+    assert(isInsideHydroDomain(105.85, 21.02) === false, 'Hà Nội phải được nhận diện ngoài phạm vi mô phỏng');
+
+    const scanT0 = hydroFloodSpreadEngine.scanFloodAroundPoint(109.1522, 12.2824, 1000, 0);
+    assert(scanT0.isInsideStudyDomain === true && scanT0.around.floodedCellsCount === 0, 'Tại T0, bán kính 1km quanh Vĩnh Phương phải 0% ngập tràn bờ');
+    const scanT24 = hydroFloodSpreadEngine.scanFloodAroundPoint(109.1522, 12.2824, 1000, 24);
+    assert(scanT24.isInsideStudyDomain === true && scanT24.around.floodedCellsCount > 0 && scanT24.around.maxDepthM > 0, 'Tại +24h đỉnh lũ, quét bán kính 1km quanh Vĩnh Phương phải phát hiện vùng ngập & độ sâu > 0');
+    assert(scanT24.around.sectors.length === 8 && scanT24.around.nearestFloodDistanceM !== null, 'Phải trả về đủ 8 hướng la bàn & khoảng cách mép ngập gần nhất');
+    const scanOob = hydroFloodSpreadEngine.scanFloodAroundPoint(105.85, 21.02, 1000, 24);
+    assert(scanOob.isInsideStudyDomain === false && scanOob.around.floodedCellsCount === 0 && scanOob.atPoint.depthM === 0, 'Tọa độ ngoài phạm vi tỉnh phải trả về isInsideStudyDomain=false và không báo ngập ảo');
+
+    const scanBenchStart = performance.now();
+    for (let i = 0; i < 50; i++) {
+      hydroFloodSpreadEngine.scanFloodAroundPoint(109.1522, 12.2824, i % 2 === 0 ? 1000 : 3000, 24);
+    }
+    const scanBenchMs = (performance.now() - scanBenchStart) / 50;
+    assert(scanBenchMs < 1.0, `Quét ngập bán kính xung quanh 1-3km phải < 1.0ms/lượt (thực tế: ${scanBenchMs.toFixed(3)}ms)`);
+
+    assert(degreesToCompassSector(45).labelVi === 'Đông Bắc', 'Quy đổi góc 45° phải ra hướng Đông Bắc');
+    assert(kmhToBeaufort(45).level === 6, 'Gió 45 km/h phải thuộc cấp 6 Beaufort');
+    assert(classifyRainState(20).rainState === 'heavy_rain', 'Mưa 20 mm/h phải thuộc trạng thái heavy_rain');
+    assertions += 10;
+
     details.push(`AITemporalFloodEngine: Lưới ngập 4D 13 mốc thời gian (-24h .. +72h) & Giám sát 20 POIs`);
     details.push(`Đa trạng thái Thủy văn: Tĩnh (0h, +72h = 0 ha) ↔ Động (+24h đỉnh lũ = ${stateDynamic24.inundatedArea_ha} ha)`);
     details.push(`Benchmark tua Timeline 60 FPS: ${scrubLatency.toFixed(4)} ms/truy vấn (< 0.1ms)`);
     details.push(`Sentinel-1 SAR Ground Truth: ${sarData.metadata.total_inundated_area_ha} ha (${sarData.metadata.mission})`);
     details.push(`Lớp Ngập Động 2 Trạng Thái: ${stagesData.features.length} đa giác lan tỏa vi phân WSE - DEM`);
     details.push(`HydroFloodSpreadEngine: Priority-Flood 2-Pass (~92m), chống ngập cô lập 100%, mở rộng/rút cạn liên tục (${hydro24!.floodedAreaHa} ha đỉnh lũ)`);
+    details.push(`UserProximityFloodScan: Quét bán kính 1-3km theo 8 hướng trong ${scanBenchMs.toFixed(3)} ms/lượt (< 1.0ms)`);
 
     return {
       moduleNumber: 20,

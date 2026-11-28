@@ -13,6 +13,7 @@ import { ElevationHUD } from './ElevationHUD';
 import { CameraCluster } from './CameraCluster';
 import { useMapElevationHUD } from '../../map/hooks/useMapElevationHUD';
 import { useMapNavigation } from '../../map/hooks/useMapNavigation';
+import type { UserLocationSource } from '../../types/location.types';
 
 export interface MapLiveTelemetryHUDProps {
   map: MapLibreMap | null;
@@ -24,6 +25,10 @@ export interface MapLiveTelemetryHUDProps {
   onToggleFullscreen: () => void;
   exaggeration: number;
   onSyncExaggeration?: (val: number) => void;
+  hasUserLocation?: boolean;
+  isLocatingUser?: boolean;
+  userLocationSource?: UserLocationSource;
+  onLocateAndFlyToUser?: () => void;
 }
 
 export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.memo(({
@@ -35,6 +40,10 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
   isFullscreen,
   onToggleFullscreen,
   exaggeration,
+  hasUserLocation,
+  isLocatingUser,
+  userLocationSource,
+  onLocateAndFlyToUser,
 }) => {
   const {
     is3DMode,
@@ -96,6 +105,10 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
         onZoomOut={zoomOut}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
+        hasUserLocation={hasUserLocation}
+        isLocatingUser={isLocatingUser}
+        userLocationSource={userLocationSource}
+        onLocateAndFlyToUser={onLocateAndFlyToUser}
       />
 
       {/* Thanh HUD Cao Độ DEM & Tọa Độ */}

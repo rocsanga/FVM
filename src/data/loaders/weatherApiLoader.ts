@@ -5,6 +5,10 @@
  */
 
 import { OfflineCacheService } from '../cache/offlineCache';
+import {
+  degreesToCompassSector,
+  type PointWeatherWindSummary,
+} from '../../types/location.types';
 
 export interface HourlyWeatherForecast {
   latitude: number;
@@ -283,6 +287,50 @@ export function decodeWmoWeatherCode(code: number): string {
     default:
       return 'Mưa dông nhiệt đới';
   }
+}
+
+export function classifyRainState(precip1h: number): {
+  rainState: RainStatusState;
+  rainStatusText: string;
+} {
+  if (precip1h >= 30) {
+    return { rainState: 'torrential', rainStatusText: 'Mưa rất to / Dông bão' };
+  }
+  if (precip1h >= 15) {
+    return { rainState: 'heavy_rain', rainStatusText: 'Đang mưa to diện rộng' };
+  }
+  if (precip1h >= 5) {
+    return { rainState: 'moderate_rain', rainStatusText: 'Đang có mưa vừa' };
+  }
+  if (precip1h > 0) {
+    return { rainState: 'light_rain', rainStatusText: 'Đang có mưa rào nhẹ' };
+  }
+  return { rainState: 'dry', rainStatusText: 'Tạnh ráo, không mưa' };
+}
+
+const BEAUFORT_THRESHOLDS: ReadonlyArray<{ maxKmh: number; level: number; labelVi: string }> = [
+  { maxKmh: 2, level: 0, labelVi: 'Lặng gió' },
+  { maxKmh: 5, level: 1, labelVi: 'Gió rất nhẹ' },
+  { maxKmh: 11, level: 2, labelVi: 'Gió nhẹ' },
+  { maxKmh: 19, level: 3, labelVi: 'Gió yếu' },
+  { maxKmh: 28, level: 4, labelVi: 'Gió vừa' },
+  { maxKmh: 38, level: 5, labelVi: 'Gió khá mạnh' },
+  { maxKmh: 49, level: 6, labelVi: 'Gió mạnh' },
+  { maxKmh: 61, level: 7, labelVi: 'Gió rất mạnh' },
+  { maxKmh: 74, level: 8, labelVi: 'Gió bão nhẹ' },
+  { maxKmh: 88, level: 9, labelVi: 'Gió bão mạnh' },
+  { maxKmh: 102, level: 10, labelVi: 'Gió bão rất mạnh' },
+  { maxKmh: 117, level: 11, labelVi: 'Bão dữ dội' },
+];
+
+export function kmhToBeaufort(speedKmh: number): { level: number; labelVi: string } {
+  const spd = Math.max(0, speedKmh);
+  for (const row of BEAUFORT_THRESHOLDS) {
+    if (spd <= row.maxKmh) {
+      return { level: row.level, labelVi: row.labelVi };
+    }
+  }
+  return { level: 12, labelVi: 'Siêu bão' };
 }
 
 export class WeatherApiLoader {
@@ -606,22 +654,7 @@ export class WeatherApiLoader {
 
             const precip1h = typeof current.precipitation === 'number' ? current.precipitation : 0.0;
             const isRaining = precip1h > 0 || (current.rain ?? 0) > 0;
-
-            let rainState: RainStatusState = 'dry';
-            let rainStatusText = 'Tạnh ráo, không mưa';
-            if (precip1h >= 30) {
-              rainState = 'torrential';
-              rainStatusText = 'Mưa rất to / Dông bão';
-            } else if (precip1h >= 15) {
-              rainState = 'heavy_rain';
-              rainStatusText = 'Đang mưa to diện rộng';
-            } else if (precip1h >= 5) {
-              rainState = 'moderate_rain';
-              rainStatusText = 'Đang có mưa vừa';
-            } else if (precip1h > 0) {
-              rainState = 'light_rain';
-              rainStatusText = 'Đang có mưa rào nhẹ';
-            }
+            const { rainState, rainStatusText } = classifyRainState(precip1h);
 
             const linkedStation = stationsRef?.find((st) => st.id === cfg.relatedStationId);
             const stationAlert = linkedStation?.alert_status;
@@ -692,6 +725,155 @@ export class WeatherApiLoader {
   }
 
   /**
+   * Lấy thông tin Mưa, Tốc độ gió, Hướng gió & Gió giật thời gian thực tại bất kỳ tọa độ [lat, lon]
+   */
+  public static async fetchPointRainWind(
+    lat: number,
+    lon: number
+  ): Promise<PointWeatherWindSummary> {
+    const cacheKey = `fvm_point_rain_wind_v1_${lat.toFixed(2)}_${lon.toFixed(2)}`;
+
+    return OfflineCacheService.getOrFetch<PointWeatherWindSummary>(
+      cacheKey,
+      async () => {
+        try {
+          const url =
+            `${this.BASE_URL}?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,showers,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
+            `&hourly=precipitation,rain,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m` +
+            `&wind_speed_unit=kmh&timezone=Asia%2FBangkok&forecast_days=2`;
+
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Open-Meteo Point API error ${res.status}`);
+          }
+          const raw = await res.json();
+          return this.parsePointRainWindResponse(raw, lat, lon);
+        } catch (err) {
+          console.warn(`[WeatherApiLoader] Lỗi fetchPointRainWind (${lat}, ${lon}), dùng fallback:`, err);
+          return this.createFallbackPointRainWind(lat, lon);
+        }
+      },
+      10 * 60 * 1000
+    );
+  }
+
+  private static parsePointRainWindResponse(
+    raw: any,
+    lat: number,
+    lon: number
+  ): PointWeatherWindSummary {
+    const current = raw?.current || {};
+    const hourly = raw?.hourly || {};
+    const times: string[] = Array.isArray(hourly.time) ? hourly.time : [];
+    const precipArr: number[] = Array.isArray(hourly.precipitation) ? hourly.precipitation : [];
+    const windSpdArr: number[] = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
+    const windDirArr: number[] = Array.isArray(hourly.wind_direction_10m) ? hourly.wind_direction_10m : [];
+
+    // Khớp giờ địa phương UTC+7 (Asia/Bangkok) vì Open-Meteo trả chuỗi thời gian theo múi giờ này
+    const bangkokHourIso = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 13);
+    let currentIdx = times.findIndex((t) => typeof t === 'string' && t.startsWith(bangkokHourIso));
+    if (currentIdx === -1) {
+      currentIdx = Math.min(24, Math.max(0, times.length - 13));
+    }
+
+    let accum24 = 0;
+    for (let i = Math.max(0, currentIdx - 23); i <= currentIdx && i < precipArr.length; i++) {
+      accum24 += Number(precipArr[i]) || 0;
+    }
+
+    let forecast6 = 0;
+    for (let i = currentIdx + 1; i <= currentIdx + 6 && i < precipArr.length; i++) {
+      forecast6 += Number(precipArr[i]) || 0;
+    }
+
+    let forecast24 = 0;
+    for (let i = currentIdx + 1; i <= currentIdx + 24 && i < precipArr.length; i++) {
+      forecast24 += Number(precipArr[i]) || 0;
+    }
+
+    const hourlyNext12h: PointWeatherWindSummary['hourlyNext12h'] = [];
+    for (let i = currentIdx; i < Math.min(times.length, currentIdx + 12); i++) {
+      hourlyNext12h.push({
+        timeIso: times[i] || '',
+        rainMm: parseFloat((Number(precipArr[i]) || 0).toFixed(1)),
+        windSpeedKmh: parseFloat((Number(windSpdArr[i]) || 0).toFixed(1)),
+        windDirectionDeg: Math.round(Number(windDirArr[i]) || 0),
+      });
+    }
+
+    const precip1h = Number(current.precipitation ?? precipArr[currentIdx] ?? 0) || 0;
+    const { rainState, rainStatusText } = classifyRainState(precip1h);
+    const windSpeedKmh = Number(current.wind_speed_10m ?? windSpdArr[currentIdx] ?? 0) || 0;
+    const windGustsKmh = Number(current.wind_gusts_10m ?? windSpeedKmh * 1.35) || 0;
+    const windDirectionDeg = ((Math.round(Number(current.wind_direction_10m ?? windDirArr[currentIdx] ?? 45)) % 360) + 360) % 360;
+    const windSector = degreesToCompassSector(windDirectionDeg);
+    const beaufort = kmhToBeaufort(windSpeedKmh);
+    const wmoCode = Number(current.weather_code ?? hourly.weather_code?.[currentIdx] ?? 1) || 0;
+
+    return {
+      lat: Number(raw?.latitude) || lat,
+      lon: Number(raw?.longitude) || lon,
+      temperatureC: parseFloat((Number(current.temperature_2m) || 28.0).toFixed(1)),
+      apparentTemperatureC: parseFloat((Number(current.apparent_temperature) || 30.5).toFixed(1)),
+      humidityPct: Math.round(Number(current.relative_humidity_2m) || 78),
+      precipitation1hMm: parseFloat(precip1h.toFixed(1)),
+      accumulated24hMm: parseFloat(accum24.toFixed(1)),
+      forecast6hMm: parseFloat(forecast6.toFixed(1)),
+      forecast24hMm: parseFloat(forecast24.toFixed(1)),
+      rainState,
+      rainStatusText,
+      weatherDescription: decodeWmoWeatherCode(wmoCode),
+      windSpeedKmh: parseFloat(windSpeedKmh.toFixed(1)),
+      windGustsKmh: parseFloat(windGustsKmh.toFixed(1)),
+      windDirectionDeg,
+      windDirectionVi: windSector.labelVi,
+      beaufortLevel: beaufort.level,
+      beaufortLabelVi: beaufort.labelVi,
+      hourlyNext12h,
+      fetchedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+      isLive: true,
+    };
+  }
+
+  private static createFallbackPointRainWind(lat: number, lon: number): PointWeatherWindSummary {
+    const fallback = this.createFallbackForecast(lat, lon);
+    const beaufort = kmhToBeaufort(14.5);
+    const dirDeg = 45;
+    const sector = degreesToCompassSector(dirDeg);
+    const { rainState, rainStatusText } = classifyRainState(fallback.current1hRain_mm);
+
+    return {
+      lat,
+      lon,
+      temperatureC: 28.0,
+      apparentTemperatureC: 30.5,
+      humidityPct: 80,
+      precipitation1hMm: fallback.current1hRain_mm,
+      accumulated24hMm: fallback.accumulated24h_mm,
+      forecast6hMm: parseFloat((fallback.current1hRain_mm * 3.5).toFixed(1)),
+      forecast24hMm: fallback.forecast24h_mm,
+      rainState,
+      rainStatusText,
+      weatherDescription: fallback.weatherDescription,
+      windSpeedKmh: 14.5,
+      windGustsKmh: 21.0,
+      windDirectionDeg: dirDeg,
+      windDirectionVi: sector.labelVi,
+      beaufortLevel: beaufort.level,
+      beaufortLabelVi: beaufort.labelVi,
+      hourlyNext12h: fallback.hourly.time.slice(24, 36).map((t, idx) => ({
+        timeIso: t,
+        rainMm: fallback.hourly.precipitation[24 + idx] ?? 0,
+        windSpeedKmh: 14.5,
+        windDirectionDeg: dirDeg,
+      })),
+      fetchedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+      isLive: false,
+    };
+  }
+
+  /**
    * Dữ liệu khí tượng & lũ dự phòng ngoại tuyến cho từng khu vực
    */
   private static createFallbackMultiRegionWeather(
@@ -717,21 +899,7 @@ export class WeatherApiLoader {
     return REGIONAL_AREAS_CONFIG.map((cfg) => {
       const vars = localVariations[cfg.id] || { temp: 28.0, appTemp: 30.5, rain1h: 0.0, rain24h: 5.0, hum: 80, wind: 12.0, code: 2 };
       const isRaining = vars.rain1h > 0;
-      let rainState: RainStatusState = 'dry';
-      let rainStatusText = 'Tạnh ráo, không mưa';
-      if (vars.rain1h >= 30) {
-        rainState = 'torrential';
-        rainStatusText = 'Mưa rất to / Dông bão';
-      } else if (vars.rain1h >= 15) {
-        rainState = 'heavy_rain';
-        rainStatusText = 'Đang mưa to diện rộng';
-      } else if (vars.rain1h >= 5) {
-        rainState = 'moderate_rain';
-        rainStatusText = 'Đang có mưa vừa';
-      } else if (vars.rain1h > 0) {
-        rainState = 'light_rain';
-        rainStatusText = 'Đang có mưa rào nhẹ';
-      }
+      const { rainState, rainStatusText } = classifyRainState(vars.rain1h);
 
       const linkedStation = stationsRef?.find((st) => st.id === cfg.relatedStationId);
       const stationAlert = linkedStation?.alert_status;

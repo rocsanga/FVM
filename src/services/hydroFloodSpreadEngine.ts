@@ -15,6 +15,13 @@
 import { OfflineCacheService } from '../data/cache/offlineCache';
 import { aiFloodInferenceService } from './aiFloodInferenceService';
 import type { CustomLakeFeature, CustomRiverFeature } from '../types/riverEditor.types';
+import {
+  COMPASS_SECTORS_8,
+  degreesToCompassSector,
+  type DirectionSectorRisk,
+  type InspectionRadiusMeters,
+  type NearbyFloodSummary,
+} from '../types/location.types';
 
 export interface HydroRasterBounds {
   west: number;
@@ -169,6 +176,10 @@ export class HydroFloodSpreadEngine {
 
   public getMeta(): HydroRasterMeta | null {
     return this.meta;
+  }
+
+  public getBounds(): HydroRasterBounds | null {
+    return this.meta ? this.meta.bounds : null;
   }
 
   public getDimensions(): { rows: number; cols: number; bounds: HydroRasterBounds | null } {
@@ -771,6 +782,194 @@ export class HydroFloodSpreadEngine {
       flowDirectionDeg: flowDeg,
       flowVelocity_mps: velocity,
       stationId: STATION_IDS[stIdx] ?? 'KH-TV-04',
+    };
+  }
+
+  /**
+   * Quét trường ngập lụt xung quanh vị trí người dùng trong bán kính R (m) theo 8 hướng la bàn.
+   * Độ phức tạp nhỏ (~380-4000 ô cho 1-3km), thực thi < 0.5 ms trên bộ nhớ RAM.
+   */
+  public scanFloodAroundPoint(
+    lon: number,
+    lat: number,
+    radiusMeters: InspectionRadiusMeters = 1000,
+    timelineHour: number = 0,
+    scenario: FloodScenarioParams = {}
+  ): NearbyFloodSummary {
+    const emptySectors: DirectionSectorRisk[] = COMPASS_SECTORS_8.map((s) => ({
+      sector: s.sector,
+      labelVi: s.labelVi,
+      minDistanceM: null,
+      maxDepthM: 0,
+      floodedCells: 0,
+    }));
+
+    const buildOutOfBoundsSummary = (isInsideDomain: boolean): NearbyFloodSummary => ({
+      lon,
+      lat,
+      radiusMeters,
+      timelineHour,
+      isInsideStudyDomain: isInsideDomain,
+      isOcean: false,
+      atPoint: {
+        seedType: 'land',
+        demElevationM: 0,
+        depthM: 0,
+        wseM: 0,
+        spillThresholdRiseM: 999,
+        flowVelocityMps: 0,
+        arrivalHours: 0,
+        isHydrologicallyConnected: false,
+        status: 'dry',
+      },
+      around: {
+        floodedPct: 0,
+        floodedAreaHa: 0,
+        landCellsCount: 0,
+        floodedCellsCount: 0,
+        maxDepthM: 0,
+        nearestFloodDistanceM: null,
+        nearestFloodDirectionVi: null,
+        nearestFloodBearingDeg: null,
+        nearestStationId: 'KH-TV-04',
+        sectors: emptySectors,
+      },
+    });
+
+    if (
+      !this.loaded ||
+      !this.flagsStation ||
+      !this.currentDepthDm ||
+      !this.meta
+    ) {
+      return buildOutOfBoundsSummary(false);
+    }
+
+    const pointRes = this.evaluatePoint(lon, lat, timelineHour, scenario);
+    if (!pointRes || !pointRes.isInside) {
+      return buildOutOfBoundsSummary(false);
+    }
+
+    const pointDepth = pointRes.depth_m;
+    const atPointStatus: NearbyFloodSummary['atPoint']['status'] =
+      !pointRes.isFlooded || pointDepth <= 0.05
+        ? 'dry'
+        : pointDepth < 0.5
+          ? 'shallow'
+          : pointDepth < 1.5
+            ? 'moderate'
+            : 'deep';
+
+    const sectors = emptySectors.map((s) => ({ ...s }));
+    const sectorByKey = new Map(sectors.map((s) => [s.sector, s]));
+
+    const cw = this.meta.dimensions.cellWidth;
+    const ch = this.meta.dimensions.cellHeight;
+    const metersPerDegLat = 111320;
+    const metersPerDegLon = Math.max(20000, 111320 * Math.cos((lat * Math.PI) / 180));
+    const cellLatM = ch * metersPerDegLat;
+    const cellLonM = cw * metersPerDegLon;
+
+    const maxRowSpan = Math.ceil(radiusMeters / Math.max(10, cellLatM));
+    const maxColSpan = Math.ceil(radiusMeters / Math.max(10, cellLonM));
+
+    const cCenter = Math.max(0, Math.min(this.cols - 1, Math.round((lon - this.west) * this.invCellWidth - 0.5)));
+    const rCenter = Math.max(0, Math.min(this.rows - 1, Math.round((this.north - lat) * this.invCellHeight - 0.5)));
+
+    const rStart = Math.max(0, rCenter - maxRowSpan);
+    const rEnd = Math.min(this.rows - 1, rCenter + maxRowSpan);
+    const cStart = Math.max(0, cCenter - maxColSpan);
+    const cEnd = Math.min(this.cols - 1, cCenter + maxColSpan);
+
+    let landCellsCount = 0;
+    let floodedCellsCount = 0;
+    let maxDepthM = 0;
+    let nearestFloodDistanceM: number | null = null;
+    let nearestFloodDirectionVi: string | null = null;
+    let nearestFloodBearingDeg: number | null = null;
+
+    for (let r = rStart; r <= rEnd; r++) {
+      const cellLat = this.north - (r + 0.5) * ch;
+      const dyM = (cellLat - lat) * metersPerDegLat;
+
+      for (let c = cStart; c <= cEnd; c++) {
+        const cellLon = this.west + (c + 0.5) * cw;
+        const dxM = (cellLon - lon) * metersPerDegLon;
+        const distM = Math.hypot(dxM, dyM);
+        if (distM > radiusMeters) continue;
+
+        const idx = r * this.cols + c;
+        const seedCode = (this.flagsStation[idx] >> 4) & 0x03;
+        if (seedCode === 3) continue; // Bỏ qua mặt biển
+
+        landCellsCount++;
+
+        // Chỉ tính ô đồng bằng/vùng trũng bị nước lũ tràn bờ (`seedCode === 0`)
+        // để giữ T0/72h ở trạng thái 0% ngập lụt (nước còn nằm trong lòng sông/hồ)
+        if (seedCode !== 0) continue;
+
+        const depthDm = this.currentDepthDm[idx];
+        const depthM = depthDm * 0.1;
+        if (depthDm > 0 && depthM > 0.05) {
+          floodedCellsCount++;
+          if (depthM > maxDepthM) maxDepthM = depthM;
+
+          const bearingDeg = ((Math.atan2(dxM, dyM) * 180) / Math.PI + 360) % 360;
+          const compass = degreesToCompassSector(bearingDeg);
+          const distRounded = Math.round(distM);
+
+          if (nearestFloodDistanceM === null || distRounded < nearestFloodDistanceM) {
+            nearestFloodDistanceM = distRounded;
+            nearestFloodDirectionVi = compass.labelVi;
+            nearestFloodBearingDeg = Math.round(bearingDeg);
+          }
+
+          const sec = sectorByKey.get(compass.sector);
+          if (sec) {
+            sec.floodedCells++;
+            if (depthM > sec.maxDepthM) sec.maxDepthM = Math.round(depthM * 100) / 100;
+            if (sec.minDistanceM === null || distRounded < sec.minDistanceM) {
+              sec.minDistanceM = distRounded;
+            }
+          }
+        }
+      }
+    }
+
+    const floodedPct =
+      landCellsCount > 0 ? Math.round((floodedCellsCount / landCellsCount) * 1000) / 10 : 0;
+    const floodedAreaHa = Math.round(floodedCellsCount * this.cellAreaHa * 10) / 10;
+
+    return {
+      lon,
+      lat,
+      radiusMeters,
+      timelineHour,
+      isInsideStudyDomain: true,
+      isOcean: pointRes.isOcean,
+      atPoint: {
+        seedType: pointRes.seedType,
+        demElevationM: pointRes.demElevation_m,
+        depthM: pointRes.depth_m,
+        wseM: pointRes.wse_m,
+        spillThresholdRiseM: pointRes.spillThresholdRise_m,
+        flowVelocityMps: pointRes.flowVelocity_mps,
+        arrivalHours: pointRes.arrivalHours,
+        isHydrologicallyConnected: pointRes.isHydrologicallyConnected,
+        status: atPointStatus,
+      },
+      around: {
+        floodedPct,
+        floodedAreaHa,
+        landCellsCount,
+        floodedCellsCount,
+        maxDepthM: Math.round(maxDepthM * 100) / 100,
+        nearestFloodDistanceM,
+        nearestFloodDirectionVi,
+        nearestFloodBearingDeg,
+        nearestStationId: pointRes.stationId,
+        sectors,
+      },
     };
   }
 

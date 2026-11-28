@@ -13,6 +13,7 @@ import {
   type LakeProperties,
   type FloodDepthProperties,
 } from '../map/controllers/riverLayersController';
+import { UserLocationController } from '../map/controllers/userLocationController';
 import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 
 export type { StrahlerRiverProperties, StrahlerFilterType, LakeProperties, FloodDepthProperties };
@@ -71,6 +72,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
         onSelectRiver,
         onSelectLake,
         onSelectStation,
+      }).then(() => {
+        UserLocationController.ensureLayerOrdering(map);
       });
     };
 

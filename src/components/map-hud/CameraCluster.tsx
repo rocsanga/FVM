@@ -11,7 +11,9 @@ import {
   ZoomOut,
   Maximize2,
   Minimize2,
+  LocateFixed,
 } from 'lucide-react';
+import type { UserLocationSource } from '../../types/location.types';
 
 export interface CameraClusterProps {
   currentBearing: number;
@@ -24,6 +26,10 @@ export interface CameraClusterProps {
   onZoomOut: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  hasUserLocation?: boolean;
+  isLocatingUser?: boolean;
+  userLocationSource?: UserLocationSource;
+  onLocateAndFlyToUser?: () => void;
 }
 
 export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
@@ -37,9 +43,35 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
   onZoomOut,
   isFullscreen,
   onToggleFullscreen,
+  hasUserLocation,
+  isLocatingUser,
+  userLocationSource,
+  onLocateAndFlyToUser,
 }) => {
   return (
     <div className="absolute bottom-14 right-4 z-20 flex flex-col items-center gap-1 glass-panel p-1 rounded-xl border border-white/12 shadow-xl bg-slate-950/88">
+      {onLocateAndFlyToUser && (
+        <>
+          <button
+            onClick={onLocateAndFlyToUser}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition relative group ${
+              userLocationSource === 'gps'
+                ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-600/60'
+                : hasUserLocation
+                  ? 'bg-sky-950/90 text-sky-300 border border-sky-700/60'
+                  : 'text-slate-300 hover:text-cyan-300 hover:bg-slate-800/80'
+            }`}
+            title="Vị trí của tôi & Bay tới gần"
+          >
+            <LocateFixed className={`w-3.5 h-3.5 ${isLocatingUser ? 'animate-spin text-cyan-400' : ''}`} />
+            <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+              {hasUserLocation ? 'Bay tới vị trí của bạn' : 'Định vị vị trí của bạn'}
+            </div>
+          </button>
+          <div className="w-5 h-px bg-slate-800/80" />
+        </>
+      )}
+
       {/* Reset North Compass Button */}
       <button
         onClick={onResetNorth}
