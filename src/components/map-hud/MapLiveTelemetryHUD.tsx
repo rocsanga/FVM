@@ -13,7 +13,6 @@ import { ElevationHUD } from './ElevationHUD';
 import { CameraCluster } from './CameraCluster';
 import { useMapElevationHUD } from '../../map/hooks/useMapElevationHUD';
 import { useMapNavigation } from '../../map/hooks/useMapNavigation';
-import type { UserLocationSource } from '../../types/location.types';
 
 export interface MapLiveTelemetryHUDProps {
   map: MapLibreMap | null;
@@ -25,10 +24,6 @@ export interface MapLiveTelemetryHUDProps {
   onToggleFullscreen: () => void;
   exaggeration: number;
   onSyncExaggeration?: (val: number) => void;
-  hasUserLocation?: boolean;
-  isLocatingUser?: boolean;
-  userLocationSource?: UserLocationSource;
-  onLocateAndFlyToUser?: () => void;
 }
 
 export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.memo(({
@@ -40,10 +35,6 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
   isFullscreen,
   onToggleFullscreen,
   exaggeration,
-  hasUserLocation,
-  isLocatingUser,
-  userLocationSource,
-  onLocateAndFlyToUser,
 }) => {
   const {
     is3DMode,
@@ -93,10 +84,11 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
         <span className="text-[11px] font-bold text-emerald-400 tabular-nums">{fps} FPS</span>
       </div>
 
-      {/* Cụm Điều Khiển Camera Tác Chiến (La Bàn, 2D/3D, Zoom) */}
+      {/* Cụm Điều Khiển Camera Tác Chiến (La Bàn, Zoom, 2D/3D) */}
       <CameraCluster
         currentBearing={currentBearing}
         currentPitch={currentPitch}
+        currentZoom={currentZoom}
         is3DMode={is3DMode}
         onResetNorth={resetNorth}
         onToggle2D3D={toggle2D3D}
@@ -105,10 +97,6 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
         onZoomOut={zoomOut}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}
-        hasUserLocation={hasUserLocation}
-        isLocatingUser={isLocatingUser}
-        userLocationSource={userLocationSource}
-        onLocateAndFlyToUser={onLocateAndFlyToUser}
       />
 
       {/* Thanh HUD Cao Độ DEM & Tọa Độ */}

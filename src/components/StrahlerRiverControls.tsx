@@ -31,6 +31,9 @@ export interface StrahlerRiverControlsProps {
   // L4: Mặt nước PBR
   showWaterSurface?: boolean;
   onToggleWaterSurface?: () => void;
+  // Chế độ mặt nước chân thực (bỏ viền glow neon)
+  naturalWaterMode?: boolean;
+  onToggleNaturalWaterMode?: () => void;
   // L5: Bathymetry
   showBathymetry?: boolean;
   onToggleBathymetry?: () => void;
@@ -62,6 +65,8 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   onToggleBanks,
   showWaterSurface = true,
   onToggleWaterSurface,
+  naturalWaterMode = true,
+  onToggleNaturalWaterMode,
   showBathymetry = false,
   onToggleBathymetry,
   showCoastalBathymetry = true,
@@ -194,6 +199,24 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
                   }`}
                 >
                   {showWaterSurface ? 'BẬT' : 'TẮT'}
+                </button>
+              </div>
+            )}
+
+            {onToggleNaturalWaterMode && (
+              <div className="flex items-center justify-between p-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+                <span className="flex items-center gap-1.5 text-slate-200">
+                  <span className="w-2 h-2 rounded-full bg-teal-400"></span>
+                  Hiển Thị Mặt Nước Chân Thực
+                </span>
+                <button
+                  onClick={onToggleNaturalWaterMode}
+                  className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition ${
+                    naturalWaterMode ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-400'
+                  }`}
+                  title="Tắt viền tim sông neon để mặt nước hòa tự nhiên với địa hình 3D"
+                >
+                  {naturalWaterMode ? 'BẬT' : 'TẮT'}
                 </button>
               </div>
             )}

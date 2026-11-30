@@ -62,14 +62,16 @@ export function useMapElevationHUD(
     };
   }, [showElevationHUD]);
 
-  // Xử lý sự kiện chuột với RAF throttle và lọc vi sai tọa độ
+  // Xử lý sự kiện chuột với RAF throttle, lọc vi sai tọa độ & tạm dừng khi đang zoom/kéo bản đồ
   const handleMouseMove = useCallback((e: any) => {
     if (!e.lngLat || !showElevationHUD) return;
+    if (map && (map.isMoving() || map.isZooming())) return;
     pendingCoordsRef.current = { lon: e.lngLat.lng, lat: e.lngLat.lat };
 
     if (rafCursorRef.current === null) {
       rafCursorRef.current = requestAnimationFrame(() => {
         rafCursorRef.current = null;
+        if (map && (map.isMoving() || map.isZooming())) return;
         const coords = pendingCoordsRef.current;
         if (!coords) return;
 
@@ -89,7 +91,7 @@ export function useMapElevationHUD(
         setCursorElevation(result);
       });
     }
-  }, [showElevationHUD]);
+  }, [map, showElevationHUD]);
 
   const handleMouseLeave = useCallback(() => {
     if (rafCursorRef.current !== null) {

@@ -15,6 +15,7 @@ import {
 } from '../map/controllers/riverLayersController';
 import { UserLocationController } from '../map/controllers/userLocationController';
 import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
+import type { BasemapMode } from '../map/controllers/basemapController';
 
 export type { StrahlerRiverProperties, StrahlerFilterType, LakeProperties, FloodDepthProperties };
 
@@ -27,6 +28,8 @@ export interface Hydro3DEngineLayersProps {
   showBathymetry?: boolean;
   showCoastalBathymetry?: boolean;
   showFloodDepth?: boolean;
+  naturalWaterMode?: boolean;
+  basemapMode?: BasemapMode;
   timelineHour?: number;
   showSatelliteCompare?: boolean;
   strahlerFilter?: StrahlerFilterType;
@@ -46,6 +49,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
   showBathymetry = false,
   showCoastalBathymetry = true,
   showSatelliteCompare = false,
+  naturalWaterMode = true,
+  basemapMode = 'satellite',
   timelineHour = 0,
   strahlerFilter = 'all',
   floodScenario = 'all',
@@ -65,6 +70,8 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
         showBathymetry,
         showCoastalBathymetry,
         showSatelliteCompare,
+        naturalWaterMode,
+        basemapMode,
         timelineHour,
         strahlerFilter,
         floodScenario,
@@ -85,7 +92,7 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
     };
   }, [map, isMapLoaded]);
 
-  // Cập nhật trạng thái hiển thị
+  // Cập nhật trạng thái hiển thị & chế độ mặt nước chân thực
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
@@ -95,8 +102,15 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
       showBathymetry,
       showCoastalBathymetry,
       showSatelliteCompare,
+      naturalWaterMode,
     });
-  }, [map, isMapLoaded, showCenterlines, showWaterSurface, showBathymetry, showCoastalBathymetry, showSatelliteCompare]);
+  }, [map, isMapLoaded, showCenterlines, showWaterSurface, showBathymetry, showCoastalBathymetry, showSatelliteCompare, naturalWaterMode]);
+
+  // Đồng bộ bảng màu nước theo chế độ nền
+  useEffect(() => {
+    if (!map || !isMapLoaded) return;
+    RiverLayersController.setWaterStyleMode(map, basemapMode);
+  }, [map, isMapLoaded, basemapMode]);
 
   // Áp dụng bộ lọc cấp Strahler
   useEffect(() => {

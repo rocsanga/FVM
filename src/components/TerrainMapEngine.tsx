@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import maplibregl, { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
+import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   Filter,
@@ -44,17 +44,24 @@ import { AIWhatIfSimulatorModal } from './AIWhatIfSimulatorModal';
 import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
 import { MapLiveTelemetryHUD } from './map-hud/MapLiveTelemetryHUD';
 import { UserLocationInspectorCard } from './UserLocationInspectorCard';
+import { UserLocationConsentPrompt } from './UserLocationConsentPrompt';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
 import { DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
 import { useUserLocationMonitor } from '../map/hooks/useUserLocationMonitor';
 import { appStore } from '../store/useAppStore';
 import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
+import {
+  type BasemapMode,
+  MAPLIBRE_SMOOTH_PERF_OPTIONS,
+  clampMapZoom,
+  createUnifiedMapStyle,
+  applyBasemapModeToMap,
+  applyHillshadeSettingsToMap,
+} from '../map/controllers/basemapController';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
 );
-
-type BasemapType = 'satellite' | 'streets';
 
 export interface TerrainMapEngineProps {
   targetCoordinates?: { coords: [number, number]; name?: string } | null;
@@ -72,7 +79,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
   // Trạng thái nạp bản đồ & nền
   const [isLoaded, setIsLoaded] = useState(false);
-  const [basemapType, setBasemapType] = useState<BasemapType>('satellite');
+  const [basemapMode, setBasemapMode] = useState<BasemapMode>('satellite');
+  const basemapModeRef = useRef<BasemapMode>(basemapMode);
+  basemapModeRef.current = basemapMode;
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Trạng thái HUD & phóng đại địa hình tách khỏi các cập nhật 60 FPS (đưa sang MapLiveTelemetryHUD)
@@ -83,7 +92,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     (coords: [number, number], zoom = 12.8, pitch = 68, bearing = -15) => {
       mapRef.current?.flyTo({
         center: coords,
-        zoom,
+        zoom: clampMapZoom(zoom),
         pitch,
         bearing,
         duration: 2200,
@@ -126,6 +135,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(false);
   const [showHydroCoastalBathymetry, setShowHydroCoastalBathymetry] = useState<boolean>(true);
   const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(false);
+  const [naturalWaterMode, setNaturalWaterMode] = useState<boolean>(true);
   const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
   const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);
   const [showCrossSectionModal, setShowCrossSectionModal] = useState<boolean>(false);
@@ -149,6 +159,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const isTimelineExpanded = activeTool === 'timeline' && !isTimelineMinimized;
 
   const {
+    consent: userLocationConsent,
     userLocation,
     status: userLocationStatus,
     errorMessage: userLocationError,
@@ -159,6 +170,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     isInspectorOpen: isUserInspectorOpen,
     setIsInspectorOpen: setIsUserInspectorOpen,
     isPinningMode: isPinningUserLocation,
+    acceptLocationConsent,
+    declineLocationConsent,
     handleTogglePinMode: handleToggleUserPinMode,
     handleChangeRadius: handleChangeUserRadius,
     flyToUser,
@@ -244,51 +257,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     setShowCrossSectionModal(true);
   }, []);
 
-  // Tạo Style Specification cho MapLibre GL (tham chiếu bất biến để không hủy map khi kéo Hillshade)
-  const createMapStyle = useCallback((_type?: BasemapType): StyleSpecification => {
-    const hs = hillshadeSettingsRef.current;
-    const rasterTileUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-    return {
-      version: 8,
-      glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-      sources: {
-        'basemap-source': {
-          type: 'raster',
-          tiles: [rasterTileUrl],
-          tileSize: 256,
-          attribution: '© Esri, Maxar, Earthstar Geographics',
-        },
-        'terrain-source': {
-          type: 'raster-dem',
-          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-          tileSize: 256,
-          maxzoom: 15,
-          encoding: 'terrarium',
-        },
-      },
-      layers: [
-        {
-          id: 'basemap-layer',
-          type: 'raster',
-          source: 'basemap-source',
-          minzoom: 0,
-          maxzoom: 20,
-        },
-        {
-          id: 'hillshade-layer',
-          type: 'hillshade',
-          source: 'terrain-source',
-          layout: { visibility: hs.enabled ? 'visible' : 'none' },
-          paint: {
-            'hillshade-exaggeration': hs.exaggeration,
-            'hillshade-illumination-direction': hs.illuminationDirection,
-            'hillshade-shadow-color': hs.shadowColor,
-            'hillshade-highlight-color': hs.highlightColor,
-          },
-        },
-      ],
-    };
-  }, []);
+  // Tạo Style hợp nhất cho MapLibre GL (tham chiếu bất biến để không hủy map khi đổi nền / kéo Hillshade)
+  const createMapStyle = useCallback(
+    () => createUnifiedMapStyle(basemapModeRef.current, hillshadeSettingsRef.current),
+    []
+  );
 
   // Khởi tạo MapLibre một lần duy nhất
   useEffect(() => {
@@ -296,12 +269,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      style: createMapStyle(basemapType),
+      style: createMapStyle(),
       center: DEFAULT_CAMERA.CENTER,
       zoom: DEFAULT_CAMERA.ZOOM,
       pitch: DEFAULT_CAMERA.PITCH,
       bearing: DEFAULT_CAMERA.BEARING,
-      maxPitch: 85,
+      ...MAPLIBRE_SMOOTH_PERF_OPTIONS,
+      pixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1,
       canvasContextAttributes: {
         antialias: true,
         preserveDrawingBuffer: false,
@@ -316,14 +290,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     map.on('load', () => {
       try {
         map.setTerrain({ source: 'terrain-source', exaggeration: 1.5 });
-        map.setSky({
-          'sky-color': '#38bdf8',
-          'sky-horizon-blend': 0.6,
-          'horizon-color': '#bae6fd',
-          'horizon-fog-blend': 0.8,
-          'fog-color': '#0f172a',
-          'fog-ground-blend': 0.5,
-        });
+        applyBasemapModeToMap(map, basemapModeRef.current, hillshadeSettingsRef.current);
       } catch (err) {
         console.warn('Lỗi bật 3D terrain:', err);
       }
@@ -337,6 +304,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       hoverRafId = null;
       const e = lastHoverEvent;
       if (!e || !mapRef.current) return;
+      if (mapRef.current.isMoving() || mapRef.current.isZooming()) return;
 
       const candidateLayers = ['fvm-flood-hazard-fill', 'fvm-hydro-sar-fill'].filter((id) => {
         const layer = map.getLayer(id);
@@ -368,6 +336,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
 
     map.on('mousemove', (e) => {
+      if (map.isMoving() || map.isZooming()) return;
       lastHoverEvent = e;
       if (hoverRafId === null) {
         hoverRafId = requestAnimationFrame(processHoverCheck);
@@ -387,22 +356,15 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       map.remove();
       mapRef.current = null;
     };
-  }, [createMapStyle, basemapType]);
+  }, [createMapStyle]);
 
-  // Đổi kiểu bản đồ nền
-  const switchBasemap = (newType: BasemapType) => {
-    setBasemapType(newType);
+  // Đổi chế độ bản đồ nền tức thời (Zero-Reload: không hủy layer hay WebGL context)
+  const switchBasemap = useCallback((newMode: BasemapMode) => {
+    setBasemapMode(newMode);
+    appStore.setBasemapMode(newMode);
     if (!mapRef.current || !isLoaded) return;
-    const map = mapRef.current;
-    map.setStyle(createMapStyle(newType), { diff: false });
-    map.once('style.load', () => {
-      try {
-        map.setTerrain({ source: 'terrain-source', exaggeration });
-      } catch (err) {
-        console.warn('Lỗi cập nhật địa hình:', err);
-      }
-    });
-  };
+    applyBasemapModeToMap(mapRef.current, newMode, hillshadeSettingsRef.current);
+  }, [isLoaded]);
 
   // Toàn màn hình (Fullscreen)
   const toggleFullscreen = useCallback(() => {
@@ -446,17 +408,19 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
 
         <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5 pointer-events-auto">
-          <button
-            onClick={locateAndFlyToUser}
-            className={`px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-semibold transition shadow-sm whitespace-nowrap border ${
-              isUserInspectorOpen
-                ? 'bg-sky-600/80 text-white border-sky-400/60'
-                : 'text-sky-300 border-sky-500/30 hover:text-white hover:border-sky-400/60 hover:bg-sky-900/60'
-            }`}
-            title="Định vị vị trí truy cập, bay tới gần & xem ngập lụt - mưa - gió"
-          >
-            📍 Vị trí của tôi
-          </button>
+          {userLocationConsent === 'accepted' && (
+            <button
+              onClick={locateAndFlyToUser}
+              className={`px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-semibold transition shadow-sm whitespace-nowrap border ${
+                isUserInspectorOpen
+                  ? 'bg-sky-600/80 text-white border-sky-400/60'
+                  : 'text-sky-300 border-sky-500/30 hover:text-white hover:border-sky-400/60 hover:bg-sky-900/60'
+              }`}
+              title="Bay tới gần vị trí của bạn & xem ngập lụt - mưa - gió"
+            >
+              📍 Vị trí của tôi
+            </button>
+          )}
           {[
             { label: '🌐 Toàn cảnh', coords: DEFAULT_CAMERA.CENTER, zoom: DEFAULT_CAMERA.ZOOM, pitch: DEFAULT_CAMERA.PITCH },
             { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
@@ -513,7 +477,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         }}
         showHUD={showElevationHUD}
         onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
-        basemapType={basemapType}
+        basemapType={basemapMode}
         onChangeBasemap={switchBasemap}
       />
 
@@ -534,12 +498,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             settings={hillshadeSettings}
             onSettingsChange={(newSettings) => {
               setHillshadeSettings(newSettings);
-              if (mapRef.current && isLoaded && mapRef.current.getLayer('hillshade-layer')) {
-                mapRef.current.setLayoutProperty('hillshade-layer', 'visibility', newSettings.enabled ? 'visible' : 'none');
-                if (newSettings.enabled) {
-                  mapRef.current.setPaintProperty('hillshade-layer', 'hillshade-exaggeration', newSettings.exaggeration);
-                  mapRef.current.setPaintProperty('hillshade-layer', 'hillshade-illumination-direction', newSettings.illuminationDirection);
-                }
+              if (mapRef.current && isLoaded) {
+                applyHillshadeSettingsToMap(mapRef.current, newSettings, basemapMode);
               }
             }}
             onClose={() => setActiveTool(null)}
@@ -643,6 +603,12 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             onToggleBanks={() => setShowHydroBanks(!showHydroBanks)}
             showWaterSurface={showHydroWaterSurface}
             onToggleWaterSurface={() => setShowHydroWaterSurface(!showHydroWaterSurface)}
+            naturalWaterMode={naturalWaterMode}
+            onToggleNaturalWaterMode={() => {
+              const next = !naturalWaterMode;
+              setNaturalWaterMode(next);
+              appStore.setNaturalWaterMode(next);
+            }}
             showBathymetry={showHydroBathymetry}
             onToggleBathymetry={() => setShowHydroBathymetry(!showHydroBathymetry)}
             showCoastalBathymetry={showHydroCoastalBathymetry}
@@ -715,34 +681,46 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         exaggeration={exaggeration}
-        hasUserLocation={Boolean(userLocation)}
-        isLocatingUser={userLocationStatus === 'locating'}
-        userLocationSource={userLocation?.source}
-        onLocateAndFlyToUser={locateAndFlyToUser}
       />
 
-      {/* Thẻ Giám Sát Vị Trí Người Dùng (Ngập lụt xung quanh & Mưa - Gió tại chỗ) */}
-      <div className={`absolute left-4 z-30 pointer-events-none transition-all duration-200 ${isTimelineExpanded ? 'bottom-44' : 'bottom-14'}`}>
-        <UserLocationInspectorCard
-          location={userLocation}
-          status={userLocationStatus}
-          errorMessage={userLocationError}
-          radiusMeters={userInspectionRadiusM}
-          floodSummary={userFloodSummary}
-          weather={userPointWeather}
-          weatherLoading={userWeatherLoading}
-          timelineHour={timelineHour}
-          isPinningMode={isPinningUserLocation}
-          isOpen={isUserInspectorOpen}
-          onClose={() => setIsUserInspectorOpen(false)}
-          onChangeRadius={handleChangeUserRadius}
-          onFlyToUser={flyToUser}
-          onRequestGps={requestGpsAndFly}
-          onTogglePinMode={handleToggleUserPinMode}
-          onRefreshWeather={refreshUserWeather}
-          onFlyToStudyDomain={() => flyTo(DEFAULT_CAMERA.CENTER, DEFAULT_CAMERA.ZOOM, DEFAULT_CAMERA.PITCH, DEFAULT_CAMERA.BEARING)}
-        />
-      </div>
+      {/* Hộp thoại cho phép người dùng chọn bật/tắt định vị khi mở trang */}
+      <UserLocationConsentPrompt
+        consent={userLocationConsent}
+        status={userLocationStatus}
+        userLocation={userLocation}
+        errorMessage={userLocationError}
+        isTimelineExpanded={isTimelineExpanded}
+        isPinningMode={isPinningUserLocation}
+        onAcceptLocation={acceptLocationConsent}
+        onDeclineLocation={declineLocationConsent}
+        onTogglePinMode={handleToggleUserPinMode}
+      />
+
+      {/* Thẻ Giám Sát Vị Trí Người Dùng (Chỉ mở khi người dùng chọn xem, không tự động bật ra) */}
+      {userLocationConsent === 'accepted' && (
+        <div className={`absolute left-4 z-30 pointer-events-none transition-all duration-200 ${isTimelineExpanded ? 'bottom-44' : 'bottom-14'}`}>
+          <UserLocationInspectorCard
+            location={userLocation}
+            status={userLocationStatus}
+            errorMessage={userLocationError}
+            radiusMeters={userInspectionRadiusM}
+            floodSummary={userFloodSummary}
+            weather={userPointWeather}
+            weatherLoading={userWeatherLoading}
+            timelineHour={timelineHour}
+            isPinningMode={isPinningUserLocation}
+            isOpen={isUserInspectorOpen}
+            onClose={() => setIsUserInspectorOpen(false)}
+            onDisableLocation={declineLocationConsent}
+            onChangeRadius={handleChangeUserRadius}
+            onFlyToUser={flyToUser}
+            onRequestGps={requestGpsAndFly}
+            onTogglePinMode={handleToggleUserPinMode}
+            onRefreshWeather={refreshUserWeather}
+            onFlyToStudyDomain={() => flyTo(DEFAULT_CAMERA.CENTER, DEFAULT_CAMERA.ZOOM, DEFAULT_CAMERA.PITCH, DEFAULT_CAMERA.BEARING)}
+          />
+        </div>
+      )}
 
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
       <OpenMeteoLiveHUD
@@ -815,6 +793,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showBathymetry={showHydroBathymetry}
         showCoastalBathymetry={showHydroCoastalBathymetry}
         showFloodDepth={showHydroFloodDepth}
+        naturalWaterMode={naturalWaterMode}
+        basemapMode={basemapMode}
         timelineHour={timelineHour}
         showSatelliteCompare={showSatelliteCompare}
         strahlerFilter={strahlerFilterMode}
@@ -925,6 +905,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         map={mapRef.current}
         isMapLoaded={isLoaded}
         visible={activeTool === 'hazard' || (activeTool === 'timeline' && showCriticalInfra)}
+        showBridges={basemapMode === 'dark_urban'}
         currentHour={timelineHour}
         onSelectPOI={(poi) => {
           if (poi && poi.coordinates) flyTo(poi.coordinates, 13.5, 60, 0);

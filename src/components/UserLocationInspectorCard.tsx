@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronUp,
   EyeOff,
+  PowerOff,
   RefreshCw,
 } from 'lucide-react';
 import type {
@@ -41,6 +42,7 @@ export interface UserLocationInspectorCardProps {
   isPinningMode: boolean;
   isOpen: boolean;
   onClose: () => void;
+  onDisableLocation: () => void;
   onChangeRadius: (radius: InspectionRadiusMeters) => void;
   onFlyToUser: () => void;
   onRequestGps: () => void;
@@ -70,6 +72,7 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
   isPinningMode,
   isOpen,
   onClose,
+  onDisableLocation,
   onChangeRadius,
   onFlyToUser,
   onRequestGps,
@@ -98,9 +101,8 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
   const sourceBadge =
     location?.source === 'gps'
       ? { text: 'GPS chính xác', cls: 'bg-emerald-950/90 text-emerald-300 border-emerald-700/60' }
-      : location?.source === 'manual'
-        ? { text: 'Điểm tự chọn', cls: 'bg-cyan-950/90 text-cyan-300 border-cyan-700/60' }
-        : { text: 'Ước lượng IP', cls: 'bg-amber-950/90 text-amber-300 border-amber-700/60' };
+      : { text: 'Điểm tự chọn', cls: 'bg-cyan-950/90 text-cyan-300 border-cyan-700/60' };
+  const isCoarseDeviceFix = Boolean(location && location.source === 'gps' && location.accuracyMeters > 300);
 
   return (
     <div className="w-[340px] sm:w-[360px] glass-panel rounded-2xl border border-white/12 bg-slate-950/92 shadow-2xl text-slate-100 overflow-hidden pointer-events-auto select-none animate-in fade-in slide-in-from-left-2 duration-200">
@@ -140,10 +142,17 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
             </button>
             <button
               onClick={onClose}
-              className="p-1 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition"
-              title="Đóng bảng vị trí"
+              className="p-1 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition"
+              title="Thu ẩn bảng chi tiết (vẫn giữ dấu chấm vị trí)"
             >
               <EyeOff className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={onDisableLocation}
+              className="p-1 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition"
+              title="Tắt hẳn định vị & ẩn toàn bộ HUD vị trí"
+            >
+              <PowerOff className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -187,6 +196,12 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
         {isPinningMode && (
           <div className="px-2.5 py-1.5 rounded-xl bg-amber-950/70 border border-amber-600/40 text-[10px] text-amber-200">
             Hãy nhấp chuột vào bất kỳ vị trí nào trên bản đồ 3D để đặt dấu chấm kiểm tra.
+          </div>
+        )}
+
+        {isCoarseDeviceFix && location && (
+          <div className="px-2.5 py-1.5 rounded-xl bg-amber-950/60 border border-amber-600/40 text-[10px] text-amber-200">
+            Thiết bị không có GPS phần cứng nên độ sai số hiện là {formatAccuracy(location.accuracyMeters)}. Bấm <strong>Ghim Điểm</strong> để đặt đúng 100% vị trí của bạn.
           </div>
         )}
 

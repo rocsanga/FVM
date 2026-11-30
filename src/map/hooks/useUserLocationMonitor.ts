@@ -1,7 +1,7 @@
 /**
  * src/map/hooks/useUserLocationMonitor.ts
- * Custom Hook quản lý định vị người dùng (IP -> GPS -> Ghim tay),
- * quét ngập lụt xung quanh theo Timeline, nạp Mưa - Gió tại chỗ & điều phối UserLocationController.
+ * Custom Hook quản lý lựa chọn định vị của người dùng (Có/Không khi mở web),
+ * định vị GPS chính xác cao / Ghim thủ công, quét ngập 8 hướng & Mưa - Gió tại điểm.
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -10,7 +10,6 @@ import {
   createUserLocationPoint,
   getFlyZoomForUserLocation,
   requestBrowserGeolocation,
-  resolveIpLocation,
 } from '../../data/loaders/userLocationLoader';
 import { WeatherApiLoader } from '../../data/loaders/weatherApiLoader';
 import {
@@ -23,6 +22,7 @@ import type {
   InspectionRadiusMeters,
   NearbyFloodSummary,
   PointWeatherWindSummary,
+  UserLocationConsent,
   UserLocationPoint,
   UserLocationStatus,
 } from '../../types/location.types';
@@ -42,6 +42,7 @@ export function useUserLocationMonitor({
   whatIfScenario,
   flyTo,
 }: UseUserLocationMonitorOptions) {
+  const [consent, setConsent] = useState<UserLocationConsent>('pending');
   const [userLocation, setUserLocation] = useState<UserLocationPoint | null>(null);
   const [status, setStatus] = useState<UserLocationStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -55,37 +56,9 @@ export function useUserLocationMonitor({
 
   const weatherReqSeqRef = useRef<number>(0);
   const flyToUserRef = useRef<() => void>(() => {});
+  const gpsReqSeqRef = useRef<number>(0);
 
-  // 1. Khởi tạo vị trí ước lượng ban đầu từ địa chỉ truy cập (IP Geolocation thụ động, không cướp camera)
-  useEffect(() => {
-    let cancelled = false;
-    setStatus('locating');
-    appStore.setUserLocationStatus('locating');
-
-    resolveIpLocation()
-      .then((ipLoc) => {
-        if (cancelled) return;
-        if (ipLoc) {
-          setUserLocation((prev) => prev ?? ipLoc);
-          setStatus('ready');
-          appStore.setUserLocation(ipLoc, 'ready', null);
-        } else {
-          setStatus('unavailable');
-          appStore.setUserLocationStatus('unavailable', null);
-        }
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setStatus('unavailable');
-        appStore.setUserLocationStatus('unavailable', null);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // 2. Bảo đảm đánh dấu khi HydroFloodSpreadEngine hoàn tất nạp raster để quét lại ngập quanh điểm đứng
+  // 1. Bảo đảm đánh dấu khi HydroFloodSpreadEngine hoàn tất nạp raster để quét ngập quanh điểm đứng
   useEffect(() => {
     if (hydroFloodSpreadEngine.isLoaded()) {
       setHydroReadyToken((t) => t + 1);
@@ -103,9 +76,9 @@ export function useUserLocationMonitor({
     };
   }, []);
 
-  // 3. Quét lượng nước ngập lụt xung quanh mỗi khi vị trí / bán kính / Timeline / kịch bản thay đổi
+  // 2. Quét lượng nước ngập lụt xung quanh mỗi khi vị trí / bán kính / Timeline / kịch bản thay đổi
   useEffect(() => {
-    if (!userLocation) {
+    if (consent !== 'accepted' || !userLocation) {
       setFloodSummary(null);
       appStore.setUserFloodSummary(null);
       return;
@@ -120,9 +93,9 @@ export function useUserLocationMonitor({
     );
     setFloodSummary(summary);
     appStore.setUserFloodSummary(summary);
-  }, [userLocation, radiusMeters, timelineHour, whatIfScenario, hydroReadyToken]);
+  }, [consent, userLocation, radiusMeters, timelineHour, whatIfScenario, hydroReadyToken]);
 
-  // 4. Nạp Mưa & Gió trực tiếp tại điểm đứng qua Open-Meteo
+  // 3. Nạp Mưa & Gió trực tiếp tại điểm đứng qua Open-Meteo
   const refreshPointWeather = useCallback(async (loc: UserLocationPoint | null) => {
     if (!loc) return;
     const reqId = ++weatherReqSeqRef.current;
@@ -140,13 +113,13 @@ export function useUserLocationMonitor({
   }, []);
 
   useEffect(() => {
-    if (!userLocation) {
+    if (consent !== 'accepted' || !userLocation) {
       setWeather(null);
       appStore.setUserPointWeather(null);
       return;
     }
     refreshPointWeather(userLocation);
-  }, [userLocation, refreshPointWeather]);
+  }, [consent, userLocation, refreshPointWeather]);
 
   const flyToLocation = useCallback(
     (loc: UserLocationPoint | null) => {
@@ -164,13 +137,64 @@ export function useUserLocationMonitor({
   );
   flyToUserRef.current = () => flyToLocation(userLocation);
 
-  // 5. Kích hoạt GPS chính xác và bay tới vị trí người dùng
-  const requestGpsAndFly = useCallback(async () => {
+  // 4. Người dùng chọn "Có" (Bật vị trí): lấy GPS chính xác và CHỈ gắn chấm + hiện HUD để người dùng tự chọn xem (không tự bung bảng chi tiết)
+  const acceptLocationConsent = useCallback(async () => {
+    const reqId = ++gpsReqSeqRef.current;
+    setConsent('accepted');
     setStatus('locating');
     setErrorMessage(null);
+    appStore.setUserLocationConsent('accepted');
     appStore.setUserLocationStatus('locating', null);
+
     try {
       const gpsLoc = await requestBrowserGeolocation();
+      if (reqId !== gpsReqSeqRef.current) return;
+      setUserLocation(gpsLoc);
+      setStatus('ready');
+      setIsPinningMode(false);
+      // Không tự động setIsInspectorOpen(true) hay flyTo ở đây -> để người dùng chủ động bấm xem
+      appStore.setUserLocation(gpsLoc, 'ready', null);
+      appStore.setPinningUserLocation(false);
+    } catch (err: any) {
+      if (reqId !== gpsReqSeqRef.current) return;
+      const msg = err?.message || 'Không thể lấy vị trí GPS từ trình duyệt.';
+      const nextStatus: UserLocationStatus = err?.code === 'permission_denied' ? 'denied' : 'unavailable';
+      setStatus(nextStatus);
+      setErrorMessage(msg);
+      appStore.setUserLocationStatus(nextStatus, msg);
+    }
+  }, []);
+
+  // 5. Người dùng chọn "Không": ẩn toàn bộ HUD vị trí & xóa dấu chấm
+  const declineLocationConsent = useCallback(() => {
+    gpsReqSeqRef.current++;
+    setConsent('declined');
+    setUserLocation(null);
+    setFloodSummary(null);
+    setWeather(null);
+    setStatus('idle');
+    setErrorMessage(null);
+    setIsInspectorOpen(false);
+    setIsPinningMode(false);
+    appStore.setUserLocationConsent('declined');
+    appStore.setUserLocation(null, 'idle', null);
+    appStore.setUserFloodSummary(null);
+    appStore.setUserPointWeather(null);
+    appStore.setPinningUserLocation(false);
+  }, []);
+
+  // 6. Chủ động làm mới GPS và bay tới sát vị trí (khi người dùng bấm nút trong thẻ chi tiết)
+  const requestGpsAndFly = useCallback(async () => {
+    const reqId = ++gpsReqSeqRef.current;
+    setConsent('accepted');
+    setStatus('locating');
+    setErrorMessage(null);
+    appStore.setUserLocationConsent('accepted');
+    appStore.setUserLocationStatus('locating', null);
+
+    try {
+      const gpsLoc = await requestBrowserGeolocation();
+      if (reqId !== gpsReqSeqRef.current) return;
       setUserLocation(gpsLoc);
       setStatus('ready');
       setIsPinningMode(false);
@@ -178,29 +202,26 @@ export function useUserLocationMonitor({
       appStore.setPinningUserLocation(false);
       flyToLocation(gpsLoc);
     } catch (err: any) {
-      const msg = err?.message || 'Không thể lấy vị trí GPS từ trình duyệt.';
+      if (reqId !== gpsReqSeqRef.current) return;
+      const msg = err?.message || 'Không thể cập nhật vị trí GPS từ trình duyệt.';
       const nextStatus: UserLocationStatus = err?.code === 'permission_denied' ? 'denied' : 'unavailable';
       setStatus(userLocation ? 'ready' : nextStatus);
       setErrorMessage(msg);
       appStore.setUserLocationStatus(userLocation ? 'ready' : nextStatus, msg);
-      setIsInspectorOpen(true);
-      if (userLocation) {
-        flyToLocation(userLocation);
-      }
     }
   }, [flyToLocation, userLocation]);
 
-  // Bấm nút định vị trên cụm điều khiển hoặc chip nhanh
+  // Bấm nút định vị trên CameraCluster / chip thanh công cụ -> bay tới gần & mở thẻ xem
   const locateAndFlyToUser = useCallback(async () => {
-    setIsInspectorOpen(true);
-    if (!userLocation || userLocation.source === 'ip') {
-      await requestGpsAndFly();
+    if (consent !== 'accepted') return;
+    if (userLocation) {
+      flyToLocation(userLocation);
       return;
     }
-    flyToLocation(userLocation);
-  }, [userLocation, requestGpsAndFly, flyToLocation]);
+    await requestGpsAndFly();
+  }, [consent, userLocation, flyToLocation, requestGpsAndFly]);
 
-  // 6. Đăng ký MapLibre layers cho dấu chấm 3D & bắt sự kiện click dấu chấm
+  // 7. Đăng ký MapLibre layers cho dấu chấm 3D & bắt sự kiện click dấu chấm
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
@@ -213,7 +234,7 @@ export function useUserLocationMonitor({
       UserLocationController.setupLayers(map, { onDotClick: handleDotClick });
       UserLocationController.updateData(map, {
         location: userLocation,
-        visible: true,
+        visible: consent === 'accepted' && userLocation !== null,
         radiusMeters,
         floodSummary,
         weather,
@@ -232,21 +253,21 @@ export function useUserLocationMonitor({
     };
   }, [map, isMapLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 7. Đồng bộ dữ liệu mới lên bản đồ 3D mà không dựng lại layer hay re-bind event
+  // 8. Đồng bộ dữ liệu mới lên bản đồ 3D mà không dựng lại layer hay re-bind event
   useEffect(() => {
     if (!map || !isMapLoaded) return;
     UserLocationController.updateData(map, {
       location: userLocation,
-      visible: true,
+      visible: consent === 'accepted' && userLocation !== null,
       radiusMeters,
       floodSummary,
       weather,
     });
-  }, [map, isMapLoaded, userLocation, radiusMeters, floodSummary, weather]);
+  }, [map, isMapLoaded, consent, userLocation, radiusMeters, floodSummary, weather]);
 
-  // 8. Chế độ ghim thủ công trực tiếp trên bản đồ 3D
+  // 9. Chế độ ghim thủ công trực tiếp trên bản đồ 3D
   useEffect(() => {
-    if (!map || !isMapLoaded || !isPinningMode) return;
+    if (!map || !isMapLoaded || !isPinningMode || consent !== 'accepted') return;
 
     const canvas = map.getCanvas();
     const prevCursor = canvas.style.cursor;
@@ -275,7 +296,7 @@ export function useUserLocationMonitor({
       canvas.style.cursor = prevCursor;
       map.off('click', handleMapClick);
     };
-  }, [map, isMapLoaded, isPinningMode]);
+  }, [map, isMapLoaded, isPinningMode, consent]);
 
   const handleChangeRadius = useCallback((r: InspectionRadiusMeters) => {
     setRadiusMeters(r);
@@ -283,6 +304,8 @@ export function useUserLocationMonitor({
   }, []);
 
   const handleTogglePinMode = useCallback(() => {
+    setConsent('accepted');
+    appStore.setUserLocationConsent('accepted');
     setIsPinningMode((prev) => {
       const next = !prev;
       appStore.setPinningUserLocation(next);
@@ -291,6 +314,7 @@ export function useUserLocationMonitor({
   }, []);
 
   return {
+    consent,
     userLocation,
     status,
     errorMessage,
@@ -301,6 +325,8 @@ export function useUserLocationMonitor({
     isInspectorOpen,
     setIsInspectorOpen,
     isPinningMode,
+    acceptLocationConsent,
+    declineLocationConsent,
     handleTogglePinMode,
     handleChangeRadius,
     flyToUser: () => flyToLocation(userLocation),

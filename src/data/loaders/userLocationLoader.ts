@@ -67,13 +67,13 @@ export function createUserLocationPoint(params: {
 }
 
 /**
- * Chọn mức zoom bay cận cảnh phù hợp với độ chính xác thực tế của thiết bị
+ * Chọn mức zoom bay cận cảnh phù hợp với độ chính xác thực tế của thiết bị (giữ <= maxZoom 14.5)
  */
 export function getFlyZoomForUserLocation(loc: UserLocationPoint): number {
   if (loc.source === 'gps' && loc.accuracyMeters > 1500) {
-    return 13.8;
+    return 13.6;
   }
-  return 15.2;
+  return 14.3;
 }
 
 export interface BrowserGeolocationError {

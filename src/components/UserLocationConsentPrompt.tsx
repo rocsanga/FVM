@@ -32,15 +32,33 @@ export const UserLocationConsentPrompt: React.FC<UserLocationConsentPromptProps>
   onDeclineLocation,
   onTogglePinMode,
 }) => {
-  // Đã chọn từ chối -> ẩn hoàn toàn
+  // Đã từ chối -> ẩn hoàn toàn
   if (consent === 'declined') return null;
-
-  // Đã đồng ý và đã có tọa độ (hoặc đang ở chế độ ghim tay) -> ẩn prompt để người dùng chủ động chọn xem
-  if (consent === 'accepted' && (userLocation !== null || isPinningMode)) return null;
 
   const positionClass = isTimelineExpanded
     ? 'top-20 left-1/2 -translate-x-1/2'
     : 'bottom-4 left-1/2 -translate-x-1/2';
+
+  // Đang ở chế độ ghim điểm khi chưa có location -> hiện gợi ý nhỏ
+  if (consent === 'accepted' && isPinningMode && !userLocation) {
+    return (
+      <div className={`absolute ${positionClass} z-40 pointer-events-auto select-none animate-in fade-in duration-200`}>
+        <div className="glass-panel px-3.5 py-2 rounded-2xl border border-amber-500/45 bg-slate-950/92 shadow-2xl flex items-center gap-3 text-xs text-amber-200">
+          <Crosshair className="w-4 h-4 text-amber-400 shrink-0" />
+          <span>Nhấp chuột vào vị trí bạn muốn kiểm tra trên bản đồ 3D</span>
+          <button
+            onClick={onTogglePinMode}
+            className="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition"
+          >
+            Hủy
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Đã đồng ý và đã có tọa độ -> ẩn prompt để người dùng chủ động chọn xem
+  if (consent === 'accepted' && (userLocation !== null || isPinningMode)) return null;
 
   // Trạng thái đang lấy GPS hoặc GPS lỗi sau khi người dùng chọn "Có"
   if (consent === 'accepted') {

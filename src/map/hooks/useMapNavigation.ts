@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
+import { clampMapZoom } from '../controllers/basemapController';
 
 export interface UseMapNavigationResult {
   is3DMode: boolean;
@@ -75,13 +76,13 @@ export function useMapNavigation(
     };
   }, [map, isMapLoaded]);
 
-  // Bay tới vị trí tọa độ
+  // Bay tới vị trí tọa độ (kẹp zoom trong ngưỡng [MIN, MAX])
   const flyTo = useCallback(
     (coords: [number, number], zoom = 12.8, pitch = 68, bearing = -15) => {
       if (!map) return;
       map.flyTo({
         center: coords,
-        zoom,
+        zoom: clampMapZoom(zoom),
         pitch,
         bearing,
         duration: 2200,
@@ -132,16 +133,20 @@ export function useMapNavigation(
     }
   }, [map, is3DMode, exaggeration]);
 
-  // Phóng to
+  // Phóng to (dừng tại MAX)
   const zoomIn = useCallback(() => {
     if (!map) return;
-    map.zoomIn({ duration: 300 });
+    const nextZoom = clampMapZoom(map.getZoom() + 0.8);
+    if (nextZoom <= map.getZoom() + 0.01) return;
+    map.easeTo({ zoom: nextZoom, duration: 260 });
   }, [map]);
 
-  // Thu nhỏ
+  // Thu nhỏ (dừng tại MIN)
   const zoomOut = useCallback(() => {
     if (!map) return;
-    map.zoomOut({ duration: 300 });
+    const nextZoom = clampMapZoom(map.getZoom() - 0.8);
+    if (nextZoom >= map.getZoom() - 0.01) return;
+    map.easeTo({ zoom: nextZoom, duration: 260 });
   }, [map]);
 
   // Điều chỉnh độ phóng đại địa hình

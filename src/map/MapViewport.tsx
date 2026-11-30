@@ -14,6 +14,7 @@ import { CameraCluster } from '../components/map-hud/CameraCluster';
 import { RiverLayersController } from './controllers/riverLayersController';
 import { Symbol3DController } from './controllers/symbol3DController';
 import { FloodHazardController } from './controllers/floodHazardController';
+import { MAPLIBRE_SMOOTH_PERF_OPTIONS } from './controllers/basemapController';
 
 export interface MapViewportProps {
   children?: React.ReactNode;
@@ -56,7 +57,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
       },
     },
     layers: [
-      { id: 'basemap-layer', type: 'raster', source: 'basemap-source', minzoom: 0, maxzoom: 20 },
+      { id: 'basemap-layer', type: 'raster', source: 'basemap-source', minzoom: 0, maxzoom: 15 },
     ],
     terrain: { source: 'terrain-source', exaggeration: 1.5 },
   }), []);
@@ -72,7 +73,8 @@ export const MapViewport: React.FC<MapViewportProps> = ({
       zoom: DEFAULT_CAMERA.ZOOM,
       pitch: DEFAULT_CAMERA.PITCH,
       bearing: DEFAULT_CAMERA.BEARING,
-      maxPitch: 85,
+      ...MAPLIBRE_SMOOTH_PERF_OPTIONS,
+      pixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1,
       canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true },
     });
 
@@ -113,6 +115,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
       <CameraCluster
         currentBearing={currentBearing}
         currentPitch={currentPitch}
+        currentZoom={currentZoom}
         is3DMode={is3DMode}
         onResetNorth={resetNorth}
         onToggle2D3D={toggle2D3D}

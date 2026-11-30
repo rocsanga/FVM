@@ -391,28 +391,42 @@ export const DynamicAnchorStemsLayer: React.FC<DynamicAnchorStemsLayerProps> = R
     const features = getFilteredFeatures();
     addStemMarkers(map, features);
 
+    let settleTimer: number | null = null;
+
     const onMoveStart = () => {
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
       // Khi bắt đầu chuyển động camera, ẩn nhanh các thanh nổi để tối ưu hóa GPU / 60 FPS
       isTransitioningRef.current = true;
       clearMarkers();
     };
 
     const onMoveEnd = () => {
-      isTransitioningRef.current = false;
-      onMapMove();
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+      }
+      settleTimer = window.setTimeout(() => {
+        settleTimer = null;
+        isTransitioningRef.current = false;
+        onMapMove();
+      }, 90);
     };
 
     // Cập nhật khi di chuyển bản đồ
     map.on('movestart', onMoveStart);
     map.on('moveend', onMoveEnd);
-    map.on('zoomend', onMapMove);
-    map.on('pitchend', onMapMove);
+    map.on('pitchend', onMoveEnd);
 
     return () => {
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
       map.off('movestart', onMoveStart);
       map.off('moveend', onMoveEnd);
-      map.off('zoomend', onMapMove);
-      map.off('pitchend', onMapMove);
+      map.off('pitchend', onMoveEnd);
     };
   }, [map, isMapLoaded, geojsonData, visible, regionFilter, minZoomThreshold, addStemMarkers, clearMarkers, getFilteredFeatures, onMapMove]);
 

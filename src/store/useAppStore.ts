@@ -7,6 +7,7 @@
 import { useState, useEffect } from 'react';
 import type { ElevationLookupResult } from '../data/repositories/DemRepository';
 import type { ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
+import type { BasemapMode } from '../map/controllers/basemapController';
 import type {
   InspectionRadiusMeters,
   NearbyFloodSummary,
@@ -27,6 +28,8 @@ export interface AppState {
   cameraBearing: number;
   is3DMode: boolean;
   terrainExaggeration: number;
+  basemapMode: BasemapMode;
+  naturalWaterMode: boolean;
   
   // Tool & Layer Toggles
   activeTool: string | null;
@@ -84,6 +87,8 @@ const initialState: AppState = {
   cameraBearing: -15,
   is3DMode: true,
   terrainExaggeration: 1.5,
+  basemapMode: 'satellite',
+  naturalWaterMode: true,
   activeTool: null,
   showElevationHUD: true,
   showSymbolsLayer: true,
@@ -151,6 +156,8 @@ export const appStore = {
   setFloodScenario: (scenario: 'all' | 'RP10' | 'RP50' | 'RP100') => appStore.setState({ floodScenario: scenario }),
   setWhatIfScenario: (whatIfScenario: AppState['whatIfScenario']) => appStore.setState({ whatIfScenario }),
   setTerrainExaggeration: (exaggeration: number) => appStore.setState({ terrainExaggeration: exaggeration }),
+  setBasemapMode: (basemapMode: BasemapMode) => appStore.setState({ basemapMode }),
+  setNaturalWaterMode: (naturalWaterMode: boolean) => appStore.setState({ naturalWaterMode }),
   set3DMode: (is3D: boolean) => appStore.setState({ is3DMode: is3D }),
   setShowElevationHUD: (show: boolean) => appStore.setState({ showElevationHUD: show }),
   setCursorData: (coords: { lon: number; lat: number } | null, elevation: ElevationLookupResult | null) => {

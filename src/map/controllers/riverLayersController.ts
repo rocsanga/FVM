@@ -15,6 +15,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { StrahlerRiverProperties, LakeProperties, FloodDepthProperties, StrahlerFilterType } from '../../types/hydrology.types';
 import { WaterSurface3DLayer, WATER_SURFACE_3D_LAYER_ID } from '../layers/WaterSurface3DLayer';
 import type { FloodScenarioParams } from '../../services/hydroFloodSpreadEngine';
+import type { BasemapMode } from './basemapController';
 
 export type { StrahlerRiverProperties, LakeProperties, FloodDepthProperties, StrahlerFilterType };
 
@@ -70,6 +71,8 @@ export interface RiverLayerOptions {
   showCoastalBathymetry?: boolean;
   showFloodDepth?: boolean;
   showSatelliteCompare?: boolean;
+  naturalWaterMode?: boolean;
+  basemapMode?: BasemapMode;
   timelineHour?: number;
   strahlerFilter?: StrahlerFilterType;
   floodScenario?: 'all' | 'RP10' | 'RP50' | 'RP100';
@@ -98,6 +101,8 @@ export class RiverLayersController {
       showWaterSurface = true,
       showBathymetry = false,
       showCoastalBathymetry = true,
+      naturalWaterMode = true,
+      basemapMode = 'satellite',
       strahlerFilter = 'all',
       onSelectRiver,
       onSelectLake,
@@ -466,6 +471,7 @@ export class RiverLayersController {
     if (!map.getLayer(RIVER_LAYERS.WATER_SURFACE_3D)) {
       const waterLayer = new WaterSurface3DLayer();
       waterLayer.setVisible(showWaterSurface);
+      waterLayer.setStyleMode(basemapMode);
       waterLayer.updateWaterState(options.timelineHour ?? 0, options.scenarioParams ?? {});
       const beforeLabelId = map.getLayer(RIVER_LAYERS.WATER_POLY_LABEL)
         ? RIVER_LAYERS.WATER_POLY_LABEL
@@ -639,6 +645,7 @@ export class RiverLayersController {
       showBathymetry,
       showCoastalBathymetry,
       showSatelliteCompare: options.showSatelliteCompare,
+      naturalWaterMode,
     });
 
     if (strahlerFilter && strahlerFilter !== 'all') {
@@ -690,15 +697,24 @@ export class RiverLayersController {
       showBathymetry?: boolean;
       showCoastalBathymetry?: boolean;
       showSatelliteCompare?: boolean;
+      naturalWaterMode?: boolean;
     }
   ): void {
     if (!map || !map.style) return;
 
-    if (options.showCenterlines !== undefined) {
-      const vis = options.showCenterlines ? 'visible' : 'none';
+    const waterLayer = this.waterSurfaceLayers.get(map);
+    const isWaterActive = options.showWaterSurface ?? Boolean(waterLayer?.isVisible());
+    const naturalMode = options.naturalWaterMode ?? true;
+
+    if (options.showCenterlines !== undefined || options.naturalWaterMode !== undefined) {
+      const showLines = options.showCenterlines ?? (map.getLayer(RIVER_LAYERS.RIVER_LINE) ? map.getLayoutProperty(RIVER_LAYERS.RIVER_LINE, 'visibility') !== 'none' : true);
+      const vis = showLines ? 'visible' : 'none';
+      const glowVis = showLines && !(naturalMode && isWaterActive) ? 'visible' : 'none';
+      if (map.getLayer(RIVER_LAYERS.RIVER_GLOW)) {
+        map.setLayoutProperty(RIVER_LAYERS.RIVER_GLOW, 'visibility', glowVis);
+      }
       [
         RIVER_LAYERS.RIVER_TRENCH,
-        RIVER_LAYERS.RIVER_GLOW,
         RIVER_LAYERS.RIVER_LINE,
         RIVER_LAYERS.RIVER_LABEL,
       ].forEach((id) => {
@@ -706,8 +722,8 @@ export class RiverLayersController {
       });
     }
 
-    if (options.showWaterSurface !== undefined) {
-      const vis = options.showWaterSurface ? 'visible' : 'none';
+    if (options.showWaterSurface !== undefined || options.naturalWaterMode !== undefined) {
+      const vis = isWaterActive ? 'visible' : 'none';
       [
         RIVER_LAYERS.WATER_POLY_FILL,
         RIVER_LAYERS.WATER_POLY_LINE,
@@ -715,19 +731,24 @@ export class RiverLayersController {
       ].forEach((id) => {
         if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
       });
-      const waterLayer = this.waterSurfaceLayers.get(map);
-      if (waterLayer) {
+      if (waterLayer && options.showWaterSurface !== undefined) {
         waterLayer.setVisible(options.showWaterSurface);
       }
-      // Giữ sông & hồ hiển thị đậm nét, hài hòa cùng lớp mặt nước 3D WebGL
+      // Chế độ Mặt Nước Chân Thực: làm dịu đường tim sông/viền polygon để WaterSurface3DLayer hiển thị liền mạch tự nhiên
+      if (map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
+        map.setPaintProperty(RIVER_LAYERS.WATER_POLY_FILL, 'fill-opacity', naturalMode ? 0.16 : 0.72);
+      }
+      if (map.getLayer(RIVER_LAYERS.WATER_POLY_LINE)) {
+        map.setPaintProperty(RIVER_LAYERS.WATER_POLY_LINE, 'line-opacity', naturalMode ? 0.22 : 0.75);
+      }
       if (map.getLayer(RIVER_LAYERS.RIVER_GLOW)) {
-        map.setPaintProperty(RIVER_LAYERS.RIVER_GLOW, 'line-opacity', options.showWaterSurface ? 0.45 : 0.68);
+        map.setPaintProperty(RIVER_LAYERS.RIVER_GLOW, 'line-opacity', naturalMode && isWaterActive ? 0.0 : isWaterActive ? 0.45 : 0.68);
       }
       if (map.getLayer(RIVER_LAYERS.RIVER_LINE)) {
-        map.setPaintProperty(RIVER_LAYERS.RIVER_LINE, 'line-opacity', options.showWaterSurface ? 0.92 : 0.98);
+        map.setPaintProperty(RIVER_LAYERS.RIVER_LINE, 'line-opacity', naturalMode && isWaterActive ? 0.28 : isWaterActive ? 0.92 : 0.98);
       }
       if (map.getLayer(RIVER_LAYERS.RIVER_TRENCH)) {
-        map.setPaintProperty(RIVER_LAYERS.RIVER_TRENCH, 'line-opacity', options.showWaterSurface ? 0.42 : 0.55);
+        map.setPaintProperty(RIVER_LAYERS.RIVER_TRENCH, 'line-opacity', naturalMode && isWaterActive ? 0.14 : isWaterActive ? 0.42 : 0.55);
       }
     }
 
@@ -825,10 +846,28 @@ export class RiverLayersController {
       waterLayer.updateWaterState(timelineHour, scenarioParams);
     }
 
-    // Đồng bộ sắc thái sông & hồ khi lũ dâng nhưng giữ rõ nét trên nền vệ tinh
+    // Đồng bộ sắc thái sông & hồ khi lũ dâng nhưng giữ hài hòa với chế độ mặt nước hiện tại
     if (map.getLayer(RIVER_LAYERS.RIVER_LINE)) {
       const isWater3dActive = Boolean(waterLayer && waterLayer.isVisible());
-      map.setPaintProperty(RIVER_LAYERS.RIVER_LINE, 'line-opacity', isWater3dActive ? 0.92 : 0.98);
+      const glowVis = map.getLayer(RIVER_LAYERS.RIVER_GLOW)
+        ? map.getLayoutProperty(RIVER_LAYERS.RIVER_GLOW, 'visibility')
+        : 'visible';
+      const isNaturalActive = isWater3dActive && glowVis === 'none';
+      map.setPaintProperty(
+        RIVER_LAYERS.RIVER_LINE,
+        'line-opacity',
+        isNaturalActive ? 0.28 : isWater3dActive ? 0.92 : 0.98
+      );
+    }
+  }
+
+  /**
+   * Đồng bộ bảng màu nước 3D theo chế độ bản đồ nền (Vệ tinh / Hypsometric / Đô thị nền tối)
+   */
+  public static setWaterStyleMode(map: MapLibreMap, basemapMode: BasemapMode): void {
+    const waterLayer = this.waterSurfaceLayers.get(map);
+    if (waterLayer) {
+      waterLayer.setStyleMode(basemapMode);
     }
   }
 

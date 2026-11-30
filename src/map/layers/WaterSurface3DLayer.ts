@@ -21,11 +21,28 @@ import {
   type FloodScenarioParams,
 } from '../../services/hydroFloodSpreadEngine';
 import { TerrainController } from '../controllers/terrainController';
+import type { BasemapMode } from '../controllers/basemapController';
 
 export const WATER_SURFACE_3D_LAYER_ID = 'fvm-water-surface-3d-layer';
 
 const BLOCK_SIZE = HYDRO_BLOCK_SIZE; // 16x16 ô raster (~1.48 km)
-const SUBGRID = 8;                    // 8x8 ô lưới tam giác trong mỗi block
+const SUBGRID = 12;                   // 12x12 lưới tam giác mịn trên mỗi block, cân bằng Vertex/GPU
+
+interface CachedUniforms {
+  u_projection_matrix: WebGLUniformLocation | null;
+  u_projection_tile_mercator_coords: WebGLUniformLocation | null;
+  u_projection_clipping_plane: WebGLUniformLocation | null;
+  u_projection_transition: WebGLUniformLocation | null;
+  u_projection_fallback_matrix: WebGLUniformLocation | null;
+  u_staticTex: WebGLUniformLocation | null;
+  u_dynamicTex: WebGLUniformLocation | null;
+  u_calibTex: WebGLUniformLocation | null;
+  u_texSize: WebGLUniformLocation | null;
+  u_exaggeration: WebGLUniformLocation | null;
+  u_time: WebGLUniformLocation | null;
+  u_sunDir: WebGLUniformLocation | null;
+  u_styleMode: WebGLUniformLocation | null;
+}
 
 export class WaterSurface3DLayer implements CustomLayerInterface {
   public readonly id = WATER_SURFACE_3D_LAYER_ID;
@@ -35,6 +52,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private map: MapLibreMap | null = null;
   private gl: WebGL2RenderingContext | null = null;
   private programCache = new Map<string, WebGLProgram>();
+  private uniformCache = new Map<WebGLProgram, CachedUniforms>();
 
   private vao: WebGLVertexArrayObject | null = null;
   private vbo: WebGLBuffer | null = null;
@@ -44,6 +62,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private staticTex: WebGLTexture | null = null;
   private dynamicTex: WebGLTexture | null = null;
   private calibTex: WebGLTexture | null = null;
+  private calibTexAllocated = false;
   private texRows = 0;
   private texCols = 0;
   private texturesUploaded = false;
@@ -54,23 +73,30 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private packedIndicesScratch: Uint32Array | null = null;
   private lastWetBlocksVersion = -1;
 
-  // Lưới hiệu chuẩn độ cao Terrarium <-> FABDEM (chỉ quét khi tile mới nạp hoặc đổi zoom)
+  // Lưới hiệu chuẩn độ cao Terrarium <-> FABDEM (chỉ quét khi rảnh sau moveend, 0 CPU overhead khi đang zoom)
   private calibRows = 0;
   private calibCols = 0;
   private calibGrid: Float32Array | null = null;
   private calibScanCursor = 0;
   private calibPassPending = true;
   private calibTexDirty = false;
+  private calibBytesScratch: Uint8Array | null = null;
 
   private visible = true;
+  private styleMode: 0 | 1 | 2 = 0; // 0 = satellite, 1 = hypsometric, 2 = dark_urban
   private timelineHour = 0;
   private scenario: FloodScenarioParams = {};
   private startTimeMs = performance.now();
   private needsDynamicUpload = true;
 
-  // Quản lý nhịp repaint tiết kiệm GPU khi đứng yên
+  // Cache hướng nắng theo chu kỳ 30 giây (tránh tạo Intl.DateTimeFormat mỗi frame)
+  private cachedSunDir: [number, number] = [-0.707, 0.707];
+  private lastSunUpdateMs = -Infinity;
+
+  // Quản lý nhịp repaint tiết kiệm GPU khi đứng yên & hoãn calibrate khi đang zoom
   private isInteracting = false;
   private idleTimerId: number | null = null;
+  private calibDebounceId: number | null = null;
   private eventCleanup: (() => void) | null = null;
 
   public setVisible(visible: boolean): void {
@@ -80,6 +106,13 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
   public isVisible(): boolean {
     return this.visible;
+  }
+
+  public setStyleMode(mode: BasemapMode): void {
+    const nextMode: 0 | 1 | 2 = mode === 'hypsometric' ? 1 : mode === 'dark_urban' ? 2 : 0;
+    if (this.styleMode === nextMode) return;
+    this.styleMode = nextMode;
+    this.map?.triggerRepaint();
   }
 
   public updateWaterState(timelineHour: number, scenario: FloodScenarioParams = {}): void {
@@ -110,17 +143,28 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         window.clearTimeout(this.idleTimerId);
         this.idleTimerId = null;
       }
+      if (this.calibDebounceId !== null) {
+        window.clearTimeout(this.calibDebounceId);
+        this.calibDebounceId = null;
+      }
     };
     const onMoveEnd = () => {
       this.isInteracting = false;
-      this.calibPassPending = true;
-      this.calibScanCursor = 0;
+      if (this.calibDebounceId !== null) {
+        window.clearTimeout(this.calibDebounceId);
+      }
+      // Chỉ kích hoạt lại hiệu chuẩn DEM sau khi camera dừng hẳn 180ms để tránh khựng giữa nhịp zoom
+      this.calibDebounceId = window.setTimeout(() => {
+        this.calibDebounceId = null;
+        this.calibPassPending = true;
+        this.calibScanCursor = 0;
+        this.map?.triggerRepaint();
+      }, 180);
       this.map?.triggerRepaint();
     };
     const onSourceData = (e: any) => {
-      if (e?.sourceId === 'terrain-source' && e?.isSourceLoaded) {
+      if (e?.sourceId === 'terrain-source' && e?.isSourceLoaded && !this.isInteracting) {
         this.calibPassPending = true;
-        this.calibScanCursor = 0;
       }
     };
 
@@ -153,6 +197,10 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       window.clearTimeout(this.idleTimerId);
       this.idleTimerId = null;
     }
+    if (this.calibDebounceId !== null) {
+      window.clearTimeout(this.calibDebounceId);
+      this.calibDebounceId = null;
+    }
     this.eventCleanup?.();
     this.eventCleanup = null;
 
@@ -161,6 +209,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       gl2.deleteProgram(prog);
     }
     this.programCache.clear();
+    this.uniformCache.clear();
     if (this.vao) gl2.deleteVertexArray(this.vao);
     if (this.vbo) gl2.deleteBuffer(this.vbo);
     if (this.ibo) gl2.deleteBuffer(this.ibo);
@@ -173,6 +222,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     this.staticTex = null;
     this.dynamicTex = null;
     this.calibTex = null;
+    this.calibTexAllocated = false;
     this.gl = null;
     this.map = null;
   }
@@ -235,6 +285,8 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     this.calibRows = blockRows;
     this.calibCols = blockCols;
     this.calibGrid = new Float32Array(blockRows * blockCols);
+    this.calibBytesScratch = new Uint8Array(blockRows * blockCols * 4);
+    this.calibTexAllocated = false;
     this.calibScanCursor = 0;
     this.calibPassPending = true;
     this.calibTexDirty = true;
@@ -370,10 +422,11 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   }
 
   /**
-   * Hiệu chuẩn chênh lệch Terrarium <-> FABDEM một lượt có kiểm soát (tự dừng khi quét xong).
+   * Hiệu chuẩn chênh lệch Terrarium <-> FABDEM khi camera rảnh (tạm dừng khi đang zoom/kéo để tránh giật frame)
    */
   private stepTerrainCalibration(): void {
     if (
+      this.isInteracting ||
       !this.calibPassPending ||
       !this.map ||
       !this.calibGrid ||
@@ -388,7 +441,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     const { rows, cols, cellWidth, cellHeight } = meta.dimensions;
     const { west, north } = meta.bounds;
     const total = this.activeBlockCoords.length;
-    const batchCount = Math.min(28, total - this.calibScanCursor);
+    const batchCount = Math.min(12, total - this.calibScanCursor);
     let updated = false;
 
     for (let k = 0; k < batchCount; k++) {
@@ -511,7 +564,10 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     }
 
     if (this.calibTexDirty && this.calibGrid && this.calibCols > 0 && this.calibRows > 0) {
-      const calibBytes = new Uint8Array(this.calibGrid.length * 4);
+      if (!this.calibBytesScratch || this.calibBytesScratch.length !== this.calibGrid.length * 4) {
+        this.calibBytesScratch = new Uint8Array(this.calibGrid.length * 4);
+      }
+      const calibBytes = this.calibBytesScratch;
       for (let i = 0; i < this.calibGrid.length; i++) {
         const norm = Math.max(0, Math.min(255, Math.round(((this.calibGrid[i] + 2.0) / 8.0) * 255)));
         calibBytes[i * 4] = norm;
@@ -519,21 +575,36 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       }
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, this.calibTex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA8,
-        this.calibCols,
-        this.calibRows,
-        0,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        calibBytes
-      );
+      if (!this.calibTexAllocated) {
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA8,
+          this.calibCols,
+          this.calibRows,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          calibBytes
+        );
+        this.calibTexAllocated = true;
+      } else {
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          0,
+          0,
+          this.calibCols,
+          this.calibRows,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          calibBytes
+        );
+      }
       this.calibTexDirty = false;
     }
 
@@ -603,6 +674,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       uniform vec2 u_texSize;
       uniform float u_time;
       uniform vec2 u_sunDir;
+      uniform float u_styleMode;
 
       in vec2 v_uv;
       in vec2 v_mercator;
@@ -701,18 +773,34 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         float waterMask = smoothstep(-0.02 - fw, 0.04 + fw, depth_m);
         float posDepth = max(0.0, depth_m);
 
-        // Bảng màu thủy văn rực rỡ, sắc nét & tương phản cao trên nền vệ tinh
-        vec3 cShallow = vec3(0.28, 0.83, 1.00); // #47d4ff Xanh ngọc sáng
-        vec3 cMedium  = vec3(0.04, 0.65, 0.96); // #0aa6f5 Xanh lam rực
-        vec3 cDeep    = vec3(0.08, 0.44, 0.92); // #1470eb Xanh dương đậm
-        vec3 cAbyss   = vec3(0.09, 0.27, 0.72); // #1745b8 Coban sâu
+        // Bảng màu thủy văn tối ưu theo từng chế độ nền (0 = Satellite, 1 = Hypsometric, 2 = Dark Monochrome)
+        vec3 cShallow = vec3(0.28, 0.83, 1.00);
+        vec3 cMedium  = vec3(0.04, 0.65, 0.96);
+        vec3 cDeep    = vec3(0.08, 0.44, 0.92);
+        vec3 cAbyss   = vec3(0.09, 0.27, 0.72);
+
+        if (u_styleMode > 0.5 && u_styleMode < 1.5) {
+          // Hypsometric (Ảnh 1): Xanh ngọc -> Lam -> Coban sắc nét trên địa hình cam/vàng
+          cShallow = vec3(0.22, 0.77, 0.96);
+          cMedium  = vec3(0.02, 0.53, 0.82);
+          cDeep    = vec3(0.08, 0.33, 0.78);
+          cAbyss   = vec3(0.09, 0.20, 0.52);
+        } else if (u_styleMode >= 1.5) {
+          // Đô thị nền tối (Ảnh 2): Vùng tràn cyan phát sáng, lòng sâu xanh navy đậm
+          cShallow = vec3(0.45, 0.92, 1.00);
+          cMedium  = vec3(0.08, 0.72, 0.98);
+          cDeep    = vec3(0.03, 0.44, 0.78);
+          cAbyss   = vec3(0.04, 0.19, 0.48);
+        }
 
         vec3 waterCol = mix(cShallow, cMedium, smoothstep(0.04, 0.55, posDepth));
         waterCol = mix(waterCol, cDeep, smoothstep(0.55, 1.50, posDepth));
         waterCol = mix(waterCol, cAbyss, smoothstep(1.50, 3.20, posDepth));
 
         // Tăng độ tươi sáng cho mặt nước sông & hồ chứa tự nhiên
-        vec3 naturalChannelTint = vec3(0.05, 0.68, 0.98);
+        vec3 naturalChannelTint = (u_styleMode >= 1.5)
+          ? vec3(0.03, 0.28, 0.58)
+          : vec3(0.05, 0.68, 0.98);
         waterCol = mix(waterCol, naturalChannelTint, seedWeight * 0.28 * (1.0 - smoothstep(1.5, 3.2, posDepth)));
 
         vec2 worldP = v_mercator * 32000.0;
@@ -722,13 +810,16 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
         vec2 waveGrad = vec2(w1 - 0.5, w2 - 0.5);
         float spec = pow(max(0.0, dot(normalize(vec2(0.45, 0.55) + waveGrad * 0.45), normalize(u_sunDir))), 10.0);
-        float shimmer = ripple * 0.08 * smoothstep(0.04, 0.45, posDepth);
-        waterCol += vec3(0.18, 0.30, 0.38) * spec * 0.6 + shimmer;
+        float rippleScale = (u_styleMode > 0.5 && u_styleMode < 1.5) ? 0.45 : 1.0;
+        float shimmer = ripple * 0.08 * rippleScale * smoothstep(0.04, 0.45, posDepth);
+        waterCol += vec3(0.18, 0.30, 0.38) * spec * 0.6 * rippleScale + shimmer;
 
         float shoreFoam = smoothstep(0.01, 0.05, depth_m) * (1.0 - smoothstep(0.05, 0.14, depth_m));
         waterCol = mix(waterCol, vec3(0.80, 0.95, 1.0), shoreFoam * 0.32);
 
-        float waterAlpha = mix(0.76, 0.96, smoothstep(0.03, 1.40, posDepth)) * waterMask;
+        float baseAlphaMin = (u_styleMode > 0.5) ? 0.84 : 0.76;
+        float baseAlphaMax = (u_styleMode > 0.5) ? 0.97 : 0.96;
+        float waterAlpha = mix(baseAlphaMin, baseAlphaMax, smoothstep(0.03, 1.40, posDepth)) * waterMask;
         vec3 dampCol = vec3(0.05, 0.30, 0.46);
         float dampAlpha = dampBand * 0.42;
 
@@ -758,6 +849,21 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     }
 
     this.programCache.set(shaderData.variantName, program);
+    this.uniformCache.set(program, {
+      u_projection_matrix: gl.getUniformLocation(program, 'u_projection_matrix'),
+      u_projection_tile_mercator_coords: gl.getUniformLocation(program, 'u_projection_tile_mercator_coords'),
+      u_projection_clipping_plane: gl.getUniformLocation(program, 'u_projection_clipping_plane'),
+      u_projection_transition: gl.getUniformLocation(program, 'u_projection_transition'),
+      u_projection_fallback_matrix: gl.getUniformLocation(program, 'u_projection_fallback_matrix'),
+      u_staticTex: gl.getUniformLocation(program, 'u_staticTex'),
+      u_dynamicTex: gl.getUniformLocation(program, 'u_dynamicTex'),
+      u_calibTex: gl.getUniformLocation(program, 'u_calibTex'),
+      u_texSize: gl.getUniformLocation(program, 'u_texSize'),
+      u_exaggeration: gl.getUniformLocation(program, 'u_exaggeration'),
+      u_time: gl.getUniformLocation(program, 'u_time'),
+      u_sunDir: gl.getUniformLocation(program, 'u_sunDir'),
+      u_styleMode: gl.getUniformLocation(program, 'u_styleMode'),
+    });
     return program;
   }
 
@@ -792,46 +898,61 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
     gl.useProgram(program);
 
-    const projLoc = gl.getUniformLocation(program, 'u_projection_matrix');
-    if (projLoc) gl.uniformMatrix4fv(projLoc, false, options.defaultProjectionData.mainMatrix);
+    const uniforms = this.uniformCache.get(program);
+    if (!uniforms) return;
 
-    const tileCoordsLoc = gl.getUniformLocation(program, 'u_projection_tile_mercator_coords');
-    if (tileCoordsLoc) {
-      gl.uniform4fv(tileCoordsLoc, options.defaultProjectionData.tileMercatorCoords);
+    if (uniforms.u_projection_matrix) {
+      gl.uniformMatrix4fv(uniforms.u_projection_matrix, false, options.defaultProjectionData.mainMatrix);
     }
-
-    const clipLoc = gl.getUniformLocation(program, 'u_projection_clipping_plane');
-    if (clipLoc) gl.uniform4fv(clipLoc, options.defaultProjectionData.clippingPlane);
-
-    const transLoc = gl.getUniformLocation(program, 'u_projection_transition');
-    if (transLoc) gl.uniform1f(transLoc, options.defaultProjectionData.projectionTransition);
-
-    const fallbackLoc = gl.getUniformLocation(program, 'u_projection_fallback_matrix');
-    if (fallbackLoc) gl.uniformMatrix4fv(fallbackLoc, false, options.defaultProjectionData.fallbackMatrix);
+    if (uniforms.u_projection_tile_mercator_coords) {
+      gl.uniform4fv(
+        uniforms.u_projection_tile_mercator_coords,
+        options.defaultProjectionData.tileMercatorCoords
+      );
+    }
+    if (uniforms.u_projection_clipping_plane) {
+      gl.uniform4fv(uniforms.u_projection_clipping_plane, options.defaultProjectionData.clippingPlane);
+    }
+    if (uniforms.u_projection_transition) {
+      gl.uniform1f(uniforms.u_projection_transition, options.defaultProjectionData.projectionTransition);
+    }
+    if (uniforms.u_projection_fallback_matrix) {
+      gl.uniformMatrix4fv(
+        uniforms.u_projection_fallback_matrix,
+        false,
+        options.defaultProjectionData.fallbackMatrix
+      );
+    }
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.staticTex);
-    gl.uniform1i(gl.getUniformLocation(program, 'u_staticTex'), 0);
+    if (uniforms.u_staticTex) gl.uniform1i(uniforms.u_staticTex, 0);
 
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.dynamicTex);
-    gl.uniform1i(gl.getUniformLocation(program, 'u_dynamicTex'), 1);
+    if (uniforms.u_dynamicTex) gl.uniform1i(uniforms.u_dynamicTex, 1);
 
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.calibTex);
-    gl.uniform1i(gl.getUniformLocation(program, 'u_calibTex'), 2);
+    if (uniforms.u_calibTex) gl.uniform1i(uniforms.u_calibTex, 2);
 
-    gl.uniform2f(gl.getUniformLocation(program, 'u_texSize'), this.texCols, this.texRows);
+    if (uniforms.u_texSize) gl.uniform2f(uniforms.u_texSize, this.texCols, this.texRows);
 
     const exag = this.map?.getTerrain()?.exaggeration ?? 1.0;
-    gl.uniform1f(gl.getUniformLocation(program, 'u_exaggeration'), exag);
+    if (uniforms.u_exaggeration) gl.uniform1f(uniforms.u_exaggeration, exag);
 
-    const elapsedSec = (performance.now() - this.startTimeMs) * 0.001;
-    gl.uniform1f(gl.getUniformLocation(program, 'u_time'), elapsedSec);
+    const nowMs = performance.now();
+    const elapsedSec = (nowMs - this.startTimeMs) * 0.001;
+    if (uniforms.u_time) gl.uniform1f(uniforms.u_time, elapsedSec);
 
-    const sun = TerrainController.getHillshadeSettings();
-    const sunRad = (sun.illuminationDirection * Math.PI) / 180;
-    gl.uniform2f(gl.getUniformLocation(program, 'u_sunDir'), Math.sin(sunRad), Math.cos(sunRad));
+    if (nowMs - this.lastSunUpdateMs > 30_000) {
+      this.lastSunUpdateMs = nowMs;
+      const sun = TerrainController.getHillshadeSettings();
+      const sunRad = (sun.illuminationDirection * Math.PI) / 180;
+      this.cachedSunDir = [Math.sin(sunRad), Math.cos(sunRad)];
+    }
+    if (uniforms.u_sunDir) gl.uniform2f(uniforms.u_sunDir, this.cachedSunDir[0], this.cachedSunDir[1]);
+    if (uniforms.u_styleMode) gl.uniform1f(uniforms.u_styleMode, this.styleMode);
 
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);

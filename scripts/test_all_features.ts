@@ -60,6 +60,14 @@ import { handFloodInterpolator } from '../src/services/handFloodInterpolator';
 import { aiTemporalFloodEngine } from '../src/services/aiTemporalFloodEngine';
 import { hydroFloodSpreadEngine, HydroFloodSpreadEngine } from '../src/services/hydroFloodSpreadEngine';
 import { WaterSurface3DLayer } from '../src/map/layers/WaterSurface3DLayer';
+import {
+  BASEMAP_LAYER_IDS,
+  CAMERA_ZOOM_LIMITS,
+  HYPSOMETRIC_COLOR_RAMP,
+  MAPLIBRE_SMOOTH_PERF_OPTIONS,
+  clampMapZoom,
+  createUnifiedMapStyle,
+} from '../src/map/controllers/basemapController';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1487,18 +1495,48 @@ async function testModule18(): Promise<TestResult> {
     const hudPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'ElevationHUD.tsx');
     const cameraPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'CameraCluster.tsx');
     const userInspectorPath = path.join(ROOT_DIR, 'src', 'components', 'UserLocationInspectorCard.tsx');
+    const consentPromptPath = path.join(ROOT_DIR, 'src', 'components', 'UserLocationConsentPrompt.tsx');
     assert(fs.existsSync(hudPath), 'ElevationHUD.tsx phải tồn tại trong src/components/map-hud/');
     assert(fs.existsSync(cameraPath), 'CameraCluster.tsx phải tồn tại trong src/components/map-hud/');
     assert(fs.existsSync(userInspectorPath), 'UserLocationInspectorCard.tsx phải tồn tại');
+    assert(fs.existsSync(consentPromptPath), 'UserLocationConsentPrompt.tsx phải tồn tại');
     assert(USER_LOCATION_SOURCE_ID === 'fvm-user-location-src' && Boolean(USER_LOCATION_LAYERS.DOT && USER_LOCATION_LAYERS.RADIUS_FILL && USER_LOCATION_LAYERS.WIND_ARROW), 'USER_LOCATION_LAYERS phải định nghĩa đầy đủ chấm 3D, vòng bán kính & hướng gió');
-    const sampleIpLoc = createUserLocationPoint({ lon: 109.19, lat: 12.24, source: 'ip', accuracyMeters: 12000 });
-    const sampleGpsLoc = createUserLocationPoint({ lon: 109.19, lat: 12.24, source: 'gps', accuracyMeters: 20 });
-    assert(getFlyZoomForUserLocation(sampleIpLoc) < getFlyZoomForUserLocation(sampleGpsLoc), 'Zoom bay cận cảnh GPS phải sâu hơn zoom ước lượng IP');
-    assert(resolveFloodVisualState(sampleGpsLoc, null) === 'safe', 'Trạng thái mặc định khi chưa ngập phải là safe');
-    const sampleFc = buildUserLocationFeatureCollection(sampleGpsLoc, 1000, null, null);
+    assert(appStore.getState().userLocationConsent === 'pending', 'Mặc định khi mở web phải ở trạng thái chờ người dùng chọn bật/tắt vị trí');
+    appStore.setUserLocationConsent('declined');
+    assert(appStore.getState().userLocationConsent === 'declined', 'Từ chối định vị phải cập nhật đúng userLocationConsent=declined');
+    appStore.setUserLocationConsent('accepted');
+    const sampleCoarseGpsLoc = createUserLocationPoint({ lon: 109.19, lat: 12.24, source: 'gps', accuracyMeters: 2500 });
+    const sampleExactGpsLoc = createUserLocationPoint({ lon: 109.19, lat: 12.24, source: 'gps', accuracyMeters: 15 });
+    const sampleManualLoc = createUserLocationPoint({ lon: 109.15, lat: 12.28, source: 'manual' });
+    assert(getFlyZoomForUserLocation(sampleCoarseGpsLoc) < getFlyZoomForUserLocation(sampleExactGpsLoc), 'Zoom bay cận cảnh GPS chính xác phải sâu hơn tín hiệu thô');
+    assert(getFlyZoomForUserLocation(sampleExactGpsLoc) <= CAMERA_ZOOM_LIMITS.MAX, 'Zoom bay vị trí người dùng không được vượt ngưỡng maxZoom cho phép');
+    assert(sampleManualLoc.source === 'manual' && sampleManualLoc.accuracyMeters === 5, 'Điểm ghim thủ công phải có độ chính xác cấp 5m');
+    assert(resolveFloodVisualState(sampleExactGpsLoc, null) === 'safe', 'Trạng thái mặc định khi chưa ngập phải là safe');
+    const sampleFc = buildUserLocationFeatureCollection(sampleExactGpsLoc, 1000, null, null);
     assert(sampleFc.features.length >= 2, 'FeatureCollection vị trí phải gồm vòng bán kính & dấu chấm điểm đứng');
-    assertions += 7;
-    details.push(`UI Overlays & UserLocationController: Dấu chấm 3D, vòng bán kính khảo sát, hướng gió & Camera Fly-To`);
+
+    // 7. Kiểm thử BasemapController (3 chế độ nền không tải lại style) & Giới hạn Zoom mượt
+    assert(CAMERA_ZOOM_LIMITS.MIN === 7.5 && CAMERA_ZOOM_LIMITS.MAX === 14.5, 'Giới hạn Zoom phải khóa an toàn ở [7.5, 14.5]');
+    assert(clampMapZoom(20) === CAMERA_ZOOM_LIMITS.MAX && clampMapZoom(3) === CAMERA_ZOOM_LIMITS.MIN, 'clampMapZoom phải kẹp đúng vào [MIN, MAX]');
+    assert(MAPLIBRE_SMOOTH_PERF_OPTIONS.cancelPendingTileRequestsWhileZooming === true && MAPLIBRE_SMOOTH_PERF_OPTIONS.maxTileCacheZoomLevels >= 5, 'Cấu hình MapLibre phải bật tối ưu tile cache & hủy request cũ khi zoom');
+    assert(Array.isArray(HYPSOMETRIC_COLOR_RAMP) && HYPSOMETRIC_COLOR_RAMP[0] === 'interpolate', 'HYPSOMETRIC_COLOR_RAMP phải dùng biểu thức interpolate elevation');
+
+    const defaultHs = { enabled: true, exaggeration: 0.55, illuminationDirection: 315, shadowColor: '#475569', highlightColor: '#ffffff' };
+    const satStyle = createUnifiedMapStyle('satellite', defaultHs);
+    const hypStyle = createUnifiedMapStyle('hypsometric', defaultHs);
+    const darkStyle = createUnifiedMapStyle('dark_urban', defaultHs);
+    assert(satStyle.layers.some((l) => l.id === BASEMAP_LAYER_IDS.HYPSOMETRIC && l.type === 'color-relief'), 'Style hợp nhất phải chứa sẵn layer color-relief cho chế độ Hypsometric');
+    assert(hypStyle.layers.find((l) => l.id === BASEMAP_LAYER_IDS.SATELLITE)?.layout?.visibility === 'none', 'Chế độ Hypsometric phải tắt lớp ảnh vệ tinh để không tải tile thừa');
+    assert((darkStyle.layers.find((l) => l.id === BASEMAP_LAYER_IDS.SATELLITE) as any)?.paint?.['raster-saturation'] < -0.5, 'Chế độ Đô thị nền tối phải chuyển đơn sắc trực tiếp trên GPU');
+
+    appStore.setBasemapMode('hypsometric');
+    assert(appStore.getState().basemapMode === 'hypsometric', 'appStore phải lưu đúng chế độ bản đồ nền');
+    appStore.setNaturalWaterMode(false);
+    assert(appStore.getState().naturalWaterMode === false, 'appStore phải lưu đúng chế độ mặt nước chân thực');
+    appStore.reset();
+    assertions += 22;
+    details.push(`UI Overlays & UserLocationController: Opt-in GPS/Manual, ẩn toàn bộ HUD khi từ chối, chấm 3D & Camera Fly-To`);
+    details.push(`BasemapController & Smooth Zoom: Khóa zoom [7.5..14.5], 3 chế độ nền (Vệ tinh/Hypsometric/Nền tối) không reload style`);
 
     return {
       moduleNumber: 18,

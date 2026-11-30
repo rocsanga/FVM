@@ -11,13 +11,13 @@ import {
   ZoomOut,
   Maximize2,
   Minimize2,
-  LocateFixed,
 } from 'lucide-react';
-import type { UserLocationSource } from '../../types/location.types';
+import { CAMERA_ZOOM_LIMITS } from '../../map/controllers/basemapController';
 
 export interface CameraClusterProps {
   currentBearing: number;
   currentPitch: number;
+  currentZoom?: number;
   is3DMode: boolean;
   onResetNorth: () => void;
   onToggle2D3D: () => void;
@@ -26,15 +26,12 @@ export interface CameraClusterProps {
   onZoomOut: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
-  hasUserLocation?: boolean;
-  isLocatingUser?: boolean;
-  userLocationSource?: UserLocationSource;
-  onLocateAndFlyToUser?: () => void;
 }
 
 export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
   currentBearing,
   currentPitch,
+  currentZoom,
   is3DMode,
   onResetNorth,
   onToggle2D3D,
@@ -43,35 +40,9 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
   onZoomOut,
   isFullscreen,
   onToggleFullscreen,
-  hasUserLocation,
-  isLocatingUser,
-  userLocationSource,
-  onLocateAndFlyToUser,
 }) => {
   return (
     <div className="absolute bottom-14 right-4 z-20 flex flex-col items-center gap-1 glass-panel p-1 rounded-xl border border-white/12 shadow-xl bg-slate-950/88">
-      {onLocateAndFlyToUser && (
-        <>
-          <button
-            onClick={onLocateAndFlyToUser}
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition relative group ${
-              userLocationSource === 'gps'
-                ? 'bg-emerald-950/90 text-emerald-300 border border-emerald-600/60'
-                : hasUserLocation
-                  ? 'bg-sky-950/90 text-sky-300 border border-sky-700/60'
-                  : 'text-slate-300 hover:text-cyan-300 hover:bg-slate-800/80'
-            }`}
-            title="Vị trí của tôi & Bay tới gần"
-          >
-            <LocateFixed className={`w-3.5 h-3.5 ${isLocatingUser ? 'animate-spin text-cyan-400' : ''}`} />
-            <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
-              {hasUserLocation ? 'Bay tới vị trí của bạn' : 'Định vị vị trí của bạn'}
-            </div>
-          </button>
-          <div className="w-5 h-px bg-slate-800/80" />
-        </>
-      )}
-
       {/* Reset North Compass Button */}
       <button
         onClick={onResetNorth}
@@ -135,15 +106,25 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
       <div className="flex flex-col items-center gap-0.5">
         <button
           onClick={onZoomIn}
-          className="w-8 h-7 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center"
-          title="Phóng to (+)"
+          disabled={currentZoom !== undefined && currentZoom >= CAMERA_ZOOM_LIMITS.MAX - 0.05}
+          className="w-8 h-7 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent transition flex items-center justify-center"
+          title={
+            currentZoom !== undefined && currentZoom >= CAMERA_ZOOM_LIMITS.MAX - 0.05
+              ? `Đã đạt giới hạn cận cảnh tối đa (${CAMERA_ZOOM_LIMITS.MAX})`
+              : 'Phóng to (+)'
+          }
         >
           <ZoomIn className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={onZoomOut}
-          className="w-8 h-7 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition flex items-center justify-center"
-          title="Thu nhỏ (-)"
+          disabled={currentZoom !== undefined && currentZoom <= CAMERA_ZOOM_LIMITS.MIN + 0.05}
+          className="w-8 h-7 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent transition flex items-center justify-center"
+          title={
+            currentZoom !== undefined && currentZoom <= CAMERA_ZOOM_LIMITS.MIN + 0.05
+              ? `Đã đạt giới hạn toàn cảnh (${CAMERA_ZOOM_LIMITS.MIN})`
+              : 'Thu nhỏ (-)'
+          }
         >
           <ZoomOut className="w-3.5 h-3.5" />
         </button>
