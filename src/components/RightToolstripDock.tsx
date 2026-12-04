@@ -3,15 +3,17 @@ import {
   Mountain,
   Sun,
   Radio,
-  ShieldAlert,
   Brain,
   Layers,
   Activity,
   Satellite,
   TrendingDown,
   FileText,
-  Clock
+  Waves,
+  Sparkles,
+  Moon
 } from 'lucide-react';
+import type { BasemapMode } from '../map/controllers/basemapController';
 
 export type ActiveToolType =
   | null
@@ -19,7 +21,9 @@ export type ActiveToolType =
   | 'hillshade'
   | 'symbols'
   | 'strahler_rivers'
+  | 'river_editor'
   | 'timeline'
+  | 'whatif'
   | 'forecast'
   | 'hazard'
   | 'geoai'
@@ -33,19 +37,15 @@ interface RightToolstripDockProps {
   // Trạng thái độc lập
   showHUD: boolean;
   onToggleHUD: () => void;
-  realtimeSolar: boolean;
-  onToggleRealtimeSolar: () => void;
-  basemapType: 'satellite' | 'streets';
-  onChangeBasemap: (type: 'satellite' | 'streets') => void;
+  basemapType: BasemapMode;
+  onChangeBasemap: (type: BasemapMode) => void;
 }
 
-export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
+export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(({
   activeTool,
   onToggleTool,
   showHUD,
   onToggleHUD,
-  realtimeSolar,
-  onToggleRealtimeSolar,
   basemapType,
   onChangeBasemap
 }) => {
@@ -72,25 +72,11 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       shortcut: 'Telemetry'
     },
     {
-      id: 'timeline' as const,
-      icon: Clock,
-      label: 'Dòng Thời Gian Lũ Tương Lai',
-      shortcut: 'T0 -> +72h',
-      badge: 'Dự Báo'
-    },
-    {
-      id: 'forecast' as const,
-      icon: Activity,
-      label: 'Dự Báo Lũ & Ngập Đa Tầng',
-      shortcut: '+1h .. +24h',
-      badge: 'MỚI'
-    },
-    {
-      id: 'hazard' as const,
-      icon: ShieldAlert,
-      label: 'Chỉ Huy Ngập Lụt & Hạ Tầng 3D',
-      shortcut: 'GeoRED • Tác Chiến',
-      badge: 'MỚI'
+      id: 'strahler_rivers' as const,
+      icon: Waves,
+      label: 'Mạng Sông & Thủy Văn 6 Tầng',
+      shortcut: 'GRASS • RAS 2D',
+      badge: 'Thủy Văn'
     },
     {
       id: 'geoai' as const,
@@ -98,6 +84,13 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
       label: 'Trí Tuệ Nhân Tạo GeoAI (500 Cây)',
       shortcut: 'Random Forest',
       badge: 'AI'
+    },
+    {
+      id: 'whatif' as const,
+      icon: Sparkles,
+      label: 'Sa Bàn AI What-If (Giả Lập Bão Lũ)',
+      shortcut: '4D Scenario',
+      badge: '4D AI'
     },
     {
       id: 'cross_section' as const,
@@ -115,52 +108,100 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
     }
   ];
 
+  const basemapOptions: Array<{
+    id: BasemapMode;
+    label: string;
+    subtitle: string;
+    icon: React.ComponentType<{ className?: string }>;
+    activeClass: string;
+  }> = [
+    {
+      id: 'satellite',
+      label: 'Vệ Tinh 3D (ESRI)',
+      subtitle: 'Ảnh vệ tinh chân thực',
+      icon: Satellite,
+      activeClass: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30',
+    },
+    {
+      id: 'hypsometric',
+      label: 'Địa Hình Cao Độ',
+      subtitle: 'Phân tầng màu & đổ bóng',
+      icon: Mountain,
+      activeClass: 'bg-amber-600 text-white shadow-md shadow-amber-600/30',
+    },
+    {
+      id: 'dark_urban',
+      label: 'Đô Thị Nền Tối',
+      subtitle: 'Đơn sắc nổi bật mặt lũ',
+      icon: Moon,
+      activeClass: 'bg-sky-600 text-white shadow-md shadow-sky-600/30',
+    },
+  ];
+
+  const activeBasemapOption = basemapOptions.find((b) => b.id === basemapType) || basemapOptions[0];
+
   return (
-    <div className="absolute top-20 right-4 z-30 flex flex-col items-end gap-2 pointer-events-none select-none">
-      {/* ── Submenu Bản Đồ Nền (Chỉ dùng Vệ Tinh 3D ESRI) ── */}
+    <div className="absolute top-16 right-4 z-30 flex flex-col items-end gap-1.5 pointer-events-none select-none">
+      {/* ── Submenu Bản Đồ Nền (3 Chế Độ Không Tải Lại Map) ── */}
       {showBasemapSubmenu && (
-        <div className="pointer-events-auto mr-1 mb-1 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-48">
+        <div className="pointer-events-auto mr-1 mb-1 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-56">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pt-1 pb-0.5 border-b border-slate-800">
-            Bản Đồ Nền 3D
+            Bản Đồ Nền 3D (Mượt)
           </div>
-          <button
-            onClick={() => {
-              onChangeBasemap('satellite');
-              setShowBasemapSubmenu(false);
-            }}
-            className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between bg-emerald-600 text-white font-bold shadow-md shadow-emerald-600/30 transition"
-          >
-            <div className="flex items-center gap-1.5">
-              <Satellite className="w-3.5 h-3.5" />
-              <span>{basemapType === 'satellite' ? 'Vệ Tinh 3D (ESRI)' : 'Vệ Tinh 3D'}</span>
-            </div>
-            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-          </button>
+          {basemapOptions.map((opt) => {
+            const Icon = opt.icon;
+            const isActive = basemapType === opt.id;
+            return (
+              <button
+                key={opt.id}
+                onClick={() => {
+                  onChangeBasemap(opt.id);
+                  setShowBasemapSubmenu(false);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                  isActive
+                    ? `${opt.activeClass} font-bold`
+                    : 'text-slate-300 hover:bg-slate-800/90 hover:text-white'
+                }`}
+              >
+                <div className="flex items-center gap-2 text-left">
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <div>
+                    <div className="leading-tight">{opt.label}</div>
+                    <div className={`text-[10px] font-normal ${isActive ? 'text-white/80' : 'text-slate-400'}`}>
+                      {opt.subtitle}
+                    </div>
+                  </div>
+                </div>
+                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />}
+              </button>
+            );
+          })}
         </div>
       )}
 
       {/* ── Dock Cạnh Phải Chứa Các Icon ── */}
-      <div className="pointer-events-auto glass-panel p-1.5 rounded-2xl border-white/10 shadow-2xl backdrop-blur-xl bg-slate-950/85 flex flex-col items-center gap-1.5">
+      <div className="pointer-events-auto glass-panel p-1 rounded-xl border border-white/12 shadow-xl backdrop-blur-xl bg-slate-950/82 flex flex-col items-center gap-1">
         {/* Nút Bản Đồ Nền */}
         <div className="relative group">
           <button
             onClick={() => setShowBasemapSubmenu(!showBasemapSubmenu)}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
               showBasemapSubmenu
                 ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/40 ring-2 ring-sky-400'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800/90'
             }`}
-            title="Bản Đồ Nền: Vệ Tinh 3D (ESRI)"
+            title={`Bản Đồ Nền: ${activeBasemapOption.label}`}
           >
             <Layers className="w-4 h-4" />
           </button>
           {/* Tooltip */}
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Bản Đồ Nền: <span className="text-emerald-400 font-bold">Vệ Tinh 3D</span>
+          <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+            Bản Đồ Nền: <span className="text-emerald-400 font-bold">{activeBasemapOption.label}</span>
           </div>
         </div>
 
-        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
+        <div className="w-5 h-px bg-slate-800/80 my-0.5" />
 
         {/* Danh sách các Công Cụ Chính (Single-Active Accordion) */}
         {tools.map((t) => {
@@ -170,9 +211,9 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
             <div key={t.id} className="relative group">
               <button
                 onClick={() => onToggleTool(isActive ? null : t.id)}
-                className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                   isActive
-                    ? 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-bold shadow-lg shadow-cyan-500/30 ring-2 ring-cyan-400 scale-105'
+                    ? 'bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-bold shadow-md shadow-cyan-500/30 ring-1 ring-cyan-400'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
                 }`}
               >
@@ -180,7 +221,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
               </button>
 
               {/* Tooltip Hover tinh tế */}
-              <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs text-slate-100 whitespace-nowrap shadow-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all z-40 flex items-center gap-2">
+              <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs text-slate-100 whitespace-nowrap shadow-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all z-40 flex items-center gap-2">
                 <span>{t.label}</span>
                 {t.badge && (
                   <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono font-semibold">
@@ -192,44 +233,26 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = ({
           );
         })}
 
-        <div className="w-6 h-px bg-slate-800/80 my-0.5" />
-
-        {/* Nút Chu Kỳ Ánh Sáng Mặt Trời Theo Giờ Thực (Giai đoạn F) */}
-        <div className="relative group">
-          <button
-            onClick={onToggleRealtimeSolar}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-              realtimeSolar
-                ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/40 ring-2 ring-amber-300'
-                : 'text-slate-400 hover:text-amber-300 hover:bg-slate-800/80'
-            }`}
-            title="Chiếu sáng mặt trời thời gian thực (Giai đoạn F)"
-          >
-            <Clock className="w-4 h-4" />
-          </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
-            Ánh Sáng Mặt Trời Giờ Thực: <span className={realtimeSolar ? 'text-amber-300 font-bold' : 'text-slate-400'}>{realtimeSolar ? 'Bật' : 'Tắt'}</span>
-          </div>
-        </div>
+        <div className="w-5 h-px bg-slate-800/80 my-0.5" />
 
         {/* Nút Bật/Tắt Thanh HUD */}
         <div className="relative group">
           <button
             onClick={onToggleHUD}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
               showHUD
-                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/30'
+                ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30'
                 : 'text-slate-400 hover:text-cyan-300 hover:bg-slate-800/80'
             }`}
             title="Bật/Tắt Thanh HUD Cao Độ & Tọa Độ"
           >
             <Activity className="w-4 h-4" />
           </button>
-          <div className="absolute right-12 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+          <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Thanh HUD Cao Độ: <span className={showHUD ? 'text-cyan-300 font-bold' : 'text-slate-400'}>{showHUD ? 'Bật' : 'Tắt'}</span>
           </div>
         </div>
       </div>
     </div>
   );
-};
+});

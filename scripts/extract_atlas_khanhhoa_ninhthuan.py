@@ -68,6 +68,18 @@ LOCAL_WATER_BODIES = [
     {"name": "Hồ Tân Giang", "province": "Ninh Thuận", "district": "Huyện Thuận Nam", "type": "Hồ chứa thủy lợi", "coords": [108.7425, 11.3271], "design_cap_mcm": 13.4},
     {"name": "Đầm Cà Ná", "province": "Ninh Thuận", "district": "Huyện Thuận Nam", "type": "Đầm phá ven biển", "coords": [108.8946, 11.3469], "design_cap_mcm": 9.1},
     {"name": "Hồ Lanh Ra", "province": "Ninh Thuận", "district": "Huyện Ninh Phước", "type": "Hồ chứa thủy lợi", "coords": [108.9989, 11.4099], "design_cap_mcm": 14.0},
+    
+    # Hồ chuẩn hóa bổ sung theo Google Maps
+    {"name": "Hồ Ea Knốp (Ea Kar)", "province": "Đắk Lắk (Giáp ranh Khánh Hòa)", "district": "Huyện Ea Kar", "type": "Hồ thủy lợi lớn", "coords": [108.52573, 12.7939], "design_cap_mcm": 12.3},
+    {"name": "Hồ Ea Đar (Ea Kar)", "province": "Đắk Lắk", "district": "Huyện Ea Kar", "type": "Hồ thủy lợi", "coords": [108.49756, 12.80455], "design_cap_mcm": 2.0},
+    {"name": "Hồ C9 Cư Ni (Ea Kar)", "province": "Đắk Lắk", "district": "Huyện Ea Kar", "type": "Hồ thủy lợi", "coords": [108.49434, 12.78381], "design_cap_mcm": 2.1},
+    {"name": "Hồ Ea Ksung (M'Đrắk)", "province": "Đắk Lắk", "district": "Huyện M'Đrắk", "type": "Hồ thủy lợi", "coords": [108.80676, 12.77118], "design_cap_mcm": 0.7},
+    {"name": "Hồ Krông Jing (M'Đrắk)", "province": "Đắk Lắk", "district": "Huyện M'Đrắk", "type": "Hồ thủy lợi", "coords": [108.70029, 12.75978], "design_cap_mcm": 0.4},
+    {"name": "Hồ Ea M'Đoan (M'Đrắk)", "province": "Đắk Lắk", "district": "Huyện M'Đrắk", "type": "Hồ thủy lợi", "coords": [108.75845, 12.73719], "design_cap_mcm": 1.0},
+    {"name": "Hồ Đồi 500 (Xuân Phú - Ea Kar)", "province": "Đắk Lắk", "district": "Huyện Ea Kar", "type": "Hồ điều tiết", "coords": [108.56041, 12.73753], "design_cap_mcm": 0.9},
+    {"name": "Hồ Krông Pách Thượng (Cư Yang)", "province": "Đắk Lắk (Giáp ranh Khánh Hòa)", "district": "Huyện Ea Kar / M'Đrắk", "type": "Hồ đại thủy lợi", "coords": [108.63087, 12.64923], "design_cap_mcm": 2.0},
+    {"name": "Hồ Nước Ngọt (Bán đảo Cam Lập)", "province": "Khánh Hòa", "district": "TP. Cam Ranh", "type": "Hồ chứa nước ngọt bán đảo", "coords": [109.23366, 11.89781], "design_cap_mcm": 1.7},
+    {"name": "Hồ Cay An (Tà Năng)", "province": "Lâm Đồng (Giáp ranh Ninh Thuận)", "district": "Huyện Đức Trọng / Đơn Dương", "type": "Hồ thủy lợi cao nguyên", "coords": [108.55642, 11.70816], "design_cap_mcm": 1.2},
 ]
 
 def haversine_km(lon1, lat1, lon2, lat2):

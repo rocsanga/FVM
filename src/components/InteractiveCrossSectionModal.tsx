@@ -9,7 +9,7 @@ import {
   Mountain,
   AlertTriangle
 } from 'lucide-react';
-import { ElevationService } from '../../services/elevationService';
+import { ElevationService } from '../data/repositories/DemRepository';
 
 interface CrossSectionPreset {
   id: string;

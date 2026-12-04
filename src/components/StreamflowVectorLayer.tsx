@@ -36,7 +36,7 @@ export function getStageIdFromHour(hour: number): string {
   return 'T+24h';
 }
 
-export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = ({
+export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible,
@@ -197,7 +197,7 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = ({
               '°)',
             ],
             'text-size': 10.5,
-            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-font': ['Noto Sans Bold'],
             'text-offset': [0, 1.8],
             'text-anchor': 'top',
             'text-allow-overlap': true,
@@ -239,4 +239,4 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = ({
   }, [map, isMapLoaded, visible, currentHour]);
 
   return null;
-};
+});

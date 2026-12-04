@@ -29,7 +29,7 @@ export interface MajorLandmark {
 export const MAJOR_LANDMARKS: MajorLandmark[] = [
   { id: 'lm_nt', name: 'TP. Nha Trang', province: 'Khánh Hòa', coords: [109.1967, 12.2388], zoom: 12.8, pitch: 58, role: 'center' },
   { id: 'lm_dk', name: 'Huyện Diên Khánh', province: 'Khánh Hòa', coords: [109.0944, 12.2611], zoom: 12.5, pitch: 60, role: 'center' },
-  { id: 'lm_pr', name: 'TP. Phan Rang - Tháp Chàm', province: 'Khánh Hòa', coords: [108.9950, 11.5650], zoom: 13.0, pitch: 56, role: 'center' },
+  { id: 'lm_pr', name: 'TP. Phan Rang - Tháp Chàm', province: 'Ninh Thuận', coords: [108.9950, 11.5650], zoom: 13.0, pitch: 56, role: 'center' },
   { id: 'lm_nh', name: 'TX. Ninh Hòa', province: 'Khánh Hòa', coords: [109.1306, 12.4961], zoom: 12.0, pitch: 55, role: 'subcenter' },
   { id: 'lm_cr', name: 'TP. Cam Ranh', province: 'Khánh Hòa', coords: [109.1417, 11.9167], zoom: 12.5, pitch: 55, role: 'subcenter' },
 ];
@@ -48,7 +48,7 @@ const LAYER_IDS = {
   LABEL: 'fvm-major-landmarks-label',
 } as const;
 
-export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = ({
+export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible = true,
@@ -169,7 +169,7 @@ export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = ({
             9, 13,
             11.2, 14,
           ],
-          'text-font': ['Noto Sans Regular', 'Arial Unicode MS Bold'],
+          'text-font': ['Noto Sans Regular'],
           'text-offset': [0, 1.2],
           'text-anchor': 'top',
           'text-allow-overlap': true,
@@ -245,6 +245,6 @@ export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = ({
   }, [map, isMapLoaded, visible, onSelectLandmark]);
 
   return null;
-};
+});
 
 export default MajorLandmarksLayer;

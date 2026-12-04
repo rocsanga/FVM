@@ -64,7 +64,7 @@ export const RiverCrossSectionModal: React.FC<RiverCrossSectionModalProps> = ({
   const [activeScenario, setActiveScenario] = useState<'base' | 'alarm3' | 'rp10' | 'rp50' | 'rp100'>('rp50');
 
   useEffect(() => {
-    fetch('/data/hydrology/khanhhoa_ninhthuan_river_bathymetry.json')
+    fetch('/data/hydro/khanhhoa_ninhthuan_river_bathymetry.json')
       .then((res) => res.json())
       .then((data) => {
         if (data && data.stations && data.stations.length > 0) {

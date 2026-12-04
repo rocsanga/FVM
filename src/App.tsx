@@ -7,11 +7,13 @@ import {
   Globe2,
   Activity,
   Waves,
-  Radio
+  Radio,
+  CloudSun
 } from 'lucide-react';
-import { ElevationService, DemGridPayload } from '../services/elevationService';
+import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
-import { TelemetryStreamService, ReservoirTelemetry } from '../services/telemetryStreamService';
+import { TelemetryStreamService, ReservoirTelemetry } from './data/repositories/HydrologyRepository';
+import { hydroFloodSpreadEngine } from './services/hydroFloodSpreadEngine';
 
 // Lazy loading các module phụ để tối ưu bundle ban đầu
 const HydrologyDashboard = lazy(() =>
@@ -20,6 +22,9 @@ const HydrologyDashboard = lazy(() =>
 const ReservoirDetailModal = lazy(() =>
   import('./components/ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
 );
+const RiverEditorStudioPage = lazy(() =>
+  import('./components/RiverEditorStudioPage').then((m) => ({ default: m.RiverEditorStudioPage }))
+);
 
 export default function App() {
   const [demData, setDemData] = useState<DemGridPayload | null>(null);
@@ -27,7 +32,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   // App Navigation Tabs: Chỉ giữ 2 tab nghiệp vụ chuẩn theo KE_HOACH_TRIEN_KHAI
-  const [currentAppTab, setCurrentAppTab] = useState<'map3d' | 'hydrology'>('map3d');
+  const [currentAppTab, setCurrentAppTab] = useState<'map3d' | 'hydrology' | 'river_studio'>('map3d');
 
   // Flight Coordinates State
   const [targetFlightCoords, setTargetFlightCoords] = useState<{ coords: [number, number]; name?: string } | null>(null);
@@ -53,6 +58,11 @@ export default function App() {
         const telemetryService = TelemetryStreamService.getInstance();
         await telemetryService.initialize();
 
+        // Preload Hydrological Connectivity Raster (~92m Priority-Flood) in background
+        hydroFloodSpreadEngine.ensureLoaded().catch((hydroErr) => {
+          console.warn('[App] Không thể nạp trước raster kết nối thủy văn:', hydroErr);
+        });
+
         setLoading(false);
       } catch (err: unknown) {
         console.error(err);
@@ -68,6 +78,23 @@ export default function App() {
     setTargetFlightCoords({ coords, name });
     setCurrentAppTab('map3d');
   };
+
+  // Lắng nghe event từ River Studio để hot-reload bản đồ chính
+  useEffect(() => {
+    const handleRiverDataUpdated = () => {
+      // TerrainMapEngine sẽ tự re-apply qua RiverExportManager
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
+    };
+    window.addEventListener('fvm:river-data-updated', handleRiverDataUpdated);
+    return () => window.removeEventListener('fvm:river-data-updated', handleRiverDataUpdated);
+  }, []);
+
+  // Tự động hot-reload bản đồ chính khi chuyển tab về Bản Đồ 3D
+  useEffect(() => {
+    if (currentAppTab === 'map3d') {
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
+    }
+  }, [currentAppTab]);
 
   if (loading) {
     return (
@@ -145,6 +172,18 @@ export default function App() {
             <Activity className="w-3.5 h-3.5" />
             <span>Bảng Giám Sát</span>
           </button>
+
+          <button
+            onClick={() => setCurrentAppTab('river_studio')}
+            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+              currentAppTab === 'river_studio'
+                ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/30'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+            }`}
+          >
+            <Waves className="w-3.5 h-3.5" />
+            <span>River Studio</span>
+          </button>
         </div>
 
         {/* Right: Operational Status Ticker */}
@@ -159,6 +198,10 @@ export default function App() {
               <Waves className="w-3 h-3 text-indigo-400" />
               <span className="text-slate-400">10 Hồ:</span>
               <span className="font-semibold text-indigo-300">568M m³</span>
+            </div>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/40 border border-cyan-800/50 text-[11px] text-cyan-300">
+              <CloudSun className="w-3 h-3 text-cyan-400" />
+              <span>Open-Meteo Live</span>
             </div>
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-[11px] text-emerald-300">
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />
@@ -264,6 +307,13 @@ export default function App() {
             </footer>
           </div>
         </div>
+
+        {/* VIEW 3: RIVER & WATERBODY STUDIO (Trang riêng biệt) */}
+        {currentAppTab === 'river_studio' && (
+          <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center bg-slate-950"><div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"/></div>}>
+            <RiverEditorStudioPage onBack={() => setCurrentAppTab('map3d')} />
+          </Suspense>
+        )}
       </main>
 
       {/* Global Reservoir Technical Modal */}

@@ -21,7 +21,7 @@ const RAIN_LAYER_IDS = {
   LABEL: 'fvm-rainfall-grid-label',
 };
 
-export const RainfallGridLayer: React.FC<RainfallGridLayerProps> = ({
+export const RainfallGridLayer: React.FC<RainfallGridLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible,
@@ -86,7 +86,7 @@ export const RainfallGridLayer: React.FC<RainfallGridLayerProps> = ({
               ' m³/s',
             ],
             'text-size': 10,
-            'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+            'text-font': ['Noto Sans Regular'],
             'text-anchor': 'center',
           },
           paint: {
@@ -113,4 +113,4 @@ export const RainfallGridLayer: React.FC<RainfallGridLayerProps> = ({
   }, [map, isMapLoaded, visible, currentHour]);
 
   return null;
-};
+});

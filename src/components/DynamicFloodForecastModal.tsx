@@ -25,7 +25,7 @@ import {
   ForecastSitRepSummary,
   ReservoirSurgeAlert,
   SatelliteComparisonMetrics
-} from '../../services/floodForecastingService';
+} from '../models/hydrology/floodForecastingService';
 
 export interface DynamicFloodForecastModalProps {
   isOpen: boolean;
@@ -95,7 +95,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Mô hình Hybrid AI + Thủy lực HAND &amp; SCS-CN • Chuỗi thời gian +1h .. +24h
+                Mô hình Hybrid AI 12 Trạm + Thủy lực HAND &amp; SCS-CN • Khung thời gian 96h (-24h .. +72h)
               </p>
             </div>
           </div>
@@ -111,7 +111,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
         {/* Tab Navigation */}
         <div className="flex border-b border-sky-900/60 bg-slate-950/80 px-6 gap-2 text-xs font-semibold select-none overflow-x-auto">
           {[
-            { id: 'timeline', label: 'Diễn Tiến 5 Mốc (+1h..+24h)', icon: Clock },
+            { id: 'timeline', label: 'Diễn Tiến 96h (-24h..+72h)', icon: Clock },
             { id: 'rainfall', label: 'Lượng Mưa & Hồ Chứa SCS-CN', icon: CloudRain },
             { id: 'infra', label: 'Hạ Tầng Nguy Cấp & Chia Cắt', icon: AlertTriangle, badge: riskData.schools.length + riskData.severed_roads.length },
             { id: 'shelters', label: 'Tìm Nơi An Toàn Gần Nhất', icon: ShieldCheck },

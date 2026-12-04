@@ -48,7 +48,7 @@ const LAYER_IDS = {
   SHELTERS_LABEL: 'fvm-evac-shelters-label',
 };
 
-export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
+export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = React.memo(({
   map,
   isMapLoaded,
   visible,
@@ -120,7 +120,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
             'symbol-placement': 'line',
             'text-field': ['concat', '➔ ', ['get', 'name'], ' (', ['get', 'distance_km'], ' km)'],
             'text-size': 10,
-            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-font': ['Noto Sans Bold'],
             'text-offset': [0, 1],
             'text-allow-overlap': false,
           },
@@ -131,41 +131,29 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
           },
         });
 
-        // 2. ĐIỂM TRÚ ẨN AN TOÀN (Points) - Chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
-        // Vòng hào quang nhấp nháy an toàn
-        map.addLayer({
-          id: LAYER_IDS.SHELTERS_GLOW,
-          type: 'circle',
-          source: LAYER_IDS.SOURCE,
-          minzoom: 11.0,
-          filter: ['==', '$type', 'Point'],
-          layout: {
-            visibility: initialVisibility,
-          },
-          paint: {
-            'circle-radius': 14,
-            'circle-color': '#10b981',
-            'circle-opacity': 0.35,
-            'circle-stroke-width': 1.5,
-            'circle-stroke-color': '#34d399',
-          },
-        });
-
-        // Vòng tròn điểm trú ẩn chính
+        // 2. ĐIỂM TRÚ ẨN AN TOÀN (Points) - ĐẬM MÀU, TĨNH, KHÔNG CHỚP NHÁY
+        // Vòng tròn điểm trú ẩn chính - 100% Opaque, Đứng yên, Không mờ
         map.addLayer({
           id: LAYER_IDS.SHELTERS_CIRCLE,
           type: 'circle',
           source: LAYER_IDS.SOURCE,
-          minzoom: 11.0,
+          minzoom: 10.0,
           filter: ['==', '$type', 'Point'],
           layout: {
             visibility: initialVisibility,
           },
           paint: {
-            'circle-radius': 8,
-            'circle-color': '#059669',
-            'circle-stroke-width': 2,
+            'circle-radius': [
+              'interpolate', ['linear'], ['zoom'],
+              10, 7.0,
+              13, 9.0,
+              15, 11.0
+            ],
+            'circle-color': '#059669', // ĐẬM MÀU XANH LỤC
+            'circle-opacity': 1.0,     // 100% OPAQUE, ĐẬM MÀU, KHÔNG MỜ
+            'circle-stroke-width': 2.5,
             'circle-stroke-color': '#ffffff',
+            'circle-blur': 0,          // HOÀN TOÀN KHÔNG MỜ
           },
         });
 
@@ -180,7 +168,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
             visibility: initialVisibility,
             'text-field': ['concat', '🛡️ ', ['get', 'name']],
             'text-size': 11,
-            'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+            'text-font': ['Noto Sans Bold'],
             'text-offset': [0, 1.8],
             'text-anchor': 'top',
             'text-allow-overlap': false,
@@ -250,5 +238,5 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = ({
   }, [map, isMapLoaded, visible]);
 
   return null;
-};
+});
 

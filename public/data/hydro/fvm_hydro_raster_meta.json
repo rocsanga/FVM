@@ -1,0 +1,102 @@
+{
+  "title": "FVM 3D Hydrological Connectivity Raster (~92m)",
+  "version": 1,
+  "format": "FVMH_v1_int16_decimeters",
+  "bounds": {
+    "west": 108.51736111,
+    "south": 11.29958333,
+    "east": 109.66819444,
+    "north": 12.85041667
+  },
+  "dimensions": {
+    "rows": 1861,
+    "cols": 1381,
+    "cellWidth": 0.0008333333333334441,
+    "cellHeight": 0.0008333333333334441,
+    "cellMeters": 92.77,
+    "totalPoints": 2570041
+  },
+  "stats": {
+    "riverSeedCells": 42411,
+    "lakeSeedCells": 23575,
+    "oceanCells": 1054825,
+    "connectedFloodplainCells": 289563,
+    "maxSpillRiseMeters": 16.0,
+    "binaryRawBytes": 23130381,
+    "binaryGzipBytes": 3684996
+  },
+  "stations": [
+    {
+      "index": 0,
+      "id": "KH-TV-01",
+      "lon": 108.8167,
+      "lat": 12.2533
+    },
+    {
+      "index": 1,
+      "id": "KH-TV-02",
+      "lon": 109.1167,
+      "lat": 12.4883
+    },
+    {
+      "index": 2,
+      "id": "KH-TV-03",
+      "lon": 109.0317,
+      "lat": 12.2133
+    },
+    {
+      "index": 3,
+      "id": "KH-TV-04",
+      "lon": 109.1522,
+      "lat": 12.2824
+    },
+    {
+      "index": 4,
+      "id": "KH-TV-05",
+      "lon": 109.0874,
+      "lat": 12.185
+    },
+    {
+      "index": 5,
+      "id": "KH-TV-06",
+      "lon": 109.1006,
+      "lat": 12.6517
+    },
+    {
+      "index": 6,
+      "id": "KH-TV-07",
+      "lon": 109.215,
+      "lat": 12.695
+    },
+    {
+      "index": 7,
+      "id": "NT-TV-01",
+      "lon": 108.975,
+      "lat": 11.9767
+    },
+    {
+      "index": 8,
+      "id": "NT-TV-02",
+      "lon": 108.84,
+      "lat": 11.8633
+    },
+    {
+      "index": 9,
+      "id": "NT-TV-03",
+      "lon": 108.7067,
+      "lat": 11.6317
+    },
+    {
+      "index": 10,
+      "id": "NT-TV-04",
+      "lon": 109.0283,
+      "lat": 11.545
+    },
+    {
+      "index": 11,
+      "id": "NT-TV-05",
+      "lon": 108.9167,
+      "lat": 11.45
+    }
+  ]
+}

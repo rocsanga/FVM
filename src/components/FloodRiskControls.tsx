@@ -82,6 +82,7 @@ export interface FloodRiskControlsProps {
   onToggleBillboards?: () => void;
   onOpenTimeline?: () => void;
   onOpenSitRep?: () => void;
+  timelineExpanded?: boolean;
 }
 
 export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
@@ -106,18 +107,20 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
   onToggleBillboards,
   onOpenTimeline,
   onOpenSitRep,
+  timelineExpanded = false,
 }) => {
   const [activeTab, setActiveTab] = useState<'command' | 'infrastructure' | 'scenarios' | 'shelters'>('command');
   const [infraCategoryFilter, setInfraCategoryFilter] = useState<'all' | 'hospital' | 'school' | 'severed_road'>('all');
 
   // Danh mục điểm sơ tán nhanh
   const QUICK_SHELTERS = [
-    { name: 'ĐH Nha Trang (Đồi Lasan)', coords: [109.202, 12.268] as [number, number], cap: 4500, elev: 42, dist: 'Phường Bắc Nha Trang' },
-    { name: 'UBND Xã Diên Khánh', coords: [109.095, 12.258] as [number, number], cap: 2200, elev: 24.5, dist: 'Xã Diên Khánh' },
-    { name: 'Đồi Ninh Hiệp (TT Văn Hóa)', coords: [109.125, 12.512] as [number, number], cap: 3000, elev: 28, dist: 'Phường Ninh Hòa' },
-    { name: 'Nhà Thi Đấu Thể Thao Phan Rang', coords: [108.992, 11.575] as [number, number], cap: 5000, elev: 22, dist: 'Phường Phan Rang' },
-    { name: 'CĐ Sư Phạm (Đồi Đô Vinh)', coords: [108.975, 11.595] as [number, number], cap: 3200, elev: 35, dist: 'Phường Đô Vinh' },
-    { name: 'UBND Xã Ninh Hải', coords: [109.035, 11.605] as [number, number], cap: 2000, elev: 26.5, dist: 'Xã Ninh Hải' },
+    { name: 'ĐH Nha Trang (Đồi Lasan)', coords: [109.20082, 12.26818] as [number, number], cap: 4500, elev: 42, dist: 'TP. Nha Trang' },
+    { name: 'Nhà Thi Đấu Thể Thao Khánh Hòa', coords: [109.19285, 12.25332] as [number, number], cap: 4000, elev: 12.5, dist: 'TP. Nha Trang' },
+    { name: 'UBND Xã Diên Khánh', coords: [109.09524, 12.25838] as [number, number], cap: 2200, elev: 24.5, dist: 'Huyện Diên Khánh' },
+    { name: 'Đồi Ninh Hiệp (TT Văn Hóa)', coords: [109.12548, 12.51232] as [number, number], cap: 3000, elev: 28, dist: 'TX. Ninh Hòa' },
+    { name: 'Nhà Thi Đấu Thể Thao Phan Rang', coords: [109.00982, 11.57214] as [number, number], cap: 5000, elev: 22, dist: 'TP. Phan Rang - Tháp Chàm' },
+    { name: 'CĐ Sư Phạm (Đồi Đô Vinh)', coords: [108.97524, 11.59542] as [number, number], cap: 3200, elev: 35, dist: 'TP. Phan Rang - Tháp Chàm' },
+    { name: 'UBND Xã Ninh Hải', coords: [109.03542, 11.60524] as [number, number], cap: 2000, elev: 26.5, dist: 'Huyện Ninh Hải' },
   ];
 
   const filteredInfras = CRITICAL_POIS.filter((p) => {
@@ -129,7 +132,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
     <>
       {/* ── CARD CHI TIẾT ĐIỂM TRÚ ẨN (KHI CLICK SHELTER) ── */}
       {selectedShelter && (
-        <div className="fixed bottom-20 left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200">
+        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
@@ -215,7 +218,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
       {/* ── CARD CHI TIẾT VÙNG NGẬP (KHI CLICK VÙNG NGẬP) ── */}
       {selectedZone && (
-        <div className="fixed bottom-20 left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200">
+        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-400">
@@ -260,7 +263,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
       {/* ── CARD CHI TIẾT TUYẾN ĐƯỜNG SƠ TÁN ── */}
       {selectedRoute && (
-        <div className="fixed bottom-20 left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200">
+        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Navigation className="w-5 h-5 text-cyan-400" />
@@ -292,7 +295,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
       )}
 
       {/* ── FLOATING PANEL ĐIỀU KHIỂN CHÍNH (GIAI ĐOẠN MỚI: CHỈ HUY TÁC CHIẾN 3D) ── */}
-      <div className="relative w-84 sm:w-96 max-h-[calc(100vh-120px)] flex flex-col bg-slate-950/95 backdrop-blur-xl border border-cyan-500/50 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 select-none">
+      <div className="relative w-84 sm:w-96 max-h-[calc(100vh-176px)] flex flex-col bg-slate-950/95 backdrop-blur-xl border border-cyan-500/50 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 select-none">
         {/* Header Tác Chiến */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-800">
           <div className="flex items-center gap-2.5">
