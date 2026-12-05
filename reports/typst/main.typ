@@ -34,7 +34,8 @@
     *LĨNH VỰC DỰ THI: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG*
 
     #v(1fr)
-    *HỆ THỐNG BẢN ĐỒ 3D THỦY VĂN, ĐỊA HÌNH VÀ KỊCH BẢN NGẬP LỤT FVM*
+    *BẢN ĐỒ SÔNG NGÒI , ĐỊA HÌNH 3D\
+     VÀ HỆ THỐNG CẢNH BÁO LỤT TẠI KHÁNH HÒA*
 
     #v(0.7em)
     Khu vực nghiên cứu: Khánh Hòa – Ninh Thuận
@@ -46,7 +47,7 @@
     ]
 
     #v(1fr)
-    *Nội dung cơ bản:* Xây dựng ứng dụng web 3D để quan sát địa hình, dữ liệu thủy văn và kịch bản ngập; khảo sát khả năng tra cứu cao độ và các giới hạn của phương pháp.
+    *Nội dung cơ bản:* Xây dựng ứng dụng web 3D để quan sát địa hình, dữ liệu thủy văn và kịch bản ngập.
 
     #v(1fr)
     Năm 2026
