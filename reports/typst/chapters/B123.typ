@@ -2,7 +2,7 @@
 
 Địa hình khu vực nghiên cứu chuyển tiếp từ miền núi đến đồng bằng và ven biển. Các thông tin về địa hình, sông, hồ, trạm đo và vùng ngập thường được biểu diễn dưới nhiều dạng khác nhau. Việc đặt các lớp này trên bản đồ tương tác có thể giúp người dùng nhận biết vị trí và quan sát mối liên hệ không gian thuận tiện hơn.
 
-Cơ sở khoa học gồm mô hình số độ cao, dữ liệu địa lý theo tọa độ, nội suy trên lưới và các phương pháp mô tả dòng chảy mặt [1]–[3], [5]. Bản đồ 3D chỉ là phương tiện trực quan hóa: nó không tự tăng độ chính xác của dữ liệu hay biến kịch bản thành dự báo. Về tác động xã hội, sản phẩm có tiềm năng hỗ trợ giáo dục và trao đổi thông tin về thiên tai; tác động thực tế chưa được đo bằng khảo sát người dùng độc lập.
+Cơ sở khoa học gồm mô hình số độ cao, dữ liệu địa lý theo tọa độ, nội suy trên lưới và các phương pháp mô tả dòng chảy . Bản đồ 3D chỉ là phương tiện trực quan hóa: nó không tự tăng độ chính xác của dữ liệu hay biến kịch bản thành dự báo. Về tác động xã hội, sản phẩm có tiềm năng hỗ trợ giáo dục và trao đổi thông tin về thiên tai; tác động thực tế chưa được đo bằng khảo sát người dùng độc lập.
 
 = CÂU HỎI NGHIÊN CỨU, VẤN ĐỀ VÀ GIẢ THUYẾT KHOA HỌC
 
