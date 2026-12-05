@@ -22,8 +22,10 @@ Giải pháp sử dụng lưới tải sẵn thay cho việc đọc toàn bộ r
 
 *Nội suy cao độ:* với tọa độ trong phạm vi lưới, dịch vụ tính hàng và cột liên tục, lấy bốn nút lân cận rồi nội suy song tuyến tính. Nếu $d_x$, $d_y$ là độ lệch trong ô và $h_(00)$, $h_(10)$, $h_(01)$, $h_(11)$ là cao độ các nút thì:
 
-$ h = (1-d_y) ((1-d_x) h_(00) + d_x h_(10))
-  + d_y ((1-d_x) h_(01) + d_x h_(11)). $
+$
+  h = (1-d_y) ((1-d_x) h_(00) + d_x h_(10))
+  + d_y ((1-d_x) h_(01) + d_x h_(11)).
+$
 
 Kết quả được làm tròn đến 0,1 m trong mã; đó không phải độ chính xác đo. Truy vấn ngoài phạm vi hoặc khi lưới chưa nạp có cờ báo trạng thái không hợp lệ. Mặt cắt được tạo bằng cách lấy mẫu dọc đoạn nối hai điểm; độ chi tiết phụ thuộc bước lưới.
 
@@ -33,7 +35,7 @@ Kết quả được làm tròn đến 0,1 m trong mã; đó không phải độ
 
 *Thiết kế thực nghiệm học máy cần bổ sung:* xây dựng tập đặc trưng và nhãn ngập có nguồn, thời điểm và điều kiện thu thập rõ ràng; kiểm tra dữ liệu thiếu và phân chia độc lập theo khu vực hoặc thời gian. Huấn luyện một mô hình tham chiếu và Random Forest [4] chỉ trên tập huấn luyện, điều chỉnh tham số trên tập xác nhận và đánh giá một lần trên tập kiểm thử độc lập. Lưu mã, dữ liệu, siêu tham số, phiên bản và ma trận nhầm lẫn; báo cáo Precision, Recall, F1 và bất định khi phù hợp. Đây là phương án đề xuất, không phải khẳng định quá trình huấn luyện hoặc tích hợp đã được thực hiện.
 
-*Tìm điểm sơ tán:* ứng dụng chọn điểm gần nhất theo khoảng cách Haversine và vận tốc giả định. Khoảng cách đó không phải tuyến đường có thể đi; cần xác minh ngập đường, sức chứa và tình trạng điểm sơ tán.
+
 
 == Thiết kế kiểm tra và xử lý rủi ro
 
