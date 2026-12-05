@@ -14,6 +14,7 @@ import {
   Moon
 } from 'lucide-react';
 import type { BasemapMode } from '../map/controllers/basemapController';
+import { ENABLE_FLOOD_SIMULATION_FEATURE } from '../types/flood.types';
 
 export type ActiveToolType =
   | null
@@ -85,13 +86,17 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       shortcut: 'Random Forest',
       badge: 'AI'
     },
-    {
-      id: 'whatif' as const,
-      icon: Sparkles,
-      label: 'Sa Bàn AI What-If (Giả Lập Bão Lũ)',
-      shortcut: '4D Scenario',
-      badge: '4D AI'
-    },
+    ...(ENABLE_FLOOD_SIMULATION_FEATURE
+      ? [
+          {
+            id: 'whatif' as const,
+            icon: Sparkles,
+            label: 'Sa Bàn AI What-If (Giả Lập Bão Lũ)',
+            shortcut: '4D Scenario',
+            badge: '4D AI'
+          }
+        ]
+      : []),
     {
       id: 'cross_section' as const,
       icon: TrendingDown,

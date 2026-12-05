@@ -45,12 +45,23 @@ import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
 import { MapLiveTelemetryHUD } from './map-hud/MapLiveTelemetryHUD';
 import { UserLocationInspectorCard } from './UserLocationInspectorCard';
 import { UserLocationConsentPrompt } from './UserLocationConsentPrompt';
+import { PointLocationInfoCard } from './PointLocationInfoCard';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
 import { DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
 import { useUserLocationMonitor } from '../map/hooks/useUserLocationMonitor';
 import { ENABLE_USER_LOCATION_FEATURE } from '../types/location.types';
+import { ENABLE_FLOOD_SIMULATION_FEATURE } from '../types/flood.types';
+import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
 import { appStore } from '../store/useAppStore';
-import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
+import {
+  hydroFloodSpreadEngine,
+  type FloodScenarioParams,
+} from '../services/hydroFloodSpreadEngine';
+import {
+  pointLocationInspectorService,
+  type PointInspectionData,
+} from '../services/pointLocationInspectorService';
+import { InspectedPointController } from '../map/controllers/inspectedPointController';
 import {
   type BasemapMode,
   MAPLIBRE_SMOOTH_PERF_OPTIONS,
@@ -138,7 +149,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showHydroBanks, setShowHydroBanks] = useState<boolean>(true);
   const [showHydroWaterSurface, setShowHydroWaterSurface] = useState<boolean>(true);
   const [showHydroBathymetry, setShowHydroBathymetry] = useState<boolean>(false);
-  const [showHydroCoastalBathymetry, setShowHydroCoastalBathymetry] = useState<boolean>(true);
+  const [showHydroCoastalBathymetry, setShowHydroCoastalBathymetry] = useState<boolean>(false);
   const [showHydroFloodDepth, setShowHydroFloodDepth] = useState<boolean>(false);
   const [naturalWaterMode, setNaturalWaterMode] = useState<boolean>(true);
   const [hydroFloodScenario, setHydroFloodScenario] = useState<'all' | 'RP10' | 'RP50' | 'RP100'>('all');
@@ -169,7 +180,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     setWhatIfScenario((prev) => {
       const currentHasFlood = prev.hasFlood ?? false;
       const nextHasFlood = !currentHasFlood;
-      const mult = nextHasFlood ? ((prev.rainfallMultiplier ?? 1.0) > 1.0 ? prev.rainfallMultiplier! : 1.5) : 1.0;
+      const mult = nextHasFlood ? ((prev.rainfallMultiplier ?? 1.0) > 1.0 ? prev.rainfallMultiplier! : 1.0) : 1.0;
       const next: FloodScenarioParams = {
         ...prev,
         hasFlood: nextHasFlood,
@@ -185,7 +196,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       });
       if (nextHasFlood) {
         if (timelineHour <= 0 || timelineHour >= 72) {
-          setTimelineHour(24);
+          setTimelineHour(12);
         }
       } else {
         setTimelineHour(0);
@@ -233,6 +244,152 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [selectedShelterCoords, setSelectedShelterCoords] = useState<[number, number] | null>(null);
   const [selectedEvacRoute, setSelectedEvacRoute] = useState<EvacuationRoute | null>(null);
 
+  // Kiểm tra thông tin vị trí khi người dùng nhấn đúp chuột 2 lần trên bản đồ 3D
+  const [inspectedPointData, setInspectedPointData] = useState<PointInspectionData | null>(null);
+  const inspectReqSeqRef = useRef<number>(0);
+  const inspectWeatherSeqRef = useRef<number>(0);
+  const activeToolRef = useRef<ActiveToolType>(activeTool);
+  activeToolRef.current = activeTool;
+  const timelineHourRef = useRef<number>(timelineHour);
+  timelineHourRef.current = timelineHour;
+  const whatIfScenarioRef = useRef<FloodScenarioParams>(whatIfScenario);
+  whatIfScenarioRef.current = whatIfScenario;
+
+  const inspectMapPoint = useCallback((lon: number, lat: number) => {
+    const reqId = ++inspectReqSeqRef.current;
+    const weatherReqId = ++inspectWeatherSeqRef.current;
+    setSelectedFeature(null);
+
+    const initialSnapshot = pointLocationInspectorService.buildSynchronousSnapshot(
+      lon,
+      lat,
+      timelineHourRef.current,
+      whatIfScenarioRef.current
+    );
+    setInspectedPointData({
+      ...initialSnapshot,
+      weather: null,
+      weatherLoading: true,
+    });
+
+    // Nạp đầy đủ ĐVHC, vùng nguy cơ HEC-RAS và raster thủy văn nếu chưa xong
+    Promise.all([
+      pointLocationInspectorService.ensureAdminUnitsLoaded(),
+      pointLocationInspectorService.ensureHazardZonesLoaded(),
+      hydroFloodSpreadEngine.ensureLoaded().catch(() => {}),
+    ]).then(() => {
+      if (reqId !== inspectReqSeqRef.current) return;
+      const refreshed = pointLocationInspectorService.buildSynchronousSnapshot(
+        lon,
+        lat,
+        timelineHourRef.current,
+        whatIfScenarioRef.current
+      );
+      setInspectedPointData((prev) =>
+        prev
+          ? {
+              ...refreshed,
+              weather: prev.weather,
+              weatherLoading: prev.weatherLoading,
+            }
+          : null
+      );
+    });
+
+    // Tải nhiệt độ & lượng mưa thời gian thực tại tọa độ vừa nhấn đúp
+    pointLocationInspectorService
+      .fetchPointWeather(lat, lon)
+      .then((weatherData) => {
+        if (weatherReqId !== inspectWeatherSeqRef.current) return;
+        setInspectedPointData((prev) =>
+          prev
+            ? {
+                ...prev,
+                weather: weatherData,
+                weatherLoading: false,
+              }
+            : null
+        );
+      })
+      .catch(() => {
+        if (weatherReqId !== inspectWeatherSeqRef.current) return;
+        setInspectedPointData((prev) =>
+          prev ? { ...prev, weatherLoading: false } : null
+        );
+      });
+  }, []);
+
+  const inspectMapPointRef = useRef(inspectMapPoint);
+  inspectMapPointRef.current = inspectMapPoint;
+
+  const refreshInspectedPointWeather = useCallback(() => {
+    if (!inspectedPointData) return;
+    const weatherReqId = ++inspectWeatherSeqRef.current;
+    const { lat, lon } = inspectedPointData;
+    setInspectedPointData((prev) => (prev ? { ...prev, weatherLoading: true } : null));
+    pointLocationInspectorService
+      .fetchPointWeather(lat, lon)
+      .then((weatherData) => {
+        if (weatherReqId !== inspectWeatherSeqRef.current) return;
+        setInspectedPointData((prev) =>
+          prev ? { ...prev, weather: weatherData, weatherLoading: false } : null
+        );
+      })
+      .catch(() => {
+        if (weatherReqId !== inspectWeatherSeqRef.current) return;
+        setInspectedPointData((prev) => (prev ? { ...prev, weatherLoading: false } : null));
+      });
+  }, [inspectedPointData]);
+
+  // Nạp sẵn danh sách 65 ĐVHC & vùng ngập HEC-RAS để phản hồi tức thời khi người dùng nhấn đúp
+  useEffect(() => {
+    pointLocationInspectorService.ensureAdminUnitsLoaded().catch(() => {});
+    pointLocationInspectorService.ensureHazardZonesLoaded().catch(() => {});
+  }, []);
+
+  // Tự động cập nhật trạng thái ngập của vị trí đang mở khi thay đổi timeline / kịch bản lũ
+  useEffect(() => {
+    setInspectedPointData((prev) => {
+      if (!prev) return null;
+      const refreshed = pointLocationInspectorService.buildSynchronousSnapshot(
+        prev.lon,
+        prev.lat,
+        timelineHour,
+        whatIfScenario
+      );
+      return {
+        ...refreshed,
+        weather: prev.weather,
+        weatherLoading: prev.weatherLoading,
+      };
+    });
+  }, [timelineHour, whatIfScenario]);
+
+  // Đồng bộ chấm ghim vị trí đang kiểm tra lên bản đồ 3D
+  useEffect(() => {
+    if (!mapRef.current || !isLoaded) return;
+    InspectedPointController.updatePoint(
+      mapRef.current,
+      inspectedPointData?.lon ?? null,
+      inspectedPointData?.lat ?? null,
+      inspectedPointData?.flood.status ?? 'dry'
+    );
+  }, [isLoaded, inspectedPointData]);
+
+  // Nhấn phím Escape để đóng khung thông tin vị trí
+  useEffect(() => {
+    if (!inspectedPointData) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        inspectReqSeqRef.current++;
+        inspectWeatherSeqRef.current++;
+        setInspectedPointData(null);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [inspectedPointData]);
+
   // Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực
   useEffect(() => {
     const telemetryService = TelemetryStreamService.getInstance();
@@ -254,6 +411,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
   // Các callback xử lý tương tác được cố định tham chiếu (useCallback) để tránh re-render thừa
   const handleSelectFeature = useCallback((f: HydrologyFeature) => {
+    setInspectedPointData(null);
     setSelectedFeature(f);
   }, []);
 
@@ -332,11 +490,25 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         applyBasemapModeToMap(map, basemapModeRef.current, hillshadeSettingsRef.current);
         // Thiết lập các lớp ranh giới Tỉnh Khánh Hòa và Mặt nạ che vùng ngoài
         setupKhanhHoaBoundaryLayers(map);
+        InspectedPointController.setupLayers(map);
       } catch (err) {
         console.warn('Lỗi bật 3D terrain:', err);
       }
       setIsLoaded(true);
     });
+
+    const handleInspectedStyleLoad = () => {
+      InspectedPointController.setupLayers(map);
+    };
+    map.on('style.load', handleInspectedStyleLoad);
+
+    // Nhấn chuột 2 lần (dblclick) vào bất kỳ vị trí nào trên bản đồ để mở khung thông tin vị trí
+    const handleMapDblClick = (e: maplibregl.MapMouseEvent) => {
+      if (activeToolRef.current === 'river_editor') return;
+      e.preventDefault();
+      inspectMapPointRef.current(e.lngLat.lng, e.lngLat.lat);
+    };
+    map.on('dblclick', handleMapDblClick);
 
     let hoverRafId: number | null = null;
     let lastHoverEvent: any = null;
@@ -394,6 +566,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
     return () => {
       if (hoverRafId !== null) cancelAnimationFrame(hoverRafId);
+      map.off('dblclick', handleMapDblClick);
+      map.off('style.load', handleInspectedStyleLoad);
+      InspectedPointController.cleanup(map);
       map.remove();
       mapRef.current = null;
     };
@@ -507,7 +682,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             }
             setActiveTool('sitrep');
           } else if (tool === 'whatif') {
-            setShowWhatIfModal(true);
+            if (ENABLE_FLOOD_SIMULATION_FEATURE) {
+              setShowWhatIfModal(true);
+            }
           } else if (tool === 'hazard') {
             const next = activeTool === 'hazard' ? null : 'hazard';
             setActiveTool(next);
@@ -765,6 +942,26 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
+      {/* Khung Thông Tin Vị Trí Khi Nhấn Chuột 2 Lần Trên Bản Đồ 3D */}
+      {inspectedPointData && (
+        <div
+          className={`absolute left-4 z-30 pointer-events-none transition-all duration-200 ${
+            isTimelineExpanded ? 'bottom-44' : 'bottom-14'
+          }`}
+        >
+          <PointLocationInfoCard
+            data={inspectedPointData}
+            onClose={() => {
+              inspectReqSeqRef.current++;
+              inspectWeatherSeqRef.current++;
+              setInspectedPointData(null);
+            }}
+            onFlyToPoint={(coords) => flyTo(coords, 13.8, 62, -15)}
+            onRefreshWeather={refreshInspectedPointWeather}
+          />
+        </div>
+      )}
+
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
       <OpenMeteoLiveHUD
         onFlyToRegion={handleFlyToOpenMeteo}
@@ -887,11 +1084,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           showInfra={showCriticalInfra}
           onToggleInfra={() => setShowCriticalInfra(!showCriticalInfra)}
           onOpenForecastModal={() => setShowFloodForecastModal(true)}
-          onOpenWhatIfModal={() => setShowWhatIfModal(true)}
+          onOpenWhatIfModal={ENABLE_FLOOD_SIMULATION_FEATURE ? () => setShowWhatIfModal(true) : undefined}
           showElevationHUD={showElevationHUD}
           onMinimizedChange={setIsTimelineMinimized}
           scenarioParams={whatIfScenario}
-          onToggleFloodMode={handleToggleFloodMode}
+          onToggleFloodMode={ENABLE_FLOOD_SIMULATION_FEATURE ? handleToggleFloodMode : undefined}
           onClose={() => {
             setTimelinePlaying(false);
             setIsTimelineMinimized(false);
@@ -927,7 +1124,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <EvacuationNetworkLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
-        visible={showEvacNetworkLayer}
+        visible={ENABLE_EVACUATION_ROUTE_FEATURE && showEvacNetworkLayer}
         onSelectShelter={(shelter, coords) => {
           setSelectedEmergencyShelter(shelter);
           setSelectedShelterCoords(coords);
@@ -941,6 +1138,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         isMapLoaded={isLoaded}
         visible={activeTool === 'timeline' && showStreamflowVectors}
         currentHour={timelineHour}
+        hasFlood={whatIfScenario.hasFlood}
       />
 
       <RainfallGridLayer
@@ -956,6 +1154,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         visible={activeTool === 'hazard' || (activeTool === 'timeline' && showCriticalInfra)}
         showBridges={basemapMode === 'dark_urban'}
         currentHour={timelineHour}
+        scenarioParams={whatIfScenario}
         onSelectPOI={(poi) => {
           if (poi && poi.coordinates) flyTo(poi.coordinates, 13.5, 60, 0);
         }}
@@ -981,24 +1180,26 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onFlyToCoords={(coords) => flyTo(coords, 13.8, 65, 0)}
       />
 
-      <AIWhatIfSimulatorModal
-        isOpen={showWhatIfModal}
-        onClose={() => setShowWhatIfModal(false)}
-        onApplyScenario={(params) => {
-          const applied: FloodScenarioParams = { ...params, hasFlood: true };
-          setWhatIfScenario(applied);
-          appStore.setWhatIfScenario({
-            rainfallMultiplier: params.rainfallMultiplier,
-            reservoirAdjustments: params.reservoirAdjustments,
-            externalBias_m: params.externalBias_m,
-            hasFlood: true,
-          });
-          if (timelineHour <= 0 || timelineHour >= 72) {
-            setTimelineHour(24);
-          }
-          setActiveTool('timeline');
-        }}
-      />
+      {ENABLE_FLOOD_SIMULATION_FEATURE && (
+        <AIWhatIfSimulatorModal
+          isOpen={showWhatIfModal}
+          onClose={() => setShowWhatIfModal(false)}
+          onApplyScenario={(params) => {
+            const applied: FloodScenarioParams = { ...params, hasFlood: true };
+            setWhatIfScenario(applied);
+            appStore.setWhatIfScenario({
+              rainfallMultiplier: params.rainfallMultiplier,
+              reservoirAdjustments: params.reservoirAdjustments,
+              externalBias_m: params.externalBias_m,
+              hasFlood: true,
+            });
+            if (timelineHour <= 0 || timelineHour >= 72) {
+              setTimelineHour(24);
+            }
+            setActiveTool('timeline');
+          }}
+        />
+      )}
 
       <ContextualHoverAlertCard
         data={hoverAlertData}

@@ -179,11 +179,8 @@ export const FloodRiskBillboardLayer: React.FC<FloodRiskBillboardLayerProps> = (
           <!-- Thân kim neo cắm đất phát sáng -->
           <div style="width: 2px; height: 18px; background: linear-gradient(to bottom, ${alertColor}, transparent);"></div>
 
-          <!-- Vòng tròn Radar Pulse tiếp đất -->
-          <div style="position: relative; width: 14px; height: 14px;">
-            <div style="position: absolute; inset: 0; border-radius: 50%; background: ${alertColor}; opacity: 0.9;"></div>
-            <div style="position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid ${alertColor}; opacity: 0.6; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-          </div>
+          <!-- Điểm neo tiếp đất tĩnh (không vẽ vòng tròn đồng tâm phát xung) -->
+          <div style="width: 8px; height: 8px; border-radius: 50%; background: ${alertColor}; border: 1.5px solid #ffffff;"></div>
         </div>
       `;
 

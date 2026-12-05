@@ -280,7 +280,7 @@ export class AITemporalFloodEngine {
       }
 
       if (hasFlood && hydroFloodSpreadEngine.isLoaded() && !isStatic) {
-        const fieldStats = hydroFloodSpreadEngine.updateFloodField(h, {
+        const fieldStats = hydroFloodSpreadEngine.computeFieldStatsOnly(h, {
           rainfallMultiplier,
           reservoirAdjustments,
           externalBias_m,

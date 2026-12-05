@@ -4,6 +4,18 @@
  * Khu vực: Khánh Hòa - Ninh Thuận
  */
 
+/**
+ * Cờ bật/tắt tính năng Tuyến Đường Sơ Tán trên bản đồ và giao diện.
+ * Tạm thời ẩn theo yêu cầu.
+ */
+export const ENABLE_EVACUATION_ROUTE_FEATURE = false;
+
+/**
+ * Cờ bật/tắt tính năng Giả Lập Báo Lũ & Mô Phỏng Kịch Bản Bão Lũ (What-If, Thử Lũ AI, Bảng Điều Hành Stress Test) trên trang web.
+ * Tạm thời ẩn theo yêu cầu.
+ */
+export const ENABLE_FLOOD_SIMULATION_FEATURE = false;
+
 export type ForecastStageId = 'T+1h' | 'T+3h' | 'T+6h' | 'T+12h' | 'T+24h';
 
 export interface ForecastStageMetadata {

@@ -406,6 +406,20 @@ export class HydroFloodSpreadEngine {
     this.lastSignature = '';
   }
 
+  private baselinePeakDeltas: Float32Array | null = null;
+
+  private getBaselinePeakDeltas(): Float32Array {
+    if (this.baselinePeakDeltas) return this.baselinePeakDeltas;
+    const baseRes = aiFloodInferenceService.inferCustomScenario(1.0, {}, 0);
+    const deltas = new Float32Array(12);
+    for (let i = 0; i < 12; i++) {
+      const stPred = baseRes.stations[STATION_IDS[i]];
+      deltas[i] = stPred ? Math.max(0.2, stPred.peakForecastLevel_m - stPred.currentLevel_m) : 5.0;
+    }
+    this.baselinePeakDeltas = deltas;
+    return deltas;
+  }
+
   /**
    * Tính độ dâng nước theo từng trạm thủy văn dựa trên Timeline Hour & Kịch bản What-If / RP
    * Tách biệt hoàn toàn khỏi hiệu ứng hình ảnh GPU.
@@ -432,7 +446,7 @@ export class HydroFloodSpreadEngine {
       return rises;
     }
 
-    // Trạng thái tĩnh (<= 0h hoặc >= 72h): nước thu trọn vào lòng sông/hồ, trừ khi có ngoại sinh cưỡng bức
+    // Trạng thái tĩnh (<= 0h hoặc >= 72h): nước thu trọn vào lòng sông/hồ
     if (timelineHour <= 0 || timelineHour >= 72) {
       return rises;
     }
@@ -457,26 +471,183 @@ export class HydroFloodSpreadEngine {
       baseCurveRise = Math.max(0, 1.90 - ((timelineHour - 48) / 24) * 1.90);
     }
 
-    // Chạy mô hình suy luận AI 12 trạm cho kịch bản What-If để phân bổ sai khác theo từng lưu vực
+    // Chạy mô hình suy luận AI 12 trạm cho kịch bản What-If & chuẩn hóa theo ngưỡng nền của từng trạm
+    // (Tránh khuếch đại quá mức khi rain=1.0, bảo đảm dâng thực tế ~4.2m ở đỉnh lũ chuẩn)
     const aiRes = aiFloodInferenceService.inferCustomScenario(rainMult, resAdj, extBias);
+    const baseDeltas = this.getBaselinePeakDeltas();
 
     for (let i = 0; i < 12; i++) {
       const stId = STATION_IDS[i];
       const stPred = aiRes.stations[stId];
       if (!stPred) {
-        rises[i] = baseCurveRise * rainMult + extBias;
+        rises[i] = Math.max(0, baseCurveRise * rainMult + extBias * 0.5);
         continue;
       }
-      // Mức dâng đỉnh chuẩn của trạm khi rain=1.0 -> dùng để điều chế cục bộ khi xả hồ (như Đá Bàn -> Ninh Hòa)
       const peakDelta = Math.max(0.2, stPred.peakForecastLevel_m - stPred.currentLevel_m);
-      // Quy chuẩn hệ số khuếch đại lưu vực quanh ~4.2m ở kịch bản chuẩn (rain=1.0)
-      const baselinePeakRef = 5.4;
-      const localMultiplier = Math.max(0.25, Math.min(2.2, peakDelta / baselinePeakRef));
+      const localMultiplier = Math.max(0.35, Math.min(2.0, peakDelta / baseDeltas[i]));
       const reservoirWaveWeight = timelineHour >= 6 && timelineHour <= 48 ? 1.0 : Math.min(1.0, timelineHour / 6);
-      rises[i] = Math.max(0, baseCurveRise * localMultiplier + extBias * reservoirWaveWeight * 0.5);
+      rises[i] = Math.max(0, baseCurveRise * localMultiplier + extBias * reservoirWaveWeight * 0.45);
     }
 
     return rises;
+  }
+
+  /**
+   * Tính trạng thái mực nước và độ sâu ngập cho 1 ô raster (thuần túy, không ghi đè bộ đệm toàn cục).
+   * Nước luôn dâng lên từ lòng sông/hồ và vùng trũng thấp kết nối trước, lan dần ra theo thời gian truyền sóng.
+   */
+  private computeCellFloodState(
+    idx: number,
+    timelineHour: number,
+    isStatic: boolean,
+    stationRises: Float32Array,
+    seaSurgeM: number
+  ): {
+    wseDm: number;
+    signedDepthDm: number;
+    depthDm: number;
+    wetByte: number;
+    styleByte: number;
+  } {
+    const flags = this.flagsStation![idx];
+    const stIdx = flags & 0x0f;
+    const seedType = (flags >> 4) & 0x03;
+    const isEstuary = (flags & 0x40) !== 0;
+
+    const demVal = this.demDm![idx];
+    const baseWse = this.valleyBaseWseDm![idx];
+    const stationRiseM = stationRises[stIdx] ?? 0;
+
+    let wseDm = demVal - 4;
+    let signedDepthDm = -4;
+    let depthDm = 0;
+    let wetByte = 0;
+    let styleByte = 0;
+
+    if (seedType === 1 || seedType === 2) {
+      const localRiseM = isEstuary ? seaSurgeM + stationRiseM * 0.25 : stationRiseM;
+      const riseDm = Math.round(localRiseM * 10);
+      wseDm = baseWse + riseDm;
+      const minChannelDepthDm = seedType === 2 ? 22 : 12;
+      depthDm = Math.max(minChannelDepthDm, wseDm - demVal);
+      signedDepthDm = depthDm;
+      wetByte = seedType === 1 ? 200 : 210;
+      styleByte = Math.min(255, Math.round(depthDm * 4));
+      return { wseDm, signedDepthDm, depthDm, wetByte, styleByte };
+    }
+
+    if (!isStatic && seedType === 0) {
+      const spillDm = this.spillRiseDm![idx];
+      if (spillDm >= UNREACHABLE_DM) {
+        return { wseDm, signedDepthDm, depthDm, wetByte, styleByte };
+      }
+
+      // Lan truyền sóng thủy lực theo khoảng cách từ sông/hồ & độ nhám Manning:
+      // vùng trũng kề sông/hồ nhận nước sớm, vùng bãi bồi xa lan dần ra kèm tổn thất cột nước
+      const arrMin = this.arrivalQ![idx] * 5;
+      const arrHours = arrMin / 60.0;
+      const headAttenuationM = Math.min(2.2, arrHours * 0.55);
+      let effectiveRiseM = Math.max(0, stationRiseM - headAttenuationM);
+      if (timelineHour > 0 && timelineHour <= 24) {
+        const waveArrivalH = arrHours * 2.2;
+        const linearLag = Math.max(0, Math.min(1, (timelineHour - waveArrivalH + 0.45) / 2.4));
+        const smoothLag = linearLag * linearLag * (3 - 2 * linearLag);
+        effectiveRiseM = effectiveRiseM * smoothLag;
+      } else if (timelineHour > 24) {
+        // Pha rút: rốn trũng xa sông giữ nước thoát chậm hơn nhẹ
+        const drainageHold = Math.min(0.35, arrHours * 0.08);
+        effectiveRiseM = effectiveRiseM + drainageHold * Math.max(0, (72 - timelineHour) / 48);
+      }
+
+      if (isEstuary) {
+        effectiveRiseM = Math.max(effectiveRiseM * 0.35, seaSurgeM + effectiveRiseM * 0.25);
+      }
+
+      // Vùng trũng trực tiếp sát mép sông/hồ có thể khởi phát ngập cục bộ mượt từ rốn trũng thấp nhất
+      // mà không phá vỡ ngưỡng cản của đê/đồi cô lập phía sau (chỉ áp dụng khi spillM <= 0.8 và sát nguồn)
+      const handM = Math.max(0, (demVal - baseWse) * 0.1);
+      const rawSpillM = spillDm * 0.1;
+      const spillM =
+        rawSpillM <= 0.8 && arrHours <= 0.45
+          ? Math.max(0.2, Math.min(rawSpillM, handM + 0.15))
+          : rawSpillM;
+      const excessM = effectiveRiseM - spillM;
+      if (excessM > 0.02) {
+        const rawWseM = baseWse * 0.1 + effectiveRiseM;
+        const rawDepthM = Math.max(0, rawWseM - demVal * 0.1);
+        // Rốn trũng thấp nhất (rawDepthM lớn nhất) dâng lên trước; mép tràn làm mượt quá độ
+        const smoothCapM = excessM * 2.2;
+        const depthM = Math.min(rawDepthM, smoothCapM);
+        depthDm = Math.max(1, Math.round(depthM * 10));
+        signedDepthDm = depthDm;
+        wseDm = demVal + depthDm;
+        wetByte = 255;
+        styleByte = Math.min(255, Math.round(depthDm * 5));
+      }
+    }
+
+    return { wseDm, signedDepthDm, depthDm, wetByte, styleByte };
+  }
+
+  /**
+   * Tra cứu tĩnh cao độ DEM & biển tại [lon, lat] mà không thay đổi trạng thái trường lũ đang hiển thị
+   */
+  public getStaticTerrainSample(lon: number, lat: number): { demElevation_m: number; isOcean: boolean } | null {
+    if (!this.loaded || !this.demDm || !this.flagsStation) return null;
+    if (lon < this.west || lon > this.east || lat < this.south || lat > this.north) return null;
+    const cNearest = Math.max(0, Math.min(this.cols - 1, Math.round((lon - this.west) * this.invCellWidth - 0.5)));
+    const rNearest = Math.max(0, Math.min(this.rows - 1, Math.round((this.north - lat) * this.invCellHeight - 0.5)));
+    const idxN = rNearest * this.cols + cNearest;
+    const seedCode = (this.flagsStation[idxN] >> 4) & 0x03;
+    return {
+      demElevation_m: this.demDm[idxN] * 0.1,
+      isOcean: seedCode === 3,
+    };
+  }
+
+  /**
+   * Tính thống kê trường ngập tại mốc timelineHour (thuần túy, không ghi đè GPU textures)
+   */
+  public computeFieldStatsOnly(
+    timelineHour: number,
+    scenario: FloodScenarioParams = {}
+  ): FloodFieldUpdateStats | null {
+    if (!this.loaded || !this.activeIndices || !this.demDm || !this.spillRiseDm || !this.valleyBaseWseDm || !this.flagsStation || !this.arrivalQ) {
+      return null;
+    }
+    const t0 = performance.now();
+    const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
+    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+
+    const active = this.activeIndices;
+    const nActive = active.length;
+    let floodedLandCells = 0;
+    let maxDepthDm = 0;
+    let sumRise = 0;
+    for (let s = 0; s < 12; s++) sumRise += stationRises[s];
+
+    if (!isStatic) {
+      for (let k = 0; k < nActive; k++) {
+        const idx = active[k];
+        if (((this.flagsStation[idx] >> 4) & 0x03) !== 0) continue;
+        const cell = this.computeCellFloodState(idx, timelineHour, false, stationRises, seaSurgeM);
+        if (cell.depthDm > 0) {
+          floodedLandCells++;
+          if (cell.depthDm > maxDepthDm) maxDepthDm = cell.depthDm;
+        }
+      }
+    }
+
+    return {
+      timelineHour,
+      floodedLandCells,
+      floodedAreaHa: Math.round(floodedLandCells * this.cellAreaHa),
+      maxDepth_m: Math.round(maxDepthDm) / 10,
+      meanRise_m: Math.round((sumRise / 12) * 100) / 100,
+      computeDurationMs: Math.round((performance.now() - t0) * 100) / 100,
+      dirtyRect: null,
+    };
   }
 
   /**
@@ -503,7 +674,7 @@ export class HydroFloodSpreadEngine {
       return null;
     }
 
-    const sig = `${timelineHour.toFixed(2)}|${(scenario.rainfallMultiplier ?? 1).toFixed(2)}|${JSON.stringify(scenario.reservoirAdjustments ?? {})}|${(scenario.externalBias_m ?? 0).toFixed(2)}|${scenario.floodScenario ?? 'all'}`;
+    const sig = `${timelineHour.toFixed(2)}|${(scenario.rainfallMultiplier ?? 1).toFixed(2)}|${JSON.stringify(scenario.reservoirAdjustments ?? {})}|${(scenario.externalBias_m ?? 0).toFixed(2)}|${scenario.floodScenario ?? 'all'}|${scenario.hasFlood === false ? '0' : '1'}`;
     if (sig === this.lastSignature && this.lastStats) {
       return { ...this.lastStats, dirtyRect: null };
     }
@@ -535,70 +706,18 @@ export class HydroFloodSpreadEngine {
 
     for (let k = 0; k < nActive; k++) {
       const idx = active[k];
-      const flags = this.flagsStation[idx];
-      const stIdx = flags & 0x0f;
-      const seedType = (flags >> 4) & 0x03;
-      const isEstuary = (flags & 0x40) !== 0;
+      const seedType = (this.flagsStation[idx] >> 4) & 0x03;
+      const { wseDm, signedDepthDm, depthDm, wetByte, styleByte } = this.computeCellFloodState(
+        idx,
+        timelineHour,
+        isStatic,
+        stationRises,
+        seaSurgeM
+      );
 
-      const demVal = this.demDm[idx];
-      const baseWse = this.valleyBaseWseDm[idx];
-      const stationRiseM = stationRises[stIdx] ?? 0;
-
-      let wseDm = demVal - 4; // Mặc định khô (-0.4m dưới nền cho nội suy B-Spline mượt mà không làm nhạt lòng sông)
-      let signedDepthDm = -4;
-      let depthDm = 0;
-      let wetByte = 0;
-      let styleByte = 0;
-
-      if (seedType === 1 || seedType === 2) {
-        // Ô hạt giống lòng sông (1) hoặc hồ chứa/đầm (2): luôn có nước và dâng theo mực nước tương ứng
-        const localRiseM = isEstuary
-          ? seaSurgeM + stationRiseM * 0.22
-          : stationRiseM;
-        const riseDm = Math.round(localRiseM * 10);
-        wseDm = baseWse + riseDm;
-        const minChannelDepthDm = seedType === 2 ? 22 : 12; // Hồ tối thiểu 2.2m, sông tối thiểu 1.2m để màu luôn đậm rõ
-        depthDm = Math.max(minChannelDepthDm, wseDm - demVal);
-        signedDepthDm = depthDm;
-        wetByte = seedType === 1 ? 200 : 210;
-        styleByte = Math.min(255, Math.round(depthDm * 4));
-      } else if (!isStatic && seedType === 0) {
-        // Ô đồng bằng / vùng trũng kết nối thủy văn
-        const spillDm = this.spillRiseDm[idx];
-
-        // Áp dụng độ trễ truyền sóng thủy lực theo khoảng cách & Manning (tách biệt với hoạt ảnh)
-        const arrMin = this.arrivalQ[idx] * 5;
-        const arrHours = arrMin / 60.0;
-        let effectiveRiseM = stationRiseM;
-        if (timelineHour > 0 && timelineHour <= 24) {
-          // Pha lũ dâng: sóng tràn bờ cần thời gian lan truyền theo địa hình
-          const lagProgress = Math.max(0, Math.min(1, (timelineHour - arrHours * 0.35) / 1.5));
-          effectiveRiseM = stationRiseM * lagProgress;
-        } else if (timelineHour > 24) {
-          // Pha rút: vùng sâu thoát nước chậm hơn nhẹ so với đỉnh sông
-          const drainageHold = Math.min(0.4, arrHours * 0.04);
-          effectiveRiseM = stationRiseM + drainageHold * Math.max(0, (72 - timelineHour) / 48);
-        }
-
-        if (isEstuary) {
-          effectiveRiseM = Math.max(effectiveRiseM * 0.35, seaSurgeM + effectiveRiseM * 0.25);
-        }
-
-        const effRiseDm = Math.round(effectiveRiseM * 10);
-        if (effRiseDm > spillDm) {
-          const excessDm = effRiseDm - spillDm;
-          // Độ sâu hình học thực tế h = WSE - DEM, làm mượt quá độ ngay sau bờ đê
-          const rawWseDm = baseWse + effRiseDm;
-          const rawDepthDm = Math.max(0, rawWseDm - demVal);
-          depthDm = Math.min(rawDepthDm, Math.max(1, excessDm * 3));
-          signedDepthDm = depthDm;
-          wseDm = demVal + depthDm;
-          wetByte = 255;
-          styleByte = Math.min(255, Math.round(depthDm * 5));
-
-          floodedLandCells++;
-          if (depthDm > maxDepthDm) maxDepthDm = depthDm;
-        }
+      if (seedType === 0 && depthDm > 0) {
+        floodedLandCells++;
+        if (depthDm > maxDepthDm) maxDepthDm = depthDm;
       }
 
       // Kiểm tra thay đổi để thu gọn vùng DirtyRect cho GPU
@@ -712,8 +831,10 @@ export class HydroFloodSpreadEngine {
       };
     }
 
-    // Đảm bảo trường tức thời khớp timelineHour nếu cần
-    this.updateFloodField(timelineHour, scenario);
+    // Tính thuần túy 4 góc nội suy song tuyến tính (tuyệt đối không ghi đè bộ đệm GPU đang chạy)
+    const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
+    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
 
     const colF = (lon - this.west) * this.invCellWidth - 0.5;
     const rowF = (this.north - lat) * this.invCellHeight - 0.5;
@@ -752,13 +873,20 @@ export class HydroFloodSpreadEngine {
 
     let depthInterp = 0;
     let wseInterp = demInterp;
-    if (this.currentDepthDm && this.currentWseDm && isConnected) {
-      const d00 = this.currentDepthDm[idx00] * 0.1;
-      const d10 = this.currentDepthDm[idx10] * 0.1;
-      const d01 = this.currentDepthDm[idx01] * 0.1;
-      const d11 = this.currentDepthDm[idx11] * 0.1;
+    if (isConnected) {
+      const c00 = this.computeCellFloodState(idx00, timelineHour, isStatic, stationRises, seaSurgeM);
+      const c10 = this.computeCellFloodState(idx10, timelineHour, isStatic, stationRises, seaSurgeM);
+      const c01 = this.computeCellFloodState(idx01, timelineHour, isStatic, stationRises, seaSurgeM);
+      const c11 = this.computeCellFloodState(idx11, timelineHour, isStatic, stationRises, seaSurgeM);
+      const cN =
+        idxN === idx00 ? c00 : idxN === idx10 ? c10 : idxN === idx01 ? c01 : idxN === idx11 ? c11 : this.computeCellFloodState(idxN, timelineHour, isStatic, stationRises, seaSurgeM);
+
+      const d00 = c00.depthDm * 0.1;
+      const d10 = c10.depthDm * 0.1;
+      const d01 = c01.depthDm * 0.1;
+      const d11 = c11.depthDm * 0.1;
       depthInterp = (d00 * (1 - dx) + d10 * dx) * (1 - dy) + (d01 * (1 - dx) + d11 * dx) * dy;
-      if (seedCode === 0 && this.currentDepthDm[idxN] === 0) {
+      if (seedCode === 0 && cN.depthDm === 0) {
         // Không để nội suy mép gán ngập ảo khi ô tâm hoàn toàn khô và chưa vượt spill
         depthInterp = 0;
       }
@@ -894,6 +1022,10 @@ export class HydroFloodSpreadEngine {
     let nearestFloodDirectionVi: string | null = null;
     let nearestFloodBearingDeg: number | null = null;
 
+    const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
+    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+
     for (let r = rStart; r <= rEnd; r++) {
       const cellLat = this.north - (r + 0.5) * ch;
       const dyM = (cellLat - lat) * metersPerDegLat;
@@ -912,9 +1044,9 @@ export class HydroFloodSpreadEngine {
 
         // Chỉ tính ô đồng bằng/vùng trũng bị nước lũ tràn bờ (`seedCode === 0`)
         // để giữ T0/72h ở trạng thái 0% ngập lụt (nước còn nằm trong lòng sông/hồ)
-        if (seedCode !== 0) continue;
+        if (seedCode !== 0 || isStatic) continue;
 
-        const depthDm = this.currentDepthDm[idx];
+        const { depthDm } = this.computeCellFloodState(idx, timelineHour, false, stationRises, seaSurgeM);
         const depthM = depthDm * 0.1;
         if (depthDm > 0 && depthM > 0.05) {
           floodedCellsCount++;

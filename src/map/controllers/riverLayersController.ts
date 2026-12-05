@@ -100,7 +100,7 @@ export class RiverLayersController {
       showCenterlines = true,
       showWaterSurface = true,
       showBathymetry = false,
-      showCoastalBathymetry = true,
+      showCoastalBathymetry = false,
       naturalWaterMode = true,
       basemapMode = 'satellite',
       strahlerFilter = 'all',

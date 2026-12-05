@@ -69,7 +69,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
   onToggleNaturalWaterMode,
   showBathymetry = false,
   onToggleBathymetry,
-  showCoastalBathymetry = true,
+  showCoastalBathymetry = false,
   onToggleCoastalBathymetry,
   onOpenCrossSectionModal,
   showFloodDepth: _showFloodDepth = true,

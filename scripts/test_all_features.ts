@@ -59,6 +59,15 @@ import { aiFloodInferenceService } from '../src/services/aiFloodInferenceService
 import { handFloodInterpolator } from '../src/services/handFloodInterpolator';
 import { aiTemporalFloodEngine } from '../src/services/aiTemporalFloodEngine';
 import { hydroFloodSpreadEngine, HydroFloodSpreadEngine } from '../src/services/hydroFloodSpreadEngine';
+import {
+  pointLocationInspectorService,
+  isPointInKhanhHoaBoundary,
+} from '../src/services/pointLocationInspectorService';
+import {
+  buildInspectedPointFeatureCollection,
+  INSPECTED_POINT_LAYERS,
+  INSPECTED_POINT_SOURCE_ID,
+} from '../src/map/controllers/inspectedPointController';
 import { WaterSurface3DLayer } from '../src/map/layers/WaterSurface3DLayer';
 import {
   BASEMAP_LAYER_IDS,
@@ -1503,10 +1512,22 @@ async function testModule18(): Promise<TestResult> {
     const cameraPath = path.join(ROOT_DIR, 'src', 'components', 'map-hud', 'CameraCluster.tsx');
     const userInspectorPath = path.join(ROOT_DIR, 'src', 'components', 'UserLocationInspectorCard.tsx');
     const consentPromptPath = path.join(ROOT_DIR, 'src', 'components', 'UserLocationConsentPrompt.tsx');
+    const pointInfoCardPath = path.join(ROOT_DIR, 'src', 'components', 'PointLocationInfoCard.tsx');
     assert(fs.existsSync(hudPath), 'ElevationHUD.tsx phải tồn tại trong src/components/map-hud/');
     assert(fs.existsSync(cameraPath), 'CameraCluster.tsx phải tồn tại trong src/components/map-hud/');
     assert(fs.existsSync(userInspectorPath), 'UserLocationInspectorCard.tsx phải tồn tại');
     assert(fs.existsSync(consentPromptPath), 'UserLocationConsentPrompt.tsx phải tồn tại');
+    assert(fs.existsSync(pointInfoCardPath), 'PointLocationInfoCard.tsx phải tồn tại');
+    assert(
+      INSPECTED_POINT_SOURCE_ID === 'fvm-inspected-point-src' &&
+        Boolean(INSPECTED_POINT_LAYERS.DOT && INSPECTED_POINT_LAYERS.RING && INSPECTED_POINT_LAYERS.HALO),
+      'INSPECTED_POINT_LAYERS phải định nghĩa đầy đủ chấm ghim vị trí nhấn đúp'
+    );
+    const inspectedFc = buildInspectedPointFeatureCollection(109.1967, 12.2388, 'flooded');
+    assert(
+      inspectedFc.features.length === 1 && inspectedFc.features[0].properties?.status === 'flooded',
+      'FeatureCollection vị trí nhấn đúp phải tạo đúng điểm ghim theo trạng thái ngập'
+    );
     assert(USER_LOCATION_SOURCE_ID === 'fvm-user-location-src' && Boolean(USER_LOCATION_LAYERS.DOT && USER_LOCATION_LAYERS.RADIUS_FILL && USER_LOCATION_LAYERS.WIND_ARROW), 'USER_LOCATION_LAYERS phải định nghĩa đầy đủ chấm 3D, vòng bán kính & hướng gió');
     assert(appStore.getState().userLocationConsent === 'pending', 'Mặc định khi mở web phải ở trạng thái chờ người dùng chọn bật/tắt vị trí');
     appStore.setUserLocationConsent('declined');
@@ -1541,7 +1562,7 @@ async function testModule18(): Promise<TestResult> {
     appStore.setNaturalWaterMode(false);
     assert(appStore.getState().naturalWaterMode === false, 'appStore phải lưu đúng chế độ mặt nước chân thực');
     appStore.reset();
-    assertions += 22;
+    assertions += 25;
     details.push(`UI Overlays & UserLocationController: Opt-in GPS/Manual, ẩn toàn bộ HUD khi từ chối, chấm 3D & Camera Fly-To`);
     details.push(`BasemapController & Smooth Zoom: Khóa zoom [7.5..14.5], 3 chế độ nền (Vệ tinh/Hypsometric/Nền tối) không reload style`);
 
@@ -1976,6 +1997,45 @@ async function testModule20(): Promise<TestResult> {
     assert(kmhToBeaufort(45).level === 6, 'Gió 45 km/h phải thuộc cấp 6 Beaufort');
     assert(classifyRainState(20).rainState === 'heavy_rain', 'Mưa 20 mm/h phải thuộc trạng thái heavy_rain');
     assertions += 10;
+
+    // 8. Kiểm thử Dịch vụ Tra Cứu Vị Trí Khi Nhấn Đúp Chuột 2 Lần (Khu vực, Nhiệt độ, Mưa, Tình trạng ngập)
+    await pointLocationInspectorService.ensureAdminUnitsLoaded();
+    await pointLocationInspectorService.ensureHazardZonesLoaded();
+
+    assert(isPointInKhanhHoaBoundary(109.1967, 12.2388) === true, 'Trung tâm Nha Trang phải nằm trong ranh giới Khánh Hòa');
+    assert(isPointInKhanhHoaBoundary(108.9950, 11.5650) === true, 'Phan Rang phải nằm trong ranh giới Tỉnh Khánh Hòa mới');
+    assert(isPointInKhanhHoaBoundary(108.44, 11.94) === false, 'Đà Lạt phải nằm ngoài ranh giới Tỉnh Khánh Hòa');
+
+    const ntArea = pointLocationInspectorService.resolveAreaForPoint(109.1967, 12.2388);
+    assert(
+      ntArea.isInsideKhanhHoa && ntArea.adminUnitName.includes('Nha Trang'),
+      `Điểm tại Nha Trang phải phân giải đúng khu vực (thực tế: ${ntArea.displayAreaText})`
+    );
+    const prArea = pointLocationInspectorService.resolveAreaForPoint(108.9950, 11.5650);
+    assert(
+      prArea.isInsideKhanhHoa && prArea.adminUnitName.includes('Phan Rang'),
+      `Điểm tại Phan Rang phải phân giải đúng khu vực (thực tế: ${prArea.displayAreaText})`
+    );
+    const seaArea = pointLocationInspectorService.resolveAreaForPoint(109.32, 12.25, { isOceanHint: true });
+    assert(seaArea.isOcean === true && !seaArea.isInsideKhanhHoa, 'Điểm trên Biển Đông phải nhận diện đúng vùng biển');
+
+    const drySnap = pointLocationInspectorService.buildSynchronousSnapshot(109.1522, 12.2824, 0, { hasFlood: false });
+    assert(
+      drySnap.flood.isFlooded === false && drySnap.flood.status === 'dry',
+      `Tại T0 (hasFlood=false), điểm Vĩnh Phương phải báo Không ngập (thực tế: ${drySnap.flood.status})`
+    );
+    const floodSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.1522, 12.2824, 24, { hasFlood: true });
+    assert(
+      floodSnap.flood.isFlooded === true && floodSnap.flood.status === 'flooded' && floodSnap.flood.depthM > 0,
+      `Tại +24h đỉnh lũ (hasFlood=true), điểm trũng Vĩnh Phương phải báo Đang ngập với depthM > 0 (thực tế: ${floodSnap.flood.status}, ${floodSnap.flood.depthM}m)`
+    );
+    const pointWeather = await pointLocationInspectorService.fetchPointWeather(12.2388, 109.1967);
+    assert(
+      Number.isFinite(pointWeather.temperatureC) && Number.isFinite(pointWeather.precipitation1hMm),
+      'Dữ liệu thời tiết tại điểm phải có nhiệt độ và lượng mưa hợp lệ'
+    );
+    assertions += 9;
+    details.push(`PointLocationInspector (Double-Click): Nhận diện 65 ĐVHC (${ntArea.adminUnitName}, ${prArea.adminUnitName}), Nhiệt độ ${pointWeather.temperatureC}°C, Mưa 1h ${pointWeather.precipitation1hMm}mm, Ngập T0=${drySnap.flood.status}/T24=${floodSnap.flood.statusLabel}`);
 
     details.push(`AITemporalFloodEngine: Lưới ngập 4D 13 mốc thời gian (-24h .. +72h) & Giám sát 20 POIs`);
     details.push(`Đa trạng thái Thủy văn: Tĩnh (0h, +72h = 0 ha) ↔ Động (+24h đỉnh lũ = ${stateDynamic24.inundatedArea_ha} ha)`);

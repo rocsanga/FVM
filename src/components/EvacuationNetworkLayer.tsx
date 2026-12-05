@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { Map as MapLibreMap } from 'maplibre-gl';
+import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
 
 export interface EmergencyShelter {
   id: string;
@@ -71,6 +72,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
         });
 
         const initialVisibility = visible ? 'visible' : 'none';
+        const initialRouteVisibility = visible && ENABLE_EVACUATION_ROUTE_FEATURE ? 'visible' : 'none';
 
         // 1. TUYẾN ĐƯỜNG SƠ TÁN (LineStrings) - Chỉ hiện khi zoom cận cảnh (zoom >= 11.0)
         // Hào quang phát sáng bảo vệ (Glow)
@@ -81,7 +83,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
           minzoom: 11.0,
           filter: ['==', '$type', 'LineString'],
           layout: {
-            visibility: initialVisibility,
+            visibility: initialRouteVisibility,
           },
           paint: {
             'line-color': '#10b981',
@@ -99,7 +101,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
           minzoom: 11.0,
           filter: ['==', '$type', 'LineString'],
           layout: {
-            visibility: initialVisibility,
+            visibility: initialRouteVisibility,
           },
           paint: {
             'line-color': '#34d399',
@@ -116,7 +118,7 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
           minzoom: 11.5,
           filter: ['==', '$type', 'LineString'],
           layout: {
-            visibility: initialVisibility,
+            visibility: initialRouteVisibility,
             'symbol-placement': 'line',
             'text-field': ['concat', '➔ ', ['get', 'name'], ' (', ['get', 'distance_km'], ' km)'],
             'text-size': 10,
@@ -192,16 +194,20 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
         });
 
         // Click Route Line
-        map.on('click', LAYER_IDS.ROUTES_LINE, (e) => {
-          if (!e.features || e.features.length === 0) return;
-          const feat = e.features[0];
-          if (onSelectRoute && feat.properties) {
-            onSelectRoute(feat.properties as unknown as EvacuationRoute);
-          }
-        });
+        if (ENABLE_EVACUATION_ROUTE_FEATURE) {
+          map.on('click', LAYER_IDS.ROUTES_LINE, (e) => {
+            if (!e.features || e.features.length === 0) return;
+            const feat = e.features[0];
+            if (onSelectRoute && feat.properties) {
+              onSelectRoute(feat.properties as unknown as EvacuationRoute);
+            }
+          });
+        }
 
         // Hover cursor
-        const hoverLayers = [LAYER_IDS.SHELTERS_CIRCLE, LAYER_IDS.ROUTES_LINE];
+        const hoverLayers = ENABLE_EVACUATION_ROUTE_FEATURE
+          ? [LAYER_IDS.SHELTERS_CIRCLE, LAYER_IDS.ROUTES_LINE]
+          : [LAYER_IDS.SHELTERS_CIRCLE];
         hoverLayers.forEach((layerId) => {
           map.on('mouseenter', layerId, () => {
             map.getCanvas().style.cursor = 'pointer';
@@ -220,19 +226,28 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
   useEffect(() => {
     if (!map || !isMapLoaded || !isInitializedRef.current) return;
 
-    const allLayers = [
+    const routeLayers = [
       LAYER_IDS.ROUTES_GLOW,
       LAYER_IDS.ROUTES_LINE,
       LAYER_IDS.ROUTES_LABEL,
+    ];
+    const shelterLayers = [
       LAYER_IDS.SHELTERS_GLOW,
       LAYER_IDS.SHELTERS_CIRCLE,
       LAYER_IDS.SHELTERS_LABEL,
     ];
 
-    const val = visible ? 'visible' : 'none';
-    allLayers.forEach((id) => {
+    const routeVal = visible && ENABLE_EVACUATION_ROUTE_FEATURE ? 'visible' : 'none';
+    routeLayers.forEach((id) => {
       if (map.getLayer(id)) {
-        map.setLayoutProperty(id, 'visibility', val);
+        map.setLayoutProperty(id, 'visibility', routeVal);
+      }
+    });
+
+    const shelterVal = visible ? 'visible' : 'none';
+    shelterLayers.forEach((id) => {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', shelterVal);
       }
     });
   }, [map, isMapLoaded, visible]);

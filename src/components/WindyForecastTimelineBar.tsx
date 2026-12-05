@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { aiTemporalFloodEngine, InstantaneousFloodState } from '../services/aiTemporalFloodEngine';
 import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
+import { ENABLE_FLOOD_SIMULATION_FEATURE } from '../types/flood.types';
 
 export interface WindyForecastTimelineBarProps {
   currentHour: number;
@@ -58,8 +59,9 @@ const MIN_HOUR = -24;
 const MAX_HOUR = 72;
 
 const formatHourLabel = (hour: number): string => {
-  if (hour === 0) return 'T0';
-  return hour > 0 ? `+${hour}h` : `${hour}h`;
+  const rounded = Math.round(hour * 10) / 10;
+  if (Math.abs(rounded) < 0.05) return 'T0';
+  return rounded > 0 ? `+${rounded}h` : `${rounded}h`;
 };
 
 const getTodayBaseDate = (): Date => {
@@ -141,11 +143,12 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
   useEffect(() => {
     if (!isPlaying) return;
 
-    // Tua bước 1h liên tục để mặt nước dâng/lan/rút mượt mà theo mực nước thay đổi
-    const intervalMs = playSpeed === 5 ? 90 : playSpeed === 2 ? 200 : 380;
+    // Tua bước mượt 0.25h/0.5h/1h để nước lũ dâng dần từ rốn trũng và lan tỏa liên tục từ sông/hồ
+    const stepHours = playSpeed === 5 ? 1.0 : playSpeed === 2 ? 0.5 : 0.25;
+    const intervalMs = playSpeed === 5 ? 85 : playSpeed === 2 ? 100 : 120;
     const timer = setInterval(() => {
       const cur = currentHourRef.current;
-      const next = cur >= MAX_HOUR ? MIN_HOUR : Math.min(MAX_HOUR, cur + 1);
+      const next = cur >= MAX_HOUR ? MIN_HOUR : Math.min(MAX_HOUR, Math.round((cur + stepHours) * 100) / 100);
       onChangeHour(next);
     }, intervalMs);
 
@@ -518,7 +521,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   Thực tế: Không có lũ
                 </span>
-                {onToggleFloodMode && (
+                {ENABLE_FLOOD_SIMULATION_FEATURE && onToggleFloodMode && (
                   <button
                     onClick={onToggleFloodMode}
                     className="h-6 px-2 rounded-md bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[10px] font-medium flex items-center gap-1 transition"
@@ -535,7 +538,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                   Mô phỏng Lũ AI
                 </span>
-                {onToggleFloodMode && (
+                {ENABLE_FLOOD_SIMULATION_FEATURE && onToggleFloodMode && (
                   <button
                     onClick={onToggleFloodMode}
                     className="h-6 px-2 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10px] font-medium flex items-center gap-1 transition"
@@ -551,7 +554,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
 
           {/* Phải: Nút chức năng đồng bộ hệ thống HUD */}
           <div className="flex items-center gap-1 shrink-0">
-            {onOpenWhatIfModal && (
+            {ENABLE_FLOOD_SIMULATION_FEATURE && onOpenWhatIfModal && (
               <button
                 onClick={onOpenWhatIfModal}
                 className="h-6 px-2 rounded-md bg-white/[0.05] hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/40 text-slate-200 text-[11px] font-medium flex items-center gap-1 transition"

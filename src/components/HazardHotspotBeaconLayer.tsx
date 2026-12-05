@@ -12,7 +12,7 @@
 import React, { useEffect, useRef } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import { HazardHotspotDetector, EvaluatedHotspotPOI } from '../models/hydrology/hazardHotspotDetector';
-import type { FloodScenario } from '../types/flood.types';
+import { ENABLE_EVACUATION_ROUTE_FEATURE, type FloodScenario } from '../types/flood.types';
 import { TelemetryStreamService } from '../data/repositories/HydrologyRepository';
 import { aiTemporalFloodEngine } from '../services/aiTemporalFloodEngine';
 import { hydroFloodSpreadEngine, type FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
@@ -60,6 +60,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
         type: 'line',
         source: ROUTE_SOURCE_ID,
         layout: {
+          visibility: ENABLE_EVACUATION_ROUTE_FEATURE ? 'visible' : 'none',
           'line-join': 'round',
           'line-cap': 'round',
         },
@@ -176,10 +177,10 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
 
         activePopupRef.current = popup;
 
-        // Vẽ đường sơ tán nếu có
+        // Vẽ đường sơ tán nếu có (ẩn khi tính năng tuyến đường sơ tán tắt)
         if (dataCacheRef.current) {
           const matched = dataCacheRef.current.find((h: any) => h.id === props.id);
-          if (matched && matched.nearest_safe_haven && matched.nearest_safe_haven.route_coords) {
+          if (ENABLE_EVACUATION_ROUTE_FEATURE && matched && matched.nearest_safe_haven && matched.nearest_safe_haven.route_coords) {
             const rSrc = map.getSource(ROUTE_SOURCE_ID) as maplibregl.GeoJSONSource;
             if (rSrc) {
               rSrc.setData({

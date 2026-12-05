@@ -18,13 +18,13 @@ export interface StreamflowVectorLayerProps {
   isMapLoaded: boolean;
   visible: boolean;
   currentHour: number;
+  hasFlood?: boolean;
 }
 
 const VECTOR_LAYER_IDS = {
   SOURCE: 'fvm-streamflow-vector-source',
   ARROWS: 'fvm-streamflow-vector-arrows',
   LABELS: 'fvm-streamflow-vector-labels',
-  PULSE_RINGS: 'fvm-streamflow-vector-rings',
 };
 
 // Hàm ánh xạ giờ timeline sang Stage ID
@@ -41,9 +41,11 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
   isMapLoaded,
   visible,
   currentHour,
+  hasFlood = true,
 }) => {
   const isInitializedRef = useRef(false);
   const animFrameRef = useRef<number | null>(null);
+  const isActiveFlood = visible && hasFlood && currentHour > 0 && currentHour < 72;
 
   // 1. Khởi tạo Source & WebGL Arrow Layers
   useEffect(() => {
@@ -127,35 +129,10 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
           }
         }
 
-        const initialVisibility = visible ? 'visible' : 'none';
+        const initialVisibility = isActiveFlood ? 'visible' : 'none';
         const initialStage = getStageIdFromHour(currentHour);
 
-        // Layer Vòng tròn lan tỏa xung lượng
-        map.addLayer({
-          id: VECTOR_LAYER_IDS.PULSE_RINGS,
-          type: 'circle',
-          source: VECTOR_LAYER_IDS.SOURCE,
-          filter: ['==', ['get', 'stage'], initialStage],
-          layout: {
-            visibility: initialVisibility,
-          },
-          paint: {
-            'circle-radius': [
-              'interpolate',
-              ['linear'],
-              ['get', 'flow_velocity_mps'],
-              0.3, 14,
-              1.5, 26,
-            ],
-            'circle-color': '#0284c7',
-            'circle-opacity': 0.35,
-            'circle-stroke-width': 1.5,
-            'circle-stroke-color': '#38bdf8',
-            'circle-stroke-opacity': 0.8,
-          },
-        });
-
-        // Layer Mũi tên định hướng Vector dòng chảy
+        // Layer Mũi tên định hướng Vector dòng chảy (không vẽ vòng tròn đồng tâm gây nhiễu mặt nước)
         map.addLayer({
           id: VECTOR_LAYER_IDS.ARROWS,
           type: 'symbol',
@@ -223,11 +200,10 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
     if (!map || !isMapLoaded || !isInitializedRef.current) return;
 
     const layers = [
-      VECTOR_LAYER_IDS.PULSE_RINGS,
       VECTOR_LAYER_IDS.ARROWS,
       VECTOR_LAYER_IDS.LABELS,
     ];
-    const visibilityVal = visible ? 'visible' : 'none';
+    const visibilityVal = isActiveFlood ? 'visible' : 'none';
     const stageId = getStageIdFromHour(currentHour);
 
     layers.forEach((id) => {
@@ -236,7 +212,7 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
         map.setFilter(id, ['==', ['get', 'stage'], stageId]);
       }
     });
-  }, [map, isMapLoaded, visible, currentHour]);
+  }, [map, isMapLoaded, isActiveFlood, currentHour]);
 
   return null;
 });

@@ -6,7 +6,8 @@
 
 import React, { useEffect, useRef } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
-import { hydroFloodSpreadEngine } from '../services/hydroFloodSpreadEngine';
+import { hydroFloodSpreadEngine, type FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
+import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
 
 export interface CriticalInfrastructureLayerProps {
   map: MapLibreMap | null;
@@ -14,6 +15,7 @@ export interface CriticalInfrastructureLayerProps {
   visible: boolean;
   showBridges?: boolean;
   currentHour: number;
+  scenarioParams?: FloodScenarioParams;
   onSelectPOI?: (poi: any) => void;
 }
 
@@ -31,7 +33,11 @@ const POI_LAYER_IDS = {
   BRIDGE_LABELS: 'fvm-infra-bridges-labels',
 };
 
-function buildBridgeInfrastructureGeoJson(rawData: any, currentHour: number): GeoJSON.FeatureCollection {
+function buildBridgeInfrastructureGeoJson(
+  rawData: any,
+  currentHour: number,
+  scenarioParams: FloodScenarioParams = {}
+): GeoJSON.FeatureCollection {
   const features: GeoJSON.Feature[] = [];
   const rawFeatures = Array.isArray(rawData?.features) ? rawData.features : [];
   const hydroReady = hydroFloodSpreadEngine.isLoaded();
@@ -43,7 +49,7 @@ function buildBridgeInfrastructureGeoJson(rawData: any, currentHour: number): Ge
 
     if (geom.type === 'Point' && props.category === 'bridge' && Array.isArray(geom.coordinates)) {
       const [lon, lat] = geom.coordinates as [number, number];
-      const evalPt = hydroReady ? hydroFloodSpreadEngine.evaluatePoint(lon, lat, currentHour) : null;
+      const evalPt = hydroReady ? hydroFloodSpreadEngine.evaluatePoint(lon, lat, currentHour, scenarioParams) : null;
       const deckElev = Number(props.deck_elevation_m ?? 8.0);
       const clearance = Number(props.clearance_height_m ?? 3.5);
 
@@ -87,7 +93,7 @@ function buildBridgeInfrastructureGeoJson(rawData: any, currentHour: number): Ge
       const midCoord = geom.coordinates[midIdx];
       const evalPt =
         hydroReady && Array.isArray(midCoord)
-          ? hydroFloodSpreadEngine.evaluatePoint(midCoord[0], midCoord[1], currentHour)
+          ? hydroFloodSpreadEngine.evaluatePoint(midCoord[0], midCoord[1], currentHour, scenarioParams)
           : null;
       const crestElev = Number(props.top_elevation_m ?? 5.5);
       let statusColor = '#38bdf8';
@@ -118,6 +124,7 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
   visible,
   showBridges = false,
   currentHour,
+  scenarioParams,
   onSelectPOI,
 }) => {
   const isInitializedRef = useRef(false);
@@ -207,7 +214,7 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
             type: 'line',
             source: POI_LAYER_IDS.SHELTER_SOURCE,
             filter: ['==', '$type', 'LineString'],
-            layout: { visibility: initialVis },
+            layout: { visibility: visible && ENABLE_EVACUATION_ROUTE_FEATURE ? 'visible' : 'none' },
             paint: {
               'line-color': '#10b981',
               'line-width': 3.5,
@@ -264,7 +271,7 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
         if (!map.getSource(POI_LAYER_IDS.BRIDGE_SOURCE)) {
           map.addSource(POI_LAYER_IDS.BRIDGE_SOURCE, {
             type: 'geojson',
-            data: buildBridgeInfrastructureGeoJson(infraData, currentHour),
+            data: buildBridgeInfrastructureGeoJson(infraData, currentHour, scenarioParams),
           });
 
           const bridgeVis = visible || showBridges ? 'visible' : 'none';
@@ -358,7 +365,6 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
     const allLayers = [
       POI_LAYER_IDS.CIRCLES,
       POI_LAYER_IDS.LABELS,
-      POI_LAYER_IDS.SHELTER_LINES,
       POI_LAYER_IDS.SHELTER_POINTS,
       POI_LAYER_IDS.SHELTER_LABELS,
     ];
@@ -368,6 +374,13 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
         map.setLayoutProperty(id, 'visibility', visibilityVal);
       }
     });
+    if (map.getLayer(POI_LAYER_IDS.SHELTER_LINES)) {
+      map.setLayoutProperty(
+        POI_LAYER_IDS.SHELTER_LINES,
+        'visibility',
+        visible && ENABLE_EVACUATION_ROUTE_FEATURE ? 'visible' : 'none'
+      );
+    }
 
     const bridgeVisibilityVal = visible || showBridges ? 'visible' : 'none';
     [
@@ -382,9 +395,9 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
 
     const bridgeSrc = map.getSource(POI_LAYER_IDS.BRIDGE_SOURCE) as maplibregl.GeoJSONSource | undefined;
     if (bridgeSrc && rawInfraRef.current && (visible || showBridges)) {
-      bridgeSrc.setData(buildBridgeInfrastructureGeoJson(rawInfraRef.current, currentHour));
+      bridgeSrc.setData(buildBridgeInfrastructureGeoJson(rawInfraRef.current, currentHour, scenarioParams));
     }
-  }, [map, isMapLoaded, visible, showBridges, currentHour]);
+  }, [map, isMapLoaded, visible, showBridges, currentHour, scenarioParams]);
 
   return null;
 });

@@ -25,6 +25,7 @@ import {
 import { FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
 import { EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
 import { FLOOD_BILLBOARD_DATA } from './FloodRiskBillboardLayer';
+import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
 
 interface CriticalPOIItem {
   id: string;
@@ -262,7 +263,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
       )}
 
       {/* ── CARD CHI TIẾT TUYẾN ĐƯỜNG SƠ TÁN ── */}
-      {selectedRoute && (
+      {ENABLE_EVACUATION_ROUTE_FEATURE && selectedRoute && (
         <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
@@ -580,8 +581,8 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
           {/* ════════ TAB 3: KỊCH BẢN CHU KỲ LŨ (HÌNH 1 & 4) ════════ */}
           {activeTab === 'scenarios' && (
             <div className="space-y-3 pt-1">
-              {/* 2 Switch Chính: Bật/Tắt Lớp Ngập & Tuyến Sơ Tán */}
-              <div className="grid grid-cols-2 gap-2">
+              {/* Switch Chính: Bật/Tắt Lớp Ngập (& Tuyến Sơ Tán khi được bật) */}
+              <div className={`grid ${ENABLE_EVACUATION_ROUTE_FEATURE ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
                 <button
                   onClick={onToggleFloodHazard}
                   className={`py-2 px-3 rounded-2xl text-xs font-semibold border flex items-center justify-center gap-2 transition ${
@@ -594,17 +595,19 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
                   <span>Vùng Ngập ({showFloodHazard ? 'Bật' : 'Tắt'})</span>
                 </button>
 
-                <button
-                  onClick={onToggleEvacNetwork}
-                  className={`py-2 px-3 rounded-2xl text-xs font-semibold border flex items-center justify-center gap-2 transition ${
-                    showEvacNetwork
-                      ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200 shadow-md shadow-emerald-950'
-                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
-                  }`}
-                >
-                  <Navigation className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Tuyến Sơ Tán ({showEvacNetwork ? 'Bật' : 'Tắt'})</span>
-                </button>
+                {ENABLE_EVACUATION_ROUTE_FEATURE && (
+                  <button
+                    onClick={onToggleEvacNetwork}
+                    className={`py-2 px-3 rounded-2xl text-xs font-semibold border flex items-center justify-center gap-2 transition ${
+                      showEvacNetwork
+                        ? 'bg-emerald-600/30 border-emerald-400 text-emerald-200 shadow-md shadow-emerald-950'
+                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                    }`}
+                  >
+                    <Navigation className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Tuyến Sơ Tán ({showEvacNetwork ? 'Bật' : 'Tắt'})</span>
+                  </button>
+                )}
               </div>
 
               {/* Lựa chọn Kịch bản chu kỳ */}

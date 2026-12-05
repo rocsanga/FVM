@@ -18,6 +18,7 @@ import maplibregl, {
 import {
   hydroFloodSpreadEngine,
   HYDRO_BLOCK_SIZE,
+  type DirtyRect,
   type FloodScenarioParams,
 } from '../../services/hydroFloodSpreadEngine';
 import { TerrainController } from '../controllers/terrainController';
@@ -26,7 +27,7 @@ import type { BasemapMode } from '../controllers/basemapController';
 export const WATER_SURFACE_3D_LAYER_ID = 'fvm-water-surface-3d-layer';
 
 const BLOCK_SIZE = HYDRO_BLOCK_SIZE; // 16x16 ô raster (~1.48 km)
-const SUBGRID = 12;                   // 12x12 lưới tam giác mịn trên mỗi block, cân bằng Vertex/GPU
+const SUBGRID = 16;                   // Khớp 1:1 với 16x16 ô raster (~92m), không bỏ sót sông hẹp hay túi trũng
 
 interface CachedUniforms {
   u_projection_matrix: WebGLUniformLocation | null;
@@ -88,6 +89,8 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private scenario: FloodScenarioParams = {};
   private startTimeMs = performance.now();
   private needsDynamicUpload = true;
+  private pendingDirtyRect: DirtyRect | null = null;
+  private requiresFullDynamicUpload = true;
 
   // Cache hướng nắng theo chu kỳ 30 giây (tránh tạo Intl.DateTimeFormat mỗi frame)
   private cachedSunDir: [number, number] = [-0.707, 0.707];
@@ -119,7 +122,21 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     this.timelineHour = timelineHour;
     this.scenario = scenario;
     if (hydroFloodSpreadEngine.isLoaded()) {
-      hydroFloodSpreadEngine.updateFloodField(timelineHour, scenario);
+      const stats = hydroFloodSpreadEngine.updateFloodField(timelineHour, scenario);
+      if (stats?.dirtyRect) {
+        if (this.pendingDirtyRect) {
+          this.pendingDirtyRect = {
+            minRow: Math.min(this.pendingDirtyRect.minRow, stats.dirtyRect.minRow),
+            maxRow: Math.max(this.pendingDirtyRect.maxRow, stats.dirtyRect.maxRow),
+            minCol: Math.min(this.pendingDirtyRect.minCol, stats.dirtyRect.minCol),
+            maxCol: Math.max(this.pendingDirtyRect.maxCol, stats.dirtyRect.maxCol),
+          };
+        } else {
+          this.pendingDirtyRect = { ...stats.dirtyRect };
+        }
+      } else if (!this.texturesUploaded) {
+        this.requiresFullDynamicUpload = true;
+      }
       this.needsDynamicUpload = true;
       this.map?.triggerRepaint();
     }
@@ -128,6 +145,8 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   public markGeometryAndStaticDirty(): void {
     this.texturesUploaded = false;
     this.needsDynamicUpload = true;
+    this.requiresFullDynamicUpload = true;
+    this.pendingDirtyRect = null;
     this.lastWetBlocksVersion = -1;
     this.buildActiveMeshGeometry();
     this.map?.triggerRepaint();
@@ -453,7 +472,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
       const terrariumElev = this.map.queryTerrainElevation([lon, lat]);
       if (terrariumElev !== null && isFinite(terrariumElev)) {
-        const pt = hydroFloodSpreadEngine.evaluatePoint(lon, lat, 0);
+        const pt = hydroFloodSpreadEngine.getStaticTerrainSample(lon, lat);
         if (pt && !pt.isOcean) {
           const exag = this.map.getTerrain()?.exaggeration ?? 1.0;
           const unscaledTerrarium = terrariumElev / Math.max(0.1, exag);
@@ -482,6 +501,14 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     if (!this.staticTex) this.staticTex = gl.createTexture();
     if (!this.dynamicTex) this.dynamicTex = gl.createTexture();
     if (!this.calibTex) this.calibTex = gl.createTexture();
+
+    // Bảo toàn trạng thái pixelStorei khỏi bị premultiplied alpha hoặc flipY từ các layer MapLibre khác
+    const prevFlipY = Boolean(gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL));
+    const prevPremult = Boolean(gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL));
+    const prevAlign = Number(gl.getParameter(gl.UNPACK_ALIGNMENT)) || 4;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
 
     if (!this.texturesUploaded) {
       gl.activeTexture(gl.TEXTURE0);
@@ -522,11 +549,13 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
       this.texturesUploaded = true;
       this.needsDynamicUpload = false;
+      this.requiresFullDynamicUpload = false;
+      this.pendingDirtyRect = null;
       this.syncActiveWetIndexBuffer(gl);
     } else if (this.needsDynamicUpload) {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, this.dynamicTex);
-      const dirty = hydroFloodSpreadEngine.getLastDirtyRect();
+      const dirty = this.requiresFullDynamicUpload ? null : this.pendingDirtyRect;
       if (dirty && dirty.maxRow >= dirty.minRow && dirty.maxCol >= dirty.minCol) {
         const subW = dirty.maxCol - dirty.minCol + 1;
         const subH = dirty.maxRow - dirty.minRow + 1;
@@ -560,6 +589,8 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         );
       }
       this.needsDynamicUpload = false;
+      this.requiresFullDynamicUpload = false;
+      this.pendingDirtyRect = null;
       this.syncActiveWetIndexBuffer(gl);
     }
 
@@ -608,6 +639,10 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       this.calibTexDirty = false;
     }
 
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremult);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, prevAlign);
+
     return true;
   }
 
@@ -649,17 +684,31 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         ivec2 tc = clamp(ivec2(floor(a_uv * u_texSize)), ivec2(0), maxC);
         float dem_m = decode16(texelFetch(u_staticTex, tc, 0));
 
-        // 5-tap chữ thập lấy cực đại độ sâu quanh đỉnh (nhanh hơn 3.6x so với 18 fetch cũ)
-        float maxD = decode16(texelFetch(u_dynamicTex, tc, 0));
-        maxD = max(maxD, decode16(texelFetch(u_dynamicTex, clamp(tc + ivec2(1, 0), ivec2(0), maxC), 0)));
-        maxD = max(maxD, decode16(texelFetch(u_dynamicTex, clamp(tc + ivec2(-1, 0), ivec2(0), maxC), 0)));
-        maxD = max(maxD, decode16(texelFetch(u_dynamicTex, clamp(tc + ivec2(0, 1), ivec2(0), maxC), 0)));
-        maxD = max(maxD, decode16(texelFetch(u_dynamicTex, clamp(tc + ivec2(0, -1), ivec2(0), maxC), 0)));
+        // Tính mực nước thực tế WSE = max(DEM_k + depth_k) tại các ô có nước lân cận
+        // để mặt nước nằm phẳng theo cao trình mực nước thay vì đội vách bờ sông lên cao
+        float maxD = -1.0;
+        float maxWetWse = -9999.0;
+        ivec2 offsets[5] = ivec2[5](
+          ivec2(0, 0),
+          ivec2(1, 0),
+          ivec2(-1, 0),
+          ivec2(0, 1),
+          ivec2(0, -1)
+        );
+        for (int k = 0; k < 5; k++) {
+          ivec2 ntc = clamp(tc + offsets[k], ivec2(0), maxC);
+          float dk = decode16(texelFetch(u_dynamicTex, ntc, 0));
+          maxD = max(maxD, dk);
+          if (dk > -0.05) {
+            float demk = decode16(texelFetch(u_staticTex, ntc, 0));
+            maxWetWse = max(maxWetWse, demk + dk);
+          }
+        }
 
         float calib = texture(u_calibTex, a_uv).r * 8.0 - 2.0;
-        float waterElev = (maxD > -0.05)
-          ? (dem_m + maxD + calib * 0.55 + 0.45)
-          : (dem_m + calib * 0.55 - 0.6);
+        float waterElev = (maxD > -0.05 && maxWetWse > -9000.0)
+          ? (maxWetWse + calib * 0.55 + 0.18)
+          : (dem_m + calib * 0.55 - 0.35);
 
         v_vertexDepth = maxD;
         gl_Position = projectTileFor3D(a_mercator, waterElev * u_exaggeration);
