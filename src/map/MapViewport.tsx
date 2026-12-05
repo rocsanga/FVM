@@ -46,6 +46,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
         type: 'raster',
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
         tileSize: 256,
+        maxzoom: 19,
         attribution: '© Esri, Maxar',
       },
       'terrain-source': {
@@ -57,7 +58,17 @@ export const MapViewport: React.FC<MapViewportProps> = ({
       },
     },
     layers: [
-      { id: 'basemap-layer', type: 'raster', source: 'basemap-source', minzoom: 0, maxzoom: 15 },
+      {
+        id: 'basemap-layer',
+        type: 'raster',
+        source: 'basemap-source',
+        minzoom: 0,
+        maxzoom: 20,
+        paint: {
+          'raster-saturation': 0.28,
+          'raster-contrast': 0.12,
+        },
+      },
     ],
     terrain: { source: 'terrain-source', exaggeration: 1.5 },
   }), []);

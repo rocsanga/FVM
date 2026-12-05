@@ -48,6 +48,7 @@ import { UserLocationConsentPrompt } from './UserLocationConsentPrompt';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
 import { DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
 import { useUserLocationMonitor } from '../map/hooks/useUserLocationMonitor';
+import { ENABLE_USER_LOCATION_FEATURE } from '../types/location.types';
 import { appStore } from '../store/useAppStore';
 import type { FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 import {
@@ -58,6 +59,10 @@ import {
   applyBasemapModeToMap,
   applyHillshadeSettingsToMap,
 } from '../map/controllers/basemapController';
+import {
+  registerKhanhHoaDemProtocol,
+  setupKhanhHoaBoundaryLayers,
+} from '../map/controllers/khanhHoaBoundaryController';
 
 const ReservoirDetailModal = React.lazy(() =>
   import('./ReservoirDetailModal').then((m) => ({ default: m.ReservoirDetailModal }))
@@ -154,9 +159,40 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     rainfallMultiplier: 1.0,
     reservoirAdjustments: {},
     externalBias_m: 0.0,
+    hasFlood: false, // Thực tế hôm nay 30/11: Không có lũ -> Hiển thị mực nước ban đầu
   });
   const [isTimelineMinimized, setIsTimelineMinimized] = useState<boolean>(false);
   const isTimelineExpanded = activeTool === 'timeline' && !isTimelineMinimized;
+
+  // Chuyển đổi giữa trạng thái Thực tế (Không có lũ / ban đầu) và Mô phỏng lũ AI
+  const handleToggleFloodMode = useCallback(() => {
+    setWhatIfScenario((prev) => {
+      const currentHasFlood = prev.hasFlood ?? false;
+      const nextHasFlood = !currentHasFlood;
+      const mult = nextHasFlood ? ((prev.rainfallMultiplier ?? 1.0) > 1.0 ? prev.rainfallMultiplier! : 1.5) : 1.0;
+      const next: FloodScenarioParams = {
+        ...prev,
+        hasFlood: nextHasFlood,
+        rainfallMultiplier: mult,
+        reservoirAdjustments: prev.reservoirAdjustments ?? {},
+        externalBias_m: prev.externalBias_m ?? 0.0,
+      };
+      appStore.setWhatIfScenario({
+        rainfallMultiplier: mult,
+        reservoirAdjustments: next.reservoirAdjustments ?? {},
+        externalBias_m: next.externalBias_m ?? 0.0,
+        hasFlood: nextHasFlood,
+      });
+      if (nextHasFlood) {
+        if (timelineHour <= 0 || timelineHour >= 72) {
+          setTimelineHour(24);
+        }
+      } else {
+        setTimelineHour(0);
+      }
+      return next;
+    });
+  }, [timelineHour]);
 
   const {
     consent: userLocationConsent,
@@ -267,6 +303,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
+    // Đăng ký Protocol khanhhoa-dem:// để tắt độ cao 3D các vùng ngoài ranh giới Khánh Hòa
+    registerKhanhHoaDemProtocol(maplibregl);
+
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
       style: createMapStyle(),
@@ -291,6 +330,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       try {
         map.setTerrain({ source: 'terrain-source', exaggeration: 1.5 });
         applyBasemapModeToMap(map, basemapModeRef.current, hillshadeSettingsRef.current);
+        // Thiết lập các lớp ranh giới Tỉnh Khánh Hòa và Mặt nạ che vùng ngoài
+        setupKhanhHoaBoundaryLayers(map);
       } catch (err) {
         console.warn('Lỗi bật 3D terrain:', err);
       }
@@ -408,7 +449,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
 
         <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5 pointer-events-auto">
-          {userLocationConsent === 'accepted' && (
+          {ENABLE_USER_LOCATION_FEATURE && userLocationConsent === 'accepted' && (
             <button
               onClick={locateAndFlyToUser}
               className={`px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-semibold transition shadow-sm whitespace-nowrap border ${
@@ -683,21 +724,23 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         exaggeration={exaggeration}
       />
 
-      {/* Hộp thoại cho phép người dùng chọn bật/tắt định vị khi mở trang */}
-      <UserLocationConsentPrompt
-        consent={userLocationConsent}
-        status={userLocationStatus}
-        userLocation={userLocation}
-        errorMessage={userLocationError}
-        isTimelineExpanded={isTimelineExpanded}
-        isPinningMode={isPinningUserLocation}
-        onAcceptLocation={acceptLocationConsent}
-        onDeclineLocation={declineLocationConsent}
-        onTogglePinMode={handleToggleUserPinMode}
-      />
+      {/* Hộp thoại cho phép người dùng chọn bật/tắt định vị khi mở trang (tạm ẩn khi chưa phát triển kịp) */}
+      {ENABLE_USER_LOCATION_FEATURE && (
+        <UserLocationConsentPrompt
+          consent={userLocationConsent}
+          status={userLocationStatus}
+          userLocation={userLocation}
+          errorMessage={userLocationError}
+          isTimelineExpanded={isTimelineExpanded}
+          isPinningMode={isPinningUserLocation}
+          onAcceptLocation={acceptLocationConsent}
+          onDeclineLocation={declineLocationConsent}
+          onTogglePinMode={handleToggleUserPinMode}
+        />
+      )}
 
-      {/* Thẻ Giám Sát Vị Trí Người Dùng (Chỉ mở khi người dùng chọn xem, không tự động bật ra) */}
-      {userLocationConsent === 'accepted' && (
+      {/* Thẻ Giám Sát Vị Trí Người Dùng (Chỉ mở khi tính năng bật và người dùng chọn xem) */}
+      {ENABLE_USER_LOCATION_FEATURE && userLocationConsent === 'accepted' && (
         <div className={`absolute left-4 z-30 pointer-events-none transition-all duration-200 ${isTimelineExpanded ? 'bottom-44' : 'bottom-14'}`}>
           <UserLocationInspectorCard
             location={userLocation}
@@ -725,6 +768,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
       <OpenMeteoLiveHUD
         onFlyToRegion={handleFlyToOpenMeteo}
+        onFloodRiskDetected={(hasRisk) => {
+          if (hasRisk) {
+            setWhatIfScenario((prev) => ({ ...prev, hasFlood: true }));
+          }
+        }}
       />
 
       {/* Lớp Chỉ Báo Địa Danh Trọng Điểm */}
@@ -843,6 +891,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           showElevationHUD={showElevationHUD}
           onMinimizedChange={setIsTimelineMinimized}
           scenarioParams={whatIfScenario}
+          onToggleFloodMode={handleToggleFloodMode}
           onClose={() => {
             setTimelinePlaying(false);
             setIsTimelineMinimized(false);
@@ -936,8 +985,14 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         isOpen={showWhatIfModal}
         onClose={() => setShowWhatIfModal(false)}
         onApplyScenario={(params) => {
-          setWhatIfScenario(params);
-          appStore.setWhatIfScenario(params);
+          const applied: FloodScenarioParams = { ...params, hasFlood: true };
+          setWhatIfScenario(applied);
+          appStore.setWhatIfScenario({
+            rainfallMultiplier: params.rainfallMultiplier,
+            reservoirAdjustments: params.reservoirAdjustments,
+            externalBias_m: params.externalBias_m,
+            hasFlood: true,
+          });
           if (timelineHour <= 0 || timelineHour >= 72) {
             setTimelineHour(24);
           }

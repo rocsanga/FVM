@@ -57,6 +57,7 @@ export interface AppState {
     rainfallMultiplier: number;
     reservoirAdjustments: Record<string, number>;
     externalBias_m: number;
+    hasFlood?: boolean;
   };
   
   // Modals
@@ -110,6 +111,7 @@ const initialState: AppState = {
     rainfallMultiplier: 1.0,
     reservoirAdjustments: {},
     externalBias_m: 0.0,
+    hasFlood: false,
   },
   activeModal: null,
   cursorCoords: null,

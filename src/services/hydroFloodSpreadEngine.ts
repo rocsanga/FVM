@@ -60,6 +60,7 @@ export interface FloodScenarioParams {
   reservoirAdjustments?: Record<string, number>;
   externalBias_m?: number;
   floodScenario?: 'all' | 'RP10' | 'RP50' | 'RP100';
+  hasFlood?: boolean;
 }
 
 export interface ConnectedPointFloodResult {
@@ -426,6 +427,11 @@ export class HydroFloodSpreadEngine {
       return rises;
     }
 
+    // Nếu không có lũ (chế độ thực tế an toàn / tạnh ráo), giữ nguyên mực nước bình thường
+    if (scenario.hasFlood === false) {
+      return rises;
+    }
+
     // Trạng thái tĩnh (<= 0h hoặc >= 72h): nước thu trọn vào lòng sông/hồ, trừ khi có ngoại sinh cưỡng bức
     if (timelineHour <= 0 || timelineHour >= 72) {
       return rises;
@@ -506,7 +512,7 @@ export class HydroFloodSpreadEngine {
     const t0 = performance.now();
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
     const seaSurgeM = scenario.externalBias_m ?? 0;
-    const isStatic = timelineHour <= 0 || timelineHour >= 72;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
 
     const active = this.activeIndices;
     const nActive = active.length;

@@ -210,6 +210,7 @@ export interface FutureTimelineBarProps {
   showElevationHUD?: boolean;
   onMinimizedChange?: (minimized: boolean) => void;
   scenarioParams?: FloodScenarioParams;
+  onToggleFloodMode?: () => void;
 }
 
 export const FutureTimelineBar: React.FC<FutureTimelineBarProps> = (props) => {

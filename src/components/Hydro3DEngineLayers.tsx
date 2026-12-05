@@ -79,8 +79,15 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
         onSelectRiver,
         onSelectLake,
         onSelectStation,
-      }).then(() => {
+      }).then(async () => {
         UserLocationController.ensureLayerOrdering(map);
+        // Sau khi river sources đã sẵn sàng, nạp chồng dữ liệu tùy biến từ River Editor
+        try {
+          const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
+          await RiverExportManager.getInstance().applyToRuntimeMap(map);
+        } catch {
+          // Bỏ qua nếu không có dữ liệu tùy biến
+        }
       });
     };
 

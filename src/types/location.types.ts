@@ -3,6 +3,13 @@
  * Giao ước dữ liệu cho phân hệ Định vị Người Dùng, Ngập Xung Quanh & Mưa - Gió tại điểm
  */
 
+/**
+ * Cờ bật/tắt phân hệ Định vị Người Dùng (User Geolocation).
+ * Tạm thời ẩn theo yêu cầu: trang web chưa phát triển tính năng này kịp,
+ * không hiển thị hộp thoại hỏi vị trí khi mở web và ẩn các nút tương tác vị trí.
+ */
+export const ENABLE_USER_LOCATION_FEATURE = false;
+
 export const HYDRO_STUDY_BOUNDS = {
   west: 108.51736111,
   south: 11.29958333,

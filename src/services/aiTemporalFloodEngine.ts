@@ -127,23 +127,27 @@ export class AITemporalFloodEngine {
   private buildCacheKey(
     rainfallMultiplier: number,
     reservoirAdjustments: Record<string, number>,
-    externalBias_m: number
+    externalBias_m: number,
+    hasFlood: boolean = true
   ): string {
     const resKeys = Object.keys(reservoirAdjustments).sort();
     const resStr = resKeys.map((k) => `${k}:${reservoirAdjustments[k]}`).join(',');
     const hydroTag = hydroFloodSpreadEngine.isLoaded() ? 'H1' : 'H0';
-    return `${hydroTag}|${rainfallMultiplier.toFixed(2)}|${resStr}|${externalBias_m.toFixed(2)}`;
+    const floodTag = hasFlood ? 'F1' : 'F0';
+    return `${hydroTag}|${floodTag}|${rainfallMultiplier.toFixed(2)}|${resStr}|${externalBias_m.toFixed(2)}`;
   }
 
   /**
    * Sinh cấu trúc dữ liệu không gian Lưới Ngập 4D hoàn chỉnh cho 96 giờ
+   * @param hasFlood Cờ kiểm soát có lũ hay không. Nếu false (như thực tế tạnh ráo), hiển thị mực nước ban đầu
    */
   public generateTemporalGrid(
     rainfallMultiplier: number = 1.0,
     reservoirAdjustments: Record<string, number> = {},
-    externalBias_m: number = 0.0
+    externalBias_m: number = 0.0,
+    hasFlood: boolean = true
   ): TemporalInundationGrid {
-    const cacheKey = this.buildCacheKey(rainfallMultiplier, reservoirAdjustments, externalBias_m);
+    const cacheKey = this.buildCacheKey(rainfallMultiplier, reservoirAdjustments, externalBias_m, hasFlood);
     if (this.cache.has(cacheKey)) {
       return this.cache.get(cacheKey)!;
     }
@@ -169,12 +173,14 @@ export class AITemporalFloodEngine {
     for (const h of horizons) {
       const isPast = h < 0;
       const isNow = h === 0;
-      const isStatic = h <= 0 || h >= 72;
+      const isStatic = !hasFlood || h <= 0 || h >= 72;
 
       // Tính tổng hợp mực nước 12 trạm tại mốc h
       const levels: Record<string, number> = {};
       for (const [stId, pred] of Object.entries(aiForecast.stations)) {
-        if (isPast) {
+        if (!hasFlood) {
+          levels[stId] = pred.currentLevel_m;
+        } else if (isPast) {
           // Chuỗi quá khứ: Mực nước thấp dần lùi về -24h
           const ratio = Math.max(0.6, 1.0 + (h / 24) * 0.4);
           levels[stId] = Math.round(pred.currentLevel_m * ratio * 100) / 100;
@@ -197,7 +203,20 @@ export class AITemporalFloodEngine {
       let statusVn = '';
       let color = '#38bdf8';
 
-      if (h === -24) {
+      if (!hasFlood) {
+        waterRise = 0.0;
+        floodedHa = 0;
+        if (h < 0) {
+          statusVn = 'Thời tiết 24h qua tạnh ráo, mực nước sông ổn định trong lòng dẫn tự nhiên.';
+          color = '#64748b';
+        } else if (h === 0) {
+          statusVn = 'Thời điểm hiện tại (30/11) - Khí tượng tạnh ráo, mực nước cơ sở an toàn.';
+          color = '#38bdf8';
+        } else {
+          statusVn = 'Dự báo (1/12 - 2/12) tạnh ráo, không có nguy cơ lũ. Hiển thị mực nước bình thường như ban đầu.';
+          color = '#22c55e';
+        }
+      } else if (h === -24) {
         waterRise = -0.35;
         floodedHa = 0;
         statusVn = 'Mưa diện rộng bắt đầu tại thượng nguồn, nước trong lòng sông cơ sở.';
@@ -260,11 +279,12 @@ export class AITemporalFloodEngine {
         color = '#22c55e';
       }
 
-      if (hydroFloodSpreadEngine.isLoaded() && !isStatic) {
+      if (hasFlood && hydroFloodSpreadEngine.isLoaded() && !isStatic) {
         const fieldStats = hydroFloodSpreadEngine.updateFloodField(h, {
           rainfallMultiplier,
           reservoirAdjustments,
           externalBias_m,
+          hasFlood: true,
         });
         if (fieldStats) {
           floodedHa = fieldStats.floodedAreaHa;
@@ -299,8 +319,8 @@ export class AITemporalFloodEngine {
             ? 0.0
             : Math.max(0, Math.round((depthResult.wse_m - groundElevation) * 100) / 100);
         
-        // Trạng thái tĩnh (h <= 0 hoặc h >= 72): Triệt tiêu ngập hoàn toàn
-        if (h <= 0 || h >= 72) {
+        // Trạng thái tĩnh (h <= 0 hoặc h >= 72 hoặc !hasFlood): Triệt tiêu ngập hoàn toàn
+        if (!hasFlood || h <= 0 || h >= 72) {
           depth_m = 0.0;
         }
 

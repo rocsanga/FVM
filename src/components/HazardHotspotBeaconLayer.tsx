@@ -263,7 +263,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
 
         if (timelineHour !== undefined) {
           // CHẾ ĐỘ DÒNG THỜI GIAN 4D (Windy Forecast / Future Timeline):
-          if (timelineHour <= 0 || timelineHour >= 72) {
+          if (timelineHour <= 0 || timelineHour >= 72 || scenarioParams?.hasFlood === false) {
             // Trạng thái Tĩnh (Static Baseline): Không ngập (0m ngập trên toàn bộ POI)
             waterLevelByBasin = {
               'TP. Nha Trang': 1.5,
@@ -278,7 +278,8 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
             const activeGrid = aiTemporalFloodEngine.generateTemporalGrid(
               scenarioParams?.rainfallMultiplier ?? 1.0,
               scenarioParams?.reservoirAdjustments ?? {},
-              scenarioParams?.externalBias_m ?? 0.0
+              scenarioParams?.externalBias_m ?? 0.0,
+              scenarioParams?.hasFlood ?? true
             );
             const instantState = aiTemporalFloodEngine.getInstantaneousState(timelineHour, activeGrid);
             const rise = instantState.waterRise_m;

@@ -29,6 +29,19 @@ export const DEFAULT_CAMERA = {
   BEARING: -15,
 };
 
+// Tính khoảng cách Haversine giữa 2 tọa độ [lon, lat] (đơn vị: km)
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const R = 6371;
+  const dLat = ((b[1] - a[1]) * Math.PI) / 180;
+  const dLon = ((b[0] - a[0]) * Math.PI) / 180;
+  const lat1 = (a[1] * Math.PI) / 180;
+  const lat2 = (b[1] * Math.PI) / 180;
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+
 export function useMapNavigation(
   map: MapLibreMap | null,
   isMapLoaded: boolean
@@ -80,12 +93,17 @@ export function useMapNavigation(
   const flyTo = useCallback(
     (coords: [number, number], zoom = 12.8, pitch = 68, bearing = -15) => {
       if (!map) return;
+      const current = map.getCenter();
+      const dist = haversineKm([current.lng, current.lat], coords);
+      // ~100ms/km → 100km ≈ 10s | tối thiểu 2000ms, tối đa 10000ms
+      const duration = Math.min(10000, Math.max(2000, Math.round(dist * 100)));
       map.flyTo({
         center: coords,
         zoom: clampMapZoom(zoom),
         pitch,
         bearing,
-        duration: 2200,
+        duration,
+        curve: 1.3,    // Zoom-out vừa phải khi bay xa, giảm lag render tile
         essential: true,
       });
     },
@@ -138,7 +156,7 @@ export function useMapNavigation(
     if (!map) return;
     const nextZoom = clampMapZoom(map.getZoom() + 0.8);
     if (nextZoom <= map.getZoom() + 0.01) return;
-    map.easeTo({ zoom: nextZoom, duration: 260 });
+    map.easeTo({ zoom: nextZoom, duration: 500 });
   }, [map]);
 
   // Thu nhỏ (dừng tại MIN)
@@ -146,7 +164,7 @@ export function useMapNavigation(
     if (!map) return;
     const nextZoom = clampMapZoom(map.getZoom() - 0.8);
     if (nextZoom >= map.getZoom() - 0.01) return;
-    map.easeTo({ zoom: nextZoom, duration: 260 });
+    map.easeTo({ zoom: nextZoom, duration: 500 });
   }, [map]);
 
   // Điều chỉnh độ phóng đại địa hình

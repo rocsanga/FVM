@@ -70,35 +70,30 @@ export const HYPSOMETRIC_COLOR_RAMP: any = [
 ];
 
 const SKY_BY_MODE: Record<BasemapMode, SkySpecification> = {
-  satellite: {
-    'sky-color': '#38bdf8',
-    'sky-horizon-blend': 0.6,
-    'horizon-color': '#bae6fd',
-    'horizon-fog-blend': 0.8,
-    'fog-color': '#0f172a',
-    'fog-ground-blend': 0.5,
-  },
+  // satellite: không dùng sky layer - để MapLibre render nền trong suốt tự nhiên
+  satellite: null as unknown as SkySpecification,
   hypsometric: {
-    'sky-color': '#60a5fa',
-    'sky-horizon-blend': 0.55,
-    'horizon-color': '#fef3c7',
-    'horizon-fog-blend': 0.72,
+    'sky-color': '#2563eb',
+    'sky-horizon-blend': 0.1,
+    'horizon-color': '#dbeafe',
+    'horizon-fog-blend': 0.0,
     'fog-color': '#334155',
-    'fog-ground-blend': 0.35,
+    'fog-ground-blend': 0.0,
   },
   dark_urban: {
-    'sky-color': '#020617',
-    'sky-horizon-blend': 0.5,
-    'horizon-color': '#1e293b',
-    'horizon-fog-blend': 0.85,
+    'sky-color': '#030712',
+    'sky-horizon-blend': 0.08,
+    'horizon-color': '#0f172a',
+    'horizon-fog-blend': 0.0,
     'fog-color': '#020617',
-    'fog-ground-blend': 0.65,
+    'fog-ground-blend': 0.0,
   },
 };
 
 function getHillshadeConfigForMode(mode: BasemapMode, hs: HillshadeSettings) {
   if (mode === 'hypsometric') {
     return {
+      method: 'multidirectional' as const,
       exaggeration: Math.min(1.0, Math.max(0.55, hs.exaggeration * 1.25)),
       shadowColor: '#291c0e',
       highlightColor: '#fffbeb',
@@ -106,15 +101,20 @@ function getHillshadeConfigForMode(mode: BasemapMode, hs: HillshadeSettings) {
   }
   if (mode === 'dark_urban') {
     return {
+      method: 'multidirectional' as const,
       exaggeration: Math.min(1.0, Math.max(0.5, hs.exaggeration * 1.1)),
       shadowColor: '#020617',
       highlightColor: '#64748b',
     };
   }
+  // Chế độ 'satellite': Ảnh vệ tinh ESRI đã có màu sắc và bóng đổ tự nhiên.
+  // Không dùng multidirectional với shadow xám đục (#475569) để tránh biến nền rừng xanh thành xám xịt.
+  // Dùng standard tinh chỉnh nhẹ nhàng, bóng sẫm tự nhiên (#0b1320), exaggeration thấp.
   return {
-    exaggeration: hs.exaggeration,
-    shadowColor: hs.shadowColor,
-    highlightColor: hs.highlightColor,
+    method: 'standard' as const,
+    exaggeration: Math.min(0.22, Math.max(0.08, hs.exaggeration * 0.35)),
+    shadowColor: '#0b1320',
+    highlightColor: '#ffffff',
   };
 }
 
@@ -139,12 +139,12 @@ export function createUnifiedMapStyle(
         type: 'raster',
         tiles: [rasterTileUrl],
         tileSize: 256,
-        maxzoom: 15,
+        maxzoom: 19,
         attribution: '© Esri, Maxar, Earthstar Geographics',
       },
       [BASEMAP_SOURCE_IDS.TERRAIN]: {
         type: 'raster-dem',
-        tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+        tiles: ['khanhhoa-dem://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
         tileSize: 256,
         maxzoom: 15,
         encoding: 'terrarium',
@@ -163,15 +163,15 @@ export function createUnifiedMapStyle(
         type: 'raster',
         source: BASEMAP_SOURCE_IDS.SATELLITE,
         minzoom: 0,
-        maxzoom: 15,
+        maxzoom: 20,
         layout: {
           visibility: isHypso ? 'none' : 'visible',
         },
         paint: {
           'raster-fade-duration': 180,
           'raster-opacity': 1,
-          'raster-saturation': isDark ? -0.96 : 0,
-          'raster-contrast': isDark ? 0.42 : 0.04,
+          'raster-saturation': isDark ? -0.96 : 0.28,
+          'raster-contrast': isDark ? 0.42 : 0.12,
           'raster-brightness-min': 0,
           'raster-brightness-max': isDark ? 0.36 : 1,
         },
@@ -199,7 +199,7 @@ export function createUnifiedMapStyle(
           visibility: hillshade.enabled ? 'visible' : 'none',
         },
         paint: {
-          'hillshade-method': 'multidirectional',
+          'hillshade-method': hsCfg.method,
           'hillshade-exaggeration': hsCfg.exaggeration,
           'hillshade-illumination-direction': hillshade.illuminationDirection,
           'hillshade-shadow-color': hsCfg.shadowColor,
@@ -234,8 +234,8 @@ export function applyBasemapModeToMap(
   if (map.getLayer(BASEMAP_LAYER_IDS.SATELLITE)) {
     map.setLayoutProperty(BASEMAP_LAYER_IDS.SATELLITE, 'visibility', isHypso ? 'none' : 'visible');
     if (!isHypso) {
-      map.setPaintProperty(BASEMAP_LAYER_IDS.SATELLITE, 'raster-saturation', isDark ? -0.96 : 0);
-      map.setPaintProperty(BASEMAP_LAYER_IDS.SATELLITE, 'raster-contrast', isDark ? 0.42 : 0.04);
+      map.setPaintProperty(BASEMAP_LAYER_IDS.SATELLITE, 'raster-saturation', isDark ? -0.96 : 0.28);
+      map.setPaintProperty(BASEMAP_LAYER_IDS.SATELLITE, 'raster-contrast', isDark ? 0.42 : 0.12);
       map.setPaintProperty(BASEMAP_LAYER_IDS.SATELLITE, 'raster-brightness-max', isDark ? 0.36 : 1);
     }
   }
@@ -247,7 +247,20 @@ export function applyBasemapModeToMap(
   applyHillshadeSettingsToMap(map, hillshade, mode);
 
   try {
-    map.setSky(SKY_BY_MODE[mode]);
+    const sky = SKY_BY_MODE[mode];
+    if (sky) {
+      map.setSky(sky);
+    } else {
+      // Chế độ satellite: tắt hoàn toàn sky layer bằng fog-ground-blend=1 (đẩy sky ra khỏi khung hình)
+      map.setSky({
+        'sky-color': '#000000',
+        'sky-horizon-blend': 0.0,
+        'horizon-color': '#000000',
+        'horizon-fog-blend': 0.0,
+        'fog-color': '#000000',
+        'fog-ground-blend': 1.0, // Đẩy sky hoàn toàn ra ngoài tầm nhìn
+      });
+    }
   } catch {
     // Bỏ qua nếu style chưa sẵn sàng
   }
@@ -270,6 +283,11 @@ export function applyHillshadeSettingsToMap(
   if (!hillshade.enabled) return;
 
   const hsCfg = getHillshadeConfigForMode(mode, hillshade);
+  try {
+    map.setPaintProperty(BASEMAP_LAYER_IDS.HILLSHADE, 'hillshade-method', hsCfg.method);
+  } catch {
+    // Bỏ qua nếu phiên bản MapLibre không hỗ trợ đổi method động
+  }
   map.setPaintProperty(BASEMAP_LAYER_IDS.HILLSHADE, 'hillshade-exaggeration', hsCfg.exaggeration);
   map.setPaintProperty(
     BASEMAP_LAYER_IDS.HILLSHADE,

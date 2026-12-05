@@ -40,6 +40,7 @@ export interface WindyForecastTimelineBarProps {
   showElevationHUD?: boolean;
   onMinimizedChange?: (minimized: boolean) => void;
   scenarioParams?: FloodScenarioParams;
+  onToggleFloodMode?: () => void;
 }
 
 interface DaySegment {
@@ -61,8 +62,13 @@ const formatHourLabel = (hour: number): string => {
   return hour > 0 ? `+${hour}h` : `${hour}h`;
 };
 
+const getTodayBaseDate = (): Date => {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+};
+
 const formatDateTimeLabel = (hour: number): string => {
-  const baseMs = new Date(2026, 10, 25, 0, 0, 0).getTime(); // T0 = 25/11 00:00
+  const baseMs = getTodayBaseDate().getTime(); // T0 = Hôm nay 00:00 (ví dụ: 30/11)
   const d = new Date(baseMs + hour * 3600 * 1000);
   const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   const hh = d.getHours().toString().padStart(2, '0');
@@ -83,11 +89,14 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
   showElevationHUD = true,
   onMinimizedChange,
   scenarioParams,
+  onToggleFloodMode,
 }) => {
   const [hoverHour, setHoverHour] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const isFloodActive = scenarioParams?.hasFlood ?? true;
 
   const updateMinimized = useCallback((next: boolean) => {
     setIsMinimized(next);
@@ -101,8 +110,9 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
   }, [onMinimizedChange]);
 
   // 4 phân đoạn ngày đều nhau (mỗi cột đúng 24 giờ = 25% chiều rộng trục)
+  // Phản ánh thực tế: Hôm nay (30/11), tiếp đó là 1/12 và 2/12 (cùng ngày hôm qua 29/11 tại -24h)
   const daySegments: DaySegment[] = useMemo(() => {
-    const t0Date = new Date(2026, 10, 25); // T0 = Thứ 4 25/11/2026
+    const t0Date = getTodayBaseDate();
     const dayNamesVi = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
     return [-1, 0, 1, 2].map((dayOffset) => {
@@ -119,10 +129,10 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
         endHour,
         isWeekend: dayIdx === 0 || dayIdx === 6,
         hasNow: startHour === 0,
-        hasPeak: startHour === 24,
+        hasPeak: isFloodActive && startHour === 24,
       };
     });
-  }, []);
+  }, [isFloodActive]);
 
   // Vòng lặp phát animation thời gian mượt mà theo tốc độ 1x / 2x / 5x
   const currentHourRef = useRef(currentHour);
@@ -146,7 +156,8 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
     return aiTemporalFloodEngine.generateTemporalGrid(
       scenarioParams?.rainfallMultiplier ?? 1.0,
       scenarioParams?.reservoirAdjustments ?? {},
-      scenarioParams?.externalBias_m ?? 0.0
+      scenarioParams?.externalBias_m ?? 0.0,
+      scenarioParams?.hasFlood ?? true
     );
   }, [scenarioParams]);
 
@@ -360,8 +371,9 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                 <div
                   className="absolute inset-0 opacity-30 pointer-events-none"
                   style={{
-                    background:
-                      'linear-gradient(90deg, rgba(100,116,139,0.25) 0%, rgba(56,189,248,0.45) 25%, rgba(245,158,11,0.65) 40%, rgba(239,68,68,0.85) 50%, rgba(245,158,11,0.5) 70%, rgba(34,197,94,0.35) 100%)',
+                    background: isFloodActive
+                      ? 'linear-gradient(90deg, rgba(100,116,139,0.25) 0%, rgba(56,189,248,0.45) 25%, rgba(245,158,11,0.65) 40%, rgba(239,68,68,0.85) 50%, rgba(245,158,11,0.5) 70%, rgba(34,197,94,0.35) 100%)'
+                      : 'linear-gradient(90deg, rgba(100,116,139,0.2) 0%, rgba(56,189,248,0.3) 50%, rgba(34,197,94,0.35) 100%)',
                   }}
                 />
                 {/* Dải tiến trình đã qua */}
@@ -369,8 +381,9 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                   className="absolute inset-y-0 left-0 rounded-full pointer-events-none transition-[width] duration-75"
                   style={{
                     width: `${currentPercent}%`,
-                    background:
-                      currentHour > 0 && currentHour < 72
+                    background: !isFloodActive
+                      ? 'linear-gradient(90deg, #0ea5e9 0%, #10b981 100%)'
+                      : currentHour > 0 && currentHour < 72
                         ? 'linear-gradient(90deg, #38bdf8 0%, #f59e0b 100%)'
                         : 'linear-gradient(90deg, #0ea5e9 0%, #38bdf8 100%)',
                   }}
@@ -384,12 +397,14 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                 title="T0 (Hiện tại)"
               />
 
-              {/* Mốc Đỉnh Lũ +24h (50%) */}
-              <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 ring-1 ring-slate-950 pointer-events-none"
-                style={{ left: '50%' }}
-                title="Đỉnh lũ dự báo (+24h)"
-              />
+              {/* Mốc Đỉnh Lũ +24h (50%) chỉ hiển thị khi có lũ */}
+              {isFloodActive && (
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-400 ring-1 ring-slate-950 pointer-events-none"
+                  style={{ left: '50%' }}
+                  title="Đỉnh lũ dự báo (+24h)"
+                />
+              )}
 
               {/* Con trỏ hover mờ */}
               {hoverPercent !== null && hoverHour !== currentHour && (
@@ -494,6 +509,43 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
               <span className="px-1.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-semibold whitespace-nowrap shrink-0 hidden xl:inline-flex">
                 {floodState.poiDangerCount} POI
               </span>
+            )}
+
+            {/* Chế độ Thực tế / Mô phỏng Lũ AI */}
+            {!isFloodActive ? (
+              <div className="flex items-center gap-1 shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold whitespace-nowrap hidden lg:inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  Thực tế: Không có lũ
+                </span>
+                {onToggleFloodMode && (
+                  <button
+                    onClick={onToggleFloodMode}
+                    className="h-6 px-2 rounded-md bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[10px] font-medium flex items-center gap-1 transition"
+                    title="Mô phỏng bão lũ theo tính toán của AI"
+                  >
+                    <Sparkles className="w-3 h-3 text-indigo-400" />
+                    <span>Thử Lũ AI</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold whitespace-nowrap hidden lg:inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  Mô phỏng Lũ AI
+                </span>
+                {onToggleFloodMode && (
+                  <button
+                    onClick={onToggleFloodMode}
+                    className="h-6 px-2 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[10px] font-medium flex items-center gap-1 transition"
+                    title="Trở về trạng thái thực tế không có lũ (như ban đầu)"
+                  >
+                    <RotateCcw className="w-2.5 h-2.5 text-emerald-400" />
+                    <span>Về Thực Tế</span>
+                  </button>
+                )}
+              </div>
             )}
           </div>
 

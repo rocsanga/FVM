@@ -22,12 +22,13 @@ import {
   PowerOff,
   RefreshCw,
 } from 'lucide-react';
-import type {
-  InspectionRadiusMeters,
-  NearbyFloodSummary,
-  PointWeatherWindSummary,
-  UserLocationPoint,
-  UserLocationStatus,
+import {
+  ENABLE_USER_LOCATION_FEATURE,
+  type InspectionRadiusMeters,
+  type NearbyFloodSummary,
+  type PointWeatherWindSummary,
+  type UserLocationPoint,
+  type UserLocationStatus,
 } from '../types/location.types';
 
 export interface UserLocationInspectorCardProps {
@@ -83,7 +84,7 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
   const [activeTab, setActiveTab] = useState<'flood' | 'weather'>('flood');
   const [isMinimized, setIsMinimized] = useState(false);
 
-  if (!isOpen) return null;
+  if (!ENABLE_USER_LOCATION_FEATURE || !isOpen) return null;
 
   const isFloodedAtPoint = Boolean(floodSummary?.isInsideStudyDomain && floodSummary.atPoint.status !== 'dry');
   const hasNearbyFlood = Boolean(floodSummary?.isInsideStudyDomain && floodSummary.around.floodedCellsCount > 0);

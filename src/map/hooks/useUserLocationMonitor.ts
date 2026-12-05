@@ -18,13 +18,14 @@ import {
 } from '../../services/hydroFloodSpreadEngine';
 import { UserLocationController } from '../controllers/userLocationController';
 import { appStore } from '../../store/useAppStore';
-import type {
-  InspectionRadiusMeters,
-  NearbyFloodSummary,
-  PointWeatherWindSummary,
-  UserLocationConsent,
-  UserLocationPoint,
-  UserLocationStatus,
+import {
+  ENABLE_USER_LOCATION_FEATURE,
+  type InspectionRadiusMeters,
+  type NearbyFloodSummary,
+  type PointWeatherWindSummary,
+  type UserLocationConsent,
+  type UserLocationPoint,
+  type UserLocationStatus,
 } from '../../types/location.types';
 
 export interface UseUserLocationMonitorOptions {
@@ -139,6 +140,7 @@ export function useUserLocationMonitor({
 
   // 4. Người dùng chọn "Có" (Bật vị trí): lấy GPS chính xác và CHỈ gắn chấm + hiện HUD để người dùng tự chọn xem (không tự bung bảng chi tiết)
   const acceptLocationConsent = useCallback(async () => {
+    if (!ENABLE_USER_LOCATION_FEATURE) return;
     const reqId = ++gpsReqSeqRef.current;
     setConsent('accepted');
     setStatus('locating');
@@ -185,6 +187,7 @@ export function useUserLocationMonitor({
 
   // 6. Chủ động làm mới GPS và bay tới sát vị trí (khi người dùng bấm nút trong thẻ chi tiết)
   const requestGpsAndFly = useCallback(async () => {
+    if (!ENABLE_USER_LOCATION_FEATURE) return;
     const reqId = ++gpsReqSeqRef.current;
     setConsent('accepted');
     setStatus('locating');
@@ -213,7 +216,7 @@ export function useUserLocationMonitor({
 
   // Bấm nút định vị trên CameraCluster / chip thanh công cụ -> bay tới gần & mở thẻ xem
   const locateAndFlyToUser = useCallback(async () => {
-    if (consent !== 'accepted') return;
+    if (!ENABLE_USER_LOCATION_FEATURE || consent !== 'accepted') return;
     if (userLocation) {
       flyToLocation(userLocation);
       return;
@@ -221,9 +224,9 @@ export function useUserLocationMonitor({
     await requestGpsAndFly();
   }, [consent, userLocation, flyToLocation, requestGpsAndFly]);
 
-  // 7. Đăng ký MapLibre layers cho dấu chấm 3D & bắt sự kiện click dấu chấm
+  // 7. Đăng ký MapLibre layers cho dấu chấm 3D & bắt sự kiện click dấu chấm (khi tính năng định vị được bật)
   useEffect(() => {
-    if (!map || !isMapLoaded) return;
+    if (!map || !isMapLoaded || !ENABLE_USER_LOCATION_FEATURE) return;
 
     const handleDotClick = () => {
       setIsInspectorOpen(true);
@@ -255,7 +258,7 @@ export function useUserLocationMonitor({
 
   // 8. Đồng bộ dữ liệu mới lên bản đồ 3D mà không dựng lại layer hay re-bind event
   useEffect(() => {
-    if (!map || !isMapLoaded) return;
+    if (!map || !isMapLoaded || !ENABLE_USER_LOCATION_FEATURE) return;
     UserLocationController.updateData(map, {
       location: userLocation,
       visible: consent === 'accepted' && userLocation !== null,
@@ -267,7 +270,7 @@ export function useUserLocationMonitor({
 
   // 9. Chế độ ghim thủ công trực tiếp trên bản đồ 3D
   useEffect(() => {
-    if (!map || !isMapLoaded || !isPinningMode || consent !== 'accepted') return;
+    if (!map || !isMapLoaded || !isPinningMode || consent !== 'accepted' || !ENABLE_USER_LOCATION_FEATURE) return;
 
     const canvas = map.getCanvas();
     const prevCursor = canvas.style.cursor;

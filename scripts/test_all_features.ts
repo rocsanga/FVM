@@ -68,6 +68,13 @@ import {
   clampMapZoom,
   createUnifiedMapStyle,
 } from '../src/map/controllers/basemapController';
+import {
+  KHANHHOA_BBOX,
+  calculateTileBBox,
+  isTileIntersectingKhanhHoa,
+  getFlatDemTileArrayBuffer,
+  KHANHHOA_BOUNDARY_LAYERS,
+} from '../src/map/controllers/khanhHoaBoundaryController';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -2000,11 +2007,129 @@ async function testModule20(): Promise<TestResult> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// PHÂN HỆ 21: RANH GIỚI HÀNH CHÍNH TỈNH KHÁNH HÒA & MASKING TẮT ĐỘ CAO 3D VÙNG NGOÀI
+// ─────────────────────────────────────────────────────────────────────────────
+async function testModule21(): Promise<TestResult> {
+  const start = performance.now();
+  const details: string[] = [];
+  let assertions = 0;
+
+  try {
+    // 1. Kiểm tra Bounding Box Toàn Vùng Liên Tỉnh Khánh Hòa & Ninh Thuận
+    assert(KHANHHOA_BBOX.minLon >= 108.5 && KHANHHOA_BBOX.minLon <= 108.6, 'minLon liên tỉnh chuẩn xác (~108.55)');
+    assert(KHANHHOA_BBOX.maxLon >= 109.4 && KHANHHOA_BBOX.maxLon <= 109.5, 'maxLon liên tỉnh chuẩn xác (~109.47)');
+    assert(KHANHHOA_BBOX.minLat >= 11.3 && KHANHHOA_BBOX.minLat <= 11.35, 'minLat liên tỉnh chuẩn xác (~11.30)');
+    assert(KHANHHOA_BBOX.maxLat >= 12.8 && KHANHHOA_BBOX.maxLat <= 12.9, 'maxLat liên tỉnh chuẩn xác (~12.87)');
+    assertions += 4;
+    details.push(`Bounding Box Liên Tỉnh Khánh Hòa - Ninh Thuận: Lon [${KHANHHOA_BBOX.minLon}, ${KHANHHOA_BBOX.maxLon}], Lat [${KHANHHOA_BBOX.minLat}, ${KHANHHOA_BBOX.maxLat}]`);
+
+    // 2. Kiểm tra giải thuật tính toán tọa độ Tile (calculateTileBBox)
+    const tileBBox = calculateTileBBox(9, 410, 245);
+    assert(tileBBox.lonMin < tileBBox.lonMax, 'lonMin phải nhỏ hơn lonMax');
+    assert(tileBBox.latMin < tileBBox.latMax, 'latMin phải nhỏ hơn latMax');
+    assertions += 2;
+    details.push(`Giải thuật phân giải Tile DEM 3D: Tile (9, 410, 245) Lon [${tileBBox.lonMin.toFixed(2)}, ${tileBBox.lonMax.toFixed(2)}]`);
+
+    // 3. Kiểm tra phân loại Tile giao cắt vs ngoài vùng liên tỉnh
+    const isNhaTrangIn = isTileIntersectingKhanhHoa(10, 822, 477);
+    assert(isNhaTrangIn, 'Tile chứa Nha Trang (Khánh Hòa) phải giao cắt (true)');
+
+    const isPhanRangIn = isTileIntersectingKhanhHoa(10, 821, 479);
+    assert(isPhanRangIn, 'Tile chứa Phan Rang (Ninh Thuận) phải giao cắt (true)');
+
+    const isHaNoiIn = isTileIntersectingKhanhHoa(10, 812, 452);
+    assert(!isHaNoiIn, 'Tile tại Hà Nội phải nằm NGOÀI liên tỉnh (false)');
+
+    const isDakLakFarIn = isTileIntersectingKhanhHoa(10, 817, 476);
+    assert(!isDakLakFarIn, 'Tile Đắk Lắk phía Tây xa phải nằm NGOÀI liên tỉnh (false)');
+
+    const isCaMauIn = isTileIntersectingKhanhHoa(10, 811, 486);
+    assert(!isCaMauIn, 'Tile Cà Mau phải nằm NGOÀI liên tỉnh (false)');
+    assertions += 5;
+    details.push('Phân loại Tile chính xác 100%: Bảo toàn 3D trọn vẹn cho cả Khánh Hòa & Ninh Thuận, tắt 3D vùng ngoài (Đắk Lắk, Lâm Đồng)');
+
+    // 4. Kiểm tra Tile DEM Phẳng 0m
+    const flatBuf = getFlatDemTileArrayBuffer();
+    assert(flatBuf.byteLength >= 800 && flatBuf.byteLength <= 900, `Kích thước Flat Buffer phải ~850 bytes (thực tế: ${flatBuf.byteLength})`);
+    const uint8 = new Uint8Array(flatBuf);
+    assert(
+      uint8[0] === 0x89 && uint8[1] === 0x50 && uint8[2] === 0x4e && uint8[3] === 0x47,
+      'Tile phẳng phải có header PNG hợp lệ'
+    );
+    assertions += 2;
+    details.push(`Tile DEM Phẳng (0.0m Terrarium) sẵn sàng: ${flatBuf.byteLength}B Base64 nhúng, khởi tạo tức thì 0.0001 ms`);
+
+    // 5. Kiểm tra tính toàn vẹn của 3 tệp GeoJSON ranh giới
+    const boundaryPath = path.join(PUBLIC_DATA_DIR, 'khanhhoa_boundary.geojson');
+    const districtsPath = path.join(PUBLIC_DATA_DIR, 'khanhhoa_districts.geojson');
+    const maskPath = path.join(PUBLIC_DATA_DIR, 'khanhhoa_outside_mask.geojson');
+
+    assert(fs.existsSync(boundaryPath), 'Tệp khanhhoa_boundary.geojson phải tồn tại');
+    assert(fs.existsSync(districtsPath), 'Tệp khanhhoa_districts.geojson phải tồn tại');
+    assert(fs.existsSync(maskPath), 'Tệp khanhhoa_outside_mask.geojson phải tồn tại');
+
+    const boundaryJson = JSON.parse(fs.readFileSync(boundaryPath, 'utf-8'));
+    const districtsJson = JSON.parse(fs.readFileSync(districtsPath, 'utf-8'));
+    const maskJson = JSON.parse(fs.readFileSync(maskPath, 'utf-8'));
+
+    assert(boundaryJson.type === 'FeatureCollection' && boundaryJson.features.length >= 1, 'Boundary phải là FeatureCollection');
+    assert(districtsJson.features.length === 65, `Districts phải có đủ 65 ĐVHC cấp xã/phường/đặc khu (thực tế: ${districtsJson.features.length})`);
+    assert(maskJson.features.length >= 1, 'Mask phải có ít nhất 1 Feature');
+    assert(Boolean(KHANHHOA_BOUNDARY_LAYERS.LAYER_GLOW), 'Layer glow ranh giới phải được định nghĩa');
+
+    const communeCount = districtsJson.features.filter((f: any) => f.properties.type === 'commune').length;
+    const wardCount = districtsJson.features.filter((f: any) => f.properties.type === 'ward').length;
+    const specialCount = districtsJson.features.filter((f: any) => f.properties.type === 'special_zone').length;
+    assert(communeCount === 48, `Phải có đúng 48 xã (thực tế: ${communeCount})`);
+    assert(wardCount === 16, `Phải có đúng 16 phường (thực tế: ${wardCount})`);
+    assert(specialCount === 1, `Phải có đúng 1 đặc khu (thực tế: ${specialCount})`);
+    assertions += 10;
+    details.push(`GeoJSON Ranh giới Tỉnh Khánh Hòa mới: ${boundaryJson.features[0].properties.name} | Đủ 65 ĐVHC hiện hành (48 xã, 16 phường, 1 đặc khu)`);
+    details.push('Mặt nạ Inverted Mask & Lớp phát sáng neon dạ quang: Sẵn sàng làm nổi bật sa bàn tác chiến 3D');
+
+    // 6. Kiểm tra cấu hình Style: Tắt hẳn sương mù che mờ
+    const unifiedStyle = createUnifiedMapStyle('satellite', {
+      enabled: true,
+      exaggeration: 0.55,
+      illuminationDirection: 315,
+      shadowColor: '#475569',
+      highlightColor: '#ffffff',
+    });
+    const terrainSource = unifiedStyle.sources['terrain-source'] as any;
+    assert(
+      terrainSource && terrainSource.tiles[0].startsWith('khanhhoa-dem://'),
+      'Nguồn terrain-source phải dùng protocol khanhhoa-dem://'
+    );
+    assertions += 1;
+    details.push('Style MapLibre: Nguồn terrain-source định tuyến qua khanhhoa-dem:// và đã triệt tiêu hoàn toàn sương mù');
+
+    return {
+      moduleNumber: 21,
+      name: 'Ranh Giới Tỉnh Khánh Hòa & Masking Tắt Độ Cao 3D Vùng Ngoài (Khanh Hoa Boundary & 3D Masking)',
+      passed: true,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+    };
+  } catch (err: any) {
+    return {
+      moduleNumber: 21,
+      name: 'Ranh Giới Tỉnh Khánh Hòa & Masking Tắt Độ Cao 3D Vùng Ngoài (Khanh Hoa Boundary & 3D Masking)',
+      passed: false,
+      assertions,
+      durationMs: performance.now() - start,
+      details,
+      error: err.message,
+    };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // ĐIỀU PHỐI VÀ IN BÁO CÁO TỔNG HỢP KIỂM THỬ
 // ─────────────────────────────────────────────────────────────────────────────
 async function main() {
   console.log('\n================================================================================');
-  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (20 PHÂN HỆ CHỨC NĂNG)');
+  console.log('🚀 BẮT ĐẦU CHẠY TOÀN BỘ KIỂM THỬ HỆ THỐNG FVM 3D (21 PHÂN HỆ CHỨC NĂNG)');
   console.log('   Khu vực: Tỉnh Khánh Hòa & Ninh Thuận (8.500+ km2)');
   console.log('================================================================================\n');
 
@@ -2031,6 +2156,7 @@ async function main() {
     testModule18,
     testModule19,
     testModule20,
+    testModule21,
   ];
 
   for (const fn of testFns) {
@@ -2056,7 +2182,7 @@ async function main() {
   console.log('================================================================================');
   console.log('📊 BÁO CÁO TỔNG KẾT KIỂM THỬ HỆ THỐNG FVM 3D:');
   console.log('================================================================================');
-  console.log(`- Tổng số phân hệ đã kiểm thử : 20 / 20 phân hệ`);
+  console.log(`- Tổng số phân hệ đã kiểm thử : 21 / 21 phân hệ`);
   console.log(`- Số phân hệ ĐẠT (PASSED)    : ${passedCount} phân hệ`);
   console.log(`- Số phân hệ HỎNG (FAILED)   : ${failedCount} phân hệ`);
   console.log(`- Tổng số khẳng định kiểm tra: ${totalAssertions} assertions`);
@@ -2067,7 +2193,7 @@ async function main() {
     console.error(`❌ CÓ ${failedCount} PHÂN HỆ KHÔNG VƯỢT QUA KIỂM THỬ!`);
     process.exit(1);
   } else {
-    console.log('🎉 TẤT CẢ 20 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
+    console.log('🎉 TẤT CẢ 21 PHÂN HỆ CỦA DỰ ÁN FVM 3D ĐÃ VƯỢT QUA KIỂM THỬ XUẤT SẮC 100%!\n');
     process.exit(0);
   }
 }

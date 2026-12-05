@@ -1,0 +1,1500 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "admin_unit_1",
+      "properties": {
+        "id": "unit_1",
+        "name": "Phường Nha Trang",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Vạn Thạnh, Lộc Thọ, Vĩnh Nguyên, Tân Tiến, Phước Hòa",
+        "center_lon": 109.1967,
+        "center_lat": 12.2388
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.1967,
+          12.2388
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_2",
+      "properties": {
+        "id": "unit_2",
+        "name": "Phường Bắc Nha Trang",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Vĩnh Hòa, Vĩnh Hải, Vĩnh Phước, Vĩnh Thọ, Vĩnh Lương, Vĩnh Phương",
+        "center_lon": 109.19,
+        "center_lat": 12.28
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.19,
+          12.28
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_3",
+      "properties": {
+        "id": "unit_3",
+        "name": "Phường Tây Nha Trang",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ngọc Hiệp, Phương Sài, Vĩnh Ngọc, Vĩnh Thạnh, Vĩnh Hiệp, Vĩnh Trung",
+        "center_lon": 109.165,
+        "center_lat": 12.245
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.165,
+          12.245
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_4",
+      "properties": {
+        "id": "unit_4",
+        "name": "Phường Nam Nha Trang",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Hải, Phước Long, Vĩnh Trường, Vĩnh Thái, Phước Đồng",
+        "center_lon": 109.185,
+        "center_lat": 12.21
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.185,
+          12.21
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_5",
+      "properties": {
+        "id": "unit_5",
+        "name": "Phường Bắc Cam Ranh",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Cam Nghĩa, Cam Phúc Bắc, Cam Thành Nam",
+        "center_lon": 109.145,
+        "center_lat": 11.955
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.145,
+          11.955
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_6",
+      "properties": {
+        "id": "unit_6",
+        "name": "Phường Cam Ranh",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Cam Phú, Cam Lộc, Cam Phúc Nam",
+        "center_lon": 109.1417,
+        "center_lat": 11.9167
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.1417,
+          11.9167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_7",
+      "properties": {
+        "id": "unit_7",
+        "name": "Phường Cam Linh",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Cam Thuận, Cam Lợi, Cam Linh",
+        "center_lon": 109.135,
+        "center_lat": 11.9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.135,
+          11.9
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_8",
+      "properties": {
+        "id": "unit_8",
+        "name": "Phường Ba Ngòi",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ba Ngòi, Cam Phước Đông",
+        "center_lon": 109.14,
+        "center_lat": 11.885
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.14,
+          11.885
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_9",
+      "properties": {
+        "id": "unit_9",
+        "name": "Phường Ninh Hòa",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Hiệp, Ninh Đa, Ninh Đông, Ninh Phụng",
+        "center_lon": 109.1306,
+        "center_lat": 12.4961
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.1306,
+          12.4961
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_10",
+      "properties": {
+        "id": "unit_10",
+        "name": "Phường Đông Ninh Hòa",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Diêm, Ninh Hải, Ninh Thủy, Ninh Phước",
+        "center_lon": 109.215,
+        "center_lat": 12.565
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.215,
+          12.565
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_11",
+      "properties": {
+        "id": "unit_11",
+        "name": "Phường Hòa Thắng",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Giang, Ninh Hà, Ninh Phú",
+        "center_lon": 109.162,
+        "center_lat": 12.478
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.162,
+          12.478
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_12",
+      "properties": {
+        "id": "unit_12",
+        "name": "Phường Phan Rang",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Kinh Dinh, Phủ Hà, Đài Sơn, Đạo Long",
+        "center_lon": 108.995,
+        "center_lat": 11.565
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.995,
+          11.565
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_13",
+      "properties": {
+        "id": "unit_13",
+        "name": "Phường Đông Hải",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Mỹ Bình, Mỹ Đông, Mỹ Hải và phần còn lại của Đông Hải",
+        "center_lon": 109.03,
+        "center_lat": 11.555
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.03,
+          11.555
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_14",
+      "properties": {
+        "id": "unit_14",
+        "name": "Phường Ninh Chử",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Văn Hải, thị trấn Khánh Hải",
+        "center_lon": 109.0472,
+        "center_lat": 11.6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.0472,
+          11.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_15",
+      "properties": {
+        "id": "unit_15",
+        "name": "Phường Bảo An",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Mỹ, Bảo An, Thành Hải",
+        "center_lon": 108.96,
+        "center_lat": 11.575
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.96,
+          11.575
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_16",
+      "properties": {
+        "id": "unit_16",
+        "name": "Phường Đô Vinh",
+        "type": "ward",
+        "type_label": "Phường",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đô Vinh, Nhơn Sơn",
+        "center_lon": 108.95,
+        "center_lat": 11.605
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.95,
+          11.605
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_17",
+      "properties": {
+        "id": "unit_17",
+        "name": "Xã Nam Cam Ranh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Cam Lập, Cam Bình, Cam Thịnh Đông, Cam Thịnh Tây",
+        "center_lon": 109.115,
+        "center_lat": 11.82
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.115,
+          11.82
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_18",
+      "properties": {
+        "id": "unit_18",
+        "name": "Xã Bắc Ninh Hòa",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh An, Ninh Sơn, Ninh Thọ",
+        "center_lon": 109.1006,
+        "center_lat": 12.6517
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.1006,
+          12.6517
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_19",
+      "properties": {
+        "id": "unit_19",
+        "name": "Xã Tân Định",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Xuân, Ninh Quang, Ninh Bình",
+        "center_lon": 109.105,
+        "center_lat": 12.455
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.105,
+          12.455
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_20",
+      "properties": {
+        "id": "unit_20",
+        "name": "Xã Nam Ninh Hòa",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Lộc, Ninh Ích, Ninh Hưng, Ninh Tân",
+        "center_lon": 109.145,
+        "center_lat": 12.385
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.145,
+          12.385
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_21",
+      "properties": {
+        "id": "unit_21",
+        "name": "Xã Tây Ninh Hòa",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Tây, Ninh Sim",
+        "center_lon": 108.9419,
+        "center_lat": 12.6739
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9419,
+          12.6739
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_22",
+      "properties": {
+        "id": "unit_22",
+        "name": "Xã Hòa Trí",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ninh Thượng, Ninh Trung, Ninh Thân",
+        "center_lon": 109.075,
+        "center_lat": 12.555
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.075,
+          12.555
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_23",
+      "properties": {
+        "id": "unit_23",
+        "name": "Xã Đại Lãnh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Vạn Thạnh, Vạn Thọ, Đại Lãnh",
+        "center_lon": 109.35,
+        "center_lat": 12.835
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.35,
+          12.835
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_24",
+      "properties": {
+        "id": "unit_24",
+        "name": "Xã Tu Bông",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Vạn Khánh, Vạn Long, Vạn Phước",
+        "center_lon": 109.2,
+        "center_lat": 12.75
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.2,
+          12.75
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_25",
+      "properties": {
+        "id": "unit_25",
+        "name": "Xã Vạn Thắng",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Vạn Bình, Vạn Thắng",
+        "center_lon": 109.215,
+        "center_lat": 12.7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.215,
+          12.7
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_26",
+      "properties": {
+        "id": "unit_26",
+        "name": "Xã Vạn Ninh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Thị trấn Vạn Giã, Vạn Phú, Vạn Lương",
+        "center_lon": 109.2278,
+        "center_lat": 12.6833
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.2278,
+          12.6833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_27",
+      "properties": {
+        "id": "unit_27",
+        "name": "Xã Vạn Hưng",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Xuân Sơn, Vạn Hưng",
+        "center_lon": 109.23,
+        "center_lat": 12.6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.23,
+          12.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_28",
+      "properties": {
+        "id": "unit_28",
+        "name": "Xã Diên Khánh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Thị trấn Diên Khánh, Diên An, Diên Toàn",
+        "center_lon": 109.0944,
+        "center_lat": 12.2611
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.0944,
+          12.2611
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_29",
+      "properties": {
+        "id": "unit_29",
+        "name": "Xã Diên Lạc",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Diên Thạnh, Diên Lạc, Diên Hòa",
+        "center_lon": 109.08,
+        "center_lat": 12.25
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.08,
+          12.25
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_30",
+      "properties": {
+        "id": "unit_30",
+        "name": "Xã Diên Điền",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Diên Sơn, Diên Phú, Diên Điền",
+        "center_lon": 109.11,
+        "center_lat": 12.27
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.11,
+          12.27
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_31",
+      "properties": {
+        "id": "unit_31",
+        "name": "Xã Diên Lâm",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Xuân Đồng, Diên Lâm",
+        "center_lon": 109.01,
+        "center_lat": 12.27
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.01,
+          12.27
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_32",
+      "properties": {
+        "id": "unit_32",
+        "name": "Xã Diên Thọ",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Diên Tân, Diên Phước, Diên Thọ",
+        "center_lon": 109.03,
+        "center_lat": 12.23
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.03,
+          12.23
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_33",
+      "properties": {
+        "id": "unit_33",
+        "name": "Xã Suối Hiệp",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Suối Tiên, Bình Lộc, Suối Hiệp",
+        "center_lon": 109.07,
+        "center_lat": 12.22
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.07,
+          12.22
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_34",
+      "properties": {
+        "id": "unit_34",
+        "name": "Xã Cam Lâm",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Thị trấn Cam Đức, Cam Hải Đông, Cam Hải Tây, Cam Thành Bắc và một phần một số xã lân cận",
+        "center_lon": 109.1444,
+        "center_lat": 12.0472
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.1444,
+          12.0472
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_35",
+      "properties": {
+        "id": "unit_35",
+        "name": "Xã Suối Dầu",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Suối Cát và một phần Cam Hòa, Cam Tân, Suối Tân",
+        "center_lon": 109.0874,
+        "center_lat": 12.095
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.0874,
+          12.095
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_36",
+      "properties": {
+        "id": "unit_36",
+        "name": "Xã Cam Hiệp",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Sơn Tân và phần còn lại của một số xã Cam Hiệp, Cam Hòa, Cam Tân, Suối Tân",
+        "center_lon": 109.12,
+        "center_lat": 12.01
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.12,
+          12.01
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_37",
+      "properties": {
+        "id": "unit_37",
+        "name": "Xã Cam An",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Cam Phước Tây và phần còn lại của Cam An Bắc, Cam An Nam",
+        "center_lon": 109.11,
+        "center_lat": 11.98
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.11,
+          11.98
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_38",
+      "properties": {
+        "id": "unit_38",
+        "name": "Xã Bắc Khánh Vĩnh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.88,
+        "center_lat": 12.35
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.88,
+          12.35
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_39",
+      "properties": {
+        "id": "unit_39",
+        "name": "Xã Trung Khánh Vĩnh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.8917,
+        "center_lat": 12.2861
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.8917,
+          12.2861
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_40",
+      "properties": {
+        "id": "unit_40",
+        "name": "Xã Tây Khánh Vĩnh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.75,
+        "center_lat": 12.25
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.75,
+          12.25
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_41",
+      "properties": {
+        "id": "unit_41",
+        "name": "Xã Nam Khánh Vĩnh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.92,
+        "center_lat": 12.2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.92,
+          12.2
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_42",
+      "properties": {
+        "id": "unit_42",
+        "name": "Xã Khánh Vĩnh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.9,
+        "center_lat": 12.2833
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9,
+          12.2833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_43",
+      "properties": {
+        "id": "unit_43",
+        "name": "Xã Khánh Sơn",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.95,
+        "center_lat": 12.0167
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.95,
+          12.0167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_44",
+      "properties": {
+        "id": "unit_44",
+        "name": "Xã Tây Khánh Sơn",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 108.9,
+        "center_lat": 12.01
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9,
+          12.01
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_45",
+      "properties": {
+        "id": "unit_45",
+        "name": "Xã Đông Khánh Sơn",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Đơn vị được thành lập theo Nghị quyết 1667",
+        "center_lon": 109.01,
+        "center_lat": 12.02
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.01,
+          12.02
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_46",
+      "properties": {
+        "id": "unit_46",
+        "name": "Xã Ninh Phước",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Thị trấn Phước Dân, Phước Thuận, Phước Hải",
+        "center_lon": 108.9444,
+        "center_lat": 11.5167
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9444,
+          11.5167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_47",
+      "properties": {
+        "id": "unit_47",
+        "name": "Xã Phước Hữu",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Thái, Phước Hữu",
+        "center_lon": 108.9,
+        "center_lat": 11.52
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9,
+          11.52
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_48",
+      "properties": {
+        "id": "unit_48",
+        "name": "Xã Phước Hậu",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Vinh, Phước Sơn, Phước Hậu",
+        "center_lon": 108.91,
+        "center_lat": 11.55
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.91,
+          11.55
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_49",
+      "properties": {
+        "id": "unit_49",
+        "name": "Xã Thuận Nam",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Nam, Phước Ninh, Phước Minh",
+        "center_lon": 108.9167,
+        "center_lat": 11.4167
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9167,
+          11.4167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_50",
+      "properties": {
+        "id": "unit_50",
+        "name": "Xã Cà Ná",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Diêm, Cà Ná",
+        "center_lon": 108.86,
+        "center_lat": 11.33
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.86,
+          11.33
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_51",
+      "properties": {
+        "id": "unit_51",
+        "name": "Xã Phước Hà",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Nhị Hà, Phước Hà",
+        "center_lon": 108.8,
+        "center_lat": 11.45
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.8,
+          11.45
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_52",
+      "properties": {
+        "id": "unit_52",
+        "name": "Xã Phước Dinh",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "An Hải, Phước Dinh và một phần phường Đông Hải",
+        "center_lon": 109.02,
+        "center_lat": 11.45
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.02,
+          11.45
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_53",
+      "properties": {
+        "id": "unit_53",
+        "name": "Xã Ninh Hải",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phương Hải, Tri Hải, Bắc Sơn",
+        "center_lon": 109.0472,
+        "center_lat": 11.6667
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.0472,
+          11.6667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_54",
+      "properties": {
+        "id": "unit_54",
+        "name": "Xã Xuân Hải",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Hộ Hải, Tân Hải, Xuân Hải",
+        "center_lon": 109.01,
+        "center_lat": 11.63
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.01,
+          11.63
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_55",
+      "properties": {
+        "id": "unit_55",
+        "name": "Xã Vĩnh Hải",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Nhơn Hải, Thanh Hải, Vĩnh Hải",
+        "center_lon": 109.12,
+        "center_lat": 11.72
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.12,
+          11.72
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_56",
+      "properties": {
+        "id": "unit_56",
+        "name": "Xã Thuận Bắc",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Bắc Phong, Phước Kháng, Lợi Hải",
+        "center_lon": 109.0333,
+        "center_lat": 11.75
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.0333,
+          11.75
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_57",
+      "properties": {
+        "id": "unit_57",
+        "name": "Xã Công Hải",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Chiến, Công Hải",
+        "center_lon": 109.06,
+        "center_lat": 11.8
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.06,
+          11.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_58",
+      "properties": {
+        "id": "unit_58",
+        "name": "Xã Ninh Sơn",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Thị trấn Tân Sơn, Quảng Sơn",
+        "center_lon": 108.7667,
+        "center_lat": 11.6167
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.7667,
+          11.6167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_59",
+      "properties": {
+        "id": "unit_59",
+        "name": "Xã Lâm Sơn",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Lương Sơn, Lâm Sơn",
+        "center_lon": 108.68,
+        "center_lat": 11.81
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.68,
+          11.81
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_60",
+      "properties": {
+        "id": "unit_60",
+        "name": "Xã Anh Dũng",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Ma Nới, Hòa Sơn",
+        "center_lon": 108.73,
+        "center_lat": 11.68
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.73,
+          11.68
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_61",
+      "properties": {
+        "id": "unit_61",
+        "name": "Xã Mỹ Sơn",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Trung, Mỹ Sơn",
+        "center_lon": 108.82,
+        "center_lat": 11.6
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.82,
+          11.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_62",
+      "properties": {
+        "id": "unit_62",
+        "name": "Xã Bác Ái Đông",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Đại, Phước Thành",
+        "center_lon": 108.9335,
+        "center_lat": 11.8524
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.9335,
+          11.8524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_63",
+      "properties": {
+        "id": "unit_63",
+        "name": "Xã Bác Ái",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Tiến, Phước Thắng, Phước Chính",
+        "center_lon": 108.85,
+        "center_lat": 11.8333
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.85,
+          11.8333
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_64",
+      "properties": {
+        "id": "unit_64",
+        "name": "Xã Bác Ái Tây",
+        "type": "commune",
+        "type_label": "Xã",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Phước Hòa, Phước Tân, Phước Bình",
+        "center_lon": 108.7,
+        "center_lat": 11.95
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          108.7,
+          11.95
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "admin_unit_65",
+      "properties": {
+        "id": "unit_65",
+        "name": "Đặc khu Trường Sa",
+        "type": "special_zone",
+        "type_label": "Đặc khu",
+        "province": "Khánh Hòa",
+        "merger_status": "official_2025",
+        "governance_model": "2_tier",
+        "former_units": "Thị trấn Trường Sa, Song Tử Tây, Sinh Tồn",
+        "center_lon": 111.9167,
+        "center_lat": 8.6417
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          111.9167,
+          8.6417
+        ]
+      }
+    }
+  ]
+}

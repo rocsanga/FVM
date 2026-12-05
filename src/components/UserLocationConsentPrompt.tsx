@@ -7,7 +7,12 @@
 
 import React from 'react';
 import { LocateFixed, X, Crosshair, RefreshCw } from 'lucide-react';
-import type { UserLocationConsent, UserLocationPoint, UserLocationStatus } from '../types/location.types';
+import {
+  ENABLE_USER_LOCATION_FEATURE,
+  type UserLocationConsent,
+  type UserLocationPoint,
+  type UserLocationStatus,
+} from '../types/location.types';
 
 export interface UserLocationConsentPromptProps {
   consent: UserLocationConsent;
@@ -32,6 +37,9 @@ export const UserLocationConsentPrompt: React.FC<UserLocationConsentPromptProps>
   onDeclineLocation,
   onTogglePinMode,
 }) => {
+  // Tạm thời ẩn tính năng định vị theo yêu cầu: không hiển thị hỏi vị trí khi mở trang web
+  if (!ENABLE_USER_LOCATION_FEATURE) return null;
+
   // Đã từ chối -> ẩn hoàn toàn
   if (consent === 'declined') return null;
 

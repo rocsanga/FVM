@@ -36,11 +36,13 @@ export interface OpenMeteoLiveHUDProps {
   onToggleRainGrid?: () => void;
   onFlyToRegion?: (coords?: [number, number], zoom?: number, pitch?: number, bearing?: number) => void;
   onSelectArea?: (areaId: string) => void;
+  onFloodRiskDetected?: (hasRisk: boolean) => void;
 }
 
 export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
   onFlyToRegion,
   onSelectArea,
+  onFloodRiskDetected,
 }) => {
   const [regions, setRegions] = useState<DistrictRegionalWeatherFlood[]>([]);
   const [selectedRegionId, setSelectedRegionId] = useState<string>('nha_trang');
@@ -61,6 +63,9 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
 
       const data = await WeatherApiLoader.fetchMultiRegionLiveWeather(currentStations);
       setRegions(data);
+
+      const hasLiveRisk = data.some((r) => r.floodRiskLevel !== 'safe');
+      onFloodRiskDetected?.(hasLiveRisk);
 
       // Chỉ đồng bộ lại trạm mưa khi người dùng bấm làm mới chủ động (tránh gọi trùng lúc khởi động với App.tsx)
       if (forceRefresh) {

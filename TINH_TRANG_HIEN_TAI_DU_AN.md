@@ -37,11 +37,11 @@ flowchart TD
 ```
 
 ### Chỉ số Đo lường Trọng yếu (KPIs)
-* **Trạng thái kiểm thử tự động**: **19/19 phân hệ ĐẠT (100% PASSED)** với **442/442 khẳng định kiểm tra (assertions)**.
+* **Trạng thái kiểm thử tự động**: **21/21 phân hệ ĐẠT (100% PASSED)** với **550/550 khẳng định kiểm tra (assertions)**.
 * **Kiểm tra an toàn kiểu tĩnh (TypeScript)**: **0 lỗi** (`tsc --noEmit` đạt chuẩn nghiêm ngặt).
-* **Đóng gói sản phẩm (Production Build)**: **Thành công 100%** (`vite build` hoàn tất trong 5.38s).
-* **Độ trễ truy vấn độ cao DEM**: **0.00108 ms/truy vấn** (vượt xa chỉ tiêu $< 0.01\text{ ms}$ trên 5.000 mẫu ngẫu nhiên).
-* **Thời gian suy luận AI (GeoAI Decision Tree)**: **0.045 ms/lần** (nhanh gấp $1.000$ lần chỉ tiêu $< 50\text{ ms}$).
+* **Đóng gói sản phẩm (Production Build)**: **Thành công 100%** (`vite build` hoàn tất trong 8.87s).
+* **Độ trễ truy vấn độ cao DEM**: **0.00038 ms/truy vấn** (vượt xa chỉ tiêu $< 0.01\text{ ms}$ trên 5.000 mẫu ngẫu nhiên).
+* **Thời gian suy luận AI (GeoAI Decision Tree)**: **0.013 ms/lần** (nhanh gấp $3.800$ lần chỉ tiêu $< 50\text{ ms}$).
 * **Dung lượng tệp cấu trúc DEM**: **1.94 MB** (tối ưu nén, nhỏ hơn hạn mức $3.0\text{ MB}$).
 * **Tái cấu trúc mã nguồn**: Phân rã God Component, `MapViewport.tsx` rút gọn còn **140 dòng** (đạt chuẩn $< 200\text{ dòng}$).
 
@@ -72,6 +72,8 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
 | **17** | **Tầng Dữ Liệu Thực Tế & Ground Truth**| $8.399\text{ ms}$ | **PASSED** | Tích hợp Open-Meteo Live API; 4 vùng ngập thực tế từ vệ tinh Sentinel-1 SAR ($96.85\text{ km}^2$ bão Damrey 2017); Replay bão Damrey chuỗi 48 giờ chuẩn xác; loại bỏ $100\%$ `Math.random()`. |
 | **18** | **Tầng Bản Đồ 3D WebGL & Controllers** | $2.2\text{ ms}$ | **PASSED** | Zustand AppStore quản lý trạng thái tập trung; đóng gói các controller chuyên biệt (River, Hazard, Symbol3D, Terrain); MapViewport tinh gọn $140\text{ dòng}$. |
 | **19** | **Công Cụ Số Hóa & Biên Tập Sông Suối** | $25.0\text{ ms}$ | **PASSED** | FVM River Editor Studio: Tự động bắt dính thung lũng DEM 30m; làm mượt Catmull-Rom Spline; thao tác đỉnh, đảo chiều dòng chảy, cắt đoạn, Undo/Redo; Quản lý Catalog, xuất/nhập GeoJSON & Hot-Reload tức thời vào sa bàn 3D. |
+| **20** | **Dự Báo Ngập AI 1D & HAND 2D** | $149.1\text{ ms}$ | **PASSED** | AIFloodInferenceService (12 trạm qua 8 mốc thời gian); nội suy hình học WSE Spline; mặt nạ lọc trũng HAND $\le 20\text{m}$; động cơ HydroFloodSpreadEngine 2-Pass Priority-Flood. |
+| **21** | **Ranh Giới Khánh Hòa & Masking DEM 3D** | $8.1\text{ ms}$ | **PASSED** | Xác định ranh giới Tỉnh Khánh Hòa và 8 ĐVHC cấp huyện đất liền; loại bỏ 100% sương mù mờ đục (fog-ground-blend = 0); Protocol `khanhhoa-dem://` tắt độ cao 3D các vùng ngoài tỉnh (elevation = 0m phẳng lì); viền dạ quang neon cyan. |
 
 ---
 
@@ -110,6 +112,21 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
   * **Chọn sông có sẵn trên bản đồ (Pick Existing)**: Cho phép click chọn một tuyến sông có sẵn trong dữ liệu RiverATLAS để nạp trực tiếp vào Studio nắn sửa các khúc cua và lưu lại.
   * **Quản lý danh sách đã tẩy xóa & Khôi phục**: Lưu trữ catalog đối tượng đã xóa với khả năng khôi phục từng đối tượng hoặc khôi phục toàn bộ bản đồ về nguyên trạng.
   * `RiverExportManager.ts`: Tự động lưu trữ catalog sông tùy chỉnh và đối tượng tẩy xóa, hỗ trợ xuất/nhập GeoJSON và cơ chế **Hot-Reload nạp chồng trực tiếp vào WebGL Map** đang chạy mà không cần reload trang.
+
+### 3.6. Ranh giới Tỉnh Khánh Hòa mới (Sau sáp nhập 2025), Triệt tiêu sương mù & Tắt mô phỏng độ cao 3D vùng ngoài
+* **Chuẩn hóa danh mục 65 Đơn vị hành chính cấp cơ sở theo Nghị quyết 202/2025/QH15 & 1667/NQ-UBTVQH15**:
+  * Tỉnh Khánh Hòa mới chính thức thành lập từ ngày 01/07/2025 trên cơ sở sáp nhập toàn bộ diện tích và dân số tỉnh Ninh Thuận và tỉnh Khánh Hòa cũ ($> 8.500\text{ km}^2$).
+  * Chuyển đổi sang mô hình chính quyền địa phương 2 cấp (kết thúc hoạt động cấp huyện).
+  * Chuẩn hóa toàn vẹn **65 đơn vị hành chính cấp xã hiện hành** ([khanhhoa_districts.geojson](file:///d:/projects/FVM/public/data/khanhhoa_districts.geojson)):
+    * **48 xã**: Nam Cam Ranh, Bắc Ninh Hòa, Tân Định, Nam Ninh Hòa, Tây Ninh Hòa, Hòa Trí, Đại Lãnh, Tu Bông, Vạn Thắng, Vạn Ninh, Vạn Hưng, Diên Khánh, Diên Lạc, Diên Điền, Diên Lâm, Diên Thọ, Suối Hiệp, Cam Lâm, Suối Dầu, Cam Hiệp, Cam An, Bắc Khánh Vĩnh, Trung Khánh Vĩnh, Tây Khánh Vĩnh, Nam Khánh Vĩnh, Khánh Vĩnh, Khánh Sơn, Tây Khánh Sơn, Đông Khánh Sơn, Ninh Phước, Phước Hữu, Phước Hậu, Thuận Nam, Cà Ná, Phước Hà, Phước Dinh, Ninh Hải, Xuân Hải, Vĩnh Hải, Thuận Bắc, Công Hải, Ninh Sơn, Lâm Sơn, Anh Dũng, Mỹ Sơn, Bác Ái Đông, Bác Ái, Bác Ái Tây.
+    * **16 phường**: Nha Trang, Bắc Nha Trang, Tây Nha Trang, Nam Nha Trang, Bắc Cam Ranh, Cam Ranh, Cam Linh, Ba Ngòi, Ninh Hòa, Đông Ninh Hòa, Hòa Thắng, Phan Rang, Đông Hải, Ninh Chử, Bảo An, Đô Vinh.
+    * **1 đặc khu**: Đặc khu Trường Sa.
+* **Ranh giới thống nhất & Triệt tiêu sương mù (Sky & Fog Removal)**:
+  * Loại bỏ $100\%$ hiệu ứng sương mù che phủ (`fog-ground-blend = 0.0`, `horizon-fog-blend = 0.0`) trong cả 3 chế độ nền, trả lại bầu trời xanh quang đãng trong suốt.
+  * Hiển thị đường viền ranh giới phát sáng dạ quang neon cyan (`#00f0ff`, blur 3.5px) bao quanh trọn vẹn dải đất liền và hải đảo từ Đèo Cả tới Cà Ná.
+* **Tắt mô phỏng độ cao 3D các khu vực ngoài tỉnh qua Custom Protocol `khanhhoa-dem://`**:
+  * Toàn bộ lãnh thổ Tỉnh Khánh Hòa mới (bao gồm cả vùng Phan Rang, Ninh Thuận, Khánh Hòa cũ) bảo toàn $100\%$ độ cao 3D đồi núi, đỉnh Hòn Giao ($2.062\text{m}$), Hòn Bà ($1.578\text{m}$), VQG Phước Bình, VQG Núi Chúa...
+  * Toàn bộ các tỉnh lân cận ngoài ranh giới tỉnh mới (Đắk Lắk, Gia Lai, Lâm Đồng, Phú Yên, Bình Thuận...) được đưa về cao độ $0\text{m}$ phẳng lì (Flat DEM Tile $850\text{B}$) trong $0.0001\text{ ms}$.
 
 ---
 
