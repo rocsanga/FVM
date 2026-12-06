@@ -13,6 +13,155 @@ import type { HillshadeSettings } from '../../components/HillshadeTerrainLayer';
 
 export type BasemapMode = 'satellite' | 'hypsometric' | 'dark_urban';
 
+export type SatelliteProviderId =
+  | 'esri_imagery'
+  | 'google_satellite'
+  | 'esri_clarity'
+  | 'eox_sentinel2';
+
+export interface SatelliteProviderConfig {
+  id: SatelliteProviderId;
+  name: string;
+  tileUrl: string;
+  attribution: string;
+  maxzoom: number;
+}
+
+export const SATELLITE_PROVIDERS: readonly SatelliteProviderConfig[] = [
+  {
+    id: 'esri_imagery',
+    name: 'ESRI World Imagery',
+    tileUrl:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: '© Esri, Maxar, Earthstar Geographics',
+    maxzoom: 19,
+  },
+  {
+    id: 'google_satellite',
+    name: 'Google Satellite',
+    tileUrl: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+    attribution: '© Google Satellite Imagery',
+    maxzoom: 19,
+  },
+  {
+    id: 'esri_clarity',
+    name: 'ESRI Clarity',
+    tileUrl:
+      'https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: '© Esri Clarity Imagery',
+    maxzoom: 19,
+  },
+  {
+    id: 'eox_sentinel2',
+    name: 'Sentinel-2 Cloudless',
+    tileUrl:
+      'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',
+    attribution: '© Sentinel-2 cloudless by EOX',
+    maxzoom: 14,
+  },
+] as const;
+
+export const BASEMAP_ROTATION_INTERVAL_HOURS = 5;
+export const BASEMAP_ROTATION_INTERVAL_MS = BASEMAP_ROTATION_INTERVAL_HOURS * 60 * 60 * 1000;
+export const SATELLITE_ROTATION_ORDER: readonly SatelliteProviderId[] = SATELLITE_PROVIDERS.map(
+  (p) => p.id
+);
+export const BASEMAP_SCHEDULE_STORAGE_KEY = 'fvm_satellite_auto_rotation_v2';
+
+export interface SatelliteScheduleState {
+  providerId: SatelliteProviderId;
+  lastChangedAt: number;
+  autoRotate: boolean;
+}
+
+export function getSatelliteProviderById(id: SatelliteProviderId): SatelliteProviderConfig {
+  return SATELLITE_PROVIDERS.find((p) => p.id === id) || SATELLITE_PROVIDERS[0];
+}
+
+export function getNextSatelliteProvider(current: SatelliteProviderId): SatelliteProviderId {
+  const idx = SATELLITE_ROTATION_ORDER.indexOf(current);
+  if (idx === -1) return SATELLITE_ROTATION_ORDER[0];
+  return SATELLITE_ROTATION_ORDER[(idx + 1) % SATELLITE_ROTATION_ORDER.length];
+}
+
+export function getScheduledSatelliteProvider(timestampMs: number = Date.now()): SatelliteProviderId {
+  const slot = Math.floor(Math.max(0, timestampMs) / BASEMAP_ROTATION_INTERVAL_MS);
+  return SATELLITE_ROTATION_ORDER[slot % SATELLITE_ROTATION_ORDER.length];
+}
+
+export function getMsUntilNextBasemapSwitch(
+  lastChangedAtMs: number,
+  nowMs: number = Date.now()
+): number {
+  const elapsed = Math.max(0, nowMs - lastChangedAtMs);
+  const remainder = elapsed % BASEMAP_ROTATION_INTERVAL_MS;
+  return Math.max(1000, BASEMAP_ROTATION_INTERVAL_MS - remainder);
+}
+
+export function saveSatelliteScheduleState(state: SatelliteScheduleState): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(BASEMAP_SCHEDULE_STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn localStorage
+  }
+}
+
+export function resolveSatelliteScheduleState(
+  nowMs: number = Date.now()
+): SatelliteScheduleState {
+  const fallback: SatelliteScheduleState = {
+    providerId: getScheduledSatelliteProvider(nowMs),
+    lastChangedAt: nowMs - (nowMs % BASEMAP_ROTATION_INTERVAL_MS),
+    autoRotate: true,
+  };
+
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return fallback;
+    }
+    const raw = window.localStorage.getItem(BASEMAP_SCHEDULE_STORAGE_KEY);
+    if (!raw) {
+      saveSatelliteScheduleState(fallback);
+      return fallback;
+    }
+
+    const parsed = JSON.parse(raw) as Partial<SatelliteScheduleState>;
+    const validProvider = SATELLITE_ROTATION_ORDER.includes(parsed.providerId as SatelliteProviderId)
+      ? (parsed.providerId as SatelliteProviderId)
+      : fallback.providerId;
+    const autoRotate = typeof parsed.autoRotate === 'boolean' ? parsed.autoRotate : true;
+    const lastChangedAt =
+      typeof parsed.lastChangedAt === 'number' && Number.isFinite(parsed.lastChangedAt)
+        ? parsed.lastChangedAt
+        : fallback.lastChangedAt;
+
+    if (!autoRotate) {
+      return { providerId: validProvider, lastChangedAt, autoRotate: false };
+    }
+
+    const elapsed = Math.max(0, nowMs - lastChangedAt);
+    const steps = Math.floor(elapsed / BASEMAP_ROTATION_INTERVAL_MS);
+    if (steps >= 1) {
+      const currentIdx = SATELLITE_ROTATION_ORDER.indexOf(validProvider);
+      const nextProvider =
+        SATELLITE_ROTATION_ORDER[(currentIdx + steps) % SATELLITE_ROTATION_ORDER.length];
+      const nextState: SatelliteScheduleState = {
+        providerId: nextProvider,
+        lastChangedAt: lastChangedAt + steps * BASEMAP_ROTATION_INTERVAL_MS,
+        autoRotate: true,
+      };
+      saveSatelliteScheduleState(nextState);
+      return nextState;
+    }
+
+    return { providerId: validProvider, lastChangedAt, autoRotate: true };
+  } catch {
+    return fallback;
+  }
+}
+
 export const CAMERA_ZOOM_LIMITS = {
   MIN: 7.5,
   MAX: 14.5,
@@ -123,10 +272,11 @@ function getHillshadeConfigForMode(mode: BasemapMode, hs: HillshadeSettings) {
  */
 export function createUnifiedMapStyle(
   initialMode: BasemapMode,
-  hillshade: HillshadeSettings
+  hillshade: HillshadeSettings,
+  initialSatelliteProvider: SatelliteProviderId = 'esri_imagery'
 ): StyleSpecification {
-  const rasterTileUrl =
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const provider = getSatelliteProviderById(initialSatelliteProvider);
+  const rasterTileUrl = provider.tileUrl;
   const isDark = initialMode === 'dark_urban';
   const isHypso = initialMode === 'hypsometric';
   const hsCfg = getHillshadeConfigForMode(initialMode, hillshade);
@@ -139,8 +289,8 @@ export function createUnifiedMapStyle(
         type: 'raster',
         tiles: [rasterTileUrl],
         tileSize: 256,
-        maxzoom: 19,
-        attribution: '© Esri, Maxar, Earthstar Geographics',
+        maxzoom: provider.maxzoom,
+        attribution: provider.attribution,
       },
       [BASEMAP_SOURCE_IDS.TERRAIN]: {
         type: 'raster-dem',
@@ -263,6 +413,23 @@ export function applyBasemapModeToMap(
     }
   } catch {
     // Bỏ qua nếu style chưa sẵn sàng
+  }
+}
+
+/**
+ * Đổi nguồn ảnh vệ tinh tức thời (Zero-Reload) mà vẫn giữ nguyên chế độ nền vệ tinh 3D
+ */
+export function applySatelliteProviderToMap(
+  map: MapLibreMap,
+  providerId: SatelliteProviderId
+): void {
+  if (!map || !map.style) return;
+  const provider = getSatelliteProviderById(providerId);
+  const src = map.getSource(BASEMAP_SOURCE_IDS.SATELLITE) as
+    | { setTiles?: (tiles: string[]) => void }
+    | undefined;
+  if (src && typeof src.setTiles === 'function') {
+    src.setTiles([provider.tileUrl]);
   }
 }
 

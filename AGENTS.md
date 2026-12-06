@@ -5,7 +5,7 @@
   ```powershell
   npm.cmd run test:all
   ```
-- Toàn bộ 14 phân hệ chức năng phải đạt trạng thái **100% PASSED** (0 lỗi).
+- Toàn bộ 21 phân hệ chức năng phải đạt trạng thái **100% PASSED** (0 lỗi).
 - Kiểm tra kiểu dữ liệu với `npm.cmd run lint` phải hoàn thành với 0 lỗi cảnh báo.
 
 ## 2. Tiêu Chuẩn Hiệu Năng (Performance Benchmarks)

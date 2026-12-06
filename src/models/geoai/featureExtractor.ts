@@ -1,30 +1,34 @@
 /**
  * src/models/geoai/featureExtractor.ts
- * Bộ Trích Xuất 4 Đặc Trưng Không Gian [DEM, Slope, RiverDist, Rain] FVM 3D
- * Tầng Mô Hình & Logic Nghiệp Vụ (Model / Logic Layer)
+ * Bộ Trích Xuất Đặc Trưng Không Gian [DEM, Slope, RiverDist, HAND, Rain_IDW] FVM 3D
+ * Đồng bộ 100% công thức toán học và lưới sông Strahler >= 3 với scripts/train_geoai_model.py
  */
 
 import { ElevationService } from '../../data/repositories/DemRepository';
 import type { GeoAIFeatureVector } from '../../types/geoai.types';
+import riverAnchorsData from './riverAnchorsStrahler3.json';
 
-// Danh sách tọa độ trích mẫu các trục sông chính (Strahler >= 3)
-const MAJOR_RIVER_ANCHORS: [number, number][] = [
-  // Sông Cái Nha Trang
-  [108.920, 12.280], [108.980, 12.270], [109.050, 12.260],
-  [109.112, 12.247], [109.155, 12.285], [109.196, 12.250],
-  // Sông Dinh Ninh Hòa
-  [109.050, 12.520], [109.100, 12.510], [109.135, 12.502],
-  [109.170, 12.490], [109.210, 12.480],
-  // Sông Cái Phan Rang
-  [108.750, 11.720], [108.820, 11.680], [108.900, 11.620],
-  [108.995, 11.565], [109.040, 11.550],
-  // Sông Lu
-  [108.850, 11.480], [108.925, 11.455], [108.980, 11.420],
+// 1.171 đỉnh mạng sông chính (RiverATLAS Strahler >= 3) kèm cao độ DEM đồng bộ với Python
+const RIVER_ANCHORS: number[][] = (riverAnchorsData as { anchors: number[][] }).anchors;
+
+// 5 trạm đo mưa lịch sử bão Damrey 2017 dùng cho nội suy IDW ngữ cảnh khí tượng
+const DAMREY_RAIN_STATIONS: [number, number, number][] = [
+  [108.9499, 12.1201, 385.0], // Hòn Bà
+  [108.8033, 12.2767, 420.0], // Khánh Vĩnh
+  [109.1167, 12.4883, 330.0], // Ninh Hòa
+  [109.1967, 12.2388, 285.0], // Nha Trang
+  [108.9750, 11.5650, 195.0], // Phan Rang
 ];
 
 export class FeatureExtractor {
   /**
-   * Trích xuất 4 vector đặc trưng thực tế từ tọa độ [lon, lat]
+   * Trích xuất vector đặc trưng không gian từ tọa độ [lon, lat]
+   * Công thức đồng bộ hoàn toàn với quy trình huấn luyện Python:
+   * - elevation_m: FABDEM v1.2 Bare-Earth DTM (nội suy song tuyến tính)
+   * - slope_deg: Toán tử Horn 3x3 (cell size 247.4m)
+   * - river_distance_m: Khoảng cách phẳng đến đỉnh sông RiverATLAS Strahler >= 3 (tối đa 15.000m)
+   * - hand_relative_m: Cao độ tương đối so với mực sông Strahler >= 3 gần nhất
+   * - accumulated_rain_24h: Mưa 24h IDW ngữ cảnh bão Damrey 2017 (nhân hệ số kịch bản)
    */
   public static extractFeatures(
     lon: number,
@@ -36,37 +40,56 @@ export class FeatureExtractor {
     const elevResult = demService.getElevationAt(lon, lat);
     const elevation_m = Math.round(elevResult.elevation * 10) / 10;
 
-    // Tính độ dốc bề mặt địa hình Horn Slope gần đúng
-    const delta = 0.0022; // ~ 246 mét
-    const zN = demService.getElevationAt(lon, lat + delta).elevation;
-    const zS = demService.getElevationAt(lon, lat - delta).elevation;
-    const zE = demService.getElevationAt(lon + delta, lat).elevation;
-    const zW = demService.getElevationAt(lon - delta, lat).elevation;
+    // Độ dốc bề mặt theo toán tử Horn 3x3 (bước lưới 0.002222222° ~ 247.4m)
+    const dLonGrid = 0.002222222;
+    const dLatGrid = 0.002222222;
+    const cellM = 247.4;
 
-    const cellM = 246.0;
-    const dz_dx = (zE - zW) / (2 * cellM);
-    const dz_dy = (zN - zS) / (2 * cellM);
+    const za = demService.getElevationAt(lon - dLonGrid, lat + dLatGrid).elevation;
+    const zb = demService.getElevationAt(lon, lat + dLatGrid).elevation;
+    const zc = demService.getElevationAt(lon + dLonGrid, lat + dLatGrid).elevation;
+    const zd = demService.getElevationAt(lon - dLonGrid, lat).elevation;
+    const zf = demService.getElevationAt(lon + dLonGrid, lat).elevation;
+    const zg = demService.getElevationAt(lon - dLonGrid, lat - dLatGrid).elevation;
+    const zh = demService.getElevationAt(lon, lat - dLatGrid).elevation;
+    const zi = demService.getElevationAt(lon + dLonGrid, lat - dLatGrid).elevation;
+
+    const dz_dx = ((zc + 2 * zf + zi) - (za + 2 * zd + zg)) / (8 * cellM);
+    const dz_dy = ((zg + 2 * zh + zi) - (za + 2 * zb + zc)) / (8 * cellM);
     const slopeRad = Math.atan(Math.sqrt(dz_dx * dz_dx + dz_dy * dz_dy));
-    const slope_deg = Math.round(Math.min(60.0, Math.max(0.1, (slopeRad * 180) / Math.PI)) * 10) / 10;
+    const slope_deg = Math.round(Math.min(60.0, Math.max(0.1, (slopeRad * 180) / Math.PI)) * 100) / 100;
 
-    // Khoảng cách Euclide ngắn nhất đến trục sông chính
-    let minDistanceM = Infinity;
-    for (const [rLon, rLat] of MAJOR_RIVER_ANCHORS) {
-      const dLon = (rLon - lon) * 111000 * Math.cos((lat * Math.PI) / 180);
-      const dLat = (rLat - lat) * 111000;
-      const dist = Math.sqrt(dLon * dLon + dLat * dLat);
-      if (dist < minDistanceM) {
-        minDistanceM = dist;
+    // Khoảng cách ngắn nhất & cao độ tương đối HAND đến đỉnh sông Strahler >= 3
+    const cosLat = Math.cos((lat * Math.PI) / 180);
+    let minDistSq = Infinity;
+    let nearestRiverElev = elevation_m;
+
+    for (let i = 0; i < RIVER_ANCHORS.length; i++) {
+      const anchor = RIVER_ANCHORS[i];
+      const dLon = (anchor[0] - lon) * 111000 * cosLat;
+      const dLat = (anchor[1] - lat) * 111000;
+      const dSq = dLon * dLon + dLat * dLat;
+      if (dSq < minDistSq) {
+        minDistSq = dSq;
+        nearestRiverElev = anchor[2];
       }
     }
-    const river_distance_m = Math.round(Math.min(15000, minDistanceM));
 
-    // Lượng mưa tích lũy 24h
+    const river_distance_m = Math.round(Math.min(15000, Math.sqrt(minDistSq)) * 10) / 10;
+    const hand_relative_m = Math.round(Math.max(0.0, elevation_m - nearestRiverElev) * 100) / 100;
+
+    // Lượng mưa tích lũy 24h nội suy IDW từ 5 trạm lịch sử Damrey 2017 (ngữ cảnh)
     let accumulated_rain_24h = rain24hOverride;
     if (accumulated_rain_24h === undefined) {
-      // Phân bố lượng mưa bão Damrey 2017: Đồng bằng ven biển chịu mưa 260 - 380mm
-      const isCoastPlain = lon >= 109.05 && lat >= 12.1 && lat <= 12.65;
-      const baseRain = isCoastPlain ? 310.0 : 210.0;
+      let wSum = 0;
+      let valSum = 0;
+      for (const [sLon, sLat, sRain] of DAMREY_RAIN_STATIONS) {
+        const d2 = (sLon - lon) * (sLon - lon) + (sLat - lat) * (sLat - lat) + 1e-6;
+        const w = 1.0 / d2;
+        wSum += w;
+        valSum += w * sRain;
+      }
+      const baseRain = valSum / wSum;
       accumulated_rain_24h = Math.round(baseRain * rainMultiplier * 10) / 10;
     }
 
@@ -74,6 +97,7 @@ export class FeatureExtractor {
       elevation_m,
       slope_deg,
       river_distance_m,
+      hand_relative_m,
       accumulated_rain_24h,
     };
   }

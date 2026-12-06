@@ -30,6 +30,7 @@ import { ElevationService, DemGridPayload } from '../src/data/repositories/DemRe
 import { TelemetryStreamService } from '../src/data/repositories/HydrologyRepository';
 import { GeoAIUnifiedService } from '../src/models/geoai/geoaiUnifiedService';
 import { DecisionTreeEvaluator } from '../src/models/geoai/decisionTreeEvaluator';
+import { RandomForestEvaluator } from '../src/models/geoai/randomForestEvaluator';
 import { FeatureExtractor } from '../src/models/geoai/featureExtractor';
 import { GEEScriptGenerator } from '../src/models/geoai/geeScriptGenerator';
 import { SolarLightingService } from '../src/map/controllers/terrainController';
@@ -63,6 +64,7 @@ import {
   pointLocationInspectorService,
   isPointInKhanhHoaBoundary,
 } from '../src/services/pointLocationInspectorService';
+import { SIMULATION_SAFETY_NOTICE } from '../src/components/SimulationSafetyDisclaimer';
 import {
   buildInspectedPointFeatureCollection,
   INSPECTED_POINT_LAYERS,
@@ -71,11 +73,16 @@ import {
 import { WaterSurface3DLayer } from '../src/map/layers/WaterSurface3DLayer';
 import {
   BASEMAP_LAYER_IDS,
+  BASEMAP_ROTATION_INTERVAL_MS,
   CAMERA_ZOOM_LIMITS,
   HYPSOMETRIC_COLOR_RAMP,
   MAPLIBRE_SMOOTH_PERF_OPTIONS,
+  SATELLITE_PROVIDERS,
   clampMapZoom,
   createUnifiedMapStyle,
+  getNextSatelliteProvider,
+  getScheduledSatelliteProvider,
+  getMsUntilNextBasemapSwitch,
 } from '../src/map/controllers/basemapController';
 import {
   KHANHHOA_BBOX,
@@ -479,60 +486,102 @@ async function testModule6(): Promise<TestResult> {
     const geoai = GeoAIUnifiedService.getInstance();
     const metrics = geoai.getModelMetrics();
     const confusion = geoai.getConfusionMatrix();
+    const expMeta = geoai.getExperimentMetadata();
 
-    // 1. Kiểm tra tính toàn vẹn chỉ số thực nghiệm huấn luyện từ Scikit-Learn
-    assert(metrics.overallAccuracy >= 95.0, `Độ chính xác mô hình phải đạt >= 95% (thực tế: ${metrics.overallAccuracy}%)`);
-    assert(metrics.aucRoc >= 0.95, `Chỉ số AUC-ROC phải >= 0.95 (thực tế: ${metrics.aucRoc})`);
-    assert(metrics.f1Score >= 0.95, `Chỉ số F1-Score phải >= 0.95 (thực tế: ${metrics.f1Score})`);
-    assert(metrics.precision >= 95.0, `Precision phải >= 95% (thực tế: ${metrics.precision}%)`);
-    assert(metrics.recall >= 95.0, `Recall phải >= 95% (thực tế: ${metrics.recall}%)`);
-    assert(metrics.featureWeights.length === 4, 'Phải có 4 nhóm đặc trưng chính');
-    assert(Boolean(confusion) && confusion.truePositive > 100, `Ma trận nhầm lẫn thực nghiệm phải có TP > 100 (thực tế: ${confusion?.truePositive})`);
-    assert(confusion.falsePositive < 10, `Ma trận nhầm lẫn FP phải < 10 (thực tế: ${confusion?.falsePositive})`);
-    assertions += 8;
-    details.push(`Chỉ số Scikit-Learn: Accuracy ${metrics.overallAccuracy}% | AUC-ROC ${metrics.aucRoc} | F1 ${metrics.f1Score} | TP=${confusion.truePositive}, FP=${confusion.falsePositive}`);
+    // 1. Kiểm tra tính toàn vẹn hồ sơ thực nghiệm & kiểm định độc lập theo không gian
+    assert(metrics.totalTrees >= 50, `Random Forest phải có >= 50 cây thực sự (thực tế: ${metrics.totalTrees})`);
+    assert(metrics.aucRoc >= 0.90, `Chỉ số ROC-AUC trên tập Test độc lập phải >= 0.90 (thực tế: ${metrics.aucRoc})`);
+    assert(metrics.f1Score > 0 && metrics.precision > 0 && metrics.recall > 0, 'Precision, Recall, F1 trên tập Test phải dương');
+    assert(Boolean(metrics.uncertainty95CI && metrics.uncertainty95CI.f1), 'Phải có khoảng tin cậy Bootstrap 95% (bất định)');
+    assert(Boolean(metrics.baselineComparison && metrics.baselineComparison.test), 'Phải có đối chứng với mô hình tham chiếu (Baseline)');
+    assert(
+      metrics.f1Score > metrics.baselineComparison!.test.f1,
+      `Random Forest F1 (${metrics.f1Score}) phải vượt Baseline (${metrics.baselineComparison!.test.f1})`
+    );
+    assert(metrics.featureWeights.length === 4, 'Phải có 4 nhóm đặc trưng vật lý chính');
+    assert(
+      Boolean(confusion) && confusion.truePositive > 0 && confusion.trueNegative > 10000,
+      `Ma trận nhầm lẫn tập Test độc lập phải hợp lệ (TP=${confusion?.truePositive}, TN=${confusion?.trueNegative})`
+    );
+    assert(Boolean(expMeta.hyperparameters && expMeta.versions), 'Phải lưu siêu tham số và phiên bản thư viện');
+    assertions += 9;
+    details.push(
+      `Test Độc Lập (${metrics.testSamples} ô Nam): RF (${metrics.totalTrees} cây) F1=${metrics.f1Score} [CI95: ${metrics.uncertainty95CI!.f1.ci95_low}-${metrics.uncertainty95CI!.f1.ci95_high}] > Baseline ${metrics.baselineComparison!.test.f1}`
+    );
+    details.push(
+      `Precision ${metrics.precision}% | Recall ${metrics.recall}% | ROC-AUC ${metrics.aucRoc} | PR-AUC ${metrics.prAuc} | TP=${confusion.truePositive}, FP=${confusion.falsePositive}`
+    );
 
-    // 2. Kiểm thử Bộ duyệt Cây Quyết Định siêu tốc thuần TypeScript & FeatureExtractor
+    // 2. Kiểm tra tệp lưu vết dữ liệu & kết quả thực nghiệm học máy
+    const datasetPath = path.join(ROOT_DIR, 'data', 'ml', 'geoai_damrey2017_spatial_dataset.csv.gz');
+    const datasetMetaPath = path.join(ROOT_DIR, 'data', 'ml', 'dataset_metadata.json');
+    const expReportPath = path.join(ROOT_DIR, 'data', 'ml', 'geoai_experiment_results.json');
+    assert(fs.existsSync(datasetPath), 'Phải lưu tập dữ liệu thực nghiệm geoai_damrey2017_spatial_dataset.csv.gz');
+    assert(fs.existsSync(datasetMetaPath), 'Phải lưu siêu dữ liệu nguồn, thời điểm & kiểm tra thiếu dataset_metadata.json');
+    assert(fs.existsSync(expReportPath), 'Phải lưu kết quả tuning & test geoai_experiment_results.json');
+    const dsMeta = JSON.parse(fs.readFileSync(datasetMetaPath, 'utf-8'));
+    assert(dsMeta.missing_data_audit?.audit_status === 'PASSED_ZERO_MISSING', 'Kiểm tra dữ liệu thiếu phải đạt PASSED_ZERO_MISSING');
+    assertions += 4;
+    details.push(`Lưu vết ML: ${dsMeta.missing_data_audit.rows_after_cleaning.toLocaleString()} ô đất liền sạch (${dsMeta.missing_data_audit.audit_status})`);
+
+    // 3. Kiểm thử Bộ duyệt Rừng Ngẫu Nhiên (RandomForestEvaluator) & Cây mẫu (DecisionTreeEvaluator)
+    const rfEvaluator = RandomForestEvaluator.getInstance();
+    assert(rfEvaluator.isModelLoaded(), 'Rừng cây Random Forest phải được nạp từ trainedModelWeights.json');
+    assert(rfEvaluator.getTreeCount() === metrics.totalTrees, 'Số cây nạp vào runtime phải khớp metrics.totalTrees');
+
+    const extractedVP = FeatureExtractor.extractFeatures(109.155, 12.285, 1.0);
+    assert(extractedVP.hand_relative_m !== undefined && extractedVP.elevation_m !== undefined, 'Phải trích xuất đầy đủ elevation, slope, river_distance, hand_relative');
+
+    const directRfEval = rfEvaluator.evaluate([
+      extractedVP.elevation_m,
+      extractedVP.slope_deg,
+      extractedVP.river_distance_m,
+      extractedVP.hand_relative_m,
+    ]);
+    assert(directRfEval.totalTrees === metrics.totalTrees, 'Suy luận phải duyệt đủ tất cả các cây');
+    assert(directRfEval.probabilityPct > 55, `Điểm trũng đồng bằng ngập Vĩnh Phương phải có xác suất RF > 55% (thực tế: ${directRfEval.probabilityPct}%)`);
+    assert(directRfEval.inferenceTimeMs < 5.0, `Thời gian duyệt ${metrics.totalTrees} cây (${directRfEval.inferenceTimeMs.toFixed(3)}ms) phải < 5ms`);
+
+    const mountainRfEval = rfEvaluator.evaluate([1500.0, 20.0, 10000, 1400.0]);
+    assert(mountainRfEval.probabilityPct < 5, `Vùng núi cao phải có xác suất RF < 5% (thực tế: ${mountainRfEval.probabilityPct}%)`);
+
     const treeEvaluator = DecisionTreeEvaluator.getInstance();
-    assert(treeEvaluator.isModelLoaded(), 'Cây quyết định phải được tải thành công từ JSON weights');
-    const directEval = treeEvaluator.evaluate([-1.2, 0.2, 0, 372]); // Cao độ thấp, phẳng, sát sông, mưa bão
-    assert(directEval.probabilityPct > 80, `Đánh giá cây quyết định trực tiếp điểm trũng phải > 80% (thực tế: ${directEval.probabilityPct}%)`);
-    assert(directEval.path.length > 0, 'Phải ghi nhận đường đi phân nhánh cây quyết định (path)');
-    assert(directEval.inferenceTimeMs < 5.0, `Thời gian duyệt cây (${directEval.inferenceTimeMs.toFixed(3)}ms) phải < 5ms`);
+    assert(treeEvaluator.isModelLoaded(), 'Cây quyết định mẫu #1 phải được tải thành công');
+    const directTreeEval = treeEvaluator.evaluate([
+      extractedVP.elevation_m,
+      extractedVP.slope_deg,
+      extractedVP.river_distance_m,
+      extractedVP.hand_relative_m,
+    ]);
+    assert(directTreeEval.path.length > 0, 'Phải ghi nhận đường đi phân nhánh cây mẫu (path)');
 
-    const extractedVP = FeatureExtractor.extractFeatures(109.155, 12.285, 1.2);
-    assert(extractedVP.accumulated_rain_24h > 200, 'Lượng mưa tích lũy Vĩnh Phương trích xuất phải > 200mm');
-    assert(extractedVP.elevation_m !== undefined && extractedVP.slope_deg !== undefined, 'Phải trích xuất đầy đủ cao độ và độ dốc');
-    assertions += 6;
-    details.push(`Duyệt Cây Quyết Định thuần TypeScript: ${directEval.inferenceTimeMs.toFixed(3)} ms/lần duyệt (< 0.5ms) | ${directEval.path.length} bước rẽ nhánh`);
-    details.push(`FeatureExtractor Vĩnh Phương: Cao độ ${extractedVP.elevation_m}m, Độ dốc ${extractedVP.slope_deg}°, Mưa ${extractedVP.accumulated_rain_24h}mm`);
+    assertions += 9;
+    details.push(`RandomForestEvaluator (${rfEvaluator.getTreeCount()} cây): ${directRfEval.inferenceTimeMs.toFixed(3)} ms/lần (< 5ms)`);
 
-    // 3. Kiểm thử dự báo điểm trũng ngập Khánh Hòa (Vĩnh Phương)
-    const predVP = geoai.predictCoordinates(109.155, 12.285, 1.2);
-    assert(predVP.flood_probability_pct > 70, `Điểm trũng Vĩnh Phương phải có xác suất ngập > 70% (thực tế: ${predVP.flood_probability_pct}%)`);
-    assert(predVP.risk_level === 'very_high' || predVP.risk_level === 'high', 'Vĩnh Phương phải có rủi ro cao/rất cao');
+    // 4. Kiểm thử suy luận thuần RF tại Vĩnh Phương (không ghi đè bằng điểm hiệu chuẩn POI)
+    const predVP = geoai.predictCoordinates(109.155, 12.285, 1.0);
+    const pureRfVP = rfEvaluator.evaluate([extractedVP.elevation_m, extractedVP.slope_deg, extractedVP.river_distance_m, extractedVP.hand_relative_m]);
+    assert(predVP.flood_probability_pct === pureRfVP.probabilityPct, 'Xác suất GeoAI phải bằng 100% đầu ra Random Forest, không pha trộn quy tắc hiệu chuẩn POI');
+    assert(predVP.flood_probability_pct > 55, `Điểm trũng Vĩnh Phương phải có xác suất ngập > 55% (thực tế: ${predVP.flood_probability_pct}%)`);
+    assert(predVP.model_inundation_positive === true, 'Vĩnh Phương phải được phân loại dương tính ngập theo ngưỡng Validation');
     assert(predVP.region === 'Khanh Hoa', 'Phải nhận diện thuộc vùng Khánh Hòa');
     assert(predVP.response_time_ms < 50, `Thời gian suy luận (${predVP.response_time_ms}ms) phải < 50ms`);
-    assertions += 4;
-    details.push(`Dự báo Vĩnh Phương: Xác suất ngập ${predVP.flood_probability_pct}% (${predVP.risk_level})`);
+    assertions += 5;
+    details.push(`Dự báo Vĩnh Phương (Pure RF): ${predVP.flood_probability_pct}% ± ${predVP.rf_uncertainty_std_pct}% (${predVP.rf_trees_voting_flood}/${predVP.rf_total_trees} cây)`);
 
-    // 4. Kiểm thử dự báo điểm trũng Ninh Thuận (Phan Rang)
+    // 5. Kiểm thử điểm vùng trũng Ninh Thuận (Phan Rang - vùng Test độc lập) & vùng núi cao (Đèo Khánh Vĩnh)
     const predPR = geoai.predictCoordinates(108.995, 11.565, 1.0);
-    assert(predPR.flood_probability_pct > 70, `Phan Rang phải có xác suất ngập > 70% (thực tế: ${predPR.flood_probability_pct}%)`);
-    assert(predPR.region === 'Ninh Thuan', 'Phải nhận diện thuộc vùng Ninh Thuận');
-    assertions += 2;
-    details.push(`Dự báo Phan Rang: Xác suất ngập ${predPR.flood_probability_pct}% (${predPR.region})`);
-
-    // 5. Kiểm thử vùng núi cao & Cảnh báo sạt lở taluy (Hòn Giao / Đèo Khánh Vĩnh)
     const predHG = geoai.predictCoordinates(108.710, 12.180, 1.5);
+    assert(predPR.region === 'Ninh Thuan', 'Phải nhận diện thuộc vùng Ninh Thuận');
+    assert(predPR.flood_probability_pct > predHG.flood_probability_pct, 'Vùng trũng Phan Rang phải có xác suất ngập cao hơn đỉnh đèo Khánh Vĩnh');
     assert(predHG.flood_probability_pct < 15, `Đỉnh đèo Hòn Giao không được ngập lụt (thực tế: ${predHG.flood_probability_pct}%)`);
-    assert(predHG.landslide_risk_alert === true, 'Đèo dốc núi cao mưa lớn phải kích hoạt cờ cảnh báo sạt lở (landslide_risk_alert)');
-    assertions += 2;
-    details.push(`Dự báo Đèo Khánh Vĩnh: Ngập ${predHG.flood_probability_pct}% | Cảnh báo sạt lở taluy: BẬT`);
+    assert(predHG.landslide_risk_alert === true, 'Đèo dốc núi cao mưa lớn phải kích hoạt cờ cảnh báo sạt lở phụ (landslide_risk_alert)');
+    assertions += 4;
+    details.push(`Dự báo Phan Rang: ${predPR.flood_probability_pct}% ± ${predPR.rf_uncertainty_std_pct}% | Đèo Khánh Vĩnh: ${predHG.flood_probability_pct}% (Cảnh báo sạt lở phụ: BẬT)`);
 
     return {
       moduleNumber: 6,
-      name: 'Trí tuệ nhân tạo GeoAI Random Forest & Cây quyết định Scikit-Learn (GeoAI ML Engine)',
+      name: 'Trí tuệ nhân tạo GeoAI Random Forest (60 Cây • Kiểm Định Độc Lập Không Gian)',
       passed: true,
       assertions,
       durationMs: performance.now() - start,
@@ -541,7 +590,7 @@ async function testModule6(): Promise<TestResult> {
   } catch (err: any) {
     return {
       moduleNumber: 6,
-      name: 'Trí tuệ nhân tạo GeoAI Random Forest & Cây quyết định Scikit-Learn (GeoAI ML Engine)',
+      name: 'Trí tuệ nhân tạo GeoAI Random Forest (60 Cây • Kiểm Định Độc Lập Không Gian)',
       passed: false,
       assertions,
       durationMs: performance.now() - start,
@@ -1073,6 +1122,7 @@ async function testModule14(): Promise<TestResult> {
       path.join('components', 'map-hud', 'CameraCluster.tsx'),
       path.join('store', 'useAppStore.ts'),
       path.join('models', 'geoai', 'geoaiUnifiedService.ts'),
+      path.join('models', 'geoai', 'randomForestEvaluator.ts'),
       path.join('models', 'geoai', 'geeScriptGenerator.ts'),
       path.join('models', 'hydrology', 'floodForecastingService.ts'),
       path.join('models', 'hydrology', 'hazardHotspotDetector.ts'),
@@ -1412,6 +1462,14 @@ async function testModule17(): Promise<TestResult> {
     const resList = JSON.parse(fs.readFileSync(resPath, 'utf-8')).reservoirs;
     for (const res of resList) {
       assert(res.dam_crest_elevation_m > 0, `Hồ ${res.name} phải có cao trình đỉnh đập hợp lệ`);
+      assert(
+        res.water_level_dead_m < res.water_level_normal_m &&
+          res.water_level_normal_m <= res.water_level_flood_design_m &&
+          res.water_level_flood_design_m < res.dam_crest_elevation_m,
+        `Hồ ${res.name} phải thỏa mãn trình tự mực nước: mực chết < MNDBT <= thiết kế lũ < đỉnh đập`
+      );
+      assert(Boolean((res as any).source), `Hồ ${res.name} phải có trường nguồn tham khảo (source)`);
+      assertions += 2;
       assert(res.design_capacity_million_m3 > 0, `Hồ ${res.name} phải có dung tích thiết kế`);
       assert(res.discharge_design_m3s > 0, `Hồ ${res.name} phải có lưu lượng xả thiết kế`);
       assertions += 3;
@@ -1448,7 +1506,7 @@ async function testModule18(): Promise<TestResult> {
   const details: string[] = [];
 
   try {
-    // 1. Kiểm thử Zustand / Centralized State Store
+    // 1. Kiểm thử Centralized State Store (useSyncExternalStore)
     const state = appStore.getState();
     assert(state.activeTab === 'map3d', 'activeTab ban đầu phải là map3d');
     assert(Array.isArray(state.cameraCenter) && state.cameraCenter.length === 2, 'cameraCenter phải là cặp tọa độ 2 phần tử');
@@ -1460,7 +1518,10 @@ async function testModule18(): Promise<TestResult> {
     appStore.reset();
     assert(appStore.getState().timelineHour === 0, 'reset() phải khôi phục timelineHour về 0');
     assertions += 2;
-    details.push(`Zustand AppStore: Quản lý trạng thái camera, timeline và layers tập trung`);
+    const errorBoundaryPath = path.join(ROOT_DIR, 'src', 'components', 'AppErrorBoundary.tsx');
+    assert(fs.existsSync(errorBoundaryPath), 'src/components/AppErrorBoundary.tsx phải tồn tại để bảo vệ runtime');
+    assertions++;
+    details.push(`Centralized AppStore (useSyncExternalStore) & AppErrorBoundary: Quản lý trạng thái tập trung và chống sập runtime`);
 
     // 2. Kiểm thử RiverLayersController
     assert(Boolean(RIVER_SOURCES.RIVERS && RIVER_SOURCES.WATER_POLY && RIVER_SOURCES.BATHYMETRY), 'RIVER_SOURCES phải chứa đầy đủ nguồn sông, mặt nước, trắc diện');
@@ -1559,6 +1620,11 @@ async function testModule18(): Promise<TestResult> {
 
     appStore.setBasemapMode('hypsometric');
     assert(appStore.getState().basemapMode === 'hypsometric', 'appStore phải lưu đúng chế độ bản đồ nền');
+    assert(BASEMAP_ROTATION_INTERVAL_MS === 5 * 60 * 60 * 1000, 'Chu kỳ tự động đổi ảnh vệ tinh phải đúng 5 tiếng (18.000.000 ms)');
+    assert(SATELLITE_PROVIDERS.length >= 4, 'Phải có ít nhất 4 nguồn ảnh vệ tinh khác nhau để xoay vòng');
+    assert(getNextSatelliteProvider('esri_imagery') === 'google_satellite' && getNextSatelliteProvider('eox_sentinel2') === 'esri_imagery', 'Chu kỳ xoay vòng các nguồn ảnh vệ tinh phải liên tục');
+    assert(getScheduledSatelliteProvider(0) === 'esri_imagery' && getScheduledSatelliteProvider(BASEMAP_ROTATION_INTERVAL_MS) === 'google_satellite', 'Ảnh vệ tinh theo mốc thời gian 5 giờ phải chuyển sang nguồn kế tiếp');
+    assert(getMsUntilNextBasemapSwitch(1000, 1000 + 60_000) === BASEMAP_ROTATION_INTERVAL_MS - 60_000, 'Tính thời gian còn lại tới lần đổi ảnh vệ tinh tiếp theo phải chính xác');
     appStore.setNaturalWaterMode(false);
     assert(appStore.getState().naturalWaterMode === false, 'appStore phải lưu đúng chế độ mặt nước chân thực');
     appStore.reset();
@@ -2023,6 +2089,11 @@ async function testModule20(): Promise<TestResult> {
     assert(
       drySnap.flood.isFlooded === false && drySnap.flood.status === 'dry',
       `Tại T0 (hasFlood=false), điểm Vĩnh Phương phải báo Không ngập (thực tế: ${drySnap.flood.status})`
+    );
+    assert(
+      !drySnap.flood.detailText.startsWith('An toàn') &&
+        SIMULATION_SAFETY_NOTICE.includes('không dùng làm kết luận an toàn cho cộng đồng'),
+      'Kết quả mô phỏng điểm không được trình bày như kết luận an toàn cho cộng đồng'
     );
     const floodSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.1522, 12.2824, 24, { hasFlood: true });
     assert(

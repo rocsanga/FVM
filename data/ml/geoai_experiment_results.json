@@ -1,0 +1,566 @@
+{
+  "experiment_name": "FVM 3D GeoAI Random Forest Spatial Holdout Validation",
+  "executed_at_utc": "2026-12-06T11:36:38.074363Z",
+  "versions": {
+    "python": "3.11.9",
+    "os": "Windows-10-10.0.26200-SP0",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.17.1",
+    "random_seed": 42
+  },
+  "dataset_metadata_file": "data/ml/dataset_metadata.json",
+  "dataset_sha256": "02b89f3f8b0ce45788d8d167f57b5c5650f6d891633c661e2c559229085a5872",
+  "missing_data_audit": {
+    "total_dem_grid_cells": 362781,
+    "land_cells_extracted": 134267,
+    "rows_after_cleaning": 134267,
+    "rows_removed": 0,
+    "nan_counts_by_column": {
+      "lon": 0,
+      "lat": 0,
+      "elevation_m": 0,
+      "slope_deg": 0,
+      "river_distance_m": 0,
+      "hand_relative_m": 0,
+      "event_rain_idw_24h_mm": 0,
+      "flooded": 0,
+      "sar_zone_id": 0,
+      "basin_zone": 0,
+      "split": 0
+    },
+    "inf_counts_by_column": {
+      "lon": 0,
+      "lat": 0,
+      "elevation_m": 0,
+      "slope_deg": 0,
+      "river_distance_m": 0,
+      "hand_relative_m": 0,
+      "event_rain_idw_24h_mm": 0
+    },
+    "out_of_range_elevation_count": 0,
+    "negative_river_distance_count": 0,
+    "duplicate_coordinate_count": 0,
+    "audit_status": "PASSED_ZERO_MISSING"
+  },
+  "spatial_split": {
+    "strategy": "Spatially disjoint basin / latitude-band holdout (>10 km gap between Train and Val; >40 km gap between Train and Test)",
+    "splits": {
+      "train": {
+        "total": 39991,
+        "positive_flooded": 993,
+        "negative_non_flooded": 38998,
+        "positive_rate_pct": 2.48,
+        "basin_zone": "central_song_cai",
+        "lat_min": 12.0004,
+        "lat_max": 12.3782
+      },
+      "val": {
+        "total": 33239,
+        "positive_flooded": 619,
+        "negative_non_flooded": 32620,
+        "positive_rate_pct": 1.86,
+        "basin_zone": "north_song_dinh",
+        "lat_min": 12.3804,
+        "lat_max": 12.8493
+      },
+      "test": {
+        "total": 61037,
+        "positive_flooded": 418,
+        "negative_non_flooded": 60619,
+        "positive_rate_pct": 0.68,
+        "basin_zone": "south_phan_rang",
+        "lat_min": 11.3093,
+        "lat_max": 11.9982
+      }
+    }
+  },
+  "tuning_protocol": {
+    "selection_metric": "Validation F1-Score (tie-breaker: Validation PR-AUC)",
+    "baseline_trials_count": 8,
+    "rf_trials_count": 48,
+    "baseline_trials": [
+      {
+        "C": 0.01,
+        "class_weight": "none",
+        "threshold": 0.1,
+        "val_f1": 0.2897,
+        "val_pr_auc": 0.2627,
+        "val_roc_auc": 0.9467
+      },
+      {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "threshold": 0.8,
+        "val_f1": 0.2968,
+        "val_pr_auc": 0.2729,
+        "val_roc_auc": 0.9542
+      },
+      {
+        "C": 0.1,
+        "class_weight": "none",
+        "threshold": 0.15,
+        "val_f1": 0.3621,
+        "val_pr_auc": 0.2905,
+        "val_roc_auc": 0.9539
+      },
+      {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "threshold": 0.8,
+        "val_f1": 0.3274,
+        "val_pr_auc": 0.2944,
+        "val_roc_auc": 0.9612
+      },
+      {
+        "C": 1.0,
+        "class_weight": "none",
+        "threshold": 0.15,
+        "val_f1": 0.4123,
+        "val_pr_auc": 0.3353,
+        "val_roc_auc": 0.9652
+      },
+      {
+        "C": 1.0,
+        "class_weight": "balanced",
+        "threshold": 0.8,
+        "val_f1": 0.3475,
+        "val_pr_auc": 0.2832,
+        "val_roc_auc": 0.9655
+      },
+      {
+        "C": 10.0,
+        "class_weight": "none",
+        "threshold": 0.2,
+        "val_f1": 0.4601,
+        "val_pr_auc": 0.3233,
+        "val_roc_auc": 0.9665
+      },
+      {
+        "C": 10.0,
+        "class_weight": "balanced",
+        "threshold": 0.8,
+        "val_f1": 0.3512,
+        "val_pr_auc": 0.2771,
+        "val_roc_auc": 0.9666
+      }
+    ],
+    "rf_trials": [
+      {
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_leaf": 10,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.55,
+        "val_f1": 0.4963,
+        "val_precision": 0.4219,
+        "val_recall": 0.6026,
+        "val_pr_auc": 0.3794,
+        "val_roc_auc": 0.9468
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 8,
+        "min_samples_leaf": 5,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.55,
+        "val_f1": 0.4932,
+        "val_precision": 0.4108,
+        "val_recall": 0.6171,
+        "val_pr_auc": 0.3734,
+        "val_roc_auc": 0.9566
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_leaf": 10,
+        "max_features": "sqrt",
+        "class_weight": "none",
+        "threshold": 0.45,
+        "val_f1": 0.487,
+        "val_precision": 0.384,
+        "val_recall": 0.6656,
+        "val_pr_auc": 0.3878,
+        "val_roc_auc": 0.9575
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.55,
+        "val_f1": 0.4856,
+        "val_precision": 0.4151,
+        "val_recall": 0.5848,
+        "val_pr_auc": 0.3817,
+        "val_roc_auc": 0.96
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.55,
+        "val_f1": 0.4852,
+        "val_precision": 0.4039,
+        "val_recall": 0.6074,
+        "val_pr_auc": 0.3912,
+        "val_roc_auc": 0.9417
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 8,
+        "min_samples_leaf": 20,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.4,
+        "val_f1": 0.4811,
+        "val_precision": 0.3636,
+        "val_recall": 0.7108,
+        "val_pr_auc": 0.377,
+        "val_roc_auc": 0.9584
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 6,
+        "min_samples_leaf": 20,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.4,
+        "val_f1": 0.4792,
+        "val_precision": 0.3627,
+        "val_recall": 0.706,
+        "val_pr_auc": 0.4343,
+        "val_roc_auc": 0.9606
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_leaf": 20,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.35,
+        "val_f1": 0.4782,
+        "val_precision": 0.3544,
+        "val_recall": 0.7351,
+        "val_pr_auc": 0.3909,
+        "val_roc_auc": 0.9586
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 5,
+        "min_samples_leaf": 20,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.5,
+        "val_f1": 0.4779,
+        "val_precision": 0.422,
+        "val_recall": 0.5509,
+        "val_pr_auc": 0.3509,
+        "val_roc_auc": 0.9557
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "max_features": "sqrt",
+        "class_weight": "none",
+        "threshold": 0.5,
+        "val_f1": 0.4767,
+        "val_precision": 0.384,
+        "val_recall": 0.6284,
+        "val_pr_auc": 0.3933,
+        "val_roc_auc": 0.9536
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 6,
+        "min_samples_leaf": 10,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.55,
+        "val_f1": 0.4759,
+        "val_precision": 0.4457,
+        "val_recall": 0.5105,
+        "val_pr_auc": 0.4206,
+        "val_roc_auc": 0.9598
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 6,
+        "min_samples_leaf": 5,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.55,
+        "val_f1": 0.4759,
+        "val_precision": 0.4457,
+        "val_recall": 0.5105,
+        "val_pr_auc": 0.4192,
+        "val_roc_auc": 0.9572
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_leaf": 20,
+        "max_features": "sqrt",
+        "class_weight": "none",
+        "threshold": 0.35,
+        "val_f1": 0.4754,
+        "val_precision": 0.3551,
+        "val_recall": 0.7189,
+        "val_pr_auc": 0.3901,
+        "val_roc_auc": 0.9564
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 8,
+        "min_samples_leaf": 10,
+        "max_features": "sqrt",
+        "class_weight": "none",
+        "threshold": 0.45,
+        "val_f1": 0.4753,
+        "val_precision": 0.3711,
+        "val_recall": 0.6607,
+        "val_pr_auc": 0.4015,
+        "val_roc_auc": 0.9578
+      },
+      {
+        "n_estimators": 60,
+        "max_depth": 5,
+        "min_samples_leaf": 10,
+        "max_features": 0.75,
+        "class_weight": "none",
+        "threshold": 0.5,
+        "val_f1": 0.4753,
+        "val_precision": 0.4179,
+        "val_recall": 0.5509,
+        "val_pr_auc": 0.3508,
+        "val_roc_auc": 0.954
+      }
+    ]
+  },
+  "selected_hyperparameters": {
+    "baseline_logistic_regression": {
+      "C": 10.0,
+      "class_weight": "none",
+      "decision_threshold": 0.2
+    },
+    "random_forest": {
+      "n_estimators": 60,
+      "max_depth": 10,
+      "min_samples_leaf": 10,
+      "max_features": 0.75,
+      "class_weight": "none",
+      "decision_threshold": 0.55
+    }
+  },
+  "validation_results": {
+    "dummy_majority": {
+      "threshold": 0.5,
+      "accuracy": 0.9814,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.0186,
+      "brier_score": 0.01862,
+      "confusion_matrix": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "true_negative": 32620,
+        "false_negative": 619
+      }
+    },
+    "baseline_logistic_regression": {
+      "threshold": 0.2,
+      "accuracy": 0.9744,
+      "precision": 0.3785,
+      "recall": 0.5864,
+      "f1": 0.4601,
+      "roc_auc": 0.9665,
+      "pr_auc": 0.3233,
+      "brier_score": 0.01458,
+      "confusion_matrix": {
+        "true_positive": 363,
+        "false_positive": 596,
+        "true_negative": 32024,
+        "false_negative": 256
+      }
+    },
+    "random_forest": {
+      "threshold": 0.55,
+      "accuracy": 0.9772,
+      "precision": 0.4219,
+      "recall": 0.6026,
+      "f1": 0.4963,
+      "roc_auc": 0.9468,
+      "pr_auc": 0.3794,
+      "brier_score": 0.01675,
+      "confusion_matrix": {
+        "true_positive": 373,
+        "false_positive": 511,
+        "true_negative": 32109,
+        "false_negative": 246
+      }
+    }
+  },
+  "independent_test_results": {
+    "evaluated_once": true,
+    "bootstrap_resamples": 1000,
+    "dummy_majority": {
+      "threshold": 0.5,
+      "accuracy": 0.9932,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.0068,
+      "brier_score": 0.00685,
+      "confusion_matrix": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "true_negative": 60619,
+        "false_negative": 418
+      }
+    },
+    "baseline_logistic_regression": {
+      "threshold": 0.2,
+      "accuracy": 0.9825,
+      "precision": 0.1352,
+      "recall": 0.2895,
+      "f1": 0.1843,
+      "roc_auc": 0.9721,
+      "pr_auc": 0.1241,
+      "brier_score": 0.00661,
+      "confusion_matrix": {
+        "true_positive": 121,
+        "false_positive": 774,
+        "true_negative": 59845,
+        "false_negative": 297
+      },
+      "bootstrap_95_ci": {
+        "accuracy": {
+          "mean": 0.9825,
+          "std": 0.0005,
+          "ci95_low": 0.9815,
+          "ci95_high": 0.9834
+        },
+        "precision": {
+          "mean": 0.1352,
+          "std": 0.01,
+          "ci95_low": 0.1159,
+          "ci95_high": 0.1552
+        },
+        "recall": {
+          "mean": 0.2891,
+          "std": 0.0223,
+          "ci95_low": 0.2488,
+          "ci95_high": 0.3325
+        },
+        "f1": {
+          "mean": 0.1842,
+          "std": 0.0135,
+          "ci95_low": 0.1582,
+          "ci95_high": 0.2124
+        },
+        "roc_auc": {
+          "mean": 0.9721,
+          "std": 0.0015,
+          "ci95_low": 0.9692,
+          "ci95_high": 0.9749
+        },
+        "pr_auc": {
+          "mean": 0.1255,
+          "std": 0.0063,
+          "ci95_low": 0.1137,
+          "ci95_high": 0.1388
+        }
+      }
+    },
+    "random_forest": {
+      "threshold": 0.55,
+      "accuracy": 0.9821,
+      "precision": 0.1592,
+      "recall": 0.3756,
+      "f1": 0.2236,
+      "roc_auc": 0.9668,
+      "pr_auc": 0.1334,
+      "brier_score": 0.01195,
+      "confusion_matrix": {
+        "true_positive": 157,
+        "false_positive": 829,
+        "true_negative": 59790,
+        "false_negative": 261
+      },
+      "bootstrap_95_ci": {
+        "accuracy": {
+          "mean": 0.9822,
+          "std": 0.0005,
+          "ci95_low": 0.9812,
+          "ci95_high": 0.9831
+        },
+        "precision": {
+          "mean": 0.1594,
+          "std": 0.0094,
+          "ci95_low": 0.1406,
+          "ci95_high": 0.1776
+        },
+        "recall": {
+          "mean": 0.3755,
+          "std": 0.0233,
+          "ci95_low": 0.3325,
+          "ci95_high": 0.4234
+        },
+        "f1": {
+          "mean": 0.2238,
+          "std": 0.013,
+          "ci95_low": 0.198,
+          "ci95_high": 0.25
+        },
+        "roc_auc": {
+          "mean": 0.9667,
+          "std": 0.0036,
+          "ci95_low": 0.9594,
+          "ci95_high": 0.9732
+        },
+        "pr_auc": {
+          "mean": 0.1349,
+          "std": 0.0067,
+          "ci95_low": 0.1223,
+          "ci95_high": 0.1491
+        }
+      }
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "elevation_m",
+      "weight": 50.7,
+      "description": "Cao do mat dat tran tu luoi FABDEM v1.2 Bare-Earth DTM 30m (ha mau 247.4m)",
+      "source": "FABDEM v1.2 & RiverATLAS (Scikit-Learn Gini Importance)"
+    },
+    {
+      "feature": "slope_deg",
+      "weight": 14.3,
+      "description": "Do doc be mat dia hinh tinh theo toan tu Horn 3x3",
+      "source": "FABDEM v1.2 & RiverATLAS (Scikit-Learn Gini Importance)"
+    },
+    {
+      "feature": "river_distance_m",
+      "weight": 18.8,
+      "description": "Khoang cach ngan nhat toi dinh mang song RiverATLAS cap Strahler >= 3",
+      "source": "FABDEM v1.2 & RiverATLAS (Scikit-Learn Gini Importance)"
+    },
+    {
+      "feature": "hand_relative_m",
+      "weight": 16.2,
+      "description": "Cao do tuong doi so voi muc song Strahler >= 3 gan nhat (HAND proxy)",
+      "source": "FABDEM v1.2 & RiverATLAS (Scikit-Learn Gini Importance)"
+    }
+  ]
+}

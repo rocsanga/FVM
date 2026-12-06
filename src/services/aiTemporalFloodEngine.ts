@@ -204,16 +204,21 @@ export class AITemporalFloodEngine {
       let color = '#38bdf8';
 
       if (!hasFlood) {
+        const now = new Date();
+        const fmtDate = (offsetDays: number) => {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+          return `${d.getDate()}/${d.getMonth() + 1}`;
+        };
         waterRise = 0.0;
         floodedHa = 0;
         if (h < 0) {
-          statusVn = 'Thời tiết 24h qua tạnh ráo, mực nước sông ổn định trong lòng dẫn tự nhiên.';
+          statusVn = 'Thời tiết 24h qua ổn định, mực nước sông duy trì trong lòng dẫn tự nhiên.';
           color = '#64748b';
         } else if (h === 0) {
-          statusVn = 'Thời điểm hiện tại (30/11) - Khí tượng tạnh ráo, mực nước cơ sở an toàn.';
+          statusVn = `Thời điểm hiện tại (${fmtDate(0)}) - Khí tượng thực tế ổn định, mực nước cơ sở an toàn.`;
           color = '#38bdf8';
         } else {
-          statusVn = 'Dự báo (1/12 - 2/12) tạnh ráo, không có nguy cơ lũ. Hiển thị mực nước bình thường như ban đầu.';
+          statusVn = `Dự báo thực tế (${fmtDate(1)} - ${fmtDate(2)}) không có nguy cơ lũ. Mực nước duy trì bình thường.`;
           color = '#22c55e';
         }
       } else if (h === -24) {
@@ -386,7 +391,8 @@ export class AITemporalFloodEngine {
     grid?: TemporalInundationGrid
   ): InstantaneousFloodState {
     const activeGrid = grid || this.generateTemporalGrid(1.0);
-    const isStatic = hour <= 0 || hour >= 72;
+    const isAllStatic = Object.values(activeGrid.stageSummaries).every((s) => s.isStatic);
+    const isStatic = isAllStatic || hour <= 0 || hour >= 72;
 
     // Tìm 2 mốc kề cận để nội suy tuyến tính
     const sortedHorizons = activeGrid.horizons;

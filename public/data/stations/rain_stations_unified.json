@@ -23,7 +23,8 @@
       "rainfall_category": "very_heavy",
       "alert_status": "alert2",
       "sensor_status": "online",
-      "description": "Đỉnh Hòn Bà - túi mưa lớn nhất miền Trung, lượng mưa năm có thể đạt 3.800mm"
+      "description": "Đỉnh Hòn Bà - túi mưa lớn nhất miền Trung, lượng mưa năm có thể đạt 3.800mm",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "KH-MUA-02",
@@ -43,7 +44,8 @@
       "rainfall_category": "extreme",
       "alert_status": "alert3",
       "sensor_status": "online",
-      "description": "Khu vực chuyển tiếp đèo Khánh Lê, mưa to kéo dài tạo lũ quét về hạ lưu"
+      "description": "Khu vực chuyển tiếp đèo Khánh Lê, mưa to kéo dài tạo lũ quét về hạ lưu",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "KH-MUA-03",
@@ -63,7 +65,8 @@
       "rainfall_category": "heavy",
       "alert_status": "alert1",
       "sensor_status": "online",
-      "description": "Cao nguyên Khánh Sơn giáp ranh Xã Bác Ái, nguy cơ sạt lở đèo Tỉnh lộ 9"
+      "description": "Cao nguyên Khánh Sơn giáp ranh Xã Bác Ái, nguy cơ sạt lở đèo Tỉnh lộ 9",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "KH-MUA-04",
@@ -83,7 +86,8 @@
       "rainfall_category": "heavy",
       "alert_status": "alert1",
       "sensor_status": "online",
-      "description": "Trạm trung tâm đô thị ven biển Phường Nha Trang"
+      "description": "Trạm trung tâm đô thị ven biển Phường Nha Trang",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "KH-MUA-05",
@@ -103,7 +107,8 @@
       "rainfall_category": "moderate",
       "alert_status": "normal",
       "sensor_status": "online",
-      "description": "Đo mưa khu vực Vịnh Cam Ranh và bán đảo Cam Lập (Xã Nam Cam Ranh)"
+      "description": "Đo mưa khu vực Vịnh Cam Ranh và bán đảo Cam Lập (Xã Nam Cam Ranh)",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "KH-MUA-06",
@@ -123,7 +128,8 @@
       "rainfall_category": "moderate",
       "alert_status": "normal",
       "sensor_status": "online",
-      "description": "Trạm cực Bắc giáp Đèo Cả và Đầm Môn"
+      "description": "Trạm cực Bắc giáp Đèo Cả và Đầm Môn",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-01",
@@ -143,7 +149,8 @@
       "rainfall_category": "extreme",
       "alert_status": "alert3",
       "sensor_status": "online",
-      "description": "Khu vực VQG Phước Bình giáp Đắk Lắk, điểm mưa cực đại đợt mưa này với 312.8mm/24h"
+      "description": "Khu vực VQG Phước Bình giáp Đắk Lắk, điểm mưa cực đại đợt mưa này với 312.8mm/24h",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-02",
@@ -163,7 +170,8 @@
       "rainfall_category": "moderate",
       "alert_status": "normal",
       "sensor_status": "online",
-      "description": "Vườn quốc gia Núi Chúa - vùng sinh thái bán khô hạn ven biển đặc hữu"
+      "description": "Vườn quốc gia Núi Chúa - vùng sinh thái bán khô hạn ven biển đặc hữu",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-03",
@@ -183,7 +191,8 @@
       "rainfall_category": "heavy",
       "alert_status": "alert1",
       "sensor_status": "online",
-      "description": "Trung tâm đồng bằng Phan Rang, đón lượng mưa từ thung lũng sông Dinh đổ xuống"
+      "description": "Trung tâm đồng bằng Phan Rang, đón lượng mưa từ thung lũng sông Dinh đổ xuống",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-04",
@@ -203,7 +212,8 @@
       "rainfall_category": "extreme",
       "alert_status": "alert3",
       "sensor_status": "online",
-      "description": "Lưu vực hứng nước của hai hồ chứa lớn nhất phía Nam tỉnh Khánh Hòa: Sông Than và Sông Sắt"
+      "description": "Lưu vực hứng nước của hai hồ chứa lớn nhất phía Nam tỉnh Khánh Hòa: Sông Than và Sông Sắt",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-05",
@@ -223,7 +233,8 @@
       "rainfall_category": "very_heavy",
       "alert_status": "alert2",
       "sensor_status": "online",
-      "description": "Chân đèo Ngoạn Mục, tiếp nhận nước xả thủy điện Đa Nhim"
+      "description": "Chân đèo Ngoạn Mục, tiếp nhận nước xả thủy điện Đa Nhim",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-06",
@@ -243,7 +254,8 @@
       "rainfall_category": "moderate",
       "alert_status": "normal",
       "sensor_status": "online",
-      "description": "Vùng đồi cát và nông nghiệp khô hạn cực Nam tỉnh"
+      "description": "Vùng đồi cát và nông nghiệp khô hạn cực Nam tỉnh",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     },
     {
       "id": "NT-MUA-07",
@@ -263,7 +275,9 @@
       "rainfall_category": "light",
       "alert_status": "normal",
       "sensor_status": "online",
-      "description": "Điểm cực Nam tiếp giáp Bình Thuận, cảng biển nước sâu Cà Ná"
+      "description": "Điểm cực Nam tiếp giáp Bình Thuận, cảng biển nước sâu Cà Ná",
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
     }
-  ]
+  ],
+  "source": "Danh mục điểm đo mưa tham khảo Khánh Hòa - Ninh Thuận & đối chiếu Open-Meteo Live API"
 }

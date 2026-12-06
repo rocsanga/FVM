@@ -1,6 +1,6 @@
-// Báo cáo thực hiện dự án: định dạng theo yêu cầu cuộc thi.
+// Báo cáo kết quả nghiên cứu: ≤ 15 trang A4, Times New Roman 14pt, giãn dòng single, lề trái 3cm, phải/trên/dưới 2cm.
 #set document(
-  title: "Báo cáo thực hiện dự án FVM 3D",
+  title: "Báo cáo kết quả nghiên cứu dự án FVM 3D",
   author: "Võ Nguyễn Hoàng Anh",
 )
 #set page(
@@ -13,11 +13,16 @@
   },
 )
 #set text(font: "Times New Roman", size: 14pt, lang: "vi")
-#set par(justify: true, leading: 0.5em, spacing: 0.55em)
+#set par(justify: true, leading: 0.45em, spacing: 0.5em)
+#set list(spacing: 0.4em, body-indent: 0.4em)
+#set enum(spacing: 0.4em, body-indent: 0.4em)
 #set heading(numbering: "1.1")
 #show heading: set text(size: 14pt, weight: "bold")
-#show heading: it => block(above: 0.7em, below: 0.4em, it)
-#set table(inset: 5pt, stroke: 0.5pt + luma(160))
+#show heading: it => block(above: 0.7em, below: 0.35em, it)
+#show raw: set text(size: 12pt)
+#set table(inset: 4.5pt, stroke: 0.5pt + luma(160))
+#show figure: set block(above: 0.55em, below: 0.55em)
+#show figure.caption: set text(size: 12.5pt, style: "italic")
 
 #page(
   header: none,
@@ -28,7 +33,7 @@
   ),
 )[
   #align(center)[
-    *BÁO CÁO THỰC HIỆN DỰ ÁN*
+    *BÁO CÁO KẾT QUẢ NGHIÊN CỨU*
 
     #v(1fr)
     *LĨNH VỰC DỰ THI: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG*
@@ -57,7 +62,7 @@
 #include "chapters/A_info.typ"
 #pagebreak()
 #align(center)[#heading(numbering: none, outlined: false)[MỤC LỤC]]
-#outline(title: none, depth: 2, indent: auto)
+#outline(title: none, depth: 2, indent: 1.2em)
 #pagebreak()
 #include "chapters/B_descriptions.typ"
 #include "chapters/C_conclusion.typ"

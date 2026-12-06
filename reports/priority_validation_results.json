@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T11:30:14.131253+00:00",
+  "generated_at": "2026-12-06T12:42:52.224329+00:00",
   "scope_note": "Đối chiếu kỹ thuật nội bộ trên dữ liệu hiện có trong kho mã; chưa có điểm đo trắc địa GNSS/VN2000 độc lập hoặc quan trắc cơ quan thẩm quyền bên ngoài.",
   "elevation_comparison": {
     "dem_grid_file_bytes": 1941420,
@@ -42,11 +42,11 @@
     },
     "station_recorded_elev_vs_fabdem_30m": {
       "n": 32,
-      "mean_bias_m": -67.375,
-      "mae_m": 102.938,
-      "rmse_m": 195.874,
-      "median_abs_m": 38.5,
-      "p95_abs_m": 492.6,
+      "mean_bias_m": -49.75,
+      "mae_m": 85.375,
+      "rmse_m": 168.705,
+      "median_abs_m": 23.5,
+      "p95_abs_m": 405.85,
       "max_abs_m": 649.0
     },
     "district_checks": [
@@ -298,15 +298,6 @@
         "diff_recorded_vs_fabdem_m": -63.0
       },
       {
-        "id": "KH-TV-04",
-        "name": "Trạm Vĩnh Phương",
-        "category": "hydrology",
-        "recorded_elev_m": 3,
-        "fabdem_30m": 566.0,
-        "web_dtm_247m": 564.96,
-        "diff_recorded_vs_fabdem_m": -563.0
-      },
-      {
         "id": "NT-TV-01",
         "name": "Trạm Phan Rang",
         "category": "hydrology",
@@ -463,39 +454,25 @@
   },
   "station_reservoir_audit": {
     "duplicate_file_sync": {
-      "hydrology_stations_unified.json": false,
-      "rain_stations_unified.json": false,
+      "hydrology_stations_unified.json": true,
+      "rain_stations_unified.json": true,
       "reservoirs_unified.json": true
     },
     "missing_provenance": {
-      "hydrology_stations_missing_source_count": 9,
-      "rain_stations_missing_source_count": 13,
-      "reservoirs_missing_source_count": 10,
-      "hydrology_json_top_source": null,
-      "rain_json_top_source": null,
-      "reservoirs_json_top_source": null
+      "hydrology_stations_missing_source_count": 0,
+      "rain_stations_missing_source_count": 0,
+      "reservoirs_missing_source_count": 0,
+      "hydrology_json_top_source": "Danh mục trạm tham khảo Đài KTTV Khu vực Nam Trung Bộ (đồng bộ tọa độ với dịch vụ AI 1D; mực nước nền dùng cho mô phỏng)",
+      "rain_json_top_source": "Danh mục điểm đo mưa tham khảo Khánh Hòa - Ninh Thuận & đối chiếu Open-Meteo Live API",
+      "reservoirs_json_top_source": "Tổng hợp tham khảo hồ sơ kỹ thuật Chi cục Thủy lợi Khánh Hòa - Ninh Thuận & Kịch bản mô phỏng FVM 3D (không thay thế số liệu vận hành trực tiếp)"
     },
-    "coordinate_discrepancies_vs_ai_service": [
-      {
-        "id": "KH-TV-04",
-        "name": "Trạm Vĩnh Phương",
-        "stations_json_coords": [
-          109.14,
-          12.1783
-        ],
-        "ai_service_coords": [
-          109.1522,
-          12.2824
-        ],
-        "approx_distance_km": 11.59
-      }
-    ],
+    "coordinate_discrepancies_vs_ai_service": [],
     "reservoir_engineering_checks": [
       {
         "id": "KH-HO-01",
         "name": "Hồ Đá Bàn",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 68.5,
@@ -507,7 +484,7 @@
         "id": "KH-HO-02",
         "name": "Hồ Suối Dầu",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 47,
@@ -519,10 +496,10 @@
         "id": "KH-HO-03",
         "name": "Hồ Hoa Sơn",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
-        "water_level_hierarchy_ok": false,
-        "dam_crest_m": 36.2,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 42.5,
         "flood_design_m": 40.2,
         "normal_m": 38.5,
         "dead_m": 20
@@ -531,7 +508,7 @@
         "id": "KH-HO-04",
         "name": "Hồ Cam Ranh",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 34.5,
@@ -543,7 +520,7 @@
         "id": "KH-TD-01",
         "name": "Thủy Điện Ea Krông Rou",
         "operator": "Công ty CP Thủy điện miền Trung",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 610.5,
@@ -555,7 +532,7 @@
         "id": "NT-HO-01",
         "name": "Hồ Sông Than",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 208.5,
@@ -567,7 +544,7 @@
         "id": "NT-HO-02",
         "name": "Hồ Sông Sắt",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 160,
@@ -579,7 +556,7 @@
         "id": "NT-HO-03",
         "name": "Hồ Sông Trâu",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 90,
@@ -591,7 +568,7 @@
         "id": "NT-HO-04",
         "name": "Hồ Tân Giang",
         "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 58,
@@ -603,7 +580,7 @@
         "id": "NT-TD-01",
         "name": "Thủy Điện Đa Nhim",
         "operator": "Công ty CP Thủy điện Đa Nhim - Hàm Thuận - Đa Mi",
-        "has_source_field": false,
+        "has_source_field": true,
         "capacity_balance_ok": true,
         "water_level_hierarchy_ok": true,
         "dam_crest_m": 1048,

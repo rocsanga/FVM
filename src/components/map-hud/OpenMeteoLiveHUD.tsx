@@ -59,12 +59,18 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
       else setLoading(true);
 
       const telemetryService = TelemetryStreamService.getInstance();
+      const simMode = telemetryService.getSimulationMode();
       const currentStations = telemetryService.getStations();
 
-      const data = await WeatherApiLoader.fetchMultiRegionLiveWeather(currentStations);
+      const data = await WeatherApiLoader.fetchMultiRegionLiveWeather(
+        simMode === 'live_weather' ? undefined : currentStations
+      );
       setRegions(data);
 
-      const hasLiveRisk = data.some((r) => r.floodRiskLevel !== 'safe');
+      // Chỉ kích hoạt trạng thái cảnh báo lũ thực tế khi lượng mưa thực đo / dự báo Open-Meteo vượt ngưỡng
+      const hasLiveRisk = data.some(
+        (r) => r.accumulated_24h_mm >= 50 || r.precipitation_1h_mm >= 10
+      );
       onFloodRiskDetected?.(hasLiveRisk);
 
       // Chỉ đồng bộ lại trạm mưa khi người dùng bấm làm mới chủ động (tránh gọi trùng lúc khởi động với App.tsx)

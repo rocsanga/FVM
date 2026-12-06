@@ -11,10 +11,16 @@ import {
   FileText,
   Waves,
   Sparkles,
-  Moon
+  Moon,
+  Clock
 } from 'lucide-react';
-import type { BasemapMode } from '../map/controllers/basemapController';
-import { ENABLE_FLOOD_SIMULATION_FEATURE } from '../types/flood.types';
+import {
+  type BasemapMode,
+  type SatelliteProviderId,
+  SATELLITE_PROVIDERS,
+  getSatelliteProviderById,
+} from '../map/controllers/basemapController';
+import { ENABLE_FLOOD_SIMULATION_FEATURE, ENABLE_HYDRO_6_LAYERS_FEATURE } from '../types/flood.types';
 
 export type ActiveToolType =
   | null
@@ -40,6 +46,11 @@ interface RightToolstripDockProps {
   onToggleHUD: () => void;
   basemapType: BasemapMode;
   onChangeBasemap: (type: BasemapMode) => void;
+  satelliteProvider?: SatelliteProviderId;
+  onChangeSatelliteProvider?: (providerId: SatelliteProviderId) => void;
+  autoRotateSatellite?: boolean;
+  onToggleAutoRotateSatellite?: () => void;
+  nextSatelliteSwitchAt?: number;
 }
 
 export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(({
@@ -48,7 +59,12 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
   showHUD,
   onToggleHUD,
   basemapType,
-  onChangeBasemap
+  onChangeBasemap,
+  satelliteProvider = 'esri_imagery',
+  onChangeSatelliteProvider,
+  autoRotateSatellite = true,
+  onToggleAutoRotateSatellite,
+  nextSatelliteSwitchAt
 }) => {
   const [showBasemapSubmenu, setShowBasemapSubmenu] = React.useState(false);
 
@@ -72,17 +88,21 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       label: 'Trạm Thủy Văn & Hồ Chứa',
       shortcut: 'Telemetry'
     },
-    {
-      id: 'strahler_rivers' as const,
-      icon: Waves,
-      label: 'Mạng Sông & Thủy Văn 6 Tầng',
-      shortcut: 'GRASS • RAS 2D',
-      badge: 'Thủy Văn'
-    },
+    ...(ENABLE_HYDRO_6_LAYERS_FEATURE
+      ? [
+          {
+            id: 'strahler_rivers' as const,
+            icon: Waves,
+            label: 'Mạng Sông & Thủy Văn 6 Tầng',
+            shortcut: 'GRASS • RAS 2D',
+            badge: 'Thủy Văn'
+          }
+        ]
+      : []),
     {
       id: 'geoai' as const,
       icon: Brain,
-      label: 'Trí Tuệ Nhân Tạo GeoAI (500 Cây)',
+      label: 'Trí Tuệ Nhân Tạo GeoAI (RF 60 Cây)',
       shortcut: 'Random Forest',
       badge: 'AI'
     },
@@ -122,8 +142,8 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
   }> = [
     {
       id: 'satellite',
-      label: 'Vệ Tinh 3D (ESRI)',
-      subtitle: 'Ảnh vệ tinh chân thực',
+      label: 'Vệ Tinh 3D',
+      subtitle: getSatelliteProviderById(satelliteProvider).name,
       icon: Satellite,
       activeClass: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30',
     },
@@ -182,6 +202,61 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
               </button>
             );
           })}
+          {onChangeSatelliteProvider && (
+            <div className="mt-1 pt-1.5 border-t border-slate-800 space-y-1">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
+                Nguồn Ảnh Vệ Tinh
+              </div>
+              <div className="grid grid-cols-2 gap-1 px-0.5">
+                {SATELLITE_PROVIDERS.map((p) => {
+                  const active = satelliteProvider === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      onClick={() => onChangeSatelliteProvider(p.id)}
+                      className={`px-2 py-1 rounded-lg text-[10px] font-medium text-left truncate transition border ${
+                        active
+                          ? 'bg-emerald-600/25 border-emerald-400/60 text-emerald-200 font-semibold'
+                          : 'bg-slate-800/70 border-slate-700/70 text-slate-300 hover:text-white'
+                      }`}
+                      title={p.name}
+                    >
+                      {p.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {onToggleAutoRotateSatellite && (
+            <div className="mt-1 pt-1.5 border-t border-slate-800 px-1.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[10px] text-slate-300">
+                <Clock className="w-3 h-3 text-cyan-400 shrink-0" />
+                <div>
+                  <div className="font-semibold leading-tight">Đổi ảnh vệ tinh mỗi 5h</div>
+                  {autoRotateSatellite && nextSatelliteSwitchAt && (
+                    <div className="text-[9px] text-slate-400">
+                      Đổi lúc{' '}
+                      {new Date(nextSatelliteSwitchAt).toLocaleTimeString('vi-VN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={onToggleAutoRotateSatellite}
+                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition ${
+                  autoRotateSatellite
+                    ? 'bg-cyan-600 text-white'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {autoRotateSatellite ? 'BẬT' : 'TẮT'}
+              </button>
+            </div>
+          )}
         </div>
       )}
 

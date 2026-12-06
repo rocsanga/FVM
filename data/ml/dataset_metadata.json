@@ -1,0 +1,129 @@
+{
+  "dataset_name": "FVM 3D Khanh Hoa - Ninh Thuan Damrey 2017 Flood Susceptibility Spatial Dataset",
+  "created_at_utc": "2026-12-06T11:34:53.112834Z",
+  "dataset_file": "data/ml/geoai_damrey2017_spatial_dataset.csv.gz",
+  "dataset_sha256": "02b89f3f8b0ce45788d8d167f57b5c5650f6d891633c661e2c559229085a5872",
+  "sources": {
+    "dem": {
+      "file": "public/data/khanhhoa_ninhthuan_dem_grid.json",
+      "title": "Hệ thống Lưới cao độ Kép DUAL-DEM (FABDEM 30m DTM & NASADEM 30m DSM) Khánh Hòa - Ninh Thuận",
+      "source": "FABDEM v1.2 (Bristol) & NASADEM 30m (NASA JPL)",
+      "generated_at": "2026-11-19T13:24:00Z",
+      "resolution_m": 247.4,
+      "sha256": "9e26b4251f435eea2cc88d15af93ba8e25762b640fa9e8d03e51ce4b559f056f"
+    },
+    "rivers": {
+      "file": "public/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson",
+      "filter": "strahler >= 3",
+      "vertex_count": 1171,
+      "sha256": "05c82e1c5a392a42fb1e753239276fafe27e80575a3458fa47104db85d54881c"
+    },
+    "boundary": {
+      "file": "src/data/khanhhoa_boundary_simplified.json",
+      "description": "Land domain mask for Khanh Hoa & Ninh Thuan (excludes East Sea and neighboring provinces)",
+      "sha256": "6b4048b3aa6cfd8d59a35ae68496a54a3e9e2ba7ff0aad11f803ce896ab2e4e6"
+    },
+    "labels": {
+      "file": "public/data/flood/sentinel1_flood_groundtruth_2017.geojson",
+      "mission": "Sentinel-1A C-band SAR",
+      "mode": "Interferometric Wide (IW) GRD",
+      "polarization": "VV + VH",
+      "acquisition_timestamp": "2017-11-05T10:48:32Z",
+      "pre_flood_reference": "2017-10-12T10:48:30Z",
+      "processing_method": "Google Earth Engine: Lee Speckle Filter (7x7), Calibrated Sigma0 Backscatter Difference (Delta Sigma0 < -16.8 dB), Otsu Automated Thresholding, Horn Slope Mask (< 5.0 deg)",
+      "reported_inundated_area_km2": 96.85,
+      "sha256": "51d9f4c9db8ae99a5b7f1fbb3bfb74e2242124284ac396e8a9adb9fea0004ba9",
+      "known_limitation": "Ground-truth labels derive from 4 generalized focus-area SAR polygons rather than a full-province pixel raster; unmapped coastal plains (e.g., Van Ninh, Cam Ranh) carry label 0 and polygon interiors may contain minor unflooded knolls."
+    }
+  },
+  "features_used_for_modeling": [
+    {
+      "name": "elevation_m",
+      "unit": "m",
+      "source": "FABDEM v1.2 Bare-Earth DTM"
+    },
+    {
+      "name": "slope_deg",
+      "unit": "degrees",
+      "source": "Horn 3x3 gradient on DEM"
+    },
+    {
+      "name": "river_distance_m",
+      "unit": "m",
+      "source": "Planar distance to RiverATLAS Strahler >= 3 vertices (cap 15,000m)"
+    },
+    {
+      "name": "hand_relative_m",
+      "unit": "m",
+      "source": "Height above nearest Strahler >= 3 river vertex elevation"
+    }
+  ],
+  "auxiliary_context_column": {
+    "name": "event_rain_idw_24h_mm",
+    "note": "Excluded from cross-basin model training to prevent spatial-coordinate confounding on a single storm snapshot."
+  },
+  "missing_data_audit": {
+    "total_dem_grid_cells": 362781,
+    "land_cells_extracted": 134267,
+    "rows_after_cleaning": 134267,
+    "rows_removed": 0,
+    "nan_counts_by_column": {
+      "lon": 0,
+      "lat": 0,
+      "elevation_m": 0,
+      "slope_deg": 0,
+      "river_distance_m": 0,
+      "hand_relative_m": 0,
+      "event_rain_idw_24h_mm": 0,
+      "flooded": 0,
+      "sar_zone_id": 0,
+      "basin_zone": 0,
+      "split": 0
+    },
+    "inf_counts_by_column": {
+      "lon": 0,
+      "lat": 0,
+      "elevation_m": 0,
+      "slope_deg": 0,
+      "river_distance_m": 0,
+      "hand_relative_m": 0,
+      "event_rain_idw_24h_mm": 0
+    },
+    "out_of_range_elevation_count": 0,
+    "negative_river_distance_count": 0,
+    "duplicate_coordinate_count": 0,
+    "audit_status": "PASSED_ZERO_MISSING"
+  },
+  "spatial_split_protocol": {
+    "strategy": "Spatially disjoint basin / latitude-band holdout (>10 km gap between Train and Val; >40 km gap between Train and Test)",
+    "splits": {
+      "train": {
+        "total": 39991,
+        "positive_flooded": 993,
+        "negative_non_flooded": 38998,
+        "positive_rate_pct": 2.48,
+        "basin_zone": "central_song_cai",
+        "lat_min": 12.0004,
+        "lat_max": 12.3782
+      },
+      "val": {
+        "total": 33239,
+        "positive_flooded": 619,
+        "negative_non_flooded": 32620,
+        "positive_rate_pct": 1.86,
+        "basin_zone": "north_song_dinh",
+        "lat_min": 12.3804,
+        "lat_max": 12.8493
+      },
+      "test": {
+        "total": 61037,
+        "positive_flooded": 418,
+        "negative_non_flooded": 60619,
+        "positive_rate_pct": 0.68,
+        "basin_zone": "south_phan_rang",
+        "lat_min": 11.3093,
+        "lat_max": 11.9982
+      }
+    }
+  }
+}

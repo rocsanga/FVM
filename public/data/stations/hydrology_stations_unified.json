@@ -32,7 +32,8 @@
       "rainfall_1h_mm": 12.4,
       "rainfall_24h_mm": 48,
       "sensor_status": "online",
-      "description": "Trạm thủy văn thượng lưu sông Cái Nha Trang, kiểm soát lưu lượng đổ về Xã Diên Khánh và Phường Nha Trang"
+      "description": "Trạm thủy văn thượng lưu sông Cái Nha Trang, kiểm soát lưu lượng đổ về Xã Diên Khánh và Phường Nha Trang",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "KH-TV-02",
@@ -61,7 +62,8 @@
       "rainfall_1h_mm": 32.1,
       "rainfall_24h_mm": 87.5,
       "sensor_status": "online",
-      "description": "Trạm trung tâm kiểm soát ngập lụt Phường Ninh Hòa và điều tiết hồ Đá Bàn"
+      "description": "Trạm trung tâm kiểm soát ngập lụt Phường Ninh Hòa và điều tiết hồ Đá Bàn",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "KH-TV-03",
@@ -90,7 +92,8 @@
       "rainfall_1h_mm": 44.7,
       "rainfall_24h_mm": 126.8,
       "sensor_status": "online",
-      "description": "Vùng trũng xung yếu Xã Diên Khánh, tiếp nhận dòng chảy từ Xã Khánh Vĩnh trước khi ra biển"
+      "description": "Vùng trũng xung yếu Xã Diên Khánh, tiếp nhận dòng chảy từ Xã Khánh Vĩnh trước khi ra biển",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "KH-TV-04",
@@ -102,8 +105,8 @@
       "province": "Khánh Hòa",
       "region": "Khanh Hoa",
       "coordinates": [
-        109.14,
-        12.1783
+        109.1522,
+        12.2824
       ],
       "elevation_m": 3,
       "water_level_m": 2.14,
@@ -119,7 +122,8 @@
       "rainfall_1h_mm": 18.3,
       "rainfall_24h_mm": 62.1,
       "sensor_status": "online",
-      "description": "Cửa ngõ hạ lưu Phường Bắc Nha Trang (Vĩnh Phương), chịu ảnh hưởng triều cường và xả lũ hồ Suối Dầu"
+      "description": "Cửa ngõ hạ lưu Phường Bắc Nha Trang (Vĩnh Phương), chịu ảnh hưởng triều cường và xả lũ hồ Suối Dầu",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "NT-TV-01",
@@ -148,7 +152,8 @@
       "rainfall_1h_mm": 8.6,
       "rainfall_24h_mm": 31.4,
       "sensor_status": "online",
-      "description": "Trạm hạ lưu bảo vệ trung tâm đô thị Phường Phan Rang và Xã Ninh Hải"
+      "description": "Trạm hạ lưu bảo vệ trung tâm đô thị Phường Phan Rang và Xã Ninh Hải",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "NT-TV-02",
@@ -177,7 +182,8 @@
       "rainfall_1h_mm": 61.2,
       "rainfall_24h_mm": 198.4,
       "sensor_status": "online",
-      "description": "Trạm trọng yếu trung lưu sông Cái Phan Rang, hứng nước từ Đa Nhim và Sông Than"
+      "description": "Trạm trọng yếu trung lưu sông Cái Phan Rang, hứng nước từ Đa Nhim và Sông Than",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "NT-TV-03",
@@ -206,7 +212,8 @@
       "rainfall_1h_mm": 4.1,
       "rainfall_24h_mm": 22.7,
       "sensor_status": "online",
-      "description": "Kiểm soát lưu lượng sông Lu phía Tây Nam tỉnh Khánh Hòa, hạ lưu hồ Sông Than"
+      "description": "Kiểm soát lưu lượng sông Lu phía Tây Nam tỉnh Khánh Hòa, hạ lưu hồ Sông Than",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "NT-TV-04",
@@ -235,7 +242,8 @@
       "rainfall_1h_mm": 2.8,
       "rainfall_24h_mm": 14.1,
       "sensor_status": "online",
-      "description": "Vùng đồng bằng trũng Xã Ninh Phước, thoát lũ Sông Lu ra đầm Nại"
+      "description": "Vùng đồng bằng trũng Xã Ninh Phước, thoát lũ Sông Lu ra đầm Nại",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     },
     {
       "id": "NT-TV-05",
@@ -264,7 +272,9 @@
       "rainfall_1h_mm": 1.2,
       "rainfall_24h_mm": 9.8,
       "sensor_status": "online",
-      "description": "Trạm ven biển phía Nam, kiểm soát thoát lũ vùng cánh đồng muối Quán Thẻ và Xã Cà Ná"
+      "description": "Trạm ven biển phía Nam, kiểm soát thoát lũ vùng cánh đồng muối Quán Thẻ và Xã Cà Ná",
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
     }
-  ]
+  ],
+  "source": "Danh mục trạm tham khảo Đài KTTV Khu vực Nam Trung Bộ (đồng bộ tọa độ với dịch vụ AI 1D; mực nước nền dùng cho mô phỏng)"
 }

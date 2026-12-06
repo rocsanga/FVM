@@ -70,7 +70,7 @@ export const FLOOD_BILLBOARD_DATA: FloodBillboardItem[] = [
   },
   {
     id: 'bb_ninh_hoa',
-    name: 'Đồng Bằng TX. Ninh Hòa',
+    name: 'Đồng Bằng Phường Ninh Hòa',
     subName: 'Hạ Lưu Sông Dinh',
     coords: [109.130, 12.510],
     area_km2: 3.9,
@@ -134,55 +134,68 @@ export const FloodRiskBillboardLayer: React.FC<FloodRiskBillboardLayerProps> = (
           ? 'rgba(249, 115, 22, 0.15)'
           : 'rgba(14, 165, 233, 0.15)';
 
-      el.innerHTML = `
-        <div style="display: flex; flex-direction: column; align-items: center; pointer-events: auto;">
-          <!-- Thẻ Billboard HUD Glassmorphism -->
-          <div style="
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(2, 6, 23, 0.96) 100%);
-            border: 1.5px solid ${alertColor};
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 0 15px ${alertColor}60;
-            border-radius: 14px;
-            padding: 8px 12px;
-            min-width: 170px;
-            backdrop-filter: blur(8px);
-            transition: all 0.2s ease-in-out;
-            color: #ffffff;
-            font-family: ui-sans-serif, system-ui, sans-serif;
-          " onmouseover="this.style.transform='scale(1.06)'" onmouseout="this.style.transform='scale(1)'">
-            <!-- Header nhãn khu vực -->
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
-              <div style="font-weight: 800; font-size: 11px; color: #f8fafc; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;">
-                ${item.name}
-              </div>
-              <span style="font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 6px; background: ${alertBg}; color: ${alertColor}; border: 1px solid ${alertColor}80;">
-                +${item.depth_m}m
-              </span>
-            </div>
+      const container = document.createElement('div');
+      container.style.cssText = 'display: flex; flex-direction: column; align-items: center; pointer-events: auto;';
 
-            <!-- 2 Chỉ số Tác chiến (Diện tích & Dân số) -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: center;">
-              <div style="background: rgba(30, 41, 59, 0.6); padding: 3px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);">
-                <span style="font-size: 8.5px; color: #94a3b8; display: block;">Diện tích ngập</span>
-                <span style="font-size: 11px; font-weight: 800; color: #38bdf8; font-family: ui-monospace, monospace;">
-                  ${item.area_km2} km²
-                </span>
-              </div>
-              <div style="background: rgba(30, 41, 59, 0.6); padding: 3px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);">
-                <span style="font-size: 8.5px; color: #94a3b8; display: block;">Dân số ảnh hưởng</span>
-                <span style="font-size: 11px; font-weight: 800; color: #fca5a5; font-family: ui-monospace, monospace;">
-                  ${item.affected_pop.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Thân kim neo cắm đất phát sáng -->
-          <div style="width: 2px; height: 18px; background: linear-gradient(to bottom, ${alertColor}, transparent);"></div>
-
-          <!-- Điểm neo tiếp đất tĩnh (không vẽ vòng tròn đồng tâm phát xung) -->
-          <div style="width: 8px; height: 8px; border-radius: 50%; background: ${alertColor}; border: 1.5px solid #ffffff;"></div>
-        </div>
+      const card = document.createElement('div');
+      card.style.cssText = `
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(2, 6, 23, 0.96) 100%);
+        border: 1.5px solid ${alertColor};
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 0 15px ${alertColor}60;
+        border-radius: 14px;
+        padding: 8px 12px;
+        min-width: 170px;
+        backdrop-filter: blur(8px);
+        transition: all 0.2s ease-in-out;
+        color: #ffffff;
+        font-family: ui-sans-serif, system-ui, sans-serif;
       `;
+      card.addEventListener('mouseenter', () => { card.style.transform = 'scale(1.06)'; });
+      card.addEventListener('mouseleave', () => { card.style.transform = 'scale(1)'; });
+
+      const cardHeader = document.createElement('div');
+      cardHeader.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);';
+
+      const nameEl = document.createElement('div');
+      nameEl.style.cssText = 'font-weight: 800; font-size: 11px; color: #f8fafc; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px;';
+      nameEl.textContent = item.name;
+
+      const depthEl = document.createElement('span');
+      depthEl.style.cssText = `font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 6px; background: ${alertBg}; color: ${alertColor}; border: 1px solid ${alertColor}80;`;
+      depthEl.textContent = `+${item.depth_m}m`;
+      cardHeader.append(nameEl, depthEl);
+
+      const gridEl = document.createElement('div');
+      gridEl.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: center;';
+
+      const createStatBox = (labelText: string, valueText: string, valueColor: string) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background: rgba(30, 41, 59, 0.6); padding: 3px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08);';
+        const lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size: 8.5px; color: #94a3b8; display: block;';
+        lbl.textContent = labelText;
+        const val = document.createElement('span');
+        val.style.cssText = `font-size: 11px; font-weight: 800; color: ${valueColor}; font-family: ui-monospace, monospace;`;
+        val.textContent = valueText;
+        box.append(lbl, val);
+        return box;
+      };
+
+      gridEl.append(
+        createStatBox('Diện tích ngập', `${item.area_km2} km²`, '#38bdf8'),
+        createStatBox('Dân số ảnh hưởng', item.affected_pop.toLocaleString(), '#fca5a5')
+      );
+
+      card.append(cardHeader, gridEl);
+
+      const stem = document.createElement('div');
+      stem.style.cssText = `width: 2px; height: 18px; background: linear-gradient(to bottom, ${alertColor}, transparent);`;
+
+      const anchorDot = document.createElement('div');
+      anchorDot.style.cssText = `width: 8px; height: 8px; border-radius: 50%; background: ${alertColor}; border: 1.5px solid #ffffff;`;
+
+      container.append(card, stem, anchorDot);
+      el.append(container);
 
       el.addEventListener('click', (e) => {
         e.stopPropagation();

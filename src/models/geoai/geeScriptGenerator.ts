@@ -1,7 +1,9 @@
 /**
  * src/models/geoai/geeScriptGenerator.ts
  * Bộ sinh mã kịch bản Google Earth Engine (GEE Script Generator)
- * Tầng Mô Hình & Thuật Toán (Logic Layer)
+ * Lưu ý khoa học: Đây là công cụ phụ trợ sinh mã xử lý ảnh viễn thám đám mây trên GEE,
+ * là một hướng nghiên cứu riêng và KHÔNG phải bằng chứng huấn luyện hay kiểm định của mô hình GeoAI cục bộ.
+ * Mô hình Random Forest cục bộ được huấn luyện và kiểm định độc lập trong scripts/train_geoai_model.py.
  */
 
 import type { GEEScriptOptions } from '../../types/geoai.types';

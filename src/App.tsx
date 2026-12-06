@@ -10,6 +10,7 @@ import {
   Radio,
   CloudSun
 } from 'lucide-react';
+import { SimulationSafetyDisclaimer } from './components/SimulationSafetyDisclaimer';
 import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
 import { TelemetryStreamService, ReservoirTelemetry } from './data/repositories/HydrologyRepository';
@@ -302,8 +303,9 @@ export default function App() {
               />
             </Suspense>
 
+            <SimulationSafetyDisclaimer variant="banner" className="mb-2" />
             <footer className="border-t border-slate-800/80 pt-4 pb-2 text-center text-xs text-slate-500">
-              FVM 3D System • Hệ thống Bản Đồ 3D Thủy Văn & Địa Hình Tỉnh Khánh Hòa
+              FVM 3D System • Hệ thống Bản Đồ 3D Thủy Văn &amp; Địa Hình Tỉnh Khánh Hòa (Phục vụ nghiên cứu &amp; giáo dục)
             </footer>
           </div>
         </div>

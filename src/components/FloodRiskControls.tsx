@@ -26,6 +26,7 @@ import { FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHaza
 import { EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
 import { FLOOD_BILLBOARD_DATA } from './FloodRiskBillboardLayer';
 import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
+import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
 
 interface CriticalPOIItem {
   id: string;
@@ -140,8 +141,8 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
-                  Điểm Trú Ẩn An Toàn Khẩn Cấp
+                <span className="text-[10px] text-amber-300 font-bold uppercase tracking-wider block">
+                  Điểm Trú Ẩn Tham Khảo (Mô Hình)
                 </span>
                 <h4 className="text-xs font-bold text-white truncate">{selectedShelter.name}</h4>
               </div>
@@ -168,7 +169,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
                 <span className="text-base font-bold font-mono text-cyan-300">
                   +{selectedShelter.elevation_safe_m}m
                 </span>
-                <span className="text-[10px] text-slate-400 block">AMSL (An toàn)</span>
+                <span className="text-[10px] text-slate-400 block">AMSL (Tham khảo)</span>
               </div>
             </div>
 
@@ -214,6 +215,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
               <span>Bay 3D Đến Điểm Trú Ẩn Này</span>
             </button>
           )}
+          <SimulationSafetyDisclaimer variant="compact" />
         </div>
       )}
 

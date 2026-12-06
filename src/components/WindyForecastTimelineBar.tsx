@@ -98,7 +98,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  const isFloodActive = scenarioParams?.hasFlood ?? true;
+  const isFloodActive = scenarioParams?.hasFlood ?? false;
 
   const updateMinimized = useCallback((next: boolean) => {
     setIsMinimized(next);
@@ -160,7 +160,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
       scenarioParams?.rainfallMultiplier ?? 1.0,
       scenarioParams?.reservoirAdjustments ?? {},
       scenarioParams?.externalBias_m ?? 0.0,
-      scenarioParams?.hasFlood ?? true
+      scenarioParams?.hasFlood ?? false
     );
   }, [scenarioParams]);
 
@@ -246,7 +246,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                 ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                 : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
             }`}
-            title={isPlaying ? 'Tạm dừng mô phỏng' : 'Phát dòng thời gian lũ'}
+            title={isPlaying ? 'Tạm dừng dòng thời gian thực tế' : 'Phát diễn biến thủy văn 96h'}
           >
             {isPlaying ? (
               <Pause className="w-3 h-3 fill-current" />
@@ -276,7 +276,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
               style={{ backgroundColor: committedState.isStatic ? '#34d399' : committedState.color }}
             />
             <span className="font-mono tabular-nums text-slate-200">
-              {committedState.isStatic ? 'Tĩnh' : `+${committedState.waterRise_m.toFixed(2)}m`}
+              {committedState.isStatic ? 'Bình thường' : `+${committedState.waterRise_m.toFixed(2)}m`}
             </span>
             {!committedState.isStatic && committedState.inundatedArea_ha > 0 && (
               <span className="text-[11px] font-mono text-slate-400 hidden sm:inline tabular-nums">
@@ -325,7 +325,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                 ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
                 : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
             }`}
-            title={isPlaying ? 'Tạm dừng mô phỏng' : 'Phát dòng thời gian lũ 96h'}
+            title={isPlaying ? 'Tạm dừng dòng thời gian thực tế' : 'Phát diễn biến thủy văn 96h'}
           >
             {isPlaying ? (
               <Pause className="w-3.5 h-3.5 fill-current" />
@@ -361,7 +361,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                     className="font-semibold"
                     style={{ color: floodState.isStatic ? '#34d399' : floodState.color }}
                   >
-                    {floodState.isStatic ? 'Tĩnh' : `+${floodState.waterRise_m.toFixed(2)}m`}
+                    {floodState.isStatic ? 'Bình thường' : `+${floodState.waterRise_m.toFixed(2)}m`}
                   </span>
                 </div>
               </div>
@@ -498,7 +498,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
               />
               <span className="font-mono font-semibold tabular-nums whitespace-nowrap text-slate-100">
                 {floodState.isStatic
-                  ? 'Tĩnh (0 ha)'
+                  ? 'Bình thường (0 ha)'
                   : `Dâng +${floodState.waterRise_m.toFixed(2)}m`}
               </span>
               {!floodState.isStatic && floodState.inundatedArea_ha > 0 && (
@@ -536,7 +536,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
               <div className="flex items-center gap-1 shrink-0">
                 <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold whitespace-nowrap hidden lg:inline-flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  Mô phỏng Lũ AI
+                  {ENABLE_FLOOD_SIMULATION_FEATURE ? 'Mô phỏng Lũ AI' : 'Cảnh báo Thực tế (Open-Meteo)'}
                 </span>
                 {ENABLE_FLOOD_SIMULATION_FEATURE && onToggleFloodMode && (
                   <button

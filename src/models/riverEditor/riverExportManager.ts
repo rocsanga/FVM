@@ -308,9 +308,11 @@ export class RiverExportManager {
       let importedCount = 0;
 
       if (parsed.type === 'FeatureCollection' && Array.isArray(parsed.features)) {
+        let importSeq = 0;
         for (const f of parsed.features) {
           if (f.geometry && f.geometry.type === 'LineString' && Array.isArray(f.geometry.coordinates)) {
-            const hyrivId = f.properties?.hyriv_id || Math.floor(950000 + Math.random() * 40000);
+            importSeq += 1;
+            const hyrivId = f.properties?.hyriv_id || (950000 + (Date.now() % 30000) + importSeq);
             const standardizedFeature: CustomRiverFeature = {
               type: 'Feature',
               properties: {

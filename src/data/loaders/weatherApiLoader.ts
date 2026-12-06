@@ -120,7 +120,7 @@ export interface DistrictRegionalWeatherFlood {
 export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   {
     id: 'nha_trang',
-    name: 'TP. Nha Trang',
+    name: 'Phường Nha Trang',
     shortName: 'Nha Trang',
     province: 'Khánh Hòa',
     coordinates: [109.1967, 12.2388],
@@ -132,7 +132,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'ninh_hoa',
-    name: 'TX. Ninh Hòa',
+    name: 'Phường Ninh Hòa',
     shortName: 'Ninh Hòa',
     province: 'Khánh Hòa',
     coordinates: [109.1167, 12.4883],
@@ -144,7 +144,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'dien_khanh',
-    name: 'Huyện Diên Khánh',
+    name: 'Xã Diên Khánh',
     shortName: 'Diên Khánh',
     province: 'Khánh Hòa',
     coordinates: [109.0317, 12.2133],
@@ -156,7 +156,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'cam_ranh',
-    name: 'TP. Cam Ranh',
+    name: 'Phường Cam Ranh',
     shortName: 'Cam Ranh',
     province: 'Khánh Hòa',
     coordinates: [109.1333, 11.9167],
@@ -168,7 +168,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'cam_lam',
-    name: 'Huyện Cam Lâm & Hòn Bà',
+    name: 'Xã Cam Lâm & Hòn Bà',
     shortName: 'Cam Lâm',
     province: 'Khánh Hòa',
     coordinates: [108.9499, 12.1201],
@@ -180,7 +180,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'van_ninh',
-    name: 'Huyện Vạn Ninh',
+    name: 'Xã Vạn Ninh',
     shortName: 'Vạn Ninh',
     province: 'Khánh Hòa',
     coordinates: [109.2333, 12.6833],
@@ -192,7 +192,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'khanh_vinh',
-    name: 'Huyện Khánh Vĩnh',
+    name: 'Xã Khánh Vĩnh',
     shortName: 'Khánh Vĩnh',
     province: 'Khánh Hòa',
     coordinates: [108.8033, 12.2767],
@@ -204,7 +204,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'khanh_son',
-    name: 'Huyện Khánh Sơn',
+    name: 'Xã Khánh Sơn',
     shortName: 'Khánh Sơn',
     province: 'Khánh Hòa',
     coordinates: [108.9667, 12.0333],
@@ -216,7 +216,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'phan_rang',
-    name: 'TP. Phan Rang - Tháp Chàm',
+    name: 'Phường Phan Rang',
     shortName: 'Phan Rang',
     province: 'Ninh Thuận',
     coordinates: [108.9889, 11.5681],
@@ -228,7 +228,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'ninh_son',
-    name: 'Huyện Ninh Sơn & Bác Ái',
+    name: 'Xã Ninh Sơn & Bác Ái',
     shortName: 'Ninh Sơn',
     province: 'Ninh Thuận',
     coordinates: [108.8000, 11.7833],
@@ -240,7 +240,7 @@ export const REGIONAL_AREAS_CONFIG: DistrictAreaConfig[] = [
   },
   {
     id: 'thuan_nam',
-    name: 'Huyện Thuận Nam & Cà Ná',
+    name: 'Xã Thuận Nam & Cà Ná',
     shortName: 'Thuận Nam',
     province: 'Ninh Thuận',
     coordinates: [108.8667, 11.3167],

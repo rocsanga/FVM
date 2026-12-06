@@ -18,6 +18,7 @@ import {
   Printer,
   Check
 } from 'lucide-react';
+import { SimulationSafetyDisclaimer, SIMULATION_SAFETY_NOTICE } from './SimulationSafetyDisclaimer';
 import {
   floodForecastingService,
   ForecastStageId,
@@ -144,6 +145,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
+          <SimulationSafetyDisclaimer variant="banner" />
           {/* TAB 1: DIỄN TIẾN 5 MỐC */}
           {activeTab === 'timeline' && (
             <div className="space-y-6">
@@ -431,7 +433,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
                   </div>
 
                   <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-900/50 text-xs text-emerald-200">
-                    💡 <strong>Chỉ dẫn thoát lũ:</strong> {nearestResult.evacuation_advice}
+                    💡 <strong>Chỉ dẫn tham khảo theo mô hình:</strong> {nearestResult.evacuation_advice} (Chỉ dùng tham khảo nghiên cứu, luôn tuân theo lệnh sơ tán của chính quyền địa phương.)
                   </div>
                 </div>
               )}
@@ -460,14 +462,15 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
                 <div className="flex gap-2 justify-end pt-3 border-t border-slate-800">
                   <button
                     onClick={() => {
-                      const text = `BÁO CÁO TÁC CHIẾN TÌNH HÌNH LŨ LỤT (FVM 3D)
-Mốc dự báo: ${sitrep.stage_id} (+${sitrep.hour}h)
+                      const text = `BÁO CÁO MÔ PHỎNG TÌNH HUỐNG LŨ LỤT (FVM 3D - THAM KHẢO)
+Mốc mô phỏng: ${sitrep.stage_id} (+${sitrep.hour}h)
 Diện tích ngập: ${sitrep.total_inundated_area_km2} km² (${sitrep.total_inundated_area_ha} ha)
 Hộ dân ảnh hưởng: ${sitrep.total_affected_households.toLocaleString()} hộ (${sitrep.total_affected_population.toLocaleString()} người)
 Độ sâu cực đại: ${sitrep.max_water_depth_m}m
 Đường bị chia cắt: ${sitrep.severed_roads_count} tuyến
 Cơ sở giáo dục/y tế nguy cấp: ${sitrep.schools_submerged_count + sitrep.hospitals_at_risk_count} cơ sở
-Thủy văn: ${sitrep.river_level_status}`;
+Thủy văn: ${sitrep.river_level_status}
+${SIMULATION_SAFETY_NOTICE}`;
                       navigator.clipboard.writeText(text);
                       setCopiedSitrep(true);
                       setTimeout(() => setCopiedSitrep(false), 2000);
@@ -515,9 +518,9 @@ Thủy văn: ${sitrep.river_level_status}`;
                   <div className="text-[10px] text-slate-500">HAND on DEM 3D</div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Hệ số Trùng khớp (IoU)</div>
-                  <div className="text-lg font-bold text-emerald-400">{satMetrics.intersection_over_union_pct}%</div>
-                  <div className="text-[10px] text-slate-500">Intersection over Union</div>
+                  <div className="text-[11px] text-slate-400">Tỷ số diện tích (Sơ bộ)</div>
+                  <div className="text-lg font-bold text-amber-300">{satMetrics.intersection_over_union_pct}%</div>
+                  <div className="text-[10px] text-slate-500">Area Ratio min/max (IoU hình học: ~23.9%)</div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div className="text-[11px] text-slate-400">Độ Tương Đồng Không Gian</div>

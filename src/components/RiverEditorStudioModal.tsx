@@ -54,6 +54,12 @@ import {
 } from '../map/controllers/riverEditorController';
 import { RIVER_LAYERS } from '../map/controllers/riverLayersController';
 
+let studioFeatureSeq = 0;
+function nextStudioFeatureId(base: number): number {
+  studioFeatureSeq += 1;
+  return base + ((Date.now() % 40000) + studioFeatureSeq);
+}
+
 interface RiverEditorStudioModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -91,7 +97,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const [vertices, setVertices] = useState<RiverVertex[]>([]);
   const [lakeVertices, setLakeVertices] = useState<LakeVertex[]>([]);
   const [lakeProperties, setLakeProperties] = useState<LakeFeatureProperties>({
-    lake_id: Math.floor(800000 + Math.random() * 99999),
+    lake_id: nextStudioFeatureId(800000),
     name: 'Hồ Mới (Chưa đặt tên)',
     lake_type: 'reservoir',
     basin_name: 'Lưu Vực Sông Cái Nha Trang',
@@ -287,7 +293,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
           // 2A. Nếu click trúng Hồ Chứa / Mặt Nước (Polygon)
           if (hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL || hit.geometry?.type === 'Polygon') {
-            const lakeId = p.lake_id ? Number(p.lake_id) : (typeof p.id === 'number' ? p.id : Math.floor(800000 + Math.random() * 99999));
+            const lakeId = p.lake_id ? Number(p.lake_id) : (typeof p.id === 'number' ? p.id : nextStudioFeatureId(800000));
             const existingSaved = exportManager.getLakeById(lakeId);
             if (existingSaved) {
               handleEditSavedLakeRef.current(existingSaved);
@@ -334,7 +340,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             : null;
 
           if (coords && Array.isArray(coords) && coords.length >= 2) {
-            const hyrivId = p.hyriv_id ? Number(p.hyriv_id) : Math.floor(930000 + Math.random() * 60000);
+            const hyrivId = p.hyriv_id ? Number(p.hyriv_id) : nextStudioFeatureId(930000);
             const riverToEdit: CustomRiverFeature = {
               type: 'Feature',
               properties: {
@@ -647,7 +653,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     }
     // Tạo ring đóng vòng
     const ring: LakeVertex[] = [...lakeVertices, lakeVertices[0]];
-    const newLakeId = Math.floor(800000 + Math.random() * 99999);
+    const newLakeId = nextStudioFeatureId(800000);
 
     let finalName = (lakeProperties.name || '').trim();
     if (!finalName || finalName === 'Hồ Mới (Chưa đặt tên)') {
@@ -742,7 +748,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const handleCancelEditingLake = () => {
     setEditingSavedLakeId(null);
     setLakeProperties({
-      lake_id: Math.floor(800000 + Math.random() * 99999),
+      lake_id: nextStudioFeatureId(800000),
       name: 'Hồ Mới (Chưa đặt tên)',
       lake_type: 'reservoir',
       basin_name: 'Lưu Vực Sông Cái Nha Trang',
@@ -804,7 +810,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   // Lưu thành bản sao mới (khi đang sửa tuyến cũ)
   const handleSaveAsNewCopy = async () => {
     if (vertices.length < 2) return;
-    const newId = Math.floor(940000 + Math.random() * 50000);
+    const newId = nextStudioFeatureId(940000);
     const newFeature = engineRef.current.toGeoJsonFeature(useSplineSmooth);
     newFeature.properties.hyriv_id = newId;
     newFeature.properties.name = `${newFeature.properties.name} (Bản sao)`;

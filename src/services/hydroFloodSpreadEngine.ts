@@ -226,11 +226,14 @@ export class HydroFloodSpreadEngine {
   }
 
   private async loadInternal(): Promise<void> {
-    // Hỗ trợ môi trường Node.js (Scripts / Tests)
+    // Hỗ trợ môi trường Node.js (Scripts / Tests) — ẩn tên module khỏi static analyzer của Vite
     if (typeof window === 'undefined') {
-      const fs = await import('fs');
-      const path = await import('path');
-      const zlib = await import('zlib');
+      const nodeFs = 'fs';
+      const nodePath = 'path';
+      const nodeZlib = 'zlib';
+      const fs = await import(/* @vite-ignore */ nodeFs);
+      const path = await import(/* @vite-ignore */ nodePath);
+      const zlib = await import(/* @vite-ignore */ nodeZlib);
       const metaPath = path.resolve(process.cwd(), 'public/data/hydro/fvm_hydro_raster_meta.json');
       const binPath = path.resolve(process.cwd(), 'public/data/hydro/fvm_hydro_raster_90m.bin.gz');
       if (!fs.existsSync(metaPath) || !fs.existsSync(binPath)) {

@@ -418,11 +418,12 @@ export class TelemetryStreamService {
     }
 
     const timeStr = new Date().toLocaleTimeString('vi-VN');
+    const phase = (this.currentReplayHour + 1) * 0.7;
 
-    // 1. Biến thiên các trạm thủy văn
-    this.stations = this.stations.map((st) => {
-      // Dao động nhẹ [-0.04m, +0.06m] nếu đang mưa, hoặc nhỏ hơn
-      const delta = (Math.random() - 0.45) * 0.06;
+    // 1. Biến thiên xác định các trạm thủy văn (dao động điều hòa nhỏ, không dùng Math.random())
+    this.stations = this.stations.map((st, idx) => {
+      const wave = Math.sin(phase + idx * 1.13);
+      const delta = parseFloat((wave * 0.03 + 0.004).toFixed(3));
       const newWaterLevel = Math.max(0.5, parseFloat((st.water_level_m + delta).toFixed(2)));
       const trend = delta > 0.01 ? 'up' : delta < -0.01 ? 'down' : 'stable';
       const alert_status = this.evaluateStationAlert(
@@ -446,16 +447,15 @@ export class TelemetryStreamService {
       };
     });
 
-    // 2. Biến thiên hồ đập
-    this.reservoirs = this.reservoirs.map((res) => {
-      // Inflow dao động nhẹ
-      const inDelta = (Math.random() - 0.48) * 8.0;
+    // 2. Biến thiên hồ đập theo dao động điều hòa xác định
+    this.reservoirs = this.reservoirs.map((res, idx) => {
+      const inDelta = Math.cos(phase + idx * 0.91) * 3.8 + 0.2;
       const newInflow = Math.max(10, parseFloat((res.inflow_m3s + inDelta).toFixed(1)));
 
       // Outflow nếu đang xả
       let newOutflow = res.outflow_m3s;
       if (res.spillway_open) {
-        newOutflow = Math.max(20, parseFloat((res.outflow_m3s + (Math.random() - 0.5) * 5.0).toFixed(1)));
+        newOutflow = Math.max(20, parseFloat((res.outflow_m3s + Math.sin(phase + idx) * 2.2).toFixed(1)));
       }
 
       // Biến thiên dung tích %
@@ -476,9 +476,10 @@ export class TelemetryStreamService {
       };
     });
 
-    // 3. Biến thiên trạm đo mưa
-    this.rainStations = this.rainStations.map((rain) => {
-      const add1h = Math.random() > 0.6 ? parseFloat((Math.random() * 2.5).toFixed(1)) : 0;
+    // 3. Biến thiên trạm đo mưa xác định
+    this.rainStations = this.rainStations.map((rain, idx) => {
+      const wave = Math.sin(phase + idx * 1.47);
+      const add1h = wave > 0.2 ? parseFloat((wave * 2.0).toFixed(1)) : 0;
       const new1h = parseFloat((rain.rainfall_1h_mm + add1h).toFixed(1));
       const new24h = parseFloat((rain.rainfall_24h_mm + add1h).toFixed(1));
 
@@ -506,19 +507,20 @@ export class TelemetryStreamService {
     this.isSimulatingFlood = true;
     const timeStr = new Date().toLocaleTimeString('vi-VN');
 
-    // Nâng mực nước trạm thủy văn vượt Báo Động 2 và 3
-    this.stations = this.stations.map((st) => {
+    // Nâng mực nước trạm thủy văn vượt Báo Động 2 và 3 theo mức kịch bản xác định
+    this.stations = this.stations.map((st, idx) => {
       let targetWater = st.water_level_m;
       let status: 'normal' | 'alert1' | 'alert2' | 'alert3' = 'alert2';
+      const offsetFrac = ((idx % 4) + 1) * 0.08;
 
       if (st.shortName === 'Tân Mỹ' || st.shortName === 'Diên Khánh' || st.shortName === 'Ninh Hòa') {
-        targetWater = parseFloat((st.alert_level_3_m + 0.35 + Math.random() * 0.4).toFixed(2));
+        targetWater = parseFloat((st.alert_level_3_m + 0.35 + offsetFrac).toFixed(2));
         status = 'alert3';
       } else if (st.shortName === 'Đồng Trăng' || st.shortName === 'Phan Rang') {
-        targetWater = parseFloat((st.alert_level_2_m + 0.25 + Math.random() * 0.3).toFixed(2));
+        targetWater = parseFloat((st.alert_level_2_m + 0.25 + offsetFrac * 0.75).toFixed(2));
         status = 'alert2';
       } else {
-        targetWater = parseFloat((st.alert_level_1_m + 0.15 + Math.random() * 0.2).toFixed(2));
+        targetWater = parseFloat((st.alert_level_1_m + 0.15 + offsetFrac * 0.5).toFixed(2));
         status = 'alert1';
       }
 
@@ -570,11 +572,11 @@ export class TelemetryStreamService {
       };
     });
 
-    // Lượng mưa cực đoan trên toàn tuyến
-    this.rainStations = this.rainStations.map((rain) => {
-      const extra24 = 85.0 + Math.random() * 60;
+    // Lượng mưa cực đoan trên toàn tuyến theo phân bố xác định
+    this.rainStations = this.rainStations.map((rain, idx) => {
+      const extra24 = 90.0 + (idx % 5) * 12.0;
       const new24h = parseFloat((rain.rainfall_24h_mm + extra24).toFixed(1));
-      const new1h = parseFloat((rain.rainfall_1h_mm + 25.0 + Math.random() * 20).toFixed(1));
+      const new1h = parseFloat((rain.rainfall_1h_mm + 28.0 + (idx % 4) * 4.5).toFixed(1));
 
       return {
         ...rain,

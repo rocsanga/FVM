@@ -390,7 +390,7 @@ export function setupKhanhHoaBoundaryLayers(map: MapLibreMap): void {
         id: KHANHHOA_BOUNDARY_LAYERS.LAYER_LABELS,
         type: 'symbol',
         source: KHANHHOA_BOUNDARY_LAYERS.SOURCE_DISTRICTS,
-        minzoom: 10.5,
+        minzoom: 11.2,
         layout: {
           'text-field': ['get', 'name'],
           'text-font': ['Open Sans Bold'],

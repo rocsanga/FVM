@@ -19,6 +19,7 @@ import {
   Mountain,
 } from 'lucide-react';
 import type { PointInspectionData, PointFloodStatusCode } from '../services/pointLocationInspectorService';
+import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
 
 export interface PointLocationInfoCardProps {
   data: PointInspectionData | null;
@@ -42,8 +43,8 @@ const FLOOD_BANNER_STYLES: Record<
     container: 'bg-emerald-950/40 border-emerald-600/45',
     dot: 'bg-emerald-400',
     titleColor: 'text-emerald-200',
-    badgeBg: 'bg-emerald-600/90 text-white',
-    badgeText: 'KHÔNG NGẬP',
+    badgeBg: 'bg-emerald-700/90 text-white',
+    badgeText: 'KHÔNG NGẬP (MÔ PHỎNG)',
   },
   river: {
     container: 'bg-sky-950/50 border-sky-500/50',
@@ -286,6 +287,8 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
               </span>
             )}
           </div>
+
+          <SimulationSafetyDisclaimer variant="compact" />
         </div>
       </div>
     </div>

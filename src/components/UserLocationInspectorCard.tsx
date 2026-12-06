@@ -22,6 +22,7 @@ import {
   PowerOff,
   RefreshCw,
 } from 'lucide-react';
+import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
 import {
   ENABLE_USER_LOCATION_FEATURE,
   type InspectionRadiusMeters,
@@ -315,7 +316,7 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
                                   ? 'Trong hồ / đầm phá'
                                   : isFloodedAtPoint
                                     ? `Đang ngập ${floodSummary.atPoint.depthM.toFixed(2)} m`
-                                    : 'Tại điểm đứng: Khô ráo'}
+                                    : 'Tại điểm đứng: Chưa ngập (theo mô phỏng)'}
                           </span>
                         </div>
                         <span className="text-[10px] font-mono text-slate-300">
@@ -326,7 +327,7 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
                       <div className="grid grid-cols-2 gap-1.5 mt-2 text-[10px]">
                         <div className="bg-slate-900/75 rounded-lg px-2 py-1 border border-white/5">
                           <span className="text-slate-400 block">
-                            {isFloodedAtPoint ? 'Vận tốc dòng chảy' : 'Biên an toàn tới ngưỡng tràn'}
+                            {isFloodedAtPoint ? 'Vận tốc dòng chảy' : 'Chênh lệch tới ngưỡng tràn mô phỏng'}
                           </span>
                           <span className="font-mono font-bold text-slate-100">
                             {isFloodedAtPoint
@@ -344,6 +345,9 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
                               : `Khô sạch trong ${radiusMeters >= 1000 ? `${radiusMeters / 1000} km` : `${radiusMeters} m`}`}
                           </span>
                         </div>
+                      </div>
+                      <div className="mt-2">
+                        <SimulationSafetyDisclaimer variant="compact" />
                       </div>
                     </div>
 

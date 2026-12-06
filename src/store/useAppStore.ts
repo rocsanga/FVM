@@ -4,7 +4,7 @@
  * Cầu nối dữ liệu một chiều giữa Tầng Dữ Liệu, Tầng Mô Hình và Tầng Giao Diện
  */
 
-import { useState, useEffect } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import type { ElevationLookupResult } from '../data/repositories/DemRepository';
 import type { ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
 import type { BasemapMode } from '../map/controllers/basemapController';
@@ -199,15 +199,12 @@ export const appStore = {
 };
 
 export function useAppStore<T = AppState>(selector?: (state: AppState) => T): T {
-  const [state, setState] = useState(() => (selector ? selector(globalState) : (globalState as unknown as T)));
+  const selectorRef = useRef(selector);
+  selectorRef.current = selector;
 
-  useEffect(() => {
-    const unsubscribe = appStore.subscribe((newState) => {
-      const nextValue = selector ? selector(newState) : (newState as unknown as T);
-      setState(nextValue);
-    });
-    return unsubscribe;
-  }, [selector]);
-
-  return state;
+  return useSyncExternalStore(
+    appStore.subscribe,
+    () => (selectorRef.current ? selectorRef.current(globalState) : (globalState as unknown as T)),
+    () => (selectorRef.current ? selectorRef.current(initialState) : (initialState as unknown as T))
+  );
 }

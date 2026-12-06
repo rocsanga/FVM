@@ -215,8 +215,10 @@ class PointLocationInspectorService {
     this.adminUnitsPromise = (async () => {
       try {
         if (typeof window === 'undefined') {
-          const fs = await import('fs');
-          const path = await import('path');
+          const nodeFs = 'fs';
+          const nodePath = 'path';
+          const fs = await import(/* @vite-ignore */ nodeFs);
+          const path = await import(/* @vite-ignore */ nodePath);
           const filePath = path.resolve(process.cwd(), 'public/data/khanhhoa_districts.geojson');
           if (fs.existsSync(filePath)) {
             const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -256,8 +258,10 @@ class PointLocationInspectorService {
     this.hazardZonesPromise = (async () => {
       try {
         if (typeof window === 'undefined') {
-          const fs = await import('fs');
-          const path = await import('path');
+          const nodeFs = 'fs';
+          const nodePath = 'path';
+          const fs = await import(/* @vite-ignore */ nodeFs);
+          const path = await import(/* @vite-ignore */ nodePath);
           const filePath = path.resolve(process.cwd(), 'public/data/flood_zones_unified.json');
           if (fs.existsSync(filePath)) {
             const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -600,18 +604,18 @@ class PointLocationInspectorService {
       };
     }
 
-    // Không ngập (Khô ráo)
+    // Không ngập theo kịch bản mô phỏng hiện tại
     const nearbyHint =
       around.around.floodedCellsCount > 0 && around.around.nearestFloodDistanceM !== null
-        ? `Cảnh báo: có vùng ngập cách ${around.around.nearestFloodDistanceM} m về hướng ${around.around.nearestFloodDirectionVi}.`
+        ? `Lưu ý mô phỏng: có vùng ngập cách ${around.around.nearestFloodDistanceM} m về hướng ${around.around.nearestFloodDirectionVi}.`
         : pt.spillThresholdRise_m < 900
-          ? `An toàn • Ngưỡng tràn lũ: cần nước sông dâng thêm +${pt.spillThresholdRise_m.toFixed(1)} m.`
-          : 'An toàn • Địa hình cao / không kết nối tràn lũ.';
+          ? `Không ngập theo mô phỏng • Ngưỡng tràn ước tính: cần nước sông dâng thêm +${pt.spillThresholdRise_m.toFixed(1)} m.`
+          : 'Không ngập theo mô phỏng • Địa hình cao / không kết nối tràn lũ trên lưới.';
 
     return {
       status: 'dry',
       isFlooded: false,
-      statusLabel: 'Không ngập (Khô ráo)',
+      statusLabel: 'Không ngập (theo mô phỏng)',
       detailText: nearbyHint,
       depthM: 0,
       demElevationM: pt.demElevation_m,

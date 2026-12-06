@@ -45,7 +45,8 @@
       "design_capacity_million_m3": 81,
       "discharge_design_m3s": 650,
       "full_supply_level_m": 47.5,
-      "dead_storage_level_m": 25
+      "dead_storage_level_m": 25,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "KH-HO-02",
@@ -74,7 +75,7 @@
       "outflow_m3s": 38.2,
       "spillway_type": "Tràn tự do đỉnh rộng kết hợp cửa van phẳng",
       "spillway_gates_total": 2,
-      "spillway_gates_open": 1,
+      "spillway_gates_open": 0,
       "spillway_open": false,
       "alert_status": "alert1",
       "irrigation_area_ha": 3800,
@@ -87,7 +88,8 @@
       "design_capacity_million_m3": 33.3,
       "discharge_design_m3s": 480,
       "full_supply_level_m": 30.4,
-      "dead_storage_level_m": 16
+      "dead_storage_level_m": 16,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "KH-HO-03",
@@ -125,11 +127,12 @@
       "year_built": 1999,
       "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
       "description": "Hồ chứa cắt lũ vùng phía Bắc tỉnh Khánh Hòa (Xã Tu Bông), bảo vệ khu dân cư và đồng ruộng ven vịnh Vân Phong",
-      "dam_crest_elevation_m": 36.2,
+      "dam_crest_elevation_m": 42.5,
       "design_capacity_million_m3": 22,
       "discharge_design_m3s": 320,
       "full_supply_level_m": 38.5,
-      "dead_storage_level_m": 20
+      "dead_storage_level_m": 20,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "KH-HO-04",
@@ -171,7 +174,8 @@
       "design_capacity_million_m3": 22.5,
       "discharge_design_m3s": 290,
       "full_supply_level_m": 27.3,
-      "dead_storage_level_m": 12
+      "dead_storage_level_m": 12,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "KH-TD-01",
@@ -216,7 +220,8 @@
       "full_supply_level_m": 606,
       "dead_storage_level_m": 590,
       "head_m": 507,
-      "catchment_area_km2": 74.5
+      "catchment_area_km2": 74.5,
+      "source": "Tham khảo thông số thiết kế Công ty CP Thủy điện miền Trung (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "NT-HO-01",
@@ -258,7 +263,8 @@
       "design_capacity_million_m3": 85,
       "discharge_design_m3s": 1250,
       "full_supply_level_m": 199.8,
-      "dead_storage_level_m": 165
+      "dead_storage_level_m": 165,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "NT-HO-02",
@@ -300,7 +306,8 @@
       "design_capacity_million_m3": 69.3,
       "discharge_design_m3s": 980,
       "full_supply_level_m": 153,
-      "dead_storage_level_m": 125
+      "dead_storage_level_m": 125,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "NT-HO-03",
@@ -342,7 +349,8 @@
       "design_capacity_million_m3": 31.5,
       "discharge_design_m3s": 450,
       "full_supply_level_m": 83,
-      "dead_storage_level_m": 58
+      "dead_storage_level_m": 58,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "NT-HO-04",
@@ -384,7 +392,8 @@
       "design_capacity_million_m3": 13.4,
       "discharge_design_m3s": 210,
       "full_supply_level_m": 52.5,
-      "dead_storage_level_m": 35
+      "dead_storage_level_m": 35,
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     },
     {
       "id": "NT-TD-01",
@@ -427,7 +436,9 @@
       "design_capacity_million_m3": 165,
       "discharge_design_m3s": 850,
       "full_supply_level_m": 1042.8,
-      "dead_storage_level_m": 1018
+      "dead_storage_level_m": 1018,
+      "source": "Tham khảo thông số thiết kế Công ty CP Thủy điện Đa Nhim - Hàm Thuận - Đa Mi (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
     }
-  ]
+  ],
+  "source": "Tổng hợp tham khảo hồ sơ kỹ thuật Chi cục Thủy lợi Khánh Hòa - Ninh Thuận & Kịch bản mô phỏng FVM 3D (không thay thế số liệu vận hành trực tiếp)"
 }

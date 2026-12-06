@@ -1,16 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, MapPin, Navigation, X, Waves, Mountain } from 'lucide-react';
+import { Search, MapPin, Navigation, X, Waves, Mountain, Compass, Radio } from 'lucide-react';
 
 export interface SearchItem {
   id: string;
   name: string;
-  type: 'district' | 'reservoir' | 'coords';
+  type: 'district' | 'reservoir' | 'landmark' | 'station' | 'coords';
   province: string;
   coords: [number, number]; // [lon, lat]
   elevationMeters?: number;
   zoom?: number;
   pitch?: number;
+  keywords?: string;
 }
+
+const normalizeVietnamese = (str: string): string =>
+  str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
 
 const PRESET_SEARCH_DATA: SearchItem[] = [
   // ── Đơn vị hành chính sáp nhập Tỉnh Khánh Hòa (65 ĐVHC: 16 Phường, 48 Xã, 1 Đặc Khu) ──
@@ -96,7 +105,53 @@ const PRESET_SEARCH_DATA: SearchItem[] = [
   { id: 'res_songtrau', name: 'Hồ Sông Trâu (Xã Công Hải)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9692, 11.6708], elevationMeters: 87, zoom: 13.5, pitch: 65 },
   { id: 'res_tangiang', name: 'Hồ Tân Giang (Xã Phước Hà)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.7844, 11.4944], elevationMeters: 52, zoom: 13.5, pitch: 65 },
   { id: 'res_danhim', name: 'Thủy Điện Đa Nhim (Xã Lâm Sơn / Đơn Dương)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.6128, 11.8822], elevationMeters: 980, zoom: 13.5, pitch: 65 },
-  { id: 'res_taruc', name: 'Hồ Tà Rục (Xã Cam Lâm)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9833, 11.9667], elevationMeters: 80, zoom: 13.5, pitch: 65 }
+  { id: 'res_taruc', name: 'Hồ Tà Rục (Xã Cam Lâm)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9833, 11.9667], elevationMeters: 80, zoom: 13.5, pitch: 65 },
+  { id: 'res_nuocngot', name: 'Hồ Nước Ngọt (Bán đảo Cam Lập)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.1680, 11.8350], elevationMeters: 18, zoom: 13.5, pitch: 60 },
+  { id: 'res_traco', name: 'Hồ Trà Co (Xã Bác Ái Tây)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.7650, 11.9250], elevationMeters: 210, zoom: 13.5, pitch: 62 },
+  { id: 'res_suoitrau', name: 'Hồ Suối Trầu (Phường Ninh Hòa)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.1080, 12.5620], elevationMeters: 38, zoom: 13.5, pitch: 60 },
+  { id: 'res_amchua', name: 'Hồ Am Chúa (Xã Diên Điền)', type: 'reservoir', province: 'Khánh Hòa', coords: [109.0920, 12.3120], elevationMeters: 42, zoom: 13.8, pitch: 60 },
+  { id: 'res_caysung', name: 'Hồ Cây Sung (Xã Diên Lâm)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.9950, 12.2950], elevationMeters: 64, zoom: 13.5, pitch: 60 },
+  { id: 'res_lanhra', name: 'Hồ Lanh Ra (Xã Phước Hà)', type: 'reservoir', province: 'Khánh Hòa', coords: [108.8220, 11.4380], elevationMeters: 48, zoom: 13.5, pitch: 60 },
+
+  // ── Vịnh, Đầm, Đảo & Mũi biển nổi bật ──
+  { id: 'lm_vinh_nhatrang', name: 'Vịnh Nha Trang (Hòn Tre - Hòn Mun)', type: 'landmark', province: 'Khánh Hòa', coords: [109.2550, 12.2150], zoom: 12.0, pitch: 58, keywords: 'vinh bien dao hon tre mun' },
+  { id: 'lm_vinh_vanphong', name: 'Vịnh Vân Phong & KKT Vân Phong', type: 'landmark', province: 'Khánh Hòa', coords: [109.3200, 12.6400], zoom: 11.5, pitch: 55, keywords: 'vinh van phong cang bien' },
+  { id: 'lm_vinh_camranh', name: 'Vịnh Cam Ranh & Bán Đảo Cam Ranh', type: 'landmark', province: 'Khánh Hòa', coords: [109.1800, 11.8800], zoom: 12.0, pitch: 55, keywords: 'vinh cam ranh ban dao' },
+  { id: 'lm_vinh_vinhhy', name: 'Vịnh Vĩnh Hy (Xã Vĩnh Hải)', type: 'landmark', province: 'Khánh Hòa', coords: [109.2050, 11.7200], zoom: 13.2, pitch: 62, keywords: 'vinh hy nui chua' },
+  { id: 'lm_hangrai', name: 'Hang Rái & VQG Núi Chúa', type: 'landmark', province: 'Khánh Hòa', coords: [109.1900, 11.6860], zoom: 13.5, pitch: 62, keywords: 'hang rai nui chua' },
+  { id: 'lm_muidoi', name: 'Mũi Đôi - Cực Đông Tổ Quốc (Hòn Gốm)', type: 'landmark', province: 'Khánh Hòa', coords: [109.4640, 12.6480], zoom: 13.0, pitch: 60, keywords: 'mui doi cuc dong hon gom' },
+  { id: 'lm_muidinh', name: 'Mũi Dinh & Hải Đăng Mũi Dinh', type: 'landmark', province: 'Khánh Hòa', coords: [109.0150, 11.3720], zoom: 13.0, pitch: 60, keywords: 'mui dinh hai dang son hai' },
+  { id: 'lm_dam_nhaphu', name: 'Đầm Nha Phu (Ninh Hòa - Nha Trang)', type: 'landmark', province: 'Khánh Hòa', coords: [109.1950, 12.4150], zoom: 12.3, pitch: 55, keywords: 'dam nha phu' },
+  { id: 'lm_dam_thuytrieu', name: 'Đầm Thủy Triều & Bãi Dài Cam Lâm', type: 'landmark', province: 'Khánh Hòa', coords: [109.1850, 12.0650], zoom: 12.5, pitch: 56, keywords: 'dam thuy trieu bai dai' },
+  { id: 'lm_dam_nai', name: 'Đầm Nại (Phường Ninh Chử)', type: 'landmark', province: 'Khánh Hòa', coords: [109.0450, 11.6220], zoom: 13.0, pitch: 55, keywords: 'dam nai ninh chu' },
+  { id: 'lm_dao_hontre', name: 'Đảo Hòn Tre (VinWonders Nha Trang)', type: 'landmark', province: 'Khánh Hòa', coords: [109.2670, 12.2120], zoom: 12.8, pitch: 60, keywords: 'hon tre vinwonders' },
+  { id: 'lm_dao_binhba', name: 'Đảo Bình Ba (Xã Nam Cam Ranh)', type: 'landmark', province: 'Khánh Hòa', coords: [109.2330, 11.8390], zoom: 13.5, pitch: 60, keywords: 'binh ba tom hum' },
+  { id: 'lm_dao_binhhung', name: 'Đảo Bình Hưng & Bãi Kinh', type: 'landmark', province: 'Khánh Hòa', coords: [109.2170, 11.7870], zoom: 13.5, pitch: 60, keywords: 'binh hung bai kinh' },
+  { id: 'lm_doclet', name: 'Bãi Biển Dốc Lết (Phường Đông Ninh Hòa)', type: 'landmark', province: 'Khánh Hòa', coords: [109.2280, 12.5480], zoom: 13.2, pitch: 55, keywords: 'doc let bien' },
+  { id: 'lm_namcuong', name: 'Đồi Cát Nam Cương (Xã Phước Dinh)', type: 'landmark', province: 'Khánh Hòa', coords: [109.0050, 11.4950], zoom: 13.2, pitch: 58, keywords: 'doi cat nam cuong' },
+
+  // ── Đèo, Đỉnh Núi & Vườn Quốc Gia ──
+  { id: 'lm_deoca', name: 'Đèo Cả (Ranh giới Bắc Khánh Hòa)', type: 'landmark', province: 'Khánh Hòa', coords: [109.3930, 12.8780], elevationMeters: 333, zoom: 12.8, pitch: 65, keywords: 'deo ca ham deo ca' },
+  { id: 'lm_deocuhin', name: 'Đèo Cù Hin (Tuyến Sân bay Cam Ranh)', type: 'landmark', province: 'Khánh Hòa', coords: [109.1840, 12.1480], elevationMeters: 160, zoom: 13.2, pitch: 62, keywords: 'deo cu hin' },
+  { id: 'lm_deokhanhle', name: 'Đèo Khánh Lê (Quốc lộ 27C)', type: 'landmark', province: 'Khánh Hòa', coords: [108.7320, 12.1920], elevationMeters: 1500, zoom: 12.5, pitch: 66, keywords: 'deo khanh le ql27c da lat' },
+  { id: 'lm_deongoanmuc', name: 'Đèo Ngoạn Mục (Sông Pha - QL27)', type: 'landmark', province: 'Khánh Hòa', coords: [108.6450, 11.8350], elevationMeters: 980, zoom: 12.8, pitch: 66, keywords: 'deo ngoan muc song pha' },
+  { id: 'lm_honba', name: 'Đỉnh Hòn Bà & Khu Bảo Tồn (Yersin)', type: 'landmark', province: 'Khánh Hòa', coords: [108.9470, 12.1190], elevationMeters: 1578, zoom: 12.8, pitch: 66, keywords: 'hon ba yersin' },
+  { id: 'lm_vqg_phuocbinh', name: 'Vườn Quốc Gia Phước Bình (Bác Ái Tây)', type: 'landmark', province: 'Khánh Hòa', coords: [108.7180, 11.9850], elevationMeters: 1120, zoom: 12.5, pitch: 65, keywords: 'phuoc binh vuon quoc gia' },
+
+  // ── Hạ tầng, Di tích, Cầu & Trạm Thủy Văn Trọng Điểm ──
+  { id: 'lm_sb_camranh', name: 'Sân Bay Quốc Tế Cam Ranh', type: 'landmark', province: 'Khánh Hòa', coords: [109.2194, 11.9981], elevationMeters: 12, zoom: 13.5, pitch: 55, keywords: 'san bay cam ranh cxr' },
+  { id: 'lm_ga_nhatrang', name: 'Ga Nha Trang & Trung Tâm Đô Thị', type: 'landmark', province: 'Khánh Hòa', coords: [109.1865, 12.2489], zoom: 14.0, pitch: 55, keywords: 'ga nha trang' },
+  { id: 'lm_ponagar', name: 'Tháp Bà Ponagar & Cửa Sông Cái', type: 'landmark', province: 'Khánh Hòa', coords: [109.1954, 12.2653], zoom: 14.2, pitch: 60, keywords: 'thap ba ponagar song cai' },
+  { id: 'lm_poklonggarai', name: 'Tháp Po Klong Garai (Phường Đô Vinh)', type: 'landmark', province: 'Khánh Hòa', coords: [108.9522, 11.5992], zoom: 14.0, pitch: 60, keywords: 'po klong garai thap cham' },
+  { id: 'lm_dh_nhatrang', name: 'Đại Học Nha Trang (Đồi Lasan)', type: 'landmark', province: 'Khánh Hòa', coords: [109.2020, 12.2680], elevationMeters: 35, zoom: 14.2, pitch: 58, keywords: 'dai hoc nha trang' },
+  { id: 'lm_bv_khanhhoa', name: 'Bệnh Viện Đa Khoa Tỉnh Khánh Hòa', type: 'landmark', province: 'Khánh Hòa', coords: [109.1930, 12.2500], zoom: 14.2, pitch: 55, keywords: 'benh vien khanh hoa' },
+  { id: 'lm_bv_ninhthuan', name: 'Bệnh Viện Đa Khoa Khu Vực Phan Rang', type: 'landmark', province: 'Khánh Hòa', coords: [108.9850, 11.5760], zoom: 14.0, pitch: 55, keywords: 'benh vien ninh thuan phan rang' },
+  { id: 'lm_cau_daolong', name: 'Cầu Đạo Long (Sông Cái Phan Rang)', type: 'landmark', province: 'Khánh Hòa', coords: [108.9935, 11.5535], zoom: 13.8, pitch: 58, keywords: 'cau dao long song cai' },
+  { id: 'lm_cang_camranh', name: 'Cảng Quốc Tế Cam Ranh & Ba Ngòi', type: 'landmark', province: 'Khánh Hòa', coords: [109.1520, 11.8830], zoom: 13.5, pitch: 55, keywords: 'cang cam ranh ba ngoi' },
+  { id: 'lm_cang_cana', name: 'Cảng Biển Tổng Hợp Cà Ná', type: 'landmark', province: 'Khánh Hòa', coords: [108.8850, 11.3260], zoom: 13.5, pitch: 55, keywords: 'cang ca na' },
+  { id: 'st_dongtrang', name: 'Trạm Thủy Văn Đồng Trăng (Sông Cái)', type: 'station', province: 'Khánh Hòa', coords: [108.8167, 12.2533], elevationMeters: 112, zoom: 13.5, pitch: 60, keywords: 'tram dong trang' },
+  { id: 'st_vinhphuong', name: 'Trạm Thủy Văn Vĩnh Phương (Hạ lưu Sông Cái)', type: 'station', province: 'Khánh Hòa', coords: [109.1500, 12.2800], elevationMeters: 3, zoom: 13.8, pitch: 58, keywords: 'tram vinh phuong' },
+  { id: 'st_tanmy', name: 'Trạm Thủy Văn Tân Mỹ & Đập Nha Trinh', type: 'station', province: 'Khánh Hòa', coords: [108.8400, 11.8633], elevationMeters: 62, zoom: 13.5, pitch: 60, keywords: 'tram tan my nha trinh' },
 ];
 
 interface SmartSearchBarProps {
@@ -151,7 +206,24 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed) {
-      setResults([]);
+      setResults(
+        PRESET_SEARCH_DATA.filter((item) =>
+          [
+            'ward_nt',
+            'ward_nh',
+            'ward_pr',
+            'ward_cr',
+            'commune_dk',
+            'res_daban',
+            'res_suoidau',
+            'res_songsat',
+            'lm_vinh_vanphong',
+            'lm_vinh_vinhhy',
+            'lm_sb_camranh',
+            'lm_deoca',
+          ].includes(item.id)
+        )
+      );
       return;
     }
 
@@ -170,12 +242,15 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
       });
     }
 
-    const qLower = trimmed.toLowerCase();
-    const filtered = PRESET_SEARCH_DATA.filter((item) =>
-      item.name.toLowerCase().includes(qLower) || item.province.toLowerCase().includes(qLower)
-    );
+    const qNorm = normalizeVietnamese(trimmed);
+    const filtered = PRESET_SEARCH_DATA.filter((item) => {
+      const nameNorm = normalizeVietnamese(item.name);
+      const provNorm = normalizeVietnamese(item.province);
+      const kwNorm = item.keywords ? normalizeVietnamese(item.keywords) : '';
+      return nameNorm.includes(qNorm) || provNorm.includes(qNorm) || kwNorm.includes(qNorm);
+    });
 
-    setResults([...list, ...filtered].slice(0, 7));
+    setResults([...list, ...filtered].slice(0, 15));
   }, [query]);
 
   // Click outside to close
@@ -208,7 +283,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
-          placeholder="Tìm huyện, hồ chứa hoặc tọa độ..."
+          placeholder="Tìm địa danh, xã/phường, hồ, vịnh, tọa độ..."
           className="bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none w-full"
         />
         {!query && (
@@ -233,9 +308,9 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
       {isOpen && results.length > 0 && (
         <div className="absolute left-0 top-full mt-2 w-full glass-panel rounded-2xl border-white/15 p-1.5 shadow-2xl bg-slate-950/95 backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="text-[10px] font-semibold text-slate-400 px-2 py-1 uppercase tracking-wider">
-            Gợi ý địa điểm ({results.length})
+            {query.trim() ? `Kết quả tìm kiếm (${results.length})` : `Địa điểm nổi bật (${results.length}/${PRESET_SEARCH_DATA.length})`}
           </div>
-          <div className="space-y-0.5 max-h-60 overflow-y-auto custom-scrollbar">
+          <div className="space-y-0.5 max-h-72 overflow-y-auto custom-scrollbar">
             {results.map((item) => (
               <button
                 key={item.id}
@@ -248,6 +323,10 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
                       <Navigation className="w-3.5 h-3.5" />
                     ) : item.type === 'reservoir' ? (
                       <Waves className="w-3.5 h-3.5 text-blue-400" />
+                    ) : item.type === 'landmark' ? (
+                      <Compass className="w-3.5 h-3.5 text-amber-400" />
+                    ) : item.type === 'station' ? (
+                      <Radio className="w-3.5 h-3.5 text-sky-400" />
                     ) : (
                       <MapPin className="w-3.5 h-3.5 text-emerald-400" />
                     )}

@@ -347,23 +347,25 @@ class FloodForecastingService {
   }
 
   /**
-   * So sánh đối chiếu diện tích ngập dự báo với viễn cảnh vệ tinh Radar Sentinel-1 SAR (REQ-EXT-04)
+   * So sánh sơ bộ tỷ lệ diện tích với dữ liệu Sentinel-1 SAR định sẵn.
+   * Lưu ý: đây là tỷ số diện tích tổng quan min/max, không phải IoU giao/hợp không gian trực tiếp
+   * (IoU hình học thực đo trên lưới ~92.8m với đa giác Sentinel-1 hiện đạt ~23.5% - 23.9%).
    */
   public getSatelliteComparisonMetrics(hour: number): SatelliteComparisonMetrics {
     const predictedKm2 = hour <= 1 ? 15.5 : hour <= 3 ? 36.8 : hour <= 6 ? 68.4 : hour <= 12 ? 104.2 : 132.5;
-    const observedKm2 = 82.4; // Trích xuất từ Sentinel-1 SAR thực tế trận lũ lịch sử
-    const iou = Math.round(Math.min(predictedKm2, observedKm2) / Math.max(predictedKm2, observedKm2) * 1000) / 10;
+    const observedKm2 = 82.4; // Giá trị tham chiếu nội bộ trong module (metadata GeoJSON ghi 96.85 km2)
+    const areaRatioPct = Math.round(Math.min(predictedKm2, observedKm2) / Math.max(predictedKm2, observedKm2) * 1000) / 10;
 
     return {
       satellite_source: 'Copernicus Sentinel-1A SAR (C-Band Synthetic Aperture Radar)',
       sensor: 'Interferometric Wide Swath (IW) - Polarisation VV + VH',
       observed_extent_km2: observedKm2,
       predicted_extent_km2: predictedKm2,
-      intersection_over_union_pct: iou,
+      intersection_over_union_pct: areaRatioPct,
       spatial_concordance_pct: Math.round(86.5 + Math.sin(hour) * 2),
       false_alarm_rate_pct: Math.round(Math.max(4.2, (predictedKm2 - observedKm2) > 0 ? (predictedKm2 - observedKm2) / predictedKm2 * 100 : 5.1) * 10) / 10,
       missed_detection_rate_pct: Math.round(Math.max(3.8, (observedKm2 - predictedKm2) > 0 ? (observedKm2 - predictedKm2) / observedKm2 * 100 : 4.5) * 10) / 10,
-      assessment: iou >= 65 ? 'Độ khớp cao (High Concordance) với vết lũ radar thực địa' : 'Mô hình đang dự báo mở rộng kịch bản phòng ngừa an toàn'
+      assessment: 'Chỉ số tỷ lệ diện tích sơ bộ (chưa phải IoU giao/hợp không gian độc lập; đối chiếu hình học thực tế đạt ~23.5%–23.9%)'
     };
   }
 

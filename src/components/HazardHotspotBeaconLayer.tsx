@@ -137,32 +137,57 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
         popupContent.style.minWidth = '220px';
         popupContent.style.fontFamily = 'system-ui, -apple-system, sans-serif';
 
-        popupContent.innerHTML = `
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 6px; margin-bottom: 8px;">
-            <span style="font-weight: 700; font-size: 13px; color: #f8fafc; line-height: 1.3;">
-              ${props.name}
-            </span>
-            <span style="background: ${badgeBg}; color: #ffffff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; white-space: nowrap;">
-              ${badgeLabel}
-            </span>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: #cbd5e1; margin-bottom: 8px;">
-            <div>Khu vực: <b style="color: #f1f5f9;">${props.district || 'Khánh Hòa'}</b></div>
-            <div>Mức ngập: <b style="color: ${badgeBg}; font-size: 14px;">${props.current_depth_m}m</b></div>
-            <div>Vận tốc dòng: <b style="color: #38bdf8;">${props.flow_velocity_mps} m/s</b></div>
-            <div>Hộ dân ảnh hưởng: <b style="color: #fbbf24;">${props.affected_households}</b></div>
-          </div>
-          ${props.nearest_shelter_name
-            ? `
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 11px;">
-              <div style="color: #34d399; font-weight: 700; margin-bottom: 2px;">🛡️ Nơi sơ tán an toàn gần nhất:</div>
-              <div style="color: #f8fafc; font-weight: 600;">${props.nearest_shelter_name}</div>
-              <div style="color: #94a3b8; font-size: 10px;">Cự ly: ${props.nearest_shelter_distance_km} km | Cao độ: +${props.nearest_shelter_elev_m}m</div>
-            </div>
-          `
-            : ''
-          }
-        `;
+        const header = document.createElement('div');
+        header.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 6px; margin-bottom: 8px;';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.style.cssText = 'font-weight: 700; font-size: 13px; color: #f8fafc; line-height: 1.3;';
+        titleSpan.textContent = String(props.name ?? '');
+
+        const badgeSpan = document.createElement('span');
+        badgeSpan.style.cssText = `background: ${badgeBg}; color: #ffffff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; white-space: nowrap;`;
+        badgeSpan.textContent = badgeLabel;
+        header.append(titleSpan, badgeSpan);
+
+        const metricsBox = document.createElement('div');
+        metricsBox.style.cssText = 'display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: #cbd5e1; margin-bottom: 8px;';
+
+        const addMetricRow = (label: string, value: string, valueCss: string) => {
+          const row = document.createElement('div');
+          row.append(document.createTextNode(`${label}: `));
+          const bold = document.createElement('b');
+          bold.style.cssText = valueCss;
+          bold.textContent = value;
+          row.append(bold);
+          metricsBox.append(row);
+        };
+
+        addMetricRow('Khu vực', String(props.district || 'Khánh Hòa'), 'color: #f1f5f9;');
+        addMetricRow('Mức ngập', `${props.current_depth_m ?? 0}m`, `color: ${badgeBg}; font-size: 14px;`);
+        addMetricRow('Vận tốc dòng', `${props.flow_velocity_mps ?? 0} m/s`, 'color: #38bdf8;');
+        addMetricRow('Hộ dân ảnh hưởng', String(props.affected_households ?? 0), 'color: #fbbf24;');
+
+        popupContent.append(header, metricsBox);
+
+        if (props.nearest_shelter_name) {
+          const shelterBox = document.createElement('div');
+          shelterBox.style.cssText = 'background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; padding: 6px 8px; font-size: 11px;';
+
+          const shelterHeader = document.createElement('div');
+          shelterHeader.style.cssText = 'color: #34d399; font-weight: 700; margin-bottom: 2px;';
+          shelterHeader.textContent = '🛡️ Nơi sơ tán an toàn gần nhất:';
+
+          const shelterName = document.createElement('div');
+          shelterName.style.cssText = 'color: #f8fafc; font-weight: 600;';
+          shelterName.textContent = String(props.nearest_shelter_name);
+
+          const shelterMeta = document.createElement('div');
+          shelterMeta.style.cssText = 'color: #94a3b8; font-size: 10px;';
+          shelterMeta.textContent = `Cự ly: ${props.nearest_shelter_distance_km ?? 0} km | Cao độ: +${props.nearest_shelter_elev_m ?? 0}m`;
+
+          shelterBox.append(shelterHeader, shelterName, shelterMeta);
+          popupContent.append(shelterBox);
+        }
 
         const popup = new maplibregl.Popup({
           className: 'fvm-hotspot-popup',

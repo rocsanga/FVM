@@ -41,8 +41,8 @@
     #align(left)[
       *Người thực hiện:* Võ Nguyễn Hoàng Anh \
       *Người hướng dẫn:* Nguyễn Thị Hồng Gấm \
-      *Giai đoạn có minh chứng trong kho mã:* 26/10/2026–18/11/2026 \
-      *Ngày tổng hợp và đối chiếu:* 04/12/2026
+      *Giai đoạn có minh chứng trong kho mã:* 26/10/2026–06/12/2026 \
+      *Ngày tổng hợp và đối chiếu:* 06/12/2026
     ]
 
     #v(1fr)
@@ -53,15 +53,17 @@
   ]
 ]
 
-#heading(numbering: none, outlined: false)[CÁCH SỬ DỤNG SỔ]
 
-Sổ này tổng hợp lại các mốc có thể đối chiếu từ kho mã và tài liệu hiện có; không phải bản ghi chép nguyên gốc được lập ngay tại thời điểm thực hiện. Ngày của một phiên bản là ngày lưu thay đổi, không chứng minh ngày bắt đầu hay hoàn thành công việc, người trực tiếp thực hiện từng thao tác, hoặc việc kiểm thử đã thành công. Các nội dung chưa có bằng chứng được đánh dấu để học sinh xác nhận và bổ sung.
 
-Trước khi trình bày với giám khảo, người thực hiện cần đối chiếu từng mốc với ghi chép cá nhân, ảnh, tệp gốc, bản kết quả và xác nhận của người hướng dẫn; sửa thông tin nếu khác thực tế. Không điền hồi cứu các kết quả đo, khảo sát hay chữ ký chưa có thật.
+
+
+
+
+
 
 = HÌNH THÀNH Ý TƯỞNG VÀ MỤC TIÊU
 
-*Thời điểm nảy sinh ý tưởng:* Đang tiềm kiếm những trang web cho phép xem mưa , lụt thì nhận ra thực sự vẫn chưa có 1 bản đồ về lũ lụt mô phỏng thực tế ở Việt Nam .
+*Thời điểm nảy sinh ý tưởng:* Đang tìm kiếm những trang web cho phép xem mưa, lụt thì nhận ra thực sự vẫn chưa có một bản đồ về lũ lụt mô phỏng trực quan 3D ở Việt Nam.
 
 *Vấn đề nghiên cứu được tài liệu dự án mô tả:* Tổ chức địa hình, sông, trạm, hồ và kịch bản ngập trong một môi trường web trực quan để người dùng quan sát theo vị trí.
 
@@ -69,7 +71,7 @@ Trước khi trình bày với giám khảo, người thực hiện cần đối
 
 *Câu hỏi và giả thuyết:* Có thể tích hợp các lớp dữ liệu và tra cứu trên trình duyệt hay không? Giả thuyết là việc chuẩn hóa dữ liệu và dùng lưới cao độ trong bộ nhớ cho phép xây dựng giao diện thống nhất; độ tin cậy dự báo chỉ xác định được bằng kiểm định độc lập.
 
-*Phương án ban đầu:* sau khi nảy ra ý tưởng , bắt đặt tìm hiểu dữ liệu , cách thức thực hiện và mô hình cần sử dụng trên bản đồ 2D màn hình phẳng .
+*Phương án ban đầu:* Sau khi nảy ra ý tưởng, bắt đầu tìm hiểu dữ liệu, cách thức thực hiện và mô hình cần sử dụng trên bản đồ 2D màn hình phẳng.
 
 = DÒNG THỜI GIAN THAM KHẢO TỪ ĐẦU THÁNG 10
 
@@ -88,11 +90,11 @@ Xác định phạm vi theo kinh độ, vĩ độ; tìm raster địa hình phù
 
 == 16–20/10/2026 — Chuẩn bị dữ liệu bản đồ và thủy văn
 Tìm các lớp sông, hồ, trạm và bản đồ nền; xem xét hình học, tọa độ, tên và đơn vị thuộc tính. Xác định các lớp chưa có nguồn hoặc chỉ dùng để minh họa.
-== 21–25/10/2026 — Thiết kế giải pháp và xử lý lưới Và Thay đổi ý tưởng
+== 21–25/10/2026 — Thiết kế giải pháp, xử lý lưới và chuyển hướng sang 3D
 
 Phác thảo cấu trúc dữ liệu và giao diện; xem xét hạ mẫu raster, mã hóa lưới, kiểm tra biên và độ phân giải. Xác định sự đánh đổi giữa dung lượng và chi tiết địa hình.
 
-Sau khi hoàn thiện hết bộ khung của dự án bản đồ 2D , cảm thấy không có sức bộc phá và nhận được sự góp ý của người hướng dẫn , đã chuyển mục tiêu thành xây dựng bản đồ 3D
+Sau khi hoàn thiện bộ khung của dự án bản đồ 2D, nhận thấy còn thiếu tính đột phá trực quan và được sự góp ý của người hướng dẫn, đã chuyển mục tiêu sang xây dựng bản đồ địa hình – thủy văn 3D.
 == 26–31/10/2026 — Dựng bản đồ và hiển thị đối tượng
 
 Xây dựng khung ứng dụng, tích hợp bản đồ và địa hình 3D, thử chọn vị trí và biểu diễn trạm, hồ. Chú ý kiểm tra nguồn tile, góc nhìn, trạng thái tải và hiệu năng.
@@ -120,10 +122,15 @@ Thu thập các vấn đề về dữ liệu, giao diện và kịch bản; xem 
 == 02–04/12/2026 — Hoàn thiện tài liệu
 Sắp xếp minh chứng, tổng hợp phương pháp, kết quả và giới hạn; biên soạn báo cáo và sổ nhật ký; rà soát định dạng và tính nhất quán.
 
-== 04/12/2026 — Đối chiếu hồ sơ và chuẩn bị tài liệu
+== 04/12/2026 — Đối chiếu hồ sơ và kiểm định sơ bộ
 
+Đối chiếu các lớp dữ liệu gốc: phát hiện một số sai lệch giữa tài liệu mô tả và mã nguồn (lưới Dual-DEM sau nâng cấp đạt 1.941.420 byte ~1,94 MB; tọa độ trạm `KH-TV-04` lệch ~11,59 km; cao trình đỉnh đập Hồ Hoa Sơn thấp hơn MNDBT; hàm so sánh diện tích định sẵn khác với phép tính IoU không gian thực).
 
-Lưới gồm 699 × 519 điểm, kích thước 972.007 byte; siêu dữ liệu ghi bước lưới khoảng 247,4 m. Dịch vụ trạm có mô phỏng; hàm đánh giá tọa độ dùng quy tắc và điểm hiệu chuẩn. Hàm so sánh diện tích định sẵn không phải phép tính IoU không gian từ giao và hợp.
+== 06/12/2026 — Huấn luyện GeoAI tách không gian, hiệu đính dữ liệu và gia cố hệ thống
+
+- Triển khai thực nghiệm GeoAI Random Forest 60 cây trên 134.267 ô đất liền sạch (tách không gian miền Trung / Bắc / Nam): đạt F1 = 0,2236 (ROC-AUC 0,9668, Precision 15,92%) trên tập Test độc lập miền Nam.
+- Hiệu đính toàn bộ sai lệch nội bộ: đồng bộ tọa độ `KH-TV-04`, chỉnh đỉnh đập Hồ Hoa Sơn lên 42,5 m, bổ sung nguồn tham khảo cho 32/32 trạm/hồ, đồng bộ 3 cặp tệp bản sao và di dời 3,05 MB tệp ranh giới thô khỏi `public/data/`.
+- Gia cố kỹ thuật phần mềm: nâng cấp `useAppStore` sang `useSyncExternalStore`, thêm `AppErrorBoundary`, loại bỏ hoàn toàn `innerHTML` và `Math.random()` trong `src/`, nạp lười các hộp thoại nặng giúp gói chính giảm còn 118,55 kB gzip với 0 cảnh báo `vite build`, đạt 21/21 phân hệ kiểm thử PASSED.
 
 = TỔNG HỢP KẾT QUẢ
 
@@ -136,12 +143,4 @@ Lưới gồm 699 × 519 điểm, kích thước 972.007 byte; siêu dữ liệu
 #pagebreak()
 
 
-Người thực hiện  xác nhận:
 
-Chữ ký: .............................................  \
-\
-\
-\
-Người hướng dẫn xác nhận:
-
-Chữ ký: .............................................

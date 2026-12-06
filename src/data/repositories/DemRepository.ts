@@ -375,11 +375,18 @@ export class DemRepository {
     }
 
     const { west, east, south, north } = this.bounds;
+    // PRNG tuyến tính xác định (seed = 2026) đảm bảo benchmark tái lập 100%, không dùng Math.random()
+    let seed = 20260401;
+    const nextUnit = (): number => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+
     const tStart = performance.now();
 
     for (let i = 0; i < iterations; i++) {
-      const randLon = west + Math.random() * (east - west);
-      const randLat = south + Math.random() * (north - south);
+      const randLon = west + nextUnit() * (east - west);
+      const randLat = south + nextUnit() * (north - south);
       this.getElevationAt(randLon, randLat);
     }
 

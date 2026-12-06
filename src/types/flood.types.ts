@@ -16,6 +16,12 @@ export const ENABLE_EVACUATION_ROUTE_FEATURE = false;
  */
 export const ENABLE_FLOOD_SIMULATION_FEATURE = false;
 
+/**
+ * Cờ bật/tắt bảng điều khiển Mạng Sông & Thủy Văn 6 Tầng và thao tác mở khi nhấp vào sông.
+ * Tạm thời ẩn theo yêu cầu.
+ */
+export const ENABLE_HYDRO_6_LAYERS_FEATURE = false;
+
 export type ForecastStageId = 'T+1h' | 'T+3h' | 'T+6h' | 'T+12h' | 'T+24h';
 
 export interface ForecastStageMetadata {

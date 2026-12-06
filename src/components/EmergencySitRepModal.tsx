@@ -11,6 +11,7 @@ import {
   Calendar,
   Layers
 } from 'lucide-react';
+import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
 
 interface EmergencySitRepModalProps {
   isOpen: boolean;
@@ -63,11 +64,11 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-[11px] font-mono uppercase text-rose-400 tracking-wider font-semibold print:text-red-600">
-                BAN CHỈ HUY PHÒNG CHỐNG THIÊN TAI VÀ TÌM KIẾM CỨU NẠN
+              <div className="text-[11px] font-mono uppercase text-amber-400 tracking-wider font-semibold print:text-amber-700">
+                BẢN TRÍCH XUẤT MÔ PHỎNG NGHIÊN CỨU — KHÔNG PHẢI BẢN TIN CẢNH BÁO CHÍNH THỨC
               </div>
               <h2 className="text-lg font-bold text-slate-100 print:text-black">
-                BÁO CÁO NHANH TÌNH HÌNH LŨ LỤT & ĐIỀU TIẾT HỒ CHỨA (SITREP)
+                BÁO CÁO MÔ PHỎNG TÌNH HUỐNG LŨ LỤT &amp; HỒ CHỨA (THAM KHẢO)
               </h2>
               <div className="flex items-center gap-2 text-xs text-slate-400 print:text-gray-600 mt-0.5">
                 <Calendar className="w-3.5 h-3.5" />
@@ -94,6 +95,9 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Cảnh báo không sử dụng kết quả mô phỏng như kết luận an toàn cộng đồng */}
+        <SimulationSafetyDisclaimer variant="banner" />
 
         {/* Snapshot Bản Đồ 3D Tình Huống */}
         <div className="space-y-2">
@@ -196,7 +200,7 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
         {/* Footer Actions */}
         <div className="flex items-center justify-between pt-3 border-t border-slate-800 print:hidden">
           <div className="text-xs text-slate-400">
-            Hệ thống FVM 3D Hydraulic Engine • Bản quyền số liệu BCH PCTT Liên tỉnh
+            Hệ thống FVM 3D Hydraulic Engine • Tài liệu mô phỏng tham khảo (không thay thế bản tin BCH PCTT)
           </div>
           <div className="flex items-center gap-3">
             <button

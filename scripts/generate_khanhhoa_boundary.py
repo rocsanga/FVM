@@ -14,8 +14,8 @@ import math
 
 ROOT_DIR = os.path.dirname(os.path.dirname(__file__))
 DOC_PATH = r"c:\Users\Hoang Anh\Downloads\danh_sach_don_vi_hanh_chinh_khanh_hoa_ninh_thuan.md"
-KH_RAW = os.path.join(ROOT_DIR, 'public', 'data', 'khanhhoa_boundary_raw.json')
-NT_RAW = os.path.join(ROOT_DIR, 'public', 'data', 'ninhthuan_boundary_raw.json')
+KH_RAW = os.path.join(ROOT_DIR, 'data', 'raw', 'khanhhoa_boundary_raw.json')
+NT_RAW = os.path.join(ROOT_DIR, 'data', 'raw', 'ninhthuan_boundary_raw.json')
 
 OUT_BOUNDARY = os.path.join(ROOT_DIR, 'public', 'data', 'khanhhoa_boundary.geojson')
 OUT_DISTRICTS = os.path.join(ROOT_DIR, 'public', 'data', 'khanhhoa_districts.geojson')

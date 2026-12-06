@@ -14,6 +14,7 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { StrahlerRiverProperties, LakeProperties, FloodDepthProperties, StrahlerFilterType } from '../../types/hydrology.types';
 import { WaterSurface3DLayer, WATER_SURFACE_3D_LAYER_ID } from '../layers/WaterSurface3DLayer';
+import { RiverExportManager } from '../../models/riverEditor/riverExportManager';
 import type { FloodScenarioParams } from '../../services/hydroFloodSpreadEngine';
 import type { BasemapMode } from './basemapController';
 
@@ -620,10 +621,14 @@ export class RiverLayersController {
       if (map && map.getCanvas()) map.getCanvas().style.cursor = '';
     };
 
-    map.on('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
-    map.on('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
-    map.on('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
-    map.on('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
+    if (onSelectRiver) {
+      map.on('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
+      map.on('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
+      map.on('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
+      map.on('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
+      map.on('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
+      map.on('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
+    }
     map.on('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);
     map.on('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
     map.on('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
@@ -633,8 +638,6 @@ export class RiverLayersController {
     map.on('mouseenter', RIVER_LAYERS.SAR_FILL, setCursorPointer);
     map.on('mouseleave', RIVER_LAYERS.SAR_FILL, resetCursor);
 
-    map.on('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
-    map.on('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
     map.on('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
     map.on('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
     map.on('click', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, handleFloodZoneClick);
@@ -679,7 +682,6 @@ export class RiverLayersController {
 
     // Tự động nạp chồng các sông & hồ tùy biến đã lưu từ River Studio
     try {
-      const { RiverExportManager } = await import('../../models/riverEditor/riverExportManager');
       await RiverExportManager.getInstance().applyToRuntimeMap(map);
     } catch (e) {
       console.warn('Lỗi tự động nạp RiverExportManager vào bản đồ:', e);

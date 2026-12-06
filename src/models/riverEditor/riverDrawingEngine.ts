@@ -25,9 +25,16 @@ export class RiverDrawingEngine {
     this.properties = this.createDefaultProperties(initialProperties);
   }
 
+  private static idSequence = 0;
+
+  private static nextRiverId(base: number): number {
+    RiverDrawingEngine.idSequence += 1;
+    return base + ((Date.now() % 40000) + RiverDrawingEngine.idSequence);
+  }
+
   private createDefaultProperties(props?: Partial<RiverFeatureProperties>): RiverFeatureProperties {
     return {
-      hyriv_id: Math.floor(900000 + Math.random() * 99999),
+      hyriv_id: RiverDrawingEngine.nextRiverId(900000),
       name: 'Nhánh Sông Mới (Chưa đặt tên)',
       river_system: 'Sông Cái Nha Trang',
       basin_name: 'Lưu Vực Sông Cái Nha Trang',
@@ -153,7 +160,7 @@ export class RiverDrawingEngine {
       type: 'Feature',
       properties: {
         ...this.properties,
-        hyriv_id: Math.floor(910000 + Math.random() * 90000),
+        hyriv_id: RiverDrawingEngine.nextRiverId(910000),
         name: `${this.properties.name} (Đoạn 1)`,
         length_km: len1,
         slope_deg: SplineSmoothingService.calculateAverageSlopeDeg(coords1, len1),
@@ -169,7 +176,7 @@ export class RiverDrawingEngine {
       type: 'Feature',
       properties: {
         ...this.properties,
-        hyriv_id: Math.floor(920000 + Math.random() * 90000),
+        hyriv_id: RiverDrawingEngine.nextRiverId(920000),
         name: `${this.properties.name} (Đoạn 2)`,
         length_km: len2,
         slope_deg: SplineSmoothingService.calculateAverageSlopeDeg(coords2, len2),

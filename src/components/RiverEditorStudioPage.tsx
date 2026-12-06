@@ -10,6 +10,8 @@ import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ArrowLeft, Layers, AlertTriangle } from 'lucide-react';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
+import { RiverExportManager } from '../models/riverEditor/riverExportManager';
+import { RiverLayersController } from '../map/controllers/riverLayersController';
 
 interface RiverEditorStudioPageProps {
   onBack: () => void;
@@ -60,9 +62,7 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
       mapRef.current = map;
       // Nạp các lớp sông hồ hiện có làm lớp tham chiếu trên bản đồ Studio (BẮT BUỘC await để tránh race condition)
       try {
-        const { RiverLayersController } = await import('../map/controllers/riverLayersController');
         await RiverLayersController.setupRiverLayers(map);
-        const { RiverExportManager } = await import('../models/riverEditor/riverExportManager');
         const manager = RiverExportManager.getInstance();
         await manager.applyToRuntimeMap(map);
       } catch (err) {

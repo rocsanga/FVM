@@ -1,8 +1,7 @@
 /**
  * src/models/geoai/decisionTreeEvaluator.ts
- * Bộ Duyệt Cây Quyết Định (Decision Tree Evaluator) Siêu Tốc Thuần TypeScript FVM 3D
- * Tầng Mô Hình & Logic Nghiệp Vụ (Model / Logic Layer)
- * Thời gian phản hồi suy luận < 0.5ms (nhanh hơn 100 lần so với chuẩn 50ms)
+ * Bộ Duyệt Cây Quyết Định (Decision Tree Evaluator - Cây #1 đại diện trong Random Forest)
+ * Phục vụ trực quan hóa đường rẽ nhánh cây mẫu trên GeoAI Workbench UI.
  */
 
 import type { DecisionNodeJSON, RiskLevel } from '../../types/geoai.types';
@@ -18,9 +17,9 @@ export interface EvaluationStep {
 }
 
 export interface TreeEvaluationResult {
-  probability: number; // 0.0 - 1.0 (Xác suất ngập lụt thực nghiệm)
+  probability: number; // 0.0 - 1.0
   probabilityPct: number; // 0.0% - 100.0%
-  inundationStatus: boolean; // Phân loại nhị phân (true: Ngập, false: An toàn)
+  inundationStatus: boolean;
   riskLevel: RiskLevel;
   path: EvaluationStep[];
   leafValue: [number, number]; // [Số mẫu không ngập, Số mẫu ngập]
@@ -30,9 +29,18 @@ export interface TreeEvaluationResult {
 export class DecisionTreeEvaluator {
   private static instance: DecisionTreeEvaluator | null = null;
   private rootNode: DecisionNodeJSON;
+  private featureNames: string[];
+  private decisionThreshold: number;
 
   private constructor() {
     this.rootNode = (modelData as any).decisionTree as DecisionNodeJSON;
+    this.featureNames = (modelData as any).metadata?.feature_names || [
+      'elevation_m',
+      'slope_deg',
+      'river_distance_m',
+      'hand_relative_m',
+    ];
+    this.decisionThreshold = (modelData as any).metrics?.decisionThreshold ?? 0.5;
   }
 
   public static getInstance(): DecisionTreeEvaluator {
@@ -43,13 +51,11 @@ export class DecisionTreeEvaluator {
   }
 
   /**
-   * Đánh giá 4 vector đặc trưng qua cây quyết định Scikit-Learn
-   * features: [0: elevation_m, 1: slope_deg, 2: river_dist_m, 3: accumulated_rain_24h]
+   * Đánh giá 4 vector đặc trưng [elevation_m, slope_deg, river_distance_m, hand_relative_m] qua cây mẫu #1
    */
   public evaluate(features: [number, number, number, number]): TreeEvaluationResult {
     const t0 = performance.now();
     const path: EvaluationStep[] = [];
-    const featureNames = ['elevation_m', 'slope_deg', 'river_distance_m', 'accumulated_rain_24h'];
 
     let curr: DecisionNodeJSON = this.rootNode;
 
@@ -61,7 +67,7 @@ export class DecisionTreeEvaluator {
 
       path.push({
         featureIndex: idx,
-        featureName: featureNames[idx] || `feature_${idx}`,
+        featureName: this.featureNames[idx] || `feature_${idx}`,
         threshold,
         actualValue: actualVal,
         comparison: isLeft ? '<=' : '>',
@@ -72,14 +78,17 @@ export class DecisionTreeEvaluator {
     }
 
     const leafValue: [number, number] = curr.value || [1, 0];
-    const probability = curr.probability !== undefined ? curr.probability : (leafValue[1] / (leafValue[0] + leafValue[1] || 1));
+    const probability =
+      curr.probability !== undefined
+        ? curr.probability
+        : leafValue[1] / (leafValue[0] + leafValue[1] || 1);
     const probabilityPct = Math.round(probability * 1000) / 10;
-    const inundationStatus = probability >= 0.5;
+    const inundationStatus = probability >= this.decisionThreshold;
 
     let riskLevel: RiskLevel = 'low';
-    if (probabilityPct >= 85) riskLevel = 'very_high';
-    else if (probabilityPct >= 65) riskLevel = 'high';
-    else if (probabilityPct >= 35) riskLevel = 'moderate';
+    if (probability >= Math.max(0.65, this.decisionThreshold + 0.1)) riskLevel = 'very_high';
+    else if (inundationStatus) riskLevel = 'high';
+    else if (probability >= Math.max(0.2, this.decisionThreshold * 0.45)) riskLevel = 'moderate';
 
     const inferenceTimeMs = performance.now() - t0;
 
@@ -94,16 +103,10 @@ export class DecisionTreeEvaluator {
     };
   }
 
-  /**
-   * Lấy cấu trúc cây để hiển thị trên UI Visualizer
-   */
   public getTreeStructure(): DecisionNodeJSON {
     return this.rootNode;
   }
 
-  /**
-   * Kiểm tra mô hình đã được nạp thành công
-   */
   public isModelLoaded(): boolean {
     return Boolean(this.rootNode && (this.rootNode.left || this.rootNode.value));
   }

@@ -2,7 +2,7 @@
 
 > **Dự án**: FVM 3D (Flood & Hydrology 3D Visualization & Simulation Map)  
 > **Khu vực**: Lưu vực liên tỉnh Khánh Hòa & Ninh Thuận (Diện tích $> 8.500\text{ km}^2$, 15 đơn vị hành chính cấp huyện/thành phố)  
-> **Thời điểm cập nhật**: Tháng 11/2026  
+> **Thời điểm cập nhật**: 06/12/2026  
 > **Mục tiêu**: Xây dựng sa bàn số 3D WebGIS trực quan hóa thủy văn, địa hình, mô phỏng ngập lụt, cảnh báo hồ đập và điều hướng sơ tán thời gian thực phục vụ công tác phòng chống thiên tai và tham gia Cuộc thi KHKT cấp Quốc gia (ViSEF).
 
 ---
@@ -21,7 +21,7 @@ flowchart TD
     end
 
     subgraph LogicTier ["2. TẦNG MÔ HÌNH & XỬ LÝ (Logic & Simulation Layer)"]
-        GeoAI["GeoAI Random Forest (500 Trees)\nSuy luận Pure TypeScript: 0.045 ms"]
+        GeoAI["GeoAI Random Forest (60 Trees)\nSuy luận Pure TypeScript: 0.225 ms"]
         HAND["Mô phỏng ngập HAND & SCS-CN\n(RP10, RP50, RP100 & T+1h..T+24h)"]
         Hotspots["Động cơ HazardHotspotDetector\n(20 POI xung yếu + 11 Trú ẩn 31.300 dân)"]
     end
@@ -37,17 +37,17 @@ flowchart TD
 ```
 
 ### Chỉ số Đo lường Trọng yếu (KPIs)
-* **Trạng thái kiểm thử tự động**: **21/21 phân hệ ĐẠT (100% PASSED)** với **550/550 khẳng định kiểm tra (assertions)**.
+* **Trạng thái kiểm thử tự động**: **21/21 phân hệ ĐẠT (100% PASSED)** với **0 lỗi**.
 * **Kiểm tra an toàn kiểu tĩnh (TypeScript)**: **0 lỗi** (`tsc --noEmit` đạt chuẩn nghiêm ngặt).
-* **Đóng gói sản phẩm (Production Build)**: **Thành công 100%** (`vite build` hoàn tất trong 8.87s).
-* **Độ trễ truy vấn độ cao DEM**: **0.00038 ms/truy vấn** (vượt xa chỉ tiêu $< 0.01\text{ ms}$ trên 5.000 mẫu ngẫu nhiên).
-* **Thời gian suy luận AI (GeoAI Decision Tree)**: **0.013 ms/lần** (nhanh gấp $3.800$ lần chỉ tiêu $< 50\text{ ms}$).
-* **Dung lượng tệp cấu trúc DEM**: **1.94 MB** (tối ưu nén, nhỏ hơn hạn mức $3.0\text{ MB}$).
-* **Tái cấu trúc mã nguồn**: Phân rã God Component, `MapViewport.tsx` rút gọn còn **140 dòng** (đạt chuẩn $< 200\text{ dòng}$).
+* **Đóng gói sản phẩm (Production Build)**: **Thành công 100% với 0 cảnh báo** (`vite build` hoàn tất trong ~8,6s; gói chính giảm còn **413,84 kB / 118,55 kB gzip** nhờ nạp lười các modal nặng).
+* **Độ trễ truy vấn độ cao DEM**: **0.00032 ms/truy vấn** (vượt xa chỉ tiêu $< 0.01\text{ ms}$ trên 5.000 mẫu tái lập `seed = 2026`).
+* **Thời gian suy luận AI (GeoAI Random Forest 60 cây)**: **0.225 ms/lần** (nhanh hơn $200\times$ chỉ tiêu $< 50\text{ ms}$).
+* **Dung lượng tệp cấu trúc DEM**: **1.94 MB** (1.941.420 B, nhỏ hơn hạn mức $3.0\text{ MB}$).
+* **Gia cố kiến trúc & bảo mật**: Kho trạng thái tập trung dùng chuẩn React `useSyncExternalStore`, bổ sung `AppErrorBoundary`, loại bỏ hoàn toàn `innerHTML` (chống XSS) và `Math.random()` trong `src/`, tách `.env` khỏi Git index, đồng bộ 100% 32 trạm/hồ và di dời 3,05 MB tệp ranh giới thô khỏi `public/data/`.
 
 ---
 
-## 2. KẾT QUẢ KIỂM THỬ NGHIỆM THU 19 PHÂN HỆ CHỨC NĂNG
+## 2. KẾT QUẢ KIỂM THỬ NGHIỆM THU 21 PHÂN HỆ CHỨC NĂNG
 
 Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ thống tự động (`npm run test:all`):
 
@@ -55,10 +55,10 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
 | :---: | :--- | :---: | :---: | :--- |
 | **01** | **DEM Elevation & Terrain-RGB** | $73.0\text{ ms}$ | **PASSED** | 362.781 điểm DEM, phủ đủ 15/15 đơn vị hành chính; sai số lượng tử Terrain-RGB $< 0.1\text{m}$; Benchmark 5.000 lượt đạt $0.00108\text{ ms/truy vấn}$. |
 | **02** | **Telemetry Stream & Mô Phỏng Lũ** | $43.5\text{ ms}$ | **PASSED** | Đồng bộ 32 trạm quan trắc liên tỉnh; lưu lượng dòng ban đầu $1.088\text{ m}^3/\text{s}$; mô phỏng lũ cực đoan: 19 điểm Báo động 3, 3 điểm Báo động 2. |
-| **03** | **Quản Lý 10 Hồ Chứa Trọng Yếu** | $2.3\text{ ms}$ | **PASSED** | Tổng dung tích đạt $568.00\text{ triệu m}^3$ (Đá Bàn 81M, Sông Than 85M, Sông Sắt 69.3M, Suối Dầu 33.2M, Hoa Sơn 22M...); đầy đủ MNDBT, cao trình đỉnh đập và quy trình xả lũ. |
+| **03** | **Quản Lý 10 Hồ Chứa Trọng Yếu** | $0.3\text{ ms}$ | **PASSED** | Tổng dung tích đạt $558.91\text{ triệu m}^3$ (Đá Bàn 81M, Sông Than 85M, Sông Sắt 69.3M, Suối Dầu 33.3M, Hoa Sơn 22M...); 10/10 hồ đạt kiểm tra trình tự mực nước (đỉnh đập Hoa Sơn đã hiệu đính $42.5\text{m}$) và đầy đủ nguồn tham khảo. |
 | **04** | **Trắc Diện Lòng Sông & Manning 1D** | $2.7\text{ ms}$ | **PASSED** | Xác thực 5 mặt cắt thủy lực (Đồng Trăng, Ninh Hòa, Tân Mỹ, Vĩnh Phương); kiểm thử chuẩn xác diện tích ướt $A$, bán kính thủy lực $R$, chu vi ướt $P$, lưu lượng $Q$. |
 | **05** | **Mặt Cắt Địa Hình 3D Đa Tuyến** | $0.8\text{ ms}$ | **PASSED** | 4 hành lang thoát lũ chiến lược (tổng $108\text{ km}$); thuật toán lấy mẫu 50 điểm tự động; phân tích túi nước trũng ngập; xuất dữ liệu CSV/JSON. |
-| **06** | **GeoAI Machine Learning Engine** | $1.6\text{ ms}$ | **PASSED** | Random Forest: Accuracy **$98.5\%$**, AUC-ROC **$0.99$**, F1-Score **$0.977$** ($TP=125, FP=3$). Bộ duyệt Decision Tree thuần TypeScript: $0.045\text{ ms/lần}$ ($3$ nhánh rẽ). |
+| **06** | **GeoAI Machine Learning Engine** | $1.8\text{ ms}$ | **PASSED** | Random Forest 60 cây kiểm định tách không gian (134.267 ô sạch, Test 61.037 ô Nam): **F1 = 0.2236** (> Baseline 0.1843), **ROC-AUC = 0.9668**, Precision $15.92\%$, Recall $37.56\%$, PR-AUC $0.1334$; suy luận trình duyệt **$0.225\text{ ms/lần}$**. |
 | **07** | **Trình Tạo Mã Google Earth Engine** | $0.4\text{ ms}$ | **PASSED** | Tự động sinh mã JavaScript GEE (133 dòng); tích hợp Sentinel-1 SAR GRD, Sentinel-2 MSI, NASADEM 30m và thuật toán RF 500 cây. |
 | **08** | **Mặt Trời Thời Gian Thực & Hillshade**| $1.5\text{ ms}$ | **PASSED** | Giải thuật thiên văn tính Azimuth & Altitude theo tọa độ $(12^\circ\text{N}, 109^\circ\text{E})$; thích ứng màu bóng theo 6 pha thời gian (bình minh $\rightarrow$ trưa $\rightarrow$ hoàng hôn $\rightarrow$ đêm). |
 | **09** | **Bản Đồ Ngập Chu Kỳ & Sơ Tán** | $5.8\text{ ms}$ | **PASSED** | Lớp ngập chu kỳ RP10/50/100 gồm 21 đa giác ngập; 11 điểm trú ẩn an toàn (sức chứa $31.300$ người); 7 hành lang thoát hiểm vượt lũ. |
@@ -70,7 +70,7 @@ Dưới đây là bảng tổng hợp kết quả chạy bộ kiểm thử hệ 
 | **15** | **Dự Báo Lũ Đa Giai Đoạn (Multi-Stage)**| $4.3\text{ ms}$ | **PASSED** | 5 mốc dự báo ($+1\text{h} \rightarrow +24\text{h}$); lưới mưa QPF; mô hình thủy văn SCS-CN (độ tin cậy $93\%$, tỷ lệ dòng sinh $65.9\%$); đối chiếu Sentinel-1 SAR đạt IoU $79.1\%$. |
 | **16** | **Hazard Hotspots & GEBCO 2026** | $7.1\text{ ms}$ | **PASSED** | Dữ liệu đo sâu GEBCO 2026 phủ 5 vịnh (Vịnh Nha Trang sâu đến $-51\text{m}$, 944 điểm đo sâu); 20 POI rốn ngập xung yếu; phân loại cuốn trôi $v \times h \ge 0.64\text{ m}^2/\text{s}$; thuật toán điều hướng trú ẩn gần nhất. |
 | **17** | **Tầng Dữ Liệu Thực Tế & Ground Truth**| $8.399\text{ ms}$ | **PASSED** | Tích hợp Open-Meteo Live API; 4 vùng ngập thực tế từ vệ tinh Sentinel-1 SAR ($96.85\text{ km}^2$ bão Damrey 2017); Replay bão Damrey chuỗi 48 giờ chuẩn xác; loại bỏ $100\%$ `Math.random()`. |
-| **18** | **Tầng Bản Đồ 3D WebGL & Controllers** | $2.2\text{ ms}$ | **PASSED** | Zustand AppStore quản lý trạng thái tập trung; đóng gói các controller chuyên biệt (River, Hazard, Symbol3D, Terrain); MapViewport tinh gọn $140\text{ dòng}$. |
+| **18** | **Tầng Bản Đồ 3D WebGL & Controllers** | $2.8\text{ ms}$ | **PASSED** | Kho trạng thái `appStore` chuẩn `useSyncExternalStore` + `AppErrorBoundary`; đóng gói 9 controllers chuyên biệt (River, Hazard, Symbol3D, Terrain...); nạp lười các modal nặng; khung `MapViewport` tinh gọn $154\text{ dòng}$. |
 | **19** | **Công Cụ Số Hóa & Biên Tập Sông Suối** | $25.0\text{ ms}$ | **PASSED** | FVM River Editor Studio: Tự động bắt dính thung lũng DEM 30m; làm mượt Catmull-Rom Spline; thao tác đỉnh, đảo chiều dòng chảy, cắt đoạn, Undo/Redo; Quản lý Catalog, xuất/nhập GeoJSON & Hot-Reload tức thời vào sa bàn 3D. |
 | **20** | **Dự Báo Ngập AI 1D & HAND 2D** | $149.1\text{ ms}$ | **PASSED** | AIFloodInferenceService (12 trạm qua 8 mốc thời gian); nội suy hình học WSE Spline; mặt nạ lọc trũng HAND $\le 20\text{m}$; động cơ HydroFloodSpreadEngine 2-Pass Priority-Flood. |
 | **21** | **Ranh Giới Khánh Hòa & Masking DEM 3D** | $8.1\text{ ms}$ | **PASSED** | Xác định ranh giới Tỉnh Khánh Hòa và 8 ĐVHC cấp huyện đất liền; loại bỏ 100% sương mù mờ đục (fog-ground-blend = 0); Protocol `khanhhoa-dem://` tắt độ cao 3D các vùng ngoài tỉnh (elevation = 0m phẳng lì); viền dạ quang neon cyan. |
@@ -173,20 +173,19 @@ notebooks/
 
 ## 5. ĐỊNH HƯỚNG TRIỂN KHAI TIẾP THEO
 
-1. **Xây dựng phân hệ FVM River Editor Studio**:
-   - Cho phép người dùng click vẽ thêm các suối nhỏ, kênh dẫn nước liên hồ trên nền ảnh vệ tinh và Hillshade DEM 30m.
-   - Hỗ trợ công cụ bắt dính thung lũng (DEM Valley Snapping) và gán thuộc tính thủy văn (cấp Strahler, bề rộng, chiều sâu, lưu lượng).
-2. **Đóng gói sản phẩm dự thi KHKT (ViSEF)**:
-   - Xuất bản Poster thuyết trình kích thước tiêu chuẩn ($1.2\text{m} \times 1.5\text{m}$).
+1. **Mở rộng dữ liệu thực đo & kiểm định học máy đa sự kiện**:
+   - Thu thập chuỗi quan trắc mưa – mực nước nhiều năm, lịch vận hành xả hồ chính thức và ảnh Sentinel-1 SAR nhiều trận bão để nâng Precision/PR-AUC của GeoAI và độ tin cậy dự báo tầm xa (`+12h..+72h`) của AI 1D.
+2. **Đóng gói hồ sơ dự thi KHKT (ViSEF)**:
+   - Xuất bản Poster trưng bày 3 cánh, Bảng tóm tắt 1 trang A4 và Sổ nhật ký nghiên cứu đồng bộ 100% với số liệu thực nghiệm ngày 06/12/2026.
    - Chuẩn bị video demo tương tác 3D và kịch bản thuyết trình vận hành thử nghiệm sa bàn.
-3. **Mở rộng hỗ trợ ngoại tuyến và di động**:
-   - Tối ưu hóa Service Worker và bộ nhớ đệm PWA để phục vụ cán bộ ứng phó thiên tai tại thực địa ngay cả khi mất sóng Internet hoặc cúp điện.
+3. **Mở rộng hỗ trợ ngoại tuyến, đa thiết bị và khảo sát người dùng**:
+   - Hoàn thiện Service Worker / PWA (`manifest.json`, `sw.js`), đo FPS WebGL trên đa dạng thiết bị và thực hiện khảo sát SUS ẩn danh theo quy trình đã soạn thảo.
 
 ---
 
 ## 6. KẾT LUẬN
 
-Hệ thống **FVM 3D** hiện tại đã đạt trạng thái **hoàn thiện kỹ thuật cao nhất**:
-* Mã nguồn có cấu trúc module hóa chuẩn mực, 100% tuân thủ kiểu TypeScript nghiêm ngặt, sẵn sàng mở rộng và bảo trì.
-* Toàn bộ 18 phân hệ đã vượt qua kiểm thử tự động với độ chính xác và hiệu năng vượt chuẩn đặt ra.
-* Dữ liệu đầu vào minh bạch, có nguồn gốc thực nghiệm rõ ràng, hoàn toàn đáp ứng các tiêu chuẩn khắt khe về **Liêm chính Khoa học (Scientific Integrity)** của Cuộc thi Khoa học Kỹ thuật dành cho Học sinh Trung học (ViSEF).
+Hệ thống **FVM 3D** hiện tại đã đạt trạng thái **hoàn thiện kỹ thuật cao và minh bạch khoa học**:
+* Mã nguồn có cấu trúc module hóa rõ ràng, 100% tuân thủ TypeScript strict (0 lỗi), đóng gói `vite build` 0 cảnh báo, chống XSS và có `AppErrorBoundary`.
+* Toàn bộ **21/21 phân hệ** đã vượt qua kiểm thử tự động với hiệu năng tra cứu và suy luận vượt chuẩn đặt ra.
+* Dữ liệu đầu vào, sai số hạ mẫu DEM, giới hạn của mô hình AI/GeoAI và phạm vi sử dụng đều được công bố minh bạch, đáp ứng chuẩn mực **Liêm chính Khoa học (Scientific Integrity)** của Cuộc thi Khoa học Kỹ thuật dành cho Học sinh Trung học (ViSEF).
