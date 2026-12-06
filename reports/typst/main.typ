@@ -34,11 +34,11 @@
     *LĨNH VỰC DỰ THI: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG*
 
     #v(1fr)
-    *BẢN ĐỒ SÔNG NGÒI , ĐỊA HÌNH 3D\
+    *BẢN ĐỒ SÔNG NGÒI, ĐỊA HÌNH 3D\
      VÀ HỆ THỐNG CẢNH BÁO LỤT TẠI KHÁNH HÒA*
 
     #v(0.7em)
-    Khu vực nghiên cứu: Khánh Hòa – Ninh Thuận
+    Khu vực nghiên cứu: Khánh Hòa – Ninh Thuận (Tỉnh Khánh Hòa mới)
 
     #v(1fr)
     #align(left)[

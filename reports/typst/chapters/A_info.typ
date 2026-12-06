@@ -1,14 +1,7 @@
 #heading(numbering: none, outlined: false)[TÓM TẮT DỰ ÁN]
 
-FVM 3D là ứng dụng web tích hợp địa hình, sông, trạm thủy văn, hồ chứa và kịch bản ngập trong một môi trường bản đồ tương tác cho khu vực Khánh Hòa – Ninh Thuận. Dự án tìm cách hỗ trợ quan sát và tra cứu theo vị trí, thay vì phải xem riêng rẽ các lớp dữ liệu hoặc bảng thông tin.
+*FVM 3D* (_Flood & Hydrology 3D Visualization & Simulation Map_) là ứng dụng web bản đồ địa hình – thủy văn 3D chạy trực tiếp trên trình duyệt cho khu vực Khánh Hòa – Ninh Thuận (tỉnh Khánh Hòa mới sau sáp nhập theo Nghị quyết 202/2025/QH15 với 65 đơn vị hành chính cấp cơ sở). Dự án hướng tới giải quyết tình trạng phân mảnh thông tin địa không gian bằng cách hợp nhất địa hình số 3D (Dual-DEM FABDEM/NASADEM), đo sâu ven bờ (GEBCO 2026), mạng lưới sông suối phân cấp Strahler, trạm thủy văn, hồ chứa, dữ liệu khí tượng thời gian thực (Open-Meteo), mô phỏng kịch bản ngập và công cụ biên tập thủy hệ vào cùng một giao diện WebGIS thống nhất.
 
-*Tính mới trong phạm vi sản phẩm:* hệ thống kết hợp bản đồ địa hình 3D, bảng giám sát, tra cứu cao độ, mặt cắt và kịch bản theo thời gian trong cùng giao diện.
+*Tính mới trong phạm vi sản phẩm:* trang web triển khai kiến trúc 3 tầng sạch (_Clean 3-Tier Architecture_) sử dụng MapLibre GL JS v5.2 và TypeScript nghiêm ngặt, cho phép nén lưới Dual-DEM 362.781 điểm còn 1,94 MB (mã hóa Int16 Base64) để tra cứu cao độ và dựng mặt cắt 3D ngay phía trình duyệt; tích hợp giao thức tùy biến `khanhhoa-dem://` làm phẳng vùng ngoài ranh giới hành chính; đồng thời cung cấp phân hệ đánh giá điểm theo tọa độ (GeoAI), suy luận dự báo mực nước 1D đa trạm theo khung trượt 96 giờ kết hợp nội suy mặt nước HAND 2D và xưởng số hóa sông suối trực tuyến (_FVM River Editor Studio_).
 
-*Tính thực tiễn và cộng đồng:* giao diện web có thể hỗ trợ học sinh, giáo viên và người quan tâm tìm hiểu quan hệ giữa địa hình và thông tin thủy văn. Các số liệu trạm và kịch bản có thành phần mô phỏng; sản phẩm chưa đủ cơ sở để phát hành cảnh báo chính thức hay quyết định sơ tán. Cần dữ liệu có thẩm quyền và kiểm định độc lập trước khi dùng nghiệp vụ.
-= LÍ DO CHỌN DỰ ÁN
-
-Địa hình khu vực nghiên cứu chuyển tiếp từ miền núi đến đồng bằng và ven biển. Các thông tin về địa hình, sông, hồ, trạm đo và vùng ngập thường được biểu diễn dưới nhiều dạng khác nhau. Việc đặt các lớp này trên bản đồ tương tác có thể giúp người dùng nhận biết vị trí và quan sát mối liên hệ không gian thuận tiện hơn.
-\
-\
-
-Cơ sở khoa học gồm mô hình số độ cao, dữ liệu địa lý theo tọa độ, nội suy trên lưới và các phương pháp mô tả dòng chảy . Bản đồ 3D chỉ là phương tiện trực quan hóa: nó không tự tăng độ chính xác của dữ liệu hay biến kịch bản thành dự báo. Về tác động xã hội, sản phẩm có tiềm năng hỗ trợ giáo dục và trao đổi thông tin về thiên tai; tác động thực tế chưa được đo bằng khảo sát người dùng độc lập.
+*Tính thực tiễn và giới hạn khoa học:* nền tảng web không đòi hỏi cài đặt phần mềm GIS chuyên dụng, phù hợp hỗ trợ học sinh, giáo viên và người quan tâm tìm hiểu mối liên hệ giữa địa hình, thủy văn và nguy cơ ngập lụt. Toàn bộ kiểm thử phần mềm đạt 21/21 phân hệ (566 khẳng định) với độ trễ tra cứu DEM đo được 0,00054 ms/truy vấn. Tuy nhiên, các chuỗi kịch bản, mô hình học máy trên dữ liệu huấn luyện tổng hợp và lớp vùng ngập hiện tại mang tính nghiên cứu – minh họa, *không thay thế bản tin cảnh báo thiên tai chính thức hay chỉ đạo sơ tán của cơ quan có thẩm quyền*.

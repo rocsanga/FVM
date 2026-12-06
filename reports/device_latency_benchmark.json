@@ -1,0 +1,106 @@
+{
+  "measured_at": "2026-12-06T11:31:13.910Z",
+  "device": {
+    "os_platform": "win32",
+    "os_release": "10.0.26200",
+    "arch": "x64",
+    "cpu_model": "Intel(R) Core(TM) Ultra 7 155U",
+    "logical_cores": 14,
+    "total_ram_gb": 31.32,
+    "node_version": "v24.22.1",
+    "measurement_clock": "Node.js performance.now() (CLI headless, không đo WebGL GPU frame time trên trình duyệt)"
+  },
+  "cold_load_ms": {
+    "dem_json_read_parse_ms": 4.44,
+    "dem_base64_decode_init_ms": 0.43,
+    "hydro_raster_92m_gunzip_init_ms": 82.35
+  },
+  "dem_pure_5000_batch": {
+    "total_ms": 1.2571,
+    "mean_ms_per_query": 0.000251,
+    "sink_checksum": 1386828
+  },
+  "distributions": {
+    "dem_lookup_per_call_5000": {
+      "samples": 5000,
+      "total_ms": 2.428,
+      "mean_ms": 0.000486,
+      "min_ms": 0.0001,
+      "p50_ms": 0.0004,
+      "p95_ms": 0.0008,
+      "p99_ms": 0.0025,
+      "max_ms": 0.1281
+    },
+    "dem_lookup_batch_with_timer_total_ms": 3.133,
+    "geoai_decision_tree_5000": {
+      "samples": 5000,
+      "total_ms": 2.986,
+      "mean_ms": 0.000597,
+      "min_ms": 0.0002,
+      "p50_ms": 0.0003,
+      "p95_ms": 0.0011,
+      "p99_ms": 0.0036,
+      "max_ms": 0.4768
+    },
+    "ai_1d_12stations_1000": {
+      "samples": 1000,
+      "total_ms": 21.226,
+      "mean_ms": 0.021226,
+      "min_ms": 0.0166,
+      "p50_ms": 0.0188,
+      "p95_ms": 0.0317,
+      "p99_ms": 0.0548,
+      "max_ms": 0.364
+    },
+    "hand_point_1000": {
+      "samples": 1000,
+      "total_ms": 2.393,
+      "mean_ms": 0.002393,
+      "min_ms": 0.0008,
+      "p50_ms": 0.0015,
+      "p95_ms": 0.0073,
+      "p99_ms": 0.0142,
+      "max_ms": 0.0483
+    },
+    "hydro_field_update_92m_10": {
+      "samples": 10,
+      "total_ms": 106.223,
+      "mean_ms": 10.62233,
+      "min_ms": 8.9473,
+      "p50_ms": 9.6833,
+      "p95_ms": 13.253,
+      "p99_ms": 13.253,
+      "max_ms": 16.1611
+    },
+    "hydro_point_eval_2000": {
+      "samples": 2000,
+      "total_ms": 45.176,
+      "mean_ms": 0.022588,
+      "min_ms": 0.0167,
+      "p50_ms": 0.0192,
+      "p95_ms": 0.0272,
+      "p99_ms": 0.1177,
+      "max_ms": 0.378
+    },
+    "nearby_flood_scan_1km_200": {
+      "samples": 200,
+      "total_ms": 21.584,
+      "mean_ms": 0.107922,
+      "min_ms": 0.0676,
+      "p50_ms": 0.0763,
+      "p95_ms": 0.2291,
+      "p99_ms": 0.6582,
+      "max_ms": 0.8726
+    },
+    "point_inspector_snapshot_500": {
+      "samples": 500,
+      "total_ms": 98.588,
+      "mean_ms": 0.197175,
+      "min_ms": 0.1029,
+      "p50_ms": 0.1294,
+      "p95_ms": 0.458,
+      "p99_ms": 0.9166,
+      "max_ms": 12.5076
+    }
+  }
+}

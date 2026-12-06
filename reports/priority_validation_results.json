@@ -1,0 +1,863 @@
+{
+  "generated_at": "2026-12-06T11:30:14.131253+00:00",
+  "scope_note": "Đối chiếu kỹ thuật nội bộ trên dữ liệu hiện có trong kho mã; chưa có điểm đo trắc địa GNSS/VN2000 độc lập hoặc quan trắc cơ quan thẩm quyền bên ngoài.",
+  "elevation_comparison": {
+    "dem_grid_file_bytes": 1941420,
+    "dem_grid_points": 362781,
+    "web_dtm_247m_vs_fabdem_30m_5000pts": {
+      "n": 5000,
+      "mean_bias_m": -0.123,
+      "mae_m": 5.165,
+      "rmse_m": 10.324,
+      "median_abs_m": 0.464,
+      "p95_abs_m": 24.667,
+      "max_abs_m": 83.711
+    },
+    "web_dtm_247m_vs_nasadem_30m_5000pts": {
+      "n": 5000,
+      "mean_bias_m": -2.858,
+      "mae_m": 5.812,
+      "rmse_m": 11.118,
+      "median_abs_m": 1.189,
+      "p95_abs_m": 26.276,
+      "max_abs_m": 81.711
+    },
+    "hydro_raster_92m_vs_fabdem_30m_5000pts": {
+      "n": 5000,
+      "mean_bias_m": -1.352,
+      "mae_m": 4.391,
+      "rmse_m": 21.967,
+      "median_abs_m": 0.3,
+      "p95_abs_m": 16.3,
+      "max_abs_m": 564.0
+    },
+    "fabdem_30m_vs_nasadem_30m_5000pts": {
+      "n": 5000,
+      "mean_bias_m": -2.735,
+      "mae_m": 4.272,
+      "rmse_m": 7.939,
+      "median_abs_m": 1.0,
+      "p95_abs_m": 19.0,
+      "max_abs_m": 51.0
+    },
+    "station_recorded_elev_vs_fabdem_30m": {
+      "n": 32,
+      "mean_bias_m": -67.375,
+      "mae_m": 102.938,
+      "rmse_m": 195.874,
+      "median_abs_m": 38.5,
+      "p95_abs_m": 492.6,
+      "max_abs_m": 649.0
+    },
+    "district_checks": [
+      {
+        "name": "TP. Nha Trang",
+        "lon": 109.1967,
+        "lat": 12.2388,
+        "web_dtm_247m": 3.51,
+        "fabdem_30m": 4.0,
+        "nasadem_30m": 6.0,
+        "diff_web_vs_fabdem_m": -0.49
+      },
+      {
+        "name": "TP. Cam Ranh",
+        "lon": 109.1417,
+        "lat": 11.9167,
+        "web_dtm_247m": 9.27,
+        "fabdem_30m": 9.0,
+        "nasadem_30m": 8.0,
+        "diff_web_vs_fabdem_m": 0.27
+      },
+      {
+        "name": "TX. Ninh Hòa",
+        "lon": 109.1306,
+        "lat": 12.5028,
+        "web_dtm_247m": 5.59,
+        "fabdem_30m": 6.0,
+        "nasadem_30m": 6.0,
+        "diff_web_vs_fabdem_m": -0.41
+      },
+      {
+        "name": "Huyện Vạn Ninh",
+        "lon": 109.2333,
+        "lat": 12.6833,
+        "web_dtm_247m": 0.0,
+        "fabdem_30m": 0.0,
+        "nasadem_30m": 0.0,
+        "diff_web_vs_fabdem_m": 0.0
+      },
+      {
+        "name": "Huyện Diên Khánh",
+        "lon": 109.0944,
+        "lat": 12.2611,
+        "web_dtm_247m": 3.87,
+        "fabdem_30m": 2.0,
+        "nasadem_30m": -8.0,
+        "diff_web_vs_fabdem_m": 1.87
+      },
+      {
+        "name": "Huyện Khánh Vĩnh",
+        "lon": 108.8917,
+        "lat": 12.2861,
+        "web_dtm_247m": 101.87,
+        "fabdem_30m": 109.0,
+        "nasadem_30m": 113.0,
+        "diff_web_vs_fabdem_m": -7.13
+      },
+      {
+        "name": "Huyện Khánh Sơn",
+        "lon": 108.9722,
+        "lat": 12.0278,
+        "web_dtm_247m": 551.53,
+        "fabdem_30m": 544.0,
+        "nasadem_30m": 570.0,
+        "diff_web_vs_fabdem_m": 7.53
+      },
+      {
+        "name": "Huyện Cam Lâm",
+        "lon": 109.1417,
+        "lat": 12.0611,
+        "web_dtm_247m": 30.97,
+        "fabdem_30m": 31.0,
+        "nasadem_30m": 31.0,
+        "diff_web_vs_fabdem_m": -0.03
+      },
+      {
+        "name": "TP. Phan Rang - Tháp Chàm",
+        "lon": 108.9917,
+        "lat": 11.5667,
+        "web_dtm_247m": 6.7,
+        "fabdem_30m": 7.0,
+        "nasadem_30m": 7.0,
+        "diff_web_vs_fabdem_m": -0.3
+      },
+      {
+        "name": "Huyện Ninh Hải",
+        "lon": 109.0417,
+        "lat": 11.6667,
+        "web_dtm_247m": 6.31,
+        "fabdem_30m": 6.0,
+        "nasadem_30m": 6.0,
+        "diff_web_vs_fabdem_m": 0.31
+      },
+      {
+        "name": "Huyện Ninh Phước",
+        "lon": 108.9333,
+        "lat": 11.5167,
+        "web_dtm_247m": 17.6,
+        "fabdem_30m": 18.0,
+        "nasadem_30m": 18.0,
+        "diff_web_vs_fabdem_m": -0.4
+      },
+      {
+        "name": "Huyện Thuận Bắc",
+        "lon": 109.0167,
+        "lat": 11.75,
+        "web_dtm_247m": 228.61,
+        "fabdem_30m": 257.0,
+        "nasadem_30m": 246.0,
+        "diff_web_vs_fabdem_m": -28.39
+      },
+      {
+        "name": "Huyện Thuận Nam",
+        "lon": 108.8833,
+        "lat": 11.3833,
+        "web_dtm_247m": 11.05,
+        "fabdem_30m": 11.0,
+        "nasadem_30m": 10.0,
+        "diff_web_vs_fabdem_m": 0.05
+      },
+      {
+        "name": "Huyện Ninh Sơn",
+        "lon": 108.7833,
+        "lat": 11.7167,
+        "web_dtm_247m": 63.37,
+        "fabdem_30m": 68.0,
+        "nasadem_30m": 71.0,
+        "diff_web_vs_fabdem_m": -4.63
+      },
+      {
+        "name": "Huyện Bác Ái",
+        "lon": 108.85,
+        "lat": 11.8833,
+        "web_dtm_247m": 342.44,
+        "fabdem_30m": 377.0,
+        "nasadem_30m": 371.0,
+        "diff_web_vs_fabdem_m": -34.56
+      }
+    ],
+    "landmark_checks": [
+      {
+        "name": "Cực Bắc - Đèo Cả",
+        "lon": 109.41,
+        "lat": 12.845,
+        "web_dtm_247m": 0.0,
+        "fabdem_30m": 0.0,
+        "nasadem_30m": 0.0,
+        "diff_web_vs_fabdem_m": 0.0
+      },
+      {
+        "name": "Cực Nam - Mũi Dinh / Cà Ná",
+        "lon": 108.87,
+        "lat": 11.305,
+        "web_dtm_247m": 0.0,
+        "fabdem_30m": 0.0,
+        "nasadem_30m": 0.0,
+        "diff_web_vs_fabdem_m": 0.0
+      },
+      {
+        "name": "Cực Tây - Đèo Ngoạn Mục (Sông Pha)",
+        "lon": 108.64,
+        "lat": 11.83,
+        "web_dtm_247m": 964.89,
+        "fabdem_30m": 976.0,
+        "nasadem_30m": 970.0,
+        "diff_web_vs_fabdem_m": -11.11
+      },
+      {
+        "name": "Cực Đông - Mũi Đôi / Bán Đảo Hòn Gốm",
+        "lon": 109.458,
+        "lat": 12.65,
+        "web_dtm_247m": 26.04,
+        "fabdem_30m": 44.0,
+        "nasadem_30m": 51.0,
+        "diff_web_vs_fabdem_m": -17.96
+      },
+      {
+        "name": "Đỉnh Hòn Bà (Khu BTTN)",
+        "lon": 108.9499,
+        "lat": 12.1201,
+        "web_dtm_247m": 1428.31,
+        "fabdem_30m": 1456.0,
+        "nasadem_30m": 1457.0,
+        "diff_web_vs_fabdem_m": -27.69
+      },
+      {
+        "name": "Núi Hòn Giao (Khánh Vĩnh)",
+        "lon": 108.7224,
+        "lat": 12.2185,
+        "web_dtm_247m": 1943.12,
+        "fabdem_30m": 1966.0,
+        "nasadem_30m": 1995.0,
+        "diff_web_vs_fabdem_m": -22.88
+      },
+      {
+        "name": "VQG Phước Bình (Núi Cao)",
+        "lon": 108.6621,
+        "lat": 12.091,
+        "web_dtm_247m": 2215.92,
+        "fabdem_30m": 2277.0,
+        "nasadem_30m": 2288.0,
+        "diff_web_vs_fabdem_m": -61.08
+      },
+      {
+        "name": "VQG Núi Chúa (Khối Núi Ven Biển)",
+        "lon": 109.133,
+        "lat": 11.716,
+        "web_dtm_247m": 744.32,
+        "fabdem_30m": 779.0,
+        "nasadem_30m": 772.0,
+        "diff_web_vs_fabdem_m": -34.68
+      },
+      {
+        "name": "Mặt Biển Vịnh Nha Trang",
+        "lon": 109.22,
+        "lat": 12.24,
+        "web_dtm_247m": 0.0,
+        "fabdem_30m": 0.0,
+        "nasadem_30m": 0.0,
+        "diff_web_vs_fabdem_m": 0.0
+      },
+      {
+        "name": "Bờ Biển Ninh Chữ - Phan Rang",
+        "lon": 109.03,
+        "lat": 11.57,
+        "web_dtm_247m": 0.0,
+        "fabdem_30m": 0.0,
+        "nasadem_30m": 0.0,
+        "diff_web_vs_fabdem_m": 0.0
+      }
+    ],
+    "station_elev_outliers_gt_15m": [
+      {
+        "id": "KH-TV-01",
+        "name": "Trạm Đồng Trăng",
+        "category": "hydrology",
+        "recorded_elev_m": 112,
+        "fabdem_30m": 53.0,
+        "web_dtm_247m": 52.76,
+        "diff_recorded_vs_fabdem_m": 59.0
+      },
+      {
+        "id": "KH-TV-03",
+        "name": "Trạm Diên Khánh",
+        "category": "hydrology",
+        "recorded_elev_m": 8,
+        "fabdem_30m": 71.0,
+        "web_dtm_247m": 65.29,
+        "diff_recorded_vs_fabdem_m": -63.0
+      },
+      {
+        "id": "KH-TV-04",
+        "name": "Trạm Vĩnh Phương",
+        "category": "hydrology",
+        "recorded_elev_m": 3,
+        "fabdem_30m": 566.0,
+        "web_dtm_247m": 564.96,
+        "diff_recorded_vs_fabdem_m": -563.0
+      },
+      {
+        "id": "NT-TV-01",
+        "name": "Trạm Phan Rang",
+        "category": "hydrology",
+        "recorded_elev_m": 5,
+        "fabdem_30m": 387.0,
+        "web_dtm_247m": 389.25,
+        "diff_recorded_vs_fabdem_m": -382.0
+      },
+      {
+        "id": "NT-TV-02",
+        "name": "Trạm Tân Mỹ",
+        "category": "hydrology",
+        "recorded_elev_m": 71,
+        "fabdem_30m": 161.0,
+        "web_dtm_247m": 161.9,
+        "diff_recorded_vs_fabdem_m": -90.0
+      },
+      {
+        "id": "NT-TV-03",
+        "name": "Trạm Phước Hà",
+        "category": "hydrology",
+        "recorded_elev_m": 48,
+        "fabdem_30m": 244.0,
+        "web_dtm_247m": 254.1,
+        "diff_recorded_vs_fabdem_m": -196.0
+      },
+      {
+        "id": "NT-TV-05",
+        "name": "Trạm Quán Thẻ",
+        "category": "hydrology",
+        "recorded_elev_m": 12,
+        "fabdem_30m": 66.0,
+        "web_dtm_247m": 66.8,
+        "diff_recorded_vs_fabdem_m": -54.0
+      },
+      {
+        "id": "KH-MUA-01",
+        "name": "Trạm Đo Mưa Hòn Bà",
+        "category": "rain",
+        "recorded_elev_m": 1478,
+        "fabdem_30m": 1456.0,
+        "web_dtm_247m": 1428.31,
+        "diff_recorded_vs_fabdem_m": 22.0
+      },
+      {
+        "id": "KH-MUA-02",
+        "name": "Trạm Đo Mưa Khánh Vĩnh",
+        "category": "rain",
+        "recorded_elev_m": 98,
+        "fabdem_30m": 46.0,
+        "web_dtm_247m": 47.57,
+        "diff_recorded_vs_fabdem_m": 52.0
+      },
+      {
+        "id": "NT-MUA-01",
+        "name": "Trạm Đo Mưa Phước Bình",
+        "category": "rain",
+        "recorded_elev_m": 1842,
+        "fabdem_30m": 2277.0,
+        "web_dtm_247m": 2215.92,
+        "diff_recorded_vs_fabdem_m": -435.0
+      },
+      {
+        "id": "NT-MUA-02",
+        "name": "Trạm Đo Mưa Núi Chúa",
+        "category": "rain",
+        "recorded_elev_m": 1039,
+        "fabdem_30m": 779.0,
+        "web_dtm_247m": 744.32,
+        "diff_recorded_vs_fabdem_m": 260.0
+      },
+      {
+        "id": "NT-MUA-05",
+        "name": "Trạm Đo Mưa Ninh Sơn",
+        "category": "rain",
+        "recorded_elev_m": 85,
+        "fabdem_30m": 107.0,
+        "web_dtm_247m": 106.43,
+        "diff_recorded_vs_fabdem_m": -22.0
+      },
+      {
+        "id": "NT-MUA-06",
+        "name": "Trạm Đo Mưa Thuận Nam",
+        "category": "rain",
+        "recorded_elev_m": 35,
+        "fabdem_30m": 87.0,
+        "web_dtm_247m": 88.98,
+        "diff_recorded_vs_fabdem_m": -52.0
+      },
+      {
+        "id": "KH-HO-04",
+        "name": "Hồ Cam Ranh",
+        "category": "reservoir",
+        "recorded_elev_m": 18,
+        "fabdem_30m": 36.0,
+        "web_dtm_247m": 36.0,
+        "diff_recorded_vs_fabdem_m": -18.0
+      },
+      {
+        "id": "KH-TD-01",
+        "name": "Thủy Điện Ea Krông Rou",
+        "category": "reservoir",
+        "recorded_elev_m": 606,
+        "fabdem_30m": 1255.0,
+        "web_dtm_247m": 1226.39,
+        "diff_recorded_vs_fabdem_m": -649.0
+      },
+      {
+        "id": "NT-HO-01",
+        "name": "Hồ Sông Than",
+        "category": "reservoir",
+        "recorded_elev_m": 178,
+        "fabdem_30m": 97.0,
+        "web_dtm_247m": 96.11,
+        "diff_recorded_vs_fabdem_m": 81.0
+      },
+      {
+        "id": "NT-HO-02",
+        "name": "Hồ Sông Sắt",
+        "category": "reservoir",
+        "recorded_elev_m": 162,
+        "fabdem_30m": 187.0,
+        "web_dtm_247m": 187.79,
+        "diff_recorded_vs_fabdem_m": -25.0
+      },
+      {
+        "id": "NT-HO-03",
+        "name": "Hồ Sông Trâu",
+        "category": "reservoir",
+        "recorded_elev_m": 87,
+        "fabdem_30m": 28.0,
+        "web_dtm_247m": 28.0,
+        "diff_recorded_vs_fabdem_m": 59.0
+      },
+      {
+        "id": "NT-HO-04",
+        "name": "Hồ Tân Giang",
+        "category": "reservoir",
+        "recorded_elev_m": 52,
+        "fabdem_30m": 118.0,
+        "web_dtm_247m": 118.0,
+        "diff_recorded_vs_fabdem_m": -66.0
+      },
+      {
+        "id": "NT-TD-01",
+        "name": "Thủy Điện Đa Nhim",
+        "category": "reservoir",
+        "recorded_elev_m": 980,
+        "fabdem_30m": 1068.0,
+        "web_dtm_247m": 1053.21,
+        "diff_recorded_vs_fabdem_m": -88.0
+      }
+    ]
+  },
+  "station_reservoir_audit": {
+    "duplicate_file_sync": {
+      "hydrology_stations_unified.json": false,
+      "rain_stations_unified.json": false,
+      "reservoirs_unified.json": true
+    },
+    "missing_provenance": {
+      "hydrology_stations_missing_source_count": 9,
+      "rain_stations_missing_source_count": 13,
+      "reservoirs_missing_source_count": 10,
+      "hydrology_json_top_source": null,
+      "rain_json_top_source": null,
+      "reservoirs_json_top_source": null
+    },
+    "coordinate_discrepancies_vs_ai_service": [
+      {
+        "id": "KH-TV-04",
+        "name": "Trạm Vĩnh Phương",
+        "stations_json_coords": [
+          109.14,
+          12.1783
+        ],
+        "ai_service_coords": [
+          109.1522,
+          12.2824
+        ],
+        "approx_distance_km": 11.59
+      }
+    ],
+    "reservoir_engineering_checks": [
+      {
+        "id": "KH-HO-01",
+        "name": "Hồ Đá Bàn",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 68.5,
+        "flood_design_m": 49.2,
+        "normal_m": 47.5,
+        "dead_m": 25
+      },
+      {
+        "id": "KH-HO-02",
+        "name": "Hồ Suối Dầu",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 47,
+        "flood_design_m": 31.8,
+        "normal_m": 30.4,
+        "dead_m": 16
+      },
+      {
+        "id": "KH-HO-03",
+        "name": "Hồ Hoa Sơn",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": false,
+        "dam_crest_m": 36.2,
+        "flood_design_m": 40.2,
+        "normal_m": 38.5,
+        "dead_m": 20
+      },
+      {
+        "id": "KH-HO-04",
+        "name": "Hồ Cam Ranh",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 34.5,
+        "flood_design_m": 29.1,
+        "normal_m": 27.3,
+        "dead_m": 12
+      },
+      {
+        "id": "KH-TD-01",
+        "name": "Thủy Điện Ea Krông Rou",
+        "operator": "Công ty CP Thủy điện miền Trung",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 610.5,
+        "flood_design_m": 608.2,
+        "normal_m": 606,
+        "dead_m": 590
+      },
+      {
+        "id": "NT-HO-01",
+        "name": "Hồ Sông Than",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 208.5,
+        "flood_design_m": 202.1,
+        "normal_m": 199.8,
+        "dead_m": 165
+      },
+      {
+        "id": "NT-HO-02",
+        "name": "Hồ Sông Sắt",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 160,
+        "flood_design_m": 155.2,
+        "normal_m": 153,
+        "dead_m": 125
+      },
+      {
+        "id": "NT-HO-03",
+        "name": "Hồ Sông Trâu",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 90,
+        "flood_design_m": 85,
+        "normal_m": 83,
+        "dead_m": 58
+      },
+      {
+        "id": "NT-HO-04",
+        "name": "Hồ Tân Giang",
+        "operator": "Công ty TNHH MTV Khai thác CTTL Khánh Hòa",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 58,
+        "flood_design_m": 54,
+        "normal_m": 52.5,
+        "dead_m": 35
+      },
+      {
+        "id": "NT-TD-01",
+        "name": "Thủy Điện Đa Nhim",
+        "operator": "Công ty CP Thủy điện Đa Nhim - Hàm Thuận - Đa Mi",
+        "has_source_field": false,
+        "capacity_balance_ok": true,
+        "water_level_hierarchy_ok": true,
+        "dam_crest_m": 1048,
+        "flood_design_m": 1045,
+        "normal_m": 1042.8,
+        "dead_m": 1018
+      }
+    ]
+  },
+  "scenario_validation": {
+    "sentinel1_sar_2017_declared_km2": 96.85,
+    "sentinel1_sar_2017_polygon_geom_km2": 134.03,
+    "sentinel1_sar_2017_rasterized_km2": 135.05,
+    "sentinel1_vertex_counts": [
+      14,
+      9,
+      10,
+      10
+    ],
+    "forecast_stages_vs_sar_spatial_iou": {
+      "T+1h": {
+        "pred_area_km2": 166.07,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 57.47,
+        "union_km2": 243.65,
+        "iou_pct": 23.59,
+        "precision_pct": 34.6,
+        "recall_pct": 42.55,
+        "f1_pct": 38.17,
+        "false_alarm_rate_pct": 65.4,
+        "missed_detection_rate_pct": 57.45
+      },
+      "T+3h": {
+        "pred_area_km2": 167.72,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 57.62,
+        "union_km2": 245.15,
+        "iou_pct": 23.5,
+        "precision_pct": 34.35,
+        "recall_pct": 42.67,
+        "f1_pct": 38.06,
+        "false_alarm_rate_pct": 65.65,
+        "missed_detection_rate_pct": 57.33
+      },
+      "T+6h": {
+        "pred_area_km2": 171.26,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 58.24,
+        "union_km2": 248.07,
+        "iou_pct": 23.48,
+        "precision_pct": 34.0,
+        "recall_pct": 43.12,
+        "f1_pct": 38.02,
+        "false_alarm_rate_pct": 66.0,
+        "missed_detection_rate_pct": 56.88
+      },
+      "T+12h": {
+        "pred_area_km2": 179.07,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 60.65,
+        "union_km2": 253.47,
+        "iou_pct": 23.93,
+        "precision_pct": 33.87,
+        "recall_pct": 44.91,
+        "f1_pct": 38.62,
+        "false_alarm_rate_pct": 66.13,
+        "missed_detection_rate_pct": 55.09
+      },
+      "T+24h": {
+        "pred_area_km2": 192.66,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 63.29,
+        "union_km2": 264.42,
+        "iou_pct": 23.94,
+        "precision_pct": 32.85,
+        "recall_pct": 46.87,
+        "f1_pct": 38.63,
+        "false_alarm_rate_pct": 67.15,
+        "missed_detection_rate_pct": 53.13
+      }
+    },
+    "hecras_layers_vs_sar_spatial_iou": {
+      "RP10": {
+        "pred_area_km2": 119.68,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 53.1,
+        "union_km2": 201.62,
+        "iou_pct": 26.34,
+        "precision_pct": 44.37,
+        "recall_pct": 39.32,
+        "f1_pct": 41.69,
+        "false_alarm_rate_pct": 55.63,
+        "missed_detection_rate_pct": 60.68
+      },
+      "RP50": {
+        "pred_area_km2": 209.26,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 83.02,
+        "union_km2": 261.28,
+        "iou_pct": 31.77,
+        "precision_pct": 39.67,
+        "recall_pct": 61.48,
+        "f1_pct": 48.23,
+        "false_alarm_rate_pct": 60.33,
+        "missed_detection_rate_pct": 38.52
+      },
+      "RP100": {
+        "pred_area_km2": 320.88,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 109.89,
+        "union_km2": 346.04,
+        "iou_pct": 31.76,
+        "precision_pct": 34.25,
+        "recall_pct": 81.37,
+        "f1_pct": 48.2,
+        "false_alarm_rate_pct": 65.75,
+        "missed_detection_rate_pct": 18.63
+      },
+      "ALL": {
+        "pred_area_km2": 320.88,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 109.89,
+        "union_km2": 346.04,
+        "iou_pct": 31.76,
+        "precision_pct": 34.25,
+        "recall_pct": 81.37,
+        "f1_pct": 48.2,
+        "false_alarm_rate_pct": 65.75,
+        "missed_detection_rate_pct": 18.63
+      }
+    },
+    "priority_flood_uniform_rise_vs_sar_iou": {
+      "rise_+0.5m": {
+        "pred_area_km2": 0.0,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 0.0,
+        "union_km2": 135.05,
+        "iou_pct": 0.0,
+        "precision_pct": 0.0,
+        "recall_pct": 0.0,
+        "f1_pct": 0.0,
+        "false_alarm_rate_pct": 0.0,
+        "missed_detection_rate_pct": 100.0
+      },
+      "rise_+1.5m": {
+        "pred_area_km2": 385.17,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 41.15,
+        "union_km2": 479.06,
+        "iou_pct": 8.59,
+        "precision_pct": 10.68,
+        "recall_pct": 30.47,
+        "f1_pct": 15.82,
+        "false_alarm_rate_pct": 89.32,
+        "missed_detection_rate_pct": 69.53
+      },
+      "rise_+2.5m": {
+        "pred_area_km2": 601.68,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 63.33,
+        "union_km2": 673.4,
+        "iou_pct": 9.4,
+        "precision_pct": 10.52,
+        "recall_pct": 46.89,
+        "f1_pct": 17.19,
+        "false_alarm_rate_pct": 89.48,
+        "missed_detection_rate_pct": 53.11
+      },
+      "rise_+4.2m": {
+        "pred_area_km2": 922.24,
+        "obs_area_km2": 135.05,
+        "intersection_km2": 82.98,
+        "union_km2": 974.31,
+        "iou_pct": 8.52,
+        "precision_pct": 9.0,
+        "recall_pct": 61.44,
+        "f1_pct": 15.7,
+        "false_alarm_rate_pct": 91.0,
+        "missed_detection_rate_pct": 38.56
+      }
+    },
+    "damrey_2017_peak_vs_station_catalog": [
+      {
+        "station_id": "KH-TV-01",
+        "station_name": "Trạm Đồng Trăng",
+        "alert_level_3_m": 8.5,
+        "damrey_peak_m": 12.18,
+        "historical_max_in_station_json": 9.15,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "KH-TV-02",
+        "station_name": "Trạm Ninh Hòa",
+        "alert_level_3_m": 6.5,
+        "damrey_peak_m": 6.92,
+        "historical_max_in_station_json": 6.88,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "KH-TV-03",
+        "station_name": "Trạm Diên Khánh",
+        "alert_level_3_m": 6.8,
+        "damrey_peak_m": 6.45,
+        "historical_max_in_station_json": 7.45,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "KH-TV-04",
+        "station_name": "Trạm Vĩnh Phương",
+        "alert_level_3_m": 5.5,
+        "damrey_peak_m": 15.6,
+        "historical_max_in_station_json": 5.92,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "NT-TV-01",
+        "station_name": "Trạm Phan Rang",
+        "alert_level_3_m": 8,
+        "damrey_peak_m": 39.2,
+        "historical_max_in_station_json": 8.65,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "NT-TV-02",
+        "station_name": "Trạm Tân Mỹ",
+        "alert_level_3_m": 10,
+        "damrey_peak_m": 4.75,
+        "historical_max_in_station_json": 11.2,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "NT-TV-03",
+        "station_name": "Trạm Phước Hà",
+        "alert_level_3_m": 6,
+        "damrey_peak_m": 12.3,
+        "historical_max_in_station_json": 6.72,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "KH-TV-05",
+        "station_name": "MISSING_IN_UNIFIED_JSON",
+        "alert_level_3_m": null,
+        "damrey_peak_m": 3.85,
+        "historical_max_in_station_json": null,
+        "matches_station_json_max": false
+      },
+      {
+        "station_id": "KH-TV-06",
+        "station_name": "MISSING_IN_UNIFIED_JSON",
+        "alert_level_3_m": null,
+        "damrey_peak_m": 33.4,
+        "historical_max_in_station_json": null,
+        "matches_station_json_max": false
+      }
+    ]
+  }
+}
