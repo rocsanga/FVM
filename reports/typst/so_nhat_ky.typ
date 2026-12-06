@@ -132,6 +132,7 @@ Sắp xếp minh chứng, tổng hợp phương pháp, kết quả và giới h�
 - Hiệu đính toàn bộ sai lệch nội bộ: đồng bộ tọa độ `KH-TV-04`, chỉnh đỉnh đập Hồ Hoa Sơn lên 42,5 m, bổ sung nguồn tham khảo cho 32/32 trạm/hồ, đồng bộ 3 cặp tệp bản sao và di dời 3,05 MB tệp ranh giới thô khỏi `public/data/`.
 - Gia cố kỹ thuật phần mềm: nâng cấp `useAppStore` sang `useSyncExternalStore`, thêm `AppErrorBoundary`, loại bỏ hoàn toàn `innerHTML` và `Math.random()` trong `src/`, nạp lười các hộp thoại nặng giúp gói chính giảm còn 118,55 kB gzip với 0 cảnh báo `vite build`, đạt 21/21 phân hệ kiểm thử PASSED.
 
+#pagebreak()
 = TỔNG HỢP KẾT QUẢ
 
 - Sản phẩm có các thành phần bản đồ 3D, tra cứu cao độ, lớp thủy văn, kịch bản ngập và công cụ khảo sát vị trí.
@@ -139,8 +140,6 @@ Sắp xếp minh chứng, tổng hợp phương pháp, kết quả và giới h�
 - Tệp DEM nhỏ hơn ngưỡng 3.000.000 byte.
 - Cần tách bạch mục tiêu, kế hoạch, kết quả phần mềm và kết quả kiểm định khoa học.
 - Cần lưu nhật ký thử nghiệm ngay khi thực hiện: ngày giờ, mục đích, người thực hiện, dữ liệu, phương pháp, điều kiện, kết quả gốc, sai lệch và kết luận.
-
-#pagebreak()
 
 
 
