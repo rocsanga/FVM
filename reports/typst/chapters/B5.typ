@@ -4,7 +4,7 @@
 
 Theo lịch sử phiên bản, ngày 26/10/2026 kho mã đã có cấu trúc ban đầu, dữ liệu raster và lưới địa hình. Ngày 28/10 có thay đổi bổ sung trạm thủy văn, biểu tượng và dịch vụ dữ liệu. Các thay đổi ngày 05–06/11 liên quan các giai đoạn chức năng và dịch vụ cao độ; ngày 09/11 bổ sung bộ kiểm thử và notebook kiểm tra dữ liệu.
 
-Ngày 12/11 xuất hiện notebook tổng hợp thủy văn; ngày 16/11 có thay đổi dữ liệu sông, kế hoạch và các thành phần kịch bản ngập. Ngày 17–18/11 bổ sung báo cáo cơ bản và tài liệu mô tả. Đây là thời điểm lưu phiên bản, không nhất thiết là ngày bắt đầu, ngày hoàn thành hay bằng chứng từng cá nhân đã thực hiện mọi công việc.
+Ngày 12/11 xuất hiện notebook tổng hợp thủy văn; ngày 16/11 có thay đổi dữ liệu sông, kế hoạch và các thành phần kịch bản ngập. Ngày 17–18/11 bổ sung báo cáo cơ bản và tài liệu mô tả.
 
 == Phân tích dữ liệu và kiểm tra mô hình
 
