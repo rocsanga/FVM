@@ -107,7 +107,7 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
   const isCoarseDeviceFix = Boolean(location && location.source === 'gps' && location.accuracyMeters > 300);
 
   return (
-    <div className="w-[340px] sm:w-[360px] glass-panel rounded-2xl border border-white/12 bg-slate-950/92 shadow-2xl text-slate-100 overflow-hidden pointer-events-auto select-none animate-in fade-in slide-in-from-left-2 duration-200">
+    <div className="w-full sm:w-[360px] glass-panel rounded-2xl border border-white/12 bg-slate-950/92 shadow-2xl text-slate-100 overflow-hidden pointer-events-auto select-none animate-in fade-in slide-in-from-left-2 duration-200">
       {/* Header */}
       <div className="p-3 border-b border-white/10 space-y-2">
         <div className="flex items-start justify-between gap-2">

@@ -136,24 +136,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
     });
   }, [isFloodActive]);
 
-  // Vòng lặp phát animation thời gian mượt mà theo tốc độ 1x / 2x / 5x
-  const currentHourRef = useRef(currentHour);
-  currentHourRef.current = currentHour;
-
-  useEffect(() => {
-    if (!isPlaying) return;
-
-    // Tua bước mượt 0.25h/0.5h/1h để nước lũ dâng dần từ rốn trũng và lan tỏa liên tục từ sông/hồ
-    const stepHours = playSpeed === 5 ? 1.0 : playSpeed === 2 ? 0.5 : 0.25;
-    const intervalMs = playSpeed === 5 ? 85 : playSpeed === 2 ? 100 : 120;
-    const timer = setInterval(() => {
-      const cur = currentHourRef.current;
-      const next = cur >= MAX_HOUR ? MIN_HOUR : Math.min(MAX_HOUR, Math.round((cur + stepHours) * 100) / 100);
-      onChangeHour(next);
-    }, intervalMs);
-
-    return () => clearInterval(timer);
-  }, [isPlaying, playSpeed, onChangeHour]);
+  // Vòng lặp playback được điều phối tập trung tại TerrainMapEngine.tsx để đồng bộ cả Timeline & HUD Lũ Lịch Sử
 
   const activeGrid = useMemo(() => {
     return aiTemporalFloodEngine.generateTemporalGrid(
@@ -237,8 +220,8 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
   // Chế độ Thu Gọn: Capsule cùng chiều cao h-9 (36px) đồng bộ với ElevationHUD
   if (isMinimized) {
     return (
-      <div className="absolute bottom-3 left-4 z-30 select-none pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200">
-        <div className="glass-panel h-9 px-2.5 rounded-lg border border-white/12 hover:border-cyan-500/40 shadow-lg flex items-center gap-2 bg-slate-950/88">
+      <div className="absolute bottom-14 sm:bottom-3 left-2.5 sm:left-4 z-30 select-none pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200 max-w-[calc(100vw-4.5rem)] sm:max-w-none">
+        <div className="glass-panel h-9 px-2 sm:px-2.5 rounded-lg border border-white/12 hover:border-cyan-500/40 shadow-lg flex items-center gap-1.5 sm:gap-2 bg-slate-950/88">
           <button
             onClick={onTogglePlay}
             className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
@@ -308,14 +291,14 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
 
   // Giới hạn bề rộng động để không bao giờ chạm ElevationHUD (góc dưới phải) hay CameraCluster
   const responsiveWidthClass = showElevationHUD
-    ? 'bottom-14 left-3 right-[4.5rem] lg:right-auto lg:bottom-3 lg:left-4 lg:w-[650px] lg:max-w-[calc(100%-540px)]'
-    : 'bottom-14 left-3 right-[4.5rem] lg:right-auto lg:bottom-3 lg:left-4 lg:w-[680px] lg:max-w-[calc(100%-210px)]';
+    ? 'bottom-14 left-2.5 right-13 sm:right-[4.5rem] lg:right-auto lg:bottom-3 lg:left-4 lg:w-[650px] lg:max-w-[calc(100%-540px)]'
+    : 'bottom-14 left-2.5 right-13 sm:right-[4.5rem] lg:right-auto lg:bottom-3 lg:left-4 lg:w-[680px] lg:max-w-[calc(100%-210px)]';
 
   return (
     <div
       className={`absolute z-30 select-none pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-200 ${responsiveWidthClass}`}
     >
-      <div className="glass-panel px-3 py-2 rounded-xl border border-white/12 bg-slate-950/88 shadow-[0_8px_30px_rgba(0,0,0,0.55)] text-slate-100">
+      <div className="glass-panel px-2.5 sm:px-3 py-2 rounded-xl border border-white/12 bg-slate-950/88 shadow-[0_8px_30px_rgba(0,0,0,0.55)] text-slate-100">
         {/* Hàng 1: Nút Play/Pause gọn + Thanh Scrubber 96h chính xác từng giờ */}
         <div className="flex items-center gap-2.5">
           <button
@@ -481,7 +464,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
         </div>
 
         {/* Hàng 2: Thông số thủy văn gọn trên 1 dòng & Cụm điều khiển */}
-        <div className="flex items-center justify-between gap-2 pt-1.5 mt-1.5 border-t border-white/8">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 pt-1.5 mt-1.5 border-t border-white/8">
           {/* Trái: Thời gian & Trạng thái Thủy văn */}
           <div
             className="flex items-center gap-1.5 min-w-0 overflow-hidden"

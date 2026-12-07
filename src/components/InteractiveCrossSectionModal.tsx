@@ -164,8 +164,8 @@ export const InteractiveCrossSectionModal: React.FC<InteractiveCrossSectionModal
   const hoveredPoint = hoverIndex !== null && pointsSvgCoords[hoverIndex] ? pointsSvgCoords[hoverIndex] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="glass-panel w-full max-w-4xl rounded-3xl border-cyan-500/30 bg-slate-950/95 p-6 shadow-2xl space-y-5 text-white max-h-[92vh] overflow-y-auto custom-scrollbar">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="glass-panel w-full max-w-4xl rounded-3xl border-cyan-500/30 bg-slate-950/95 p-3.5 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 text-white max-h-[92dvh] overflow-y-auto custom-scrollbar">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-3">
@@ -173,9 +173,9 @@ export const InteractiveCrossSectionModal: React.FC<InteractiveCrossSectionModal
               <TrendingDown className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                Mặt Cắt Địa Hình 3D & Mô Phỏng Ngập Lụt Đột Phá
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-mono border border-cyan-700">
+              <h2 className="text-sm sm:text-base font-bold text-slate-100 flex flex-wrap items-center gap-2">
+                <span>Mặt Cắt Địa Hình 3D &amp; Mô Phỏng Ngập Lụt Đột Phá</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-mono border border-cyan-700 whitespace-nowrap shrink-0">
                   Giai đoạn E
                 </span>
               </h2>
@@ -261,7 +261,7 @@ export const InteractiveCrossSectionModal: React.FC<InteractiveCrossSectionModal
 
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-            className="w-full h-64 overflow-visible"
+            className="w-full h-48 sm:h-64 overflow-hidden"
             onMouseLeave={() => setHoverIndex(null)}
           >
             <defs>

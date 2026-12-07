@@ -72,16 +72,16 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl border border-sky-500/40 shadow-2xl text-white overflow-hidden"
+        className="w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-3xl border border-sky-500/40 shadow-2xl text-white overflow-hidden"
         style={{
           background: 'rgba(5, 18, 38, 0.96)',
           boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 40px rgba(2, 132, 199, 0.25)',
         }}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-sky-900/60 bg-sky-950/60">
+        <div className="shrink-0 flex items-start sm:items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-sky-900/60 bg-sky-950/60">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-400">
               <Waves className="w-5 h-5 animate-pulse" />
@@ -110,7 +110,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-sky-900/60 bg-slate-950/80 px-6 gap-2 text-xs font-semibold select-none overflow-x-auto">
+        <div className="shrink-0 flex border-b border-sky-900/60 bg-slate-950/80 px-3 sm:px-6 gap-2 text-xs font-semibold select-none overflow-x-auto no-scrollbar">
           {[
             { id: 'timeline', label: 'Diễn Tiến 96h (-24h..+72h)', icon: Clock },
             { id: 'rainfall', label: 'Lượng Mưa & Hồ Chứa SCS-CN', icon: CloudRain },
@@ -144,7 +144,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5 sm:space-y-6 text-sm">
           <SimulationSafetyDisclaimer variant="banner" />
           {/* TAB 1: DIỄN TIẾN 5 MỐC */}
           {activeTab === 'timeline' && (

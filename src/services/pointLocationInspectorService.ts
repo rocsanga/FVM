@@ -66,16 +66,40 @@ export interface InspectedAreaInfo {
   displayAreaText: string;
 }
 
+export type PointTerrainZoneType =
+  | 'mountain'
+  | 'river'
+  | 'ocean'
+  | 'lake'
+  | 'land';
+
+export type PointFloodDecisionCategory =
+  | 'flooded'
+  | 'dry'
+  | 'unfloodable'
+  | 'water_body';
+
 export type PointFloodStatusCode =
   | 'flooded'
   | 'dry'
+  | 'unfloodable'
   | 'river'
   | 'lake'
   | 'ocean'
   | 'outside';
 
+export interface PointInspectionHints {
+  mapHitZone?: 'river' | 'lake' | 'ocean' | null;
+  waterBodyName?: string | null;
+}
+
 export interface InspectedFloodStatus {
   status: PointFloodStatusCode;
+  zoneType: PointTerrainZoneType;
+  zoneLabel: string;
+  decisionCategory: PointFloodDecisionCategory;
+  decisionLabel: string;
+  waterBodyName?: string | null;
   isFlooded: boolean;
   statusLabel: string;
   detailText: string;
@@ -177,6 +201,18 @@ export function isPointInKhanhHoaBoundary(lon: number, lat: number): boolean {
   return false;
 }
 
+interface WaterBodyPolygonFeature {
+  properties: {
+    id?: string;
+    name?: string;
+    water_body_type?: string;
+  };
+  geometry: {
+    type: 'Polygon' | 'MultiPolygon';
+    coordinates: any;
+  };
+}
+
 class PointLocationInspectorService {
   private static instance: PointLocationInspectorService | null = null;
 
@@ -187,6 +223,10 @@ class PointLocationInspectorService {
   private hazardZones: FloodHazardZoneFeature[] = [];
   private hazardZonesLoaded = false;
   private hazardZonesPromise: Promise<void> | null = null;
+
+  private waterBodies: WaterBodyPolygonFeature[] = [];
+  private waterBodiesLoaded = false;
+  private waterBodiesPromise: Promise<void> | null = null;
 
   public static getInstance(): PointLocationInspectorService {
     if (!PointLocationInspectorService.instance) {
@@ -289,6 +329,82 @@ class PointLocationInspectorService {
     })();
 
     return this.hazardZonesPromise;
+  }
+
+  /**
+   * Nạp các đa giác mặt nước hồ, đầm phá và vịnh ven bờ (khanhhoa_ninhthuan_water_surface_poly.geojson)
+   */
+  public async ensureWaterBodiesLoaded(): Promise<void> {
+    if (this.waterBodiesLoaded) return;
+    if (this.waterBodiesPromise) return this.waterBodiesPromise;
+
+    this.waterBodiesPromise = (async () => {
+      try {
+        if (typeof window === 'undefined') {
+          const nodeFs = 'fs';
+          const nodePath = 'path';
+          const fs = await import(/* @vite-ignore */ nodeFs);
+          const path = await import(/* @vite-ignore */ nodePath);
+          const filePath = path.resolve(
+            process.cwd(),
+            'public/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson'
+          );
+          if (fs.existsSync(filePath)) {
+            const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+            if (Array.isArray(raw?.features)) {
+              this.waterBodies = raw.features;
+            }
+          }
+          this.waterBodiesLoaded = true;
+          return;
+        }
+
+        const res = await fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson');
+        if (res.ok) {
+          const raw = await res.json();
+          if (Array.isArray(raw?.features)) {
+            this.waterBodies = raw.features;
+          }
+        }
+        this.waterBodiesLoaded = true;
+      } catch (err) {
+        console.warn('[PointLocationInspector] Không thể nạp khanhhoa_ninhthuan_water_surface_poly.geojson:', err);
+      } finally {
+        this.waterBodiesPromise = null;
+      }
+    })();
+
+    return this.waterBodiesPromise;
+  }
+
+  private findMatchingWaterBody(
+    lon: number,
+    lat: number
+  ): { kind: 'ocean' | 'lake' | 'river'; name: string } | null {
+    for (const wb of this.waterBodies) {
+      const geom = wb.geometry;
+      if (!geom) continue;
+      let hit = false;
+      if (geom.type === 'Polygon') {
+        hit = isPointInPolygonCoords(lon, lat, geom.coordinates);
+      } else if (geom.type === 'MultiPolygon') {
+        hit = (geom.coordinates as number[][][][]).some((poly) =>
+          isPointInPolygonCoords(lon, lat, poly)
+        );
+      }
+      if (!hit) continue;
+
+      const name = wb.properties?.name || 'Mặt nước nội địa';
+      const typeText = `${wb.properties?.water_body_type || ''} ${name}`.toLowerCase();
+      if (typeText.includes('vịnh') && !typeText.includes('đầm')) {
+        return { kind: 'ocean', name };
+      }
+      if (typeText.includes('sông') && !typeText.includes('hồ')) {
+        return { kind: 'river', name };
+      }
+      return { kind: 'lake', name };
+    }
+    return null;
   }
 
   private findNearestSubRegion(lon: number, lat: number): { region: DistrictAreaConfig; distKm: number } {
@@ -432,25 +548,119 @@ class PointLocationInspectorService {
   }
 
   /**
-   * Đánh giá tình trạng ngập lụt hiện tại tại tọa độ [lon, lat]
+   * Khởi tạo cấu trúc kết quả trạng thái vị trí chuẩn hóa
+   */
+  private buildFloodResult(params: {
+    status: PointFloodStatusCode;
+    zoneType: PointTerrainZoneType;
+    zoneLabel: string;
+    decisionCategory: PointFloodDecisionCategory;
+    decisionLabel: string;
+    waterBodyName?: string | null;
+    isFlooded: boolean;
+    statusLabel: string;
+    detailText: string;
+    depthM: number;
+    demElevationM: number;
+    wseM: number;
+    flowVelocityMps: number;
+    spillThresholdRiseM: number;
+    nearestFloodDistanceM: number | null;
+    nearestFloodDirectionVi: string | null;
+    floodedNearbyPct: number;
+    timelineHour: number;
+    isSimulationActive: boolean;
+    hazardZoneMatch: InspectedFloodStatus['hazardZoneMatch'];
+  }): InspectedFloodStatus {
+    return params;
+  }
+
+  /**
+   * Đánh giá loại vùng địa hình (Núi, Sông, Biển, Hồ, Đất) và quyết định ngập lụt tại [lon, lat]
    */
   public evaluateFloodStatusAtPoint(
     lon: number,
     lat: number,
     timelineHour: number = 0,
-    whatIfScenario: FloodScenarioParams = {}
+    whatIfScenario: FloodScenarioParams = {},
+    hints?: PointInspectionHints
   ): InspectedFloodStatus {
     const isSimulationActive =
       whatIfScenario.hasFlood === true && timelineHour > 0 && timelineHour < 72;
     const hazardZoneMatch = this.findMatchingHazardZone(lon, lat);
+    const waterMatch = this.findMatchingWaterBody(lon, lat);
 
     const demRepo = DemRepository.getInstance();
     const demRes = demRepo.getIsLoaded() ? demRepo.getElevationAt(lon, lat) : null;
     const fallbackDemElev = demRes?.isInside ? demRes.dtmElevation ?? demRes.elevation : 0;
 
+    // 1. Nếu nằm ngoài phạm vi lưới thủy lực 3D
     if (!isInsideHydroDomain(lon, lat)) {
-      return {
+      const insideProvince = isPointInKhanhHoaBoundary(lon, lat);
+      const isOffshoreSea =
+        hints?.mapHitZone === 'ocean' ||
+        waterMatch?.kind === 'ocean' ||
+        (!insideProvince &&
+          ((lon > 109.47 && lat >= 7.0 && lat <= 15.0) ||
+            (lon >= 108.95 && lat < 11.306 && lat >= 7.0) ||
+            (demRes?.isInside && fallbackDemElev <= 0)));
+
+      if (isOffshoreSea) {
+        return this.buildFloodResult({
+          status: 'ocean',
+          zoneType: 'ocean',
+          zoneLabel: 'Vùng biển',
+          decisionCategory: 'water_body',
+          decisionLabel: 'Vùng nước',
+          waterBodyName: hints?.waterBodyName || waterMatch?.name || 'Biển Đông',
+          isFlooded: false,
+          statusLabel: 'Vùng nước • Trên mặt biển',
+          detailText:
+            'Vị trí thuộc vùng biển khơi (Biển Đông), là vùng nước mở nên không đánh giá ngập đất liền.',
+          depthM: 0,
+          demElevationM: fallbackDemElev,
+          wseM: 0,
+          flowVelocityMps: 0,
+          spillThresholdRiseM: 0,
+          nearestFloodDistanceM: null,
+          nearestFloodDirectionVi: null,
+          floodedNearbyPct: 0,
+          timelineHour,
+          isSimulationActive,
+          hazardZoneMatch,
+        });
+      }
+
+      if (demRes?.isInside && fallbackDemElev >= 100) {
+        return this.buildFloodResult({
+          status: 'unfloodable',
+          zoneType: 'mountain',
+          zoneLabel: 'Vùng núi',
+          decisionCategory: 'unfloodable',
+          decisionLabel: 'Không thể ngập',
+          isFlooded: false,
+          statusLabel: 'Vùng núi • Không thể ngập',
+          detailText: `Địa hình núi cao (~${Math.round(fallbackDemElev)} m), vượt xa mực nước lũ sông và triều cường — không thể ngập.`,
+          depthM: 0,
+          demElevationM: fallbackDemElev,
+          wseM: fallbackDemElev,
+          flowVelocityMps: 0,
+          spillThresholdRiseM: 999,
+          nearestFloodDistanceM: null,
+          nearestFloodDirectionVi: null,
+          floodedNearbyPct: 0,
+          timelineHour,
+          isSimulationActive,
+          hazardZoneMatch,
+        });
+      }
+
+      return this.buildFloodResult({
         status: 'outside',
+        zoneType: 'land',
+        zoneLabel: 'Vùng đất',
+        decisionCategory: 'dry',
+        decisionLabel: 'Ngoài vùng mô phỏng',
         isFlooded: false,
         statusLabel: 'Ngoài vùng mô phỏng thủy lực 3D',
         detailText:
@@ -466,12 +676,118 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
-      };
+      });
     }
 
+    // 2. Fallback khi lưới thủy lực 92m chưa nạp xong
     if (!hydroFloodSpreadEngine.isLoaded()) {
-      return {
+      if (hints?.mapHitZone === 'ocean' || waterMatch?.kind === 'ocean') {
+        return this.buildFloodResult({
+          status: 'ocean',
+          zoneType: 'ocean',
+          zoneLabel: 'Vùng biển',
+          decisionCategory: 'water_body',
+          decisionLabel: 'Vùng nước',
+          waterBodyName: hints?.waterBodyName || waterMatch?.name || 'Biển Đông',
+          isFlooded: false,
+          statusLabel: 'Vùng nước • Trên mặt biển',
+          detailText: 'Vị trí nằm trên mặt nước biển, không thuộc đất liền.',
+          depthM: 0,
+          demElevationM: fallbackDemElev,
+          wseM: 0,
+          flowVelocityMps: 0,
+          spillThresholdRiseM: 0,
+          nearestFloodDistanceM: null,
+          nearestFloodDirectionVi: null,
+          floodedNearbyPct: 0,
+          timelineHour,
+          isSimulationActive,
+          hazardZoneMatch,
+        });
+      }
+      if (hints?.mapHitZone === 'lake' || waterMatch?.kind === 'lake') {
+        const lakeName = hints?.waterBodyName || waterMatch?.name;
+        return this.buildFloodResult({
+          status: 'lake',
+          zoneType: 'lake',
+          zoneLabel: 'Vùng hồ',
+          decisionCategory: 'water_body',
+          decisionLabel: 'Vùng nước',
+          waterBodyName: lakeName,
+          isFlooded: false,
+          statusLabel: 'Vùng nước • Trong lòng hồ / đầm phá',
+          detailText: lakeName
+            ? `Vị trí nằm trong vùng mặt nước ${lakeName}.`
+            : 'Vị trí nằm trong lòng hồ / đầm phá.',
+          depthM: 0,
+          demElevationM: fallbackDemElev,
+          wseM: fallbackDemElev,
+          flowVelocityMps: 0,
+          spillThresholdRiseM: 0,
+          nearestFloodDistanceM: null,
+          nearestFloodDirectionVi: null,
+          floodedNearbyPct: 0,
+          timelineHour,
+          isSimulationActive,
+          hazardZoneMatch,
+        });
+      }
+      if (hints?.mapHitZone === 'river' || waterMatch?.kind === 'river') {
+        const riverName = hints?.waterBodyName || waterMatch?.name;
+        return this.buildFloodResult({
+          status: 'river',
+          zoneType: 'river',
+          zoneLabel: 'Vùng sông',
+          decisionCategory: 'water_body',
+          decisionLabel: 'Vùng nước',
+          waterBodyName: riverName,
+          isFlooded: false,
+          statusLabel: 'Vùng nước • Trong lòng sông / suối',
+          detailText: riverName
+            ? `Vị trí nằm trong lòng dòng chảy ${riverName}.`
+            : 'Vị trí nằm trong lòng dòng chảy sông / suối tự nhiên.',
+          depthM: 0,
+          demElevationM: fallbackDemElev,
+          wseM: fallbackDemElev,
+          flowVelocityMps: 0,
+          spillThresholdRiseM: 0,
+          nearestFloodDistanceM: null,
+          nearestFloodDirectionVi: null,
+          floodedNearbyPct: 0,
+          timelineHour,
+          isSimulationActive,
+          hazardZoneMatch,
+        });
+      }
+      if (fallbackDemElev >= 100) {
+        return this.buildFloodResult({
+          status: 'unfloodable',
+          zoneType: 'mountain',
+          zoneLabel: 'Vùng núi',
+          decisionCategory: 'unfloodable',
+          decisionLabel: 'Không thể ngập',
+          isFlooded: false,
+          statusLabel: 'Vùng núi • Không thể ngập',
+          detailText: `Địa hình núi cao (~${Math.round(fallbackDemElev)} m), không thể ngập do lũ lụt sông/biển.`,
+          depthM: 0,
+          demElevationM: fallbackDemElev,
+          wseM: fallbackDemElev,
+          flowVelocityMps: 0,
+          spillThresholdRiseM: 999,
+          nearestFloodDistanceM: null,
+          nearestFloodDirectionVi: null,
+          floodedNearbyPct: 0,
+          timelineHour,
+          isSimulationActive,
+          hazardZoneMatch,
+        });
+      }
+      return this.buildFloodResult({
         status: 'dry',
+        zoneType: 'land',
+        zoneLabel: 'Vùng đất',
+        decisionCategory: 'dry',
+        decisionLabel: 'Không ngập',
         isFlooded: false,
         statusLabel: 'Đang kiểm tra lưới ngập...',
         detailText: 'Lưới thủy lực Priority-Flood đang được nạp vào bộ nhớ.',
@@ -486,7 +802,7 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
-      };
+      });
     }
 
     const pt = hydroFloodSpreadEngine.evaluatePoint(lon, lat, timelineHour, whatIfScenario);
@@ -499,8 +815,12 @@ class PointLocationInspectorService {
     );
 
     if (!pt || !pt.isInside) {
-      return {
+      return this.buildFloodResult({
         status: 'outside',
+        zoneType: 'land',
+        zoneLabel: 'Vùng đất',
+        decisionCategory: 'dry',
+        decisionLabel: 'Ngoài vùng mô phỏng',
         isFlooded: false,
         statusLabel: 'Ngoài vùng mô phỏng thủy lực 3D',
         detailText: 'Điểm nằm ngoài lưới thủy lực 3D.',
@@ -515,15 +835,29 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
-      };
+      });
     }
 
-    if (pt.isOcean || pt.seedType === 'ocean') {
-      return {
+    // 3. Xác định các VÙNG NƯỚC trước (Biển -> Hồ -> Sông)
+    const isOceanZone =
+      waterMatch?.kind === 'ocean' ||
+      hints?.mapHitZone === 'ocean' ||
+      ((pt.isOcean || pt.seedType === 'ocean') &&
+        hints?.mapHitZone !== 'river' &&
+        hints?.mapHitZone !== 'lake');
+
+    if (isOceanZone) {
+      const seaName = hints?.waterBodyName || waterMatch?.name || 'Biển Đông';
+      return this.buildFloodResult({
         status: 'ocean',
+        zoneType: 'ocean',
+        zoneLabel: 'Vùng biển',
+        decisionCategory: 'water_body',
+        decisionLabel: 'Vùng nước',
+        waterBodyName: seaName,
         isFlooded: false,
-        statusLabel: 'Trên mặt biển',
-        detailText: 'Vị trí nằm trên vùng mặt nước biển, không thuộc đất liền.',
+        statusLabel: 'Vùng nước • Trên mặt biển',
+        detailText: `Vị trí thuộc mặt nước biển (${seaName}), không phải đất liền nên phân loại là Vùng nước.`,
         depthM: 0,
         demElevationM: pt.demElevation_m,
         wseM: 0,
@@ -535,35 +869,28 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
-      };
+      });
     }
 
-    if (pt.seedType === 'river') {
-      return {
-        status: 'river',
-        isFlooded: false,
-        statusLabel: 'Trong lòng sông / kênh dẫn',
-        detailText: `Vị trí nằm trong lòng dòng chảy tự nhiên (mực nước sâu ~${pt.depth_m.toFixed(2)} m).`,
-        depthM: pt.depth_m,
-        demElevationM: pt.demElevation_m,
-        wseM: pt.wse_m,
-        flowVelocityMps: pt.flowVelocity_mps,
-        spillThresholdRiseM: 0,
-        nearestFloodDistanceM: around.around.nearestFloodDistanceM,
-        nearestFloodDirectionVi: around.around.nearestFloodDirectionVi,
-        floodedNearbyPct: around.around.floodedPct,
-        timelineHour,
-        isSimulationActive,
-        hazardZoneMatch,
-      };
-    }
+    const isLakeZone =
+      pt.seedType === 'lake' ||
+      waterMatch?.kind === 'lake' ||
+      hints?.mapHitZone === 'lake';
 
-    if (pt.seedType === 'lake') {
-      return {
+    if (isLakeZone) {
+      const lakeName = hints?.waterBodyName || waterMatch?.name;
+      return this.buildFloodResult({
         status: 'lake',
+        zoneType: 'lake',
+        zoneLabel: 'Vùng hồ',
+        decisionCategory: 'water_body',
+        decisionLabel: 'Vùng nước',
+        waterBodyName: lakeName,
         isFlooded: false,
-        statusLabel: 'Trong lòng hồ / đầm phá',
-        detailText: `Vị trí nằm trong vùng chứa nước hồ/đầm (độ sâu ~${pt.depth_m.toFixed(2)} m).`,
+        statusLabel: 'Vùng nước • Trong lòng hồ / đầm phá',
+        detailText: lakeName
+          ? `Vị trí nằm trong vùng chứa nước ${lakeName} (độ sâu mô phỏng ~${pt.depth_m.toFixed(2)} m) — thuộc Vùng nước.`
+          : `Vị trí nằm trong lòng hồ / đầm chứa nước (độ sâu ~${pt.depth_m.toFixed(2)} m) — thuộc Vùng nước.`,
         depthM: pt.depth_m,
         demElevationM: pt.demElevation_m,
         wseM: pt.wse_m,
@@ -575,9 +902,43 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
-      };
+      });
     }
 
+    const isRiverZone =
+      pt.seedType === 'river' ||
+      waterMatch?.kind === 'river' ||
+      hints?.mapHitZone === 'river';
+
+    if (isRiverZone) {
+      const riverName = hints?.waterBodyName || waterMatch?.name;
+      return this.buildFloodResult({
+        status: 'river',
+        zoneType: 'river',
+        zoneLabel: 'Vùng sông',
+        decisionCategory: 'water_body',
+        decisionLabel: 'Vùng nước',
+        waterBodyName: riverName,
+        isFlooded: false,
+        statusLabel: 'Vùng nước • Trong lòng sông / kênh dẫn',
+        detailText: riverName
+          ? `Vị trí nằm trong lòng dòng chảy ${riverName} (mực nước sâu ~${pt.depth_m.toFixed(2)} m) — thuộc Vùng nước.`
+          : `Vị trí nằm trong lòng dòng chảy tự nhiên (mực nước sâu ~${pt.depth_m.toFixed(2)} m) — thuộc Vùng nước.`,
+        depthM: pt.depth_m,
+        demElevationM: pt.demElevation_m,
+        wseM: pt.wse_m,
+        flowVelocityMps: pt.flowVelocity_mps,
+        spillThresholdRiseM: 0,
+        nearestFloodDistanceM: around.around.nearestFloodDistanceM,
+        nearestFloodDirectionVi: around.around.nearestFloodDirectionVi,
+        floodedNearbyPct: around.around.floodedPct,
+        timelineHour,
+        isSimulationActive,
+        hazardZoneMatch,
+      });
+    }
+
+    // 4. Kiểm tra vùng ĐẤT đang ngập
     if (pt.isFlooded && pt.depth_m > 0.02) {
       const severity =
         pt.depth_m >= 1.5
@@ -585,11 +946,15 @@ class PointLocationInspectorService {
           : pt.depth_m >= 0.5
             ? 'Ngập trung bình'
             : 'Ngập nông';
-      return {
+      return this.buildFloodResult({
         status: 'flooded',
+        zoneType: 'land',
+        zoneLabel: 'Vùng đất',
+        decisionCategory: 'flooded',
+        decisionLabel: 'Ngập',
         isFlooded: true,
         statusLabel: `Đang ngập ${pt.depth_m.toFixed(2)} m`,
-        detailText: `${severity} • Mực nước +${pt.wse_m.toFixed(1)} m, vận tốc dòng chảy ${pt.flowVelocity_mps.toFixed(2)} m/s.`,
+        detailText: `${severity} • Vùng đất trũng có kết nối tràn lũ, mực nước +${pt.wse_m.toFixed(1)} m, vận tốc dòng chảy ${pt.flowVelocity_mps.toFixed(2)} m/s.`,
         depthM: pt.depth_m,
         demElevationM: pt.demElevation_m,
         wseM: pt.wse_m,
@@ -601,21 +966,55 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
-      };
+      });
     }
 
-    // Không ngập theo kịch bản mô phỏng hiện tại
+    // 5. Kiểm tra VÙNG NÚI -> KHÔNG THỂ NGẬP (địa hình cao không thể ngập bởi lũ sông/biển)
+    const effectiveElev = demRes && demRes.isInside ? fallbackDemElev : pt.demElevation_m;
+    const isMountainTerrain =
+      effectiveElev >= 100 ||
+      (effectiveElev >= 80 && !pt.isHydrologicallyConnected);
+
+    if (isMountainTerrain) {
+      return this.buildFloodResult({
+        status: 'unfloodable',
+        zoneType: 'mountain',
+        zoneLabel: 'Vùng núi',
+        decisionCategory: 'unfloodable',
+        decisionLabel: 'Không thể ngập',
+        isFlooded: false,
+        statusLabel: 'Vùng núi • Không thể ngập',
+        detailText: `Địa hình núi cao (~${Math.round(effectiveElev)} m), tách biệt khỏi hành lang thoát lũ (+16 m) và triều cường — không thể ngập lụt.`,
+        depthM: 0,
+        demElevationM: pt.demElevation_m,
+        wseM: pt.demElevation_m,
+        flowVelocityMps: 0,
+        spillThresholdRiseM: 999,
+        nearestFloodDistanceM: around.around.nearestFloodDistanceM,
+        nearestFloodDirectionVi: around.around.nearestFloodDirectionVi,
+        floodedNearbyPct: around.around.floodedPct,
+        timelineHour,
+        isSimulationActive,
+        hazardZoneMatch,
+      });
+    }
+
+    // 6. VÙNG ĐẤT không ngập theo kịch bản hiện tại
     const nearbyHint =
       around.around.floodedCellsCount > 0 && around.around.nearestFloodDistanceM !== null
-        ? `Lưu ý mô phỏng: có vùng ngập cách ${around.around.nearestFloodDistanceM} m về hướng ${around.around.nearestFloodDirectionVi}.`
+        ? `Vùng đất hiện không ngập • Lưu ý mô phỏng: có vùng ngập cách ${around.around.nearestFloodDistanceM} m về hướng ${around.around.nearestFloodDirectionVi}.`
         : pt.spillThresholdRise_m < 900
-          ? `Không ngập theo mô phỏng • Ngưỡng tràn ước tính: cần nước sông dâng thêm +${pt.spillThresholdRise_m.toFixed(1)} m.`
-          : 'Không ngập theo mô phỏng • Địa hình cao / không kết nối tràn lũ trên lưới.';
+          ? `Vùng đất hiện không ngập • Ngưỡng tràn ước tính: cần nước sông dâng thêm +${pt.spillThresholdRise_m.toFixed(1)} m.`
+          : 'Vùng đất không ngập • Cao độ địa hình vượt ngưỡng tràn lũ (+16 m) trên lưới thủy lực.';
 
-    return {
+    return this.buildFloodResult({
       status: 'dry',
+      zoneType: 'land',
+      zoneLabel: 'Vùng đất',
+      decisionCategory: 'dry',
+      decisionLabel: 'Không ngập',
       isFlooded: false,
-      statusLabel: 'Không ngập (theo mô phỏng)',
+      statusLabel: 'Vùng đất • Không ngập',
       detailText: nearbyHint,
       depthM: 0,
       demElevationM: pt.demElevation_m,
@@ -628,7 +1027,7 @@ class PointLocationInspectorService {
       timelineHour,
       isSimulationActive,
       hazardZoneMatch,
-    };
+    });
   }
 
   /**
@@ -638,7 +1037,8 @@ class PointLocationInspectorService {
     lon: number,
     lat: number,
     timelineHour: number = 0,
-    whatIfScenario: FloodScenarioParams = {}
+    whatIfScenario: FloodScenarioParams = {},
+    hints?: PointInspectionHints
   ): Omit<PointInspectionData, 'weather' | 'weatherLoading'> {
     const roundedLon = Math.round(lon * 100000) / 100000;
     const roundedLat = Math.round(lat * 100000) / 100000;
@@ -651,7 +1051,8 @@ class PointLocationInspectorService {
       roundedLon,
       roundedLat,
       timelineHour,
-      whatIfScenario
+      whatIfScenario,
+      hints
     );
 
     const area = this.resolveAreaForPoint(roundedLon, roundedLat, {

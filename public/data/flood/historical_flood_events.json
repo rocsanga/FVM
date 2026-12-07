@@ -1,18 +1,25 @@
 {
-  "version": "1.0.0",
-  "title": "Historical Flood Events Time Series Dataset",
+  "version": "2.0.0",
+  "title": "Historical Flood Events Time Series Dataset (2017, 2018, 2025)",
   "region": "Khanh Hoa & Ninh Thuan",
-  "generated_at": "2026-11-19T00:00:00Z",
-  "source": "Đài Khí tượng Thủy văn Khu vực Nam Trung Bộ & Chi cục Thủy lợi",
-  "scientific_integrity_status": "HISTORICAL_OBSERVED_DATA",
+  "generated_at": "2026-12-07T14:00:00Z",
+  "source": "Đài Khí tượng Thủy văn Khu vực Nam Trung Bộ, Ban Chỉ huy PCTT&TKCN tỉnh Khánh Hòa, Báo Chính phủ, Tuổi Trẻ, Nhân Dân & Báo Khánh Hòa",
+  "scientific_integrity_status": "HISTORICAL_OBSERVED_ANCHORS_WITH_HYDRO_INTERPOLATION",
   "events": [
     {
       "id": "damrey_2017",
+      "year": 2017,
+      "shortTitle": "Lũ 2017 (Bão Damrey)",
       "name": "Lũ lịch sử Bão số 12 (Damrey - 11/2017)",
       "startDate": "2017-11-03T00:00:00+07:00",
       "peakDate": "2017-11-05T06:00:00+07:00",
       "durationHours": 72,
-      "summary": "Trận lũ lịch sử lớn nhất trong 30 năm qua tại Nam Trung Bộ; bão số 12 đổ bộ trực tiếp Khánh Hòa, mưa trên 350mm, mực nước trạm Đồng Trăng đạt đỉnh 12.18m (vượt Báo động 3 là 1.18m).",
+      "peakHour": 32,
+      "floodMechanism": "fluvial_dominant",
+      "riverSurgeScale": 1.0,
+      "pluvialIntensityPeak": 0.72,
+      "summary": "Bão số 12 đổ bộ trực tiếp Khánh Hòa, mưa trên 350 mm; mực nước Đồng Trăng đạt đỉnh 12,18 m (+1,18 m trên BĐ3), gây tràn sông diện rộng hạ lưu Sông Cái Nha Trang & Sông Dinh.",
+      "dataSourceNote": "Mốc đỉnh trạm theo số liệu lịch sử công bố (Đồng Trăng 12,18 m, Ninh Hòa 6,92 m); các giờ trung gian nội suy theo đường quá trình lũ 72h.",
       "peakWaterLevels": {
         "KH-TV-01": 12.18,
         "KH-TV-02": 6.92,
@@ -24,6 +31,52 @@
         "KH-TV-05": 3.85,
         "KH-TV-06": 33.40
       },
+      "affectedAreas": [
+        {
+          "id": "vp_2017",
+          "name": "Vĩnh Phương – Hạ lưu Sông Cái",
+          "district": "Phường Bắc Nha Trang",
+          "mechanism": "combined",
+          "coordinates": [109.1522, 12.2824],
+          "cameraZoom": 13.4,
+          "cameraPitch": 52,
+          "cameraBearing": -15,
+          "observedPeakDepthNote": "Ngập sâu 1,5–3,1 m (đối chứng Sentinel-1 SAR)"
+        },
+        {
+          "id": "vn_2017",
+          "name": "Vĩnh Ngọc – Vĩnh Thạnh",
+          "district": "Phường Tây Nha Trang",
+          "mechanism": "combined",
+          "coordinates": [109.1650, 12.2650],
+          "cameraZoom": 13.5,
+          "cameraPitch": 54,
+          "cameraBearing": -20,
+          "observedPeakDepthNote": "Ngập sâu ven Sông Cái 1,2–2,2 m"
+        },
+        {
+          "id": "dk_2017",
+          "name": "Đồng trũng Diên Khánh – Diên Điền",
+          "district": "Xã Diên Khánh",
+          "mechanism": "river",
+          "coordinates": [109.0944, 12.2611],
+          "cameraZoom": 13.1,
+          "cameraPitch": 50,
+          "cameraBearing": -10,
+          "observedPeakDepthNote": "Nước sông Cái tràn bãi bồi ngập 1,5–2,4 m"
+        },
+        {
+          "id": "nh_2017",
+          "name": "Hạ lưu Sông Dinh – Ninh Hòa",
+          "district": "Phường Ninh Hòa",
+          "mechanism": "river",
+          "coordinates": [109.1306, 12.4961],
+          "cameraZoom": 13.0,
+          "cameraPitch": 52,
+          "cameraBearing": 0,
+          "observedPeakDepthNote": "Trạm Ninh Hòa đạt 6,92 m, ngập đồng bằng hạ lưu"
+        }
+      ],
       "timelineSteps": [
         {
           "hour": 0,
@@ -69,7 +122,7 @@
         },
         {
           "hour": 24,
-          "description": "Bão đổ bộ tâm bão qua Nam Khánh Hòa, mưa cực lớn > 250mm, nước lũ dâng vượt Báo động 2.",
+          "description": "Bão đổ bộ tâm bão qua Nam Khánh Hòa, mưa cực lớn > 250 mm, nước lũ dâng vượt Báo động 2.",
           "stationLevels": {
             "KH-TV-01": 10.60, "KH-TV-02": 5.85, "KH-TV-03": 5.40, "KH-TV-04": 14.20,
             "NT-TV-01": 38.10, "NT-TV-02": 3.80, "NT-TV-03": 10.80, "KH-TV-05": 3.10, "KH-TV-06": 31.50
@@ -90,7 +143,7 @@
         },
         {
           "hour": 32,
-          "description": "ĐỈNH LŨ LỊCH SỬ: Trạm Đồng Trăng chạm mức 12.18m (+1.18m trên BĐ3). Toàn bộ hạ lưu Vĩnh Phương, Vĩnh Ngọc, Diên Khánh bị ngập lút.",
+          "description": "ĐỈNH LŨ LỊCH SỬ: Trạm Đồng Trăng chạm mức 12,18 m (+1,18 m trên BĐ3). Hạ lưu Vĩnh Phương, Vĩnh Ngọc, Diên Khánh ngập sâu.",
           "stationLevels": {
             "KH-TV-01": 12.18, "KH-TV-02": 6.92, "KH-TV-03": 6.45, "KH-TV-04": 15.60,
             "NT-TV-01": 39.20, "NT-TV-02": 4.75, "NT-TV-03": 12.30, "KH-TV-05": 3.85, "KH-TV-06": 33.40
@@ -111,7 +164,7 @@
         },
         {
           "hour": 44,
-          "description": "Lũ thượng nguồn đạt đỉnh và bắt đầu giảm, nước dồn về đồng bằng hạ du và các vùng trũng ven biển.",
+          "description": "Mưa giảm mạnh, lũ thượng nguồn rút xuống, nước dồn chậm ra vùng trũng ven biển.",
           "stationLevels": {
             "KH-TV-01": 10.85, "KH-TV-02": 6.30, "KH-TV-03": 5.75, "KH-TV-04": 13.80,
             "NT-TV-01": 37.80, "NT-TV-02": 4.10, "NT-TV-03": 10.40, "KH-TV-05": 3.20, "KH-TV-06": 30.20
@@ -132,7 +185,7 @@
         },
         {
           "hour": 56,
-          "description": "Mưa tạnh dần, các hồ chứa hạ lưu lượng xả điều tiết, nước rút chậm trên các cánh đồng.",
+          "description": "Mưa tạnh hẳn, các hồ chứa giảm xả điều tiết, vùng ngập co hẹp dần.",
           "stationLevels": {
             "KH-TV-01": 8.90, "KH-TV-02": 5.10, "KH-TV-03": 4.60, "KH-TV-04": 12.10,
             "NT-TV-01": 36.40, "NT-TV-02": 3.10, "NT-TV-03": 8.90, "KH-TV-05": 2.40, "KH-TV-06": 28.10
@@ -149,11 +202,11 @@
             "KH-HO-01": true, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
             "NT-HO-01": true, "NT-HO-02": true, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
           },
-          "rainIntensity": { "HonBa": 6.0, "KhanhVinh": 8.0, "NinhHoa": 4.0, "NhaTrang": 2.5, "PhanRang": 1.0 }
+          "rainIntensity": { "HonBa": 2.0, "KhanhVinh": 2.5, "NinhHoa": 1.0, "NhaTrang": 0.5, "PhanRang": 0.0 }
         },
         {
           "hour": 72,
-          "description": "Lũ rút hoàn toàn về dưới Báo động 1, công tác khắc phục hậu quả thiên tai được triển khai.",
+          "description": "Mưa ngừng hoàn toàn, nước lũ rút về lòng sông dưới Báo động 1.",
           "stationLevels": {
             "KH-TV-01": 5.40, "KH-TV-02": 2.80, "KH-TV-03": 2.90, "KH-TV-04": 7.20,
             "NT-TV-01": 30.10, "NT-TV-02": 1.60, "NT-TV-03": 5.90, "KH-TV-05": 1.20, "KH-TV-06": 20.50
@@ -170,7 +223,420 @@
             "KH-HO-01": false, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
             "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
           },
-          "rainIntensity": { "HonBa": 0.5, "KhanhVinh": 1.0, "NinhHoa": 0.0, "NhaTrang": 0.0, "PhanRang": 0.0 }
+          "rainIntensity": { "HonBa": 0.0, "KhanhVinh": 0.0, "NinhHoa": 0.0, "NhaTrang": 0.0, "PhanRang": 0.0 }
+        }
+      ]
+    },
+    {
+      "id": "toraji_2018",
+      "year": 2018,
+      "shortTitle": "Lũ 2018 (Bão Toraji)",
+      "name": "Mưa Lũ Đô Thị Bão số 8 Toraji (11/2018)",
+      "startDate": "2018-11-17T18:00:00+07:00",
+      "peakDate": "2018-11-18T12:00:00+07:00",
+      "durationHours": 72,
+      "peakHour": 22,
+      "floodMechanism": "pluvial_urban",
+      "riverSurgeScale": 0.45,
+      "pluvialIntensityPeak": 1.15,
+      "summary": "Hoàn lưu bão số 8 gây mưa kỷ lục tại TP. Nha Trang (235 mm/3 giờ sáng 18/11, tổng 380 mm). Sông Cái tại Đồng Trăng chỉ vượt BĐ1 (8,57 m), nhưng nước mưa dồn ứ tại các vùng trũng kín nội đô gây ngập nặng 0,6–1,0 m.",
+      "dataSourceNote": "Mốc thực đo: mưa Nha Trang 235 mm/3h (18/11), tổng đợt 380 mm; Đồng Trăng 8,57 m (18/11) và đợt nối tiếp 25/11 (9,84 m; Ninh Hòa 5,05 m, hồ Suối Dầu xả 68,2 m³/s). Chuỗi 72h nội suy theo quá trình mưa tụ – rút.",
+      "peakWaterLevels": {
+        "KH-TV-01": 8.57,
+        "KH-TV-02": 5.05,
+        "KH-TV-03": 4.95,
+        "KH-TV-04": 3.80,
+        "NT-TV-01": 4.20,
+        "NT-TV-02": 7.60,
+        "NT-TV-03": 3.40,
+        "NT-TV-04": 2.30,
+        "KH-TV-05": 2.40,
+        "KH-TV-06": 26.80
+      },
+      "affectedAreas": [
+        {
+          "id": "ph_2018",
+          "name": "Phước Hải – Phước Long (Trũng nội đô)",
+          "district": "Phường Nam Nha Trang",
+          "mechanism": "pluvial",
+          "coordinates": [109.1800, 12.2250],
+          "cameraZoom": 13.8,
+          "cameraPitch": 52,
+          "cameraBearing": -20,
+          "observedPeakDepthNote": "Ngập úng trũng kín 0,6–1,0 m do mưa 235 mm/3h không thoát kịp"
+        },
+        {
+          "id": "vt_2018",
+          "name": "KĐT Vĩnh Thái – Mỹ Gia",
+          "district": "Phường Tây Nha Trang",
+          "mechanism": "pluvial",
+          "coordinates": [109.1670, 12.2380],
+          "cameraZoom": 13.6,
+          "cameraPitch": 54,
+          "cameraBearing": -15,
+          "observedPeakDepthNote": "Ngập sâu 0,6–1,0 m tại vùng trũng đô thị hóa"
+        },
+        {
+          "id": "vtr_2018",
+          "name": "Phường Vĩnh Trường – Bình Tân",
+          "district": "Phường Nam Nha Trang",
+          "mechanism": "pluvial",
+          "coordinates": [109.1930, 12.2080],
+          "cameraZoom": 13.7,
+          "cameraPitch": 52,
+          "cameraBearing": -25,
+          "observedPeakDepthNote": "Ngập cục bộ trũng kín ven biển và chân đồi"
+        },
+        {
+          "id": "d2310_2018",
+          "name": "Trục 23/10 – Vĩnh Hiệp – Vĩnh Ngọc",
+          "district": "Phường Tây Nha Trang",
+          "mechanism": "combined",
+          "coordinates": [109.1520, 12.2510],
+          "cameraZoom": 13.5,
+          "cameraPitch": 52,
+          "cameraBearing": -10,
+          "observedPeakDepthNote": "Ngập tuyến 23/10 sâu 0,5–0,9 m, giao thông tê liệt"
+        }
+      ],
+      "timelineSteps": [
+        {
+          "hour": 0,
+          "description": "Đêm 17/11: Hoàn lưu bão số 8 gây mưa vừa tại Nha Trang, mực nước sông còn dưới Báo động 1.",
+          "stationLevels": {
+            "KH-TV-01": 4.10, "KH-TV-02": 2.30, "KH-TV-03": 2.40, "KH-TV-04": 1.90,
+            "NT-TV-01": 2.60, "NT-TV-02": 4.80, "NT-TV-03": 2.10, "KH-TV-05": 1.10, "KH-TV-06": 19.00
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 35.0, "KH-HO-02": 28.0, "KH-HO-03": 16.0, "KH-HO-04": 25.0,
+            "NT-HO-01": 40.0, "NT-HO-02": 32.0, "NT-HO-03": 18.0, "NT-HO-04": 10.0, "KH-TD-01": 28.0, "NT-TD-01": 30.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 12.0, "KH-HO-02": 10.0, "KH-HO-03": 6.0, "KH-HO-04": 10.0,
+            "NT-HO-01": 15.0, "NT-HO-02": 12.0, "NT-HO-03": 8.0, "NT-HO-04": 4.0, "KH-TD-01": 20.0, "NT-TD-01": 22.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 18.0, "KhanhVinh": 14.0, "NinhHoa": 15.0, "NhaTrang": 28.0, "PhanRang": 6.0 }
+        },
+        {
+          "hour": 12,
+          "description": "Sáng 18/11 (06h–09h): Mưa cực đoan 235 mm trong 3 giờ tại TP. Nha Trang, nước mưa dâng nhanh trong các trũng kín nội đô.",
+          "stationLevels": {
+            "KH-TV-01": 6.80, "KH-TV-02": 3.80, "KH-TV-03": 3.90, "KH-TV-04": 3.10,
+            "NT-TV-01": 3.40, "NT-TV-02": 6.10, "NT-TV-03": 2.70, "KH-TV-05": 1.80, "KH-TV-06": 23.20
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 115.0, "KH-HO-02": 95.0, "KH-HO-03": 45.0, "KH-HO-04": 82.0,
+            "NT-HO-01": 85.0, "NT-HO-02": 72.0, "NT-HO-03": 38.0, "NT-HO-04": 22.0, "KH-TD-01": 65.0, "NT-TD-01": 70.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 45.0, "KH-HO-02": 42.0, "KH-HO-03": 18.0, "KH-HO-04": 35.0,
+            "NT-HO-01": 35.0, "NT-HO-02": 28.0, "NT-HO-03": 15.0, "NT-HO-04": 10.0, "KH-TD-01": 40.0, "NT-TD-01": 45.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": true, "KH-HO-03": false, "KH-HO-04": true,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 44.0, "KhanhVinh": 32.0, "NinhHoa": 36.0, "NhaTrang": 78.3, "PhanRang": 14.0 }
+        },
+        {
+          "hour": 22,
+          "description": "ĐỈNH NGẬP ĐÔ THỊ 18/11: Tổng mưa đạt 380 mm, Vĩnh Thái – Phước Hải – Vĩnh Trường ngập 0,6–1,0 m; Đồng Trăng đạt 8,57 m (> BĐ1).",
+          "stationLevels": {
+            "KH-TV-01": 8.57, "KH-TV-02": 5.05, "KH-TV-03": 4.95, "KH-TV-04": 3.80,
+            "NT-TV-01": 4.20, "NT-TV-02": 7.60, "NT-TV-03": 3.40, "KH-TV-05": 2.40, "KH-TV-06": 26.80
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 160.0, "KH-HO-02": 110.0, "KH-HO-03": 58.0, "KH-HO-04": 96.0,
+            "NT-HO-01": 120.0, "NT-HO-02": 95.0, "NT-HO-03": 45.0, "NT-HO-04": 28.0, "KH-TD-01": 80.0, "NT-TD-01": 85.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 75.0, "KH-HO-02": 68.2, "KH-HO-03": 28.0, "KH-HO-04": 56.5,
+            "NT-HO-01": 55.0, "NT-HO-02": 42.0, "NT-HO-03": 20.0, "NT-HO-04": 12.0, "KH-TD-01": 55.0, "NT-TD-01": 60.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": true, "KH-HO-02": true, "KH-HO-03": false, "KH-HO-04": true,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 48.0, "KhanhVinh": 38.0, "NinhHoa": 42.0, "NhaTrang": 86.0, "PhanRang": 16.0 }
+        },
+        {
+          "hour": 36,
+          "description": "Mưa lớn suy yếu nhanh, lũ sông hạ dần nhưng các vùng trũng kín nội đô vẫn tiêu thoát chậm.",
+          "stationLevels": {
+            "KH-TV-01": 7.20, "KH-TV-02": 4.20, "KH-TV-03": 4.10, "KH-TV-04": 3.15,
+            "NT-TV-01": 3.60, "NT-TV-02": 6.40, "NT-TV-03": 2.85, "KH-TV-05": 1.95, "KH-TV-06": 23.50
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 90.0, "KH-HO-02": 58.0, "KH-HO-03": 32.0, "KH-HO-04": 48.0,
+            "NT-HO-01": 70.0, "NT-HO-02": 55.0, "NT-HO-03": 26.0, "NT-HO-04": 15.0, "KH-TD-01": 45.0, "NT-TD-01": 50.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 55.0, "KH-HO-02": 42.0, "KH-HO-03": 20.0, "KH-HO-04": 34.0,
+            "NT-HO-01": 40.0, "NT-HO-02": 32.0, "NT-HO-03": 15.0, "NT-HO-04": 10.0, "KH-TD-01": 35.0, "NT-TD-01": 40.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": true, "KH-HO-03": false, "KH-HO-04": true,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 12.0, "KhanhVinh": 9.0, "NinhHoa": 10.0, "NhaTrang": 14.0, "PhanRang": 3.0 }
+        },
+        {
+          "hour": 52,
+          "description": "Mưa ngừng hẳn, nước tại các vùng trũng nội đô rút chậm qua hệ thống cống và tiêu tự nhiên.",
+          "stationLevels": {
+            "KH-TV-01": 5.40, "KH-TV-02": 3.10, "KH-TV-03": 3.05, "KH-TV-04": 2.40,
+            "NT-TV-01": 3.00, "NT-TV-02": 5.40, "NT-TV-03": 2.30, "KH-TV-05": 1.45, "KH-TV-06": 20.80
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 52.0, "KH-HO-02": 32.0, "KH-HO-03": 20.0, "KH-HO-04": 24.0,
+            "NT-HO-01": 45.0, "NT-HO-02": 35.0, "NT-HO-03": 18.0, "NT-HO-04": 10.0, "KH-TD-01": 30.0, "NT-TD-01": 34.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 30.0, "KH-HO-02": 20.0, "KH-HO-03": 12.0, "KH-HO-04": 14.0,
+            "NT-HO-01": 25.0, "NT-HO-02": 20.0, "NT-HO-03": 10.0, "NT-HO-04": 6.0, "KH-TD-01": 22.0, "NT-TD-01": 25.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 0.5, "KhanhVinh": 0.5, "NinhHoa": 0.0, "NhaTrang": 0.0, "PhanRang": 0.0 }
+        },
+        {
+          "hour": 72,
+          "description": "Nước rút cạn hoàn toàn khỏi các khu đô thị trũng thấp và lòng đường Nha Trang.",
+          "stationLevels": {
+            "KH-TV-01": 4.30, "KH-TV-02": 2.40, "KH-TV-03": 2.50, "KH-TV-04": 1.95,
+            "NT-TV-01": 2.70, "NT-TV-02": 4.90, "NT-TV-03": 2.10, "KH-TV-05": 1.15, "KH-TV-06": 19.20
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 36.0, "KH-HO-02": 22.0, "KH-HO-03": 15.0, "KH-HO-04": 16.0,
+            "NT-HO-01": 35.0, "NT-HO-02": 28.0, "NT-HO-03": 15.0, "NT-HO-04": 8.0, "KH-TD-01": 25.0, "NT-TD-01": 28.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 15.0, "KH-HO-02": 10.0, "KH-HO-03": 8.0, "KH-HO-04": 8.0,
+            "NT-HO-01": 15.0, "NT-HO-02": 12.0, "NT-HO-03": 8.0, "NT-HO-04": 4.0, "KH-TD-01": 18.0, "NT-TD-01": 20.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 0.0, "KhanhVinh": 0.0, "NinhHoa": 0.0, "NhaTrang": 0.0, "PhanRang": 0.0 }
+        }
+      ]
+    },
+    {
+      "id": "flood_2025",
+      "year": 2025,
+      "shortTitle": "Lũ 2025 (Kỷ lục 11/2025)",
+      "name": "Mưa Lũ Lịch Sử Tháng 11/2025 (Khánh Hòa – Ninh Thuận)",
+      "startDate": "2025-11-18T18:00:00+07:00",
+      "peakDate": "2025-11-20T05:00:00+07:00",
+      "durationHours": 72,
+      "peakHour": 30,
+      "floodMechanism": "extreme_combined",
+      "riverSurgeScale": 1.24,
+      "pluvialIntensityPeak": 1.32,
+      "summary": "Đợt mưa lũ đặc biệt lớn 18–22/11/2025: Đồng Trăng đạt 13,14 m (+2,14 m trên BĐ3), Ninh Hòa 6,73 m (vượt mốc lịch sử 1986), Tân Mỹ 40,25 m; hồ Sông Cái, Đá Bàn, Suối Dầu xả điều tiết gây ngập sâu 1–3 m diện rộng.",
+      "dataSourceNote": "Mốc thực đo 19–20/11/2025 (Báo Chính phủ, Tuổi Trẻ, Báo Khánh Hòa): Đồng Trăng 13,14 m (05h 20/11), Ninh Hòa 6,73 m (09h 20/11), Tân Mỹ 40,25 m (04h 20/11), Phan Rang 4,85 m; Cam Phước Đông ~400 mm, Thành Sơn 370 mm; Đá Bàn xả 186,5 m³/s, Suối Dầu 74,3 m³/s. Các giờ trung gian nội suy theo pha dâng – rút 21–22/11.",
+      "peakWaterLevels": {
+        "KH-TV-01": 13.14,
+        "KH-TV-02": 6.73,
+        "KH-TV-03": 7.65,
+        "KH-TV-04": 5.85,
+        "NT-TV-01": 4.85,
+        "NT-TV-02": 40.25,
+        "NT-TV-03": 7.10,
+        "NT-TV-04": 5.20,
+        "KH-TV-05": 4.30,
+        "KH-TV-06": 34.80
+      },
+      "affectedAreas": [
+        {
+          "id": "tay_nt_2025",
+          "name": "Tây Nha Trang (Võ Cang – Võ Cạnh – Lư Cấm)",
+          "district": "Phường Tây Nha Trang",
+          "mechanism": "combined",
+          "coordinates": [109.1380, 12.2560],
+          "cameraZoom": 13.4,
+          "cameraPitch": 54,
+          "cameraBearing": -15,
+          "observedPeakDepthNote": "Ngập sâu gần 2 m, nước dâng nhanh trong đêm 19–20/11"
+        },
+        {
+          "id": "vp_2025",
+          "name": "Bắc Nha Trang (Vĩnh Phương – Vĩnh Ngọc)",
+          "district": "Phường Bắc Nha Trang",
+          "mechanism": "combined",
+          "coordinates": [109.1522, 12.2824],
+          "cameraZoom": 13.3,
+          "cameraPitch": 52,
+          "cameraBearing": -20,
+          "observedPeakDepthNote": "Đồng Trăng đạt đỉnh 13,14 m (+2,14 m BĐ3), ngập sâu diện rộng"
+        },
+        {
+          "id": "ph_2025",
+          "name": "Nam Nha Trang (Phước Hải – Vĩnh Thái – Vĩnh Trường)",
+          "district": "Phường Nam Nha Trang",
+          "mechanism": "pluvial",
+          "coordinates": [109.1800, 12.2250],
+          "cameraZoom": 13.4,
+          "cameraPitch": 52,
+          "cameraBearing": -18,
+          "observedPeakDepthNote": "Ngập úng đô thị kết hợp triều cường và mưa lớn kéo dài"
+        },
+        {
+          "id": "nh_2025",
+          "name": "Ninh Hòa (Sông Dinh – Vượt mốc 1986)",
+          "district": "Phường Ninh Hòa",
+          "mechanism": "river",
+          "coordinates": [109.1306, 12.4961],
+          "cameraZoom": 13.0,
+          "cameraPitch": 52,
+          "cameraBearing": 0,
+          "observedPeakDepthNote": "Trạm Ninh Hòa đạt 6,73 m (> BĐ3 1,03 m), hồ Đá Bàn xả 186,5 m³/s"
+        },
+        {
+          "id": "pr_2025",
+          "name": "Hạ lưu Sông Cái Phan Rang – An Hải",
+          "district": "Phường Phan Rang",
+          "mechanism": "river",
+          "coordinates": [109.0150, 11.5580],
+          "cameraZoom": 13.0,
+          "cameraPitch": 52,
+          "cameraBearing": -10,
+          "observedPeakDepthNote": "Tân Mỹ đạt 40,25 m, Phan Rang 4,85 m; ngập sâu 1–3 m"
+        }
+      ],
+      "timelineSteps": [
+        {
+          "hour": 0,
+          "description": "Chiều tối 18/11: Mưa lớn dồn dập từ thượng nguồn Khánh Vĩnh, Khánh Sơn, Ninh Sơn; mực nước sông bắt đầu lên.",
+          "stationLevels": {
+            "KH-TV-01": 5.60, "KH-TV-02": 3.10, "KH-TV-03": 3.20, "KH-TV-04": 2.40,
+            "NT-TV-01": 1.90, "NT-TV-02": 31.20, "NT-TV-03": 3.10, "KH-TV-05": 1.35, "KH-TV-06": 21.50
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 85.0, "KH-HO-02": 38.0, "KH-HO-03": 24.0, "KH-HO-04": 65.0,
+            "NT-HO-01": 180.0, "NT-HO-02": 110.0, "NT-HO-03": 42.0, "NT-HO-04": 28.0, "KH-TD-01": 55.0, "NT-TD-01": 95.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 35.0, "KH-HO-02": 18.0, "KH-HO-03": 10.0, "KH-HO-04": 25.0,
+            "NT-HO-01": 65.0, "NT-HO-02": 45.0, "NT-HO-03": 18.0, "NT-HO-04": 12.0, "KH-TD-01": 35.0, "NT-TD-01": 55.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
+            "NT-HO-01": true, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 28.0, "KhanhVinh": 34.0, "NinhHoa": 22.0, "NhaTrang": 20.0, "PhanRang": 24.0 }
+        },
+        {
+          "hour": 14,
+          "description": "Sáng 19/11 (07h): Ninh Hòa chạm 5,77 m (> BĐ3), Tân Mỹ 36,03 m, Phan Rang 2,25 m; hồ Sông Cái và Đá Bàn mở tràn điều tiết.",
+          "stationLevels": {
+            "KH-TV-01": 10.20, "KH-TV-02": 5.77, "KH-TV-03": 5.85, "KH-TV-04": 4.20,
+            "NT-TV-01": 2.25, "NT-TV-02": 36.03, "NT-TV-03": 5.10, "KH-TV-05": 2.85, "KH-TV-06": 29.80
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 280.0, "KH-HO-02": 115.0, "KH-HO-03": 68.0, "KH-HO-04": 140.0,
+            "NT-HO-01": 620.0, "NT-HO-02": 380.0, "NT-HO-03": 135.0, "NT-HO-04": 75.0, "KH-TD-01": 120.0, "NT-TD-01": 240.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 150.0, "KH-HO-02": 58.0, "KH-HO-03": 36.0, "KH-HO-04": 82.0,
+            "NT-HO-01": 450.0, "NT-HO-02": 260.0, "NT-HO-03": 90.0, "NT-HO-04": 45.0, "KH-TD-01": 85.0, "NT-TD-01": 180.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": true, "KH-HO-02": true, "KH-HO-03": true, "KH-HO-04": true,
+            "NT-HO-01": true, "NT-HO-02": true, "NT-HO-03": true, "NT-HO-04": true, "KH-TD-01": true, "NT-TD-01": true
+          },
+          "rainIntensity": { "HonBa": 65.0, "KhanhVinh": 78.0, "NinhHoa": 58.0, "NhaTrang": 48.0, "PhanRang": 46.0 }
+        },
+        {
+          "hour": 30,
+          "description": "ĐỈNH LŨ KỶ LỤC (04h–09h ngày 20/11): Đồng Trăng đạt 13,14 m (+2,14 m BĐ3), Ninh Hòa 6,73 m (vượt 1986), Tân Mỹ 40,25 m, Phan Rang 4,85 m.",
+          "stationLevels": {
+            "KH-TV-01": 13.14, "KH-TV-02": 6.73, "KH-TV-03": 7.65, "KH-TV-04": 5.85,
+            "NT-TV-01": 4.85, "NT-TV-02": 40.25, "NT-TV-03": 7.10, "KH-TV-05": 4.30, "KH-TV-06": 34.80
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 420.0, "KH-HO-02": 165.0, "KH-HO-03": 95.0, "KH-HO-04": 210.0,
+            "NT-HO-01": 1280.0, "NT-HO-02": 580.0, "NT-HO-03": 210.0, "NT-HO-04": 120.0, "KH-TD-01": 195.0, "NT-TD-01": 340.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 240.0, "KH-HO-02": 95.0, "KH-HO-03": 62.0, "KH-HO-04": 145.0,
+            "NT-HO-01": 1230.0, "NT-HO-02": 460.0, "NT-HO-03": 165.0, "NT-HO-04": 90.0, "KH-TD-01": 165.0, "NT-TD-01": 290.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": true, "KH-HO-02": true, "KH-HO-03": true, "KH-HO-04": true,
+            "NT-HO-01": true, "NT-HO-02": true, "NT-HO-03": true, "NT-HO-04": true, "KH-TD-01": true, "NT-TD-01": true
+          },
+          "rainIntensity": { "HonBa": 88.0, "KhanhVinh": 96.0, "NinhHoa": 74.0, "NhaTrang": 66.0, "PhanRang": 62.0 }
+        },
+        {
+          "hour": 42,
+          "description": "Chiều tối 20/11 – sáng 21/11: Mưa giảm mạnh, Đồng Trăng hạ xuống dưới 12 m; hồ Đá Bàn giảm xả về 186,5 m³/s, Suối Dầu 74,3 m³/s.",
+          "stationLevels": {
+            "KH-TV-01": 11.40, "KH-TV-02": 5.95, "KH-TV-03": 6.40, "KH-TV-04": 4.80,
+            "NT-TV-01": 3.95, "NT-TV-02": 37.80, "NT-TV-03": 5.60, "KH-TV-05": 3.40, "KH-TV-06": 31.40
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 210.0, "KH-HO-02": 85.0, "KH-HO-03": 48.0, "KH-HO-04": 92.0,
+            "NT-HO-01": 480.0, "NT-HO-02": 290.0, "NT-HO-03": 105.0, "NT-HO-04": 55.0, "KH-TD-01": 95.0, "NT-TD-01": 160.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 186.5, "KH-HO-02": 74.3, "KH-HO-03": 40.0, "KH-HO-04": 72.0,
+            "NT-HO-01": 420.0, "NT-HO-02": 240.0, "NT-HO-03": 85.0, "NT-HO-04": 45.0, "KH-TD-01": 80.0, "NT-TD-01": 140.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": true, "KH-HO-02": true, "KH-HO-03": true, "KH-HO-04": true,
+            "NT-HO-01": true, "NT-HO-02": true, "NT-HO-03": true, "NT-HO-04": true, "KH-TD-01": true, "NT-TD-01": true
+          },
+          "rainIntensity": { "HonBa": 20.0, "KhanhVinh": 24.0, "NinhHoa": 18.0, "NhaTrang": 14.0, "PhanRang": 12.0 }
+        },
+        {
+          "hour": 56,
+          "description": "Ngày 21–22/11: Mưa đã ngừng, các hồ đóng dần cửa tràn, vùng ngập ở Tây Nha Trang, Diên Khánh & Phan Rang co rút dần.",
+          "stationLevels": {
+            "KH-TV-01": 8.95, "KH-TV-02": 4.60, "KH-TV-03": 4.80, "KH-TV-04": 3.40,
+            "NT-TV-01": 2.95, "NT-TV-02": 34.50, "NT-TV-03": 4.10, "KH-TV-05": 2.35, "KH-TV-06": 26.80
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 95.0, "KH-HO-02": 42.0, "KH-HO-03": 24.0, "KH-HO-04": 40.0,
+            "NT-HO-01": 190.0, "NT-HO-02": 130.0, "NT-HO-03": 48.0, "NT-HO-04": 22.0, "KH-TD-01": 48.0, "NT-TD-01": 75.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 80.0, "KH-HO-02": 35.0, "KH-HO-03": 20.0, "KH-HO-04": 32.0,
+            "NT-HO-01": 160.0, "NT-HO-02": 110.0, "NT-HO-03": 40.0, "NT-HO-04": 18.0, "KH-TD-01": 42.0, "NT-TD-01": 65.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": true, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
+            "NT-HO-01": true, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 1.0, "KhanhVinh": 1.5, "NinhHoa": 0.5, "NhaTrang": 0.5, "PhanRang": 0.0 }
+        },
+        {
+          "hour": 72,
+          "description": "Cuối ngày 22/11: Lũ rút hoàn toàn khỏi vùng dân cư, mực nước các sông về dưới Báo động 1.",
+          "stationLevels": {
+            "KH-TV-01": 5.60, "KH-TV-02": 2.90, "KH-TV-03": 2.95, "KH-TV-04": 2.15,
+            "NT-TV-01": 2.10, "NT-TV-02": 30.80, "NT-TV-03": 3.00, "KH-TV-05": 1.35, "KH-TV-06": 21.00
+          },
+          "reservoirInflows": {
+            "KH-HO-01": 48.0, "KH-HO-02": 24.0, "KH-HO-03": 16.0, "KH-HO-04": 18.0,
+            "NT-HO-01": 70.0, "NT-HO-02": 52.0, "NT-HO-03": 24.0, "NT-HO-04": 12.0, "KH-TD-01": 32.0, "NT-TD-01": 45.0
+          },
+          "reservoirOutflows": {
+            "KH-HO-01": 24.0, "KH-HO-02": 12.0, "KH-HO-03": 8.0, "KH-HO-04": 8.0,
+            "NT-HO-01": 32.0, "NT-HO-02": 22.0, "NT-HO-03": 12.0, "NT-HO-04": 6.0, "KH-TD-01": 24.0, "NT-TD-01": 30.0
+          },
+          "spillwayOpen": {
+            "KH-HO-01": false, "KH-HO-02": false, "KH-HO-03": false, "KH-HO-04": false,
+            "NT-HO-01": false, "NT-HO-02": false, "NT-HO-03": false, "NT-HO-04": false, "KH-TD-01": false, "NT-TD-01": false
+          },
+          "rainIntensity": { "HonBa": 0.0, "KhanhVinh": 0.0, "NinhHoa": 0.0, "NhaTrang": 0.0, "PhanRang": 0.0 }
         }
       ]
     }

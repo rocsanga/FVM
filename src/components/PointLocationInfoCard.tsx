@@ -17,8 +17,13 @@ import {
   X,
   Droplets,
   Mountain,
+  ShieldCheck,
 } from 'lucide-react';
-import type { PointInspectionData, PointFloodStatusCode } from '../services/pointLocationInspectorService';
+import type {
+  PointInspectionData,
+  PointFloodStatusCode,
+  PointTerrainZoneType,
+} from '../services/pointLocationInspectorService';
 import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
 import { DataStatusBadge } from './DataStatusBadge';
 
@@ -38,35 +43,42 @@ const FLOOD_BANNER_STYLES: Record<
     dot: 'bg-red-500 animate-pulse',
     titleColor: 'text-red-200',
     badgeBg: 'bg-red-600 text-white',
-    badgeText: 'ĐANG NGẬP',
+    badgeText: 'NGẬP',
   },
   dry: {
     container: 'bg-emerald-950/40 border-emerald-600/45',
     dot: 'bg-emerald-400',
     titleColor: 'text-emerald-200',
     badgeBg: 'bg-emerald-700/90 text-white',
-    badgeText: 'KHÔNG NGẬP (MÔ PHỎNG)',
+    badgeText: 'KHÔNG NGẬP',
+  },
+  unfloodable: {
+    container: 'bg-indigo-950/45 border-indigo-500/50',
+    dot: 'bg-indigo-400',
+    titleColor: 'text-indigo-200',
+    badgeBg: 'bg-indigo-600/90 text-white',
+    badgeText: 'KHÔNG THỂ NGẬP',
   },
   river: {
     container: 'bg-sky-950/50 border-sky-500/50',
     dot: 'bg-sky-400',
     titleColor: 'text-sky-200',
     badgeBg: 'bg-sky-600/90 text-white',
-    badgeText: 'LÒNG SÔNG',
+    badgeText: 'VÙNG NƯỚC',
   },
   lake: {
     container: 'bg-cyan-950/50 border-cyan-500/50',
     dot: 'bg-cyan-400',
     titleColor: 'text-cyan-200',
     badgeBg: 'bg-cyan-600/90 text-white',
-    badgeText: 'HỒ / ĐẦM PHÁ',
+    badgeText: 'VÙNG NƯỚC',
   },
   ocean: {
     container: 'bg-blue-950/50 border-blue-500/50',
     dot: 'bg-blue-400',
     titleColor: 'text-blue-200',
     badgeBg: 'bg-blue-600/90 text-white',
-    badgeText: 'MẶT BIỂN',
+    badgeText: 'VÙNG NƯỚC',
   },
   outside: {
     container: 'bg-violet-950/45 border-violet-500/45',
@@ -75,6 +87,14 @@ const FLOOD_BANNER_STYLES: Record<
     badgeBg: 'bg-violet-600/80 text-white',
     badgeText: 'NGOÀI VÙNG MÔ PHỎNG',
   },
+};
+
+const ZONE_CHIP_STYLES: Record<PointTerrainZoneType, string> = {
+  mountain: 'bg-indigo-950/80 text-indigo-200 border-indigo-500/45',
+  river: 'bg-sky-950/80 text-sky-200 border-sky-500/45',
+  ocean: 'bg-blue-950/80 text-blue-200 border-blue-500/45',
+  lake: 'bg-cyan-950/80 text-cyan-200 border-cyan-500/45',
+  land: 'bg-emerald-950/75 text-emerald-200 border-emerald-500/40',
 };
 
 export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React.memo(({
@@ -94,7 +114,7 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
 
   return (
     <div
-      className="w-[340px] sm:w-[370px] glass-panel rounded-2xl border border-white/15 bg-slate-950/92 shadow-2xl text-slate-100 overflow-hidden pointer-events-auto select-none animate-in fade-in slide-in-from-left-2 duration-200"
+      className="w-full sm:w-[370px] glass-panel rounded-2xl border border-white/15 bg-slate-950/92 shadow-2xl text-slate-100 overflow-hidden pointer-events-auto select-none animate-in fade-in slide-in-from-left-2 duration-200"
       role="dialog"
       aria-label="Thông tin vị trí đã chọn trên bản đồ"
     >
@@ -137,7 +157,7 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-            title="Đóng khung thông tin (Esc)"
+            title="Đóng khung thông tin (Esc hoặc nhấn đúp bản đồ)"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -146,15 +166,29 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
 
       {/* Body */}
       <div className="p-3.5 space-y-2.5 max-h-[64vh] overflow-y-auto">
-        {/* 1. Thuộc khu vực nào */}
+        {/* 1. Thuộc khu vực nào & Phân loại địa hình (Núi / Sông / Biển / Hồ / Đất) */}
         <div className="p-2.5 rounded-xl bg-slate-900/80 border border-white/8 space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-cyan-400">
-            <MapPin className="w-3 h-3 shrink-0" />
-            <span>Khu vực</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-cyan-400">
+              <MapPin className="w-3 h-3 shrink-0" />
+              <span>Khu vực</span>
+            </div>
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                ZONE_CHIP_STYLES[flood.zoneType] ?? ZONE_CHIP_STYLES.land
+              }`}
+            >
+              {flood.zoneLabel}
+            </span>
           </div>
           <div className="text-xs font-bold text-white leading-snug">
             {area.displayAreaText}
           </div>
+          {flood.waterBodyName && (
+            <div className="text-[10px] text-sky-300 leading-snug">
+              Đối tượng thủy văn: <span className="font-semibold">{flood.waterBodyName}</span>
+            </div>
+          )}
           {area.formerUnits && area.isInsideKhanhHoa && (
             <div className="text-[10px] text-slate-400 leading-snug">
               Địa bàn trước sáp nhập: <span className="text-slate-300">{area.formerUnits}</span>
@@ -249,6 +283,8 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
             <div className="flex items-center gap-1.5">
               {flood.status === 'flooded' ? (
                 <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+              ) : flood.status === 'unfloodable' ? (
+                <ShieldCheck className="w-4 h-4 text-indigo-400 shrink-0" />
               ) : flood.status === 'dry' ? (
                 <CheckCircle2
                   className={`w-4 h-4 shrink-0 ${
@@ -296,6 +332,9 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
           </div>
 
           <SimulationSafetyDisclaimer variant="compact" />
+          <div className="text-[10px] text-slate-400/90 text-right pt-0.5">
+            Nhấn chuột 2 lần vào bản đồ hoặc <span className="font-mono text-slate-300">Esc</span> để tắt khung
+          </div>
         </div>
       </div>
     </div>

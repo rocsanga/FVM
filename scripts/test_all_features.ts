@@ -95,6 +95,7 @@ import {
   isTileIntersectingKhanhHoa,
   getFlatDemTileArrayBuffer,
   KHANHHOA_BOUNDARY_LAYERS,
+  isPointInKhanhHoaNinhThuanRegion,
 } from '../src/map/controllers/khanhHoaBoundaryController';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1437,10 +1438,15 @@ async function testModule17(): Promise<TestResult> {
     const replayEngine = HistoricalReplayEngine.getInstance();
     await replayEngine.loadEvents();
     const event = replayEngine.getEvent('damrey_2017');
+    const event2018 = replayEngine.getEvent('toraji_2018');
+    const event2025 = replayEngine.getEvent('flood_2025');
     assert(Boolean(event), 'Phải nạp được sự kiện Bão số 12 Damrey 2017');
+    assert(Boolean(event2018 && event2018.peakWaterLevels['KH-TV-01'] === 8.57), 'Phải nạp được sự kiện Mưa lũ 2018 (Đồng Trăng 8.57m)');
+    assert(Boolean(event2025 && event2025.peakWaterLevels['KH-TV-01'] === 13.14), 'Phải nạp được sự kiện Mưa lũ 2025 (Đồng Trăng 13.14m)');
+    assert(Boolean(event2018?.affectedAreas?.length && event2025?.affectedAreas?.length), 'Sự kiện 2018 & 2025 phải có danh sách khu vực ngập để bay quan sát');
     assert(Boolean(event && event.durationHours === 72), 'Thời lượng kịch bản bão Damrey phải là 72 giờ');
     assert(Boolean(event && event.peakWaterLevels['KH-TV-01'] === 12.18), 'Đỉnh lũ trạm Đồng Trăng phải đúng 12.18m');
-    assertions += 3;
+    assertions += 6;
 
     // Test nội suy đỉnh lũ tại T+32h
     const peakFrame = replayEngine.interpolateAtHour(32, 'damrey_2017');
@@ -2043,7 +2049,29 @@ async function testModule20(): Promise<TestResult> {
     );
     assert(synTest.evaluatePoint(109.015, 12.005, 24)?.isFlooded === true, 'Vùng thấp nối thông phải ngập');
     assert(synTest.evaluatePoint(109.035, 12.005, 24)?.isFlooded === false, 'Vùng trũng cô lập sau đê cao 15m tuyệt đối không ngập');
-    assertions += 6;
+
+    // Kiểm thử tái hiện 3 trận lũ lịch sử + ngập trũng kín do mưa (Pluvial Ponding) dâng -> đỉnh -> co rút
+    const pluvial2018Start = hydroFloodSpreadEngine.computeFieldStatsOnly(0, { hasFlood: true, pluvialPonding: true, historicalEventId: 'toraji_2018' });
+    const pluvial2018Peak = hydroFloodSpreadEngine.computeFieldStatsOnly(22, { hasFlood: true, pluvialPonding: true, historicalEventId: 'toraji_2018' });
+    const pluvial2018Recede = hydroFloodSpreadEngine.computeFieldStatsOnly(56, { hasFlood: true, pluvialPonding: true, historicalEventId: 'toraji_2018' });
+    const pluvial2018End = hydroFloodSpreadEngine.computeFieldStatsOnly(72, { hasFlood: true, pluvialPonding: true, historicalEventId: 'toraji_2018' });
+    assert(
+      Boolean(pluvial2018Start && pluvial2018Peak && pluvial2018Recede && pluvial2018End) &&
+        pluvial2018Start!.floodedAreaHa === 0 &&
+        pluvial2018Peak!.floodedAreaHa > pluvial2018Recede!.floodedAreaHa &&
+        pluvial2018Recede!.floodedAreaHa > 0 &&
+        pluvial2018End!.floodedAreaHa === 0,
+      'Lũ 2018 (trũng kín đô thị): phải dâng từ 0 ha -> đạt đỉnh T+22h -> co rút dần -> 0 ha tại 72h'
+    );
+    const phuocHai2018 = hydroFloodSpreadEngine.evaluatePoint(109.1800, 12.2250, 22, {
+      hasFlood: true,
+      pluvialPonding: true,
+      historicalEventId: 'toraji_2018',
+    });
+    assert(Boolean(phuocHai2018 && phuocHai2018.isFlooded && phuocHai2018.depth_m > 0.3), 'Trũng nội đô Phước Hải phải ngập do mưa đọng tại đỉnh Lũ 2018');
+    const flood2025Peak = hydroFloodSpreadEngine.computeFieldStatsOnly(30, { hasFlood: true, pluvialPonding: true, historicalEventId: 'flood_2025' });
+    assert(Boolean(flood2025Peak && flood2025Peak.floodedAreaHa > pluvial2018Peak!.floodedAreaHa), 'Lũ kỷ lục 2025 phải có diện tích ngập đỉnh lớn hơn Lũ 2018');
+    assertions += 9;
 
     // 7. Kiểm thử Cơ chế Định vị Người Dùng, Quét Ngập Lân Cận 8 Hướng & Mưa - Gió tại điểm
     assert(isInsideHydroDomain(109.19, 12.24) === true, 'Nha Trang phải thuộc miền thủy lực Khánh Hòa - Ninh Thuận');
@@ -2072,6 +2100,7 @@ async function testModule20(): Promise<TestResult> {
     // 8. Kiểm thử Dịch vụ Tra Cứu Vị Trí Khi Nhấn Đúp Chuột 2 Lần (Khu vực, Nhiệt độ, Mưa, Tình trạng ngập)
     await pointLocationInspectorService.ensureAdminUnitsLoaded();
     await pointLocationInspectorService.ensureHazardZonesLoaded();
+    await pointLocationInspectorService.ensureWaterBodiesLoaded();
 
     assert(isPointInKhanhHoaBoundary(109.1967, 12.2388) === true, 'Trung tâm Nha Trang phải nằm trong ranh giới Khánh Hòa');
     assert(isPointInKhanhHoaBoundary(108.9950, 11.5650) === true, 'Phan Rang phải nằm trong ranh giới Tỉnh Khánh Hòa mới');
@@ -2092,8 +2121,11 @@ async function testModule20(): Promise<TestResult> {
 
     const drySnap = pointLocationInspectorService.buildSynchronousSnapshot(109.1522, 12.2824, 0, { hasFlood: false });
     assert(
-      drySnap.flood.isFlooded === false && drySnap.flood.status === 'dry',
-      `Tại T0 (hasFlood=false), điểm Vĩnh Phương phải báo Không ngập (thực tế: ${drySnap.flood.status})`
+      drySnap.flood.isFlooded === false &&
+        drySnap.flood.status === 'dry' &&
+        drySnap.flood.zoneType === 'land' &&
+        drySnap.flood.decisionCategory === 'dry',
+      `Tại T0 (hasFlood=false), điểm Vĩnh Phương phải báo Vùng đất / Không ngập (thực tế: ${drySnap.flood.zoneType}/${drySnap.flood.status})`
     );
     assert(
       !drySnap.flood.detailText.startsWith('An toàn') &&
@@ -2102,16 +2134,49 @@ async function testModule20(): Promise<TestResult> {
     );
     const floodSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.1522, 12.2824, 24, { hasFlood: true });
     assert(
-      floodSnap.flood.isFlooded === true && floodSnap.flood.status === 'flooded' && floodSnap.flood.depthM > 0,
-      `Tại +24h đỉnh lũ (hasFlood=true), điểm trũng Vĩnh Phương phải báo Đang ngập với depthM > 0 (thực tế: ${floodSnap.flood.status}, ${floodSnap.flood.depthM}m)`
+      floodSnap.flood.isFlooded === true &&
+        floodSnap.flood.status === 'flooded' &&
+        floodSnap.flood.zoneType === 'land' &&
+        floodSnap.flood.decisionCategory === 'flooded' &&
+        floodSnap.flood.depthM > 0,
+      `Tại +24h đỉnh lũ (hasFlood=true), điểm trũng Vĩnh Phương phải báo Vùng đất / Ngập với depthM > 0 (thực tế: ${floodSnap.flood.status}, ${floodSnap.flood.depthM}m)`
+    );
+    const mountainSnap = pointLocationInspectorService.buildSynchronousSnapshot(108.9499, 12.1201, 24, { hasFlood: true });
+    assert(
+      mountainSnap.flood.status === 'unfloodable' &&
+        mountainSnap.flood.zoneType === 'mountain' &&
+        mountainSnap.flood.decisionCategory === 'unfloodable' &&
+        mountainSnap.flood.isFlooded === false,
+      `Đỉnh núi Hòn Bà phải phân loại Vùng núi / Không thể ngập (thực tế: ${mountainSnap.flood.zoneType}/${mountainSnap.flood.status})`
+    );
+    const lakeSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.0878, 12.6529, 24, { hasFlood: true });
+    assert(
+      lakeSnap.flood.status === 'lake' &&
+        lakeSnap.flood.zoneType === 'lake' &&
+        lakeSnap.flood.decisionCategory === 'water_body',
+      `Hồ Đá Bàn phải phân loại Vùng hồ / Vùng nước (thực tế: ${lakeSnap.flood.zoneType}/${lakeSnap.flood.status})`
+    );
+    const oceanSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.32, 12.25, 24, { hasFlood: true });
+    assert(
+      oceanSnap.flood.status === 'ocean' &&
+        oceanSnap.flood.zoneType === 'ocean' &&
+        oceanSnap.flood.decisionCategory === 'water_body',
+      `Vịnh Nha Trang (biển) phải phân loại Vùng biển / Vùng nước (thực tế: ${oceanSnap.flood.zoneType}/${oceanSnap.flood.status})`
+    );
+    const riverSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.165, 12.273, 24, { hasFlood: true }, { mapHitZone: 'river', waterBodyName: 'Sông Cái Nha Trang' });
+    assert(
+      riverSnap.flood.status === 'river' &&
+        riverSnap.flood.zoneType === 'river' &&
+        riverSnap.flood.decisionCategory === 'water_body',
+      `Dòng chảy Sông Cái phải phân loại Vùng sông / Vùng nước (thực tế: ${riverSnap.flood.zoneType}/${riverSnap.flood.status})`
     );
     const pointWeather = await pointLocationInspectorService.fetchPointWeather(12.2388, 109.1967);
     assert(
       Number.isFinite(pointWeather.temperatureC) && Number.isFinite(pointWeather.precipitation1hMm),
       'Dữ liệu thời tiết tại điểm phải có nhiệt độ và lượng mưa hợp lệ'
     );
-    assertions += 9;
-    details.push(`PointLocationInspector (Double-Click): Nhận diện 65 ĐVHC (${ntArea.adminUnitName}, ${prArea.adminUnitName}), Nhiệt độ ${pointWeather.temperatureC}°C, Mưa 1h ${pointWeather.precipitation1hMm}mm, Ngập T0=${drySnap.flood.status}/T24=${floodSnap.flood.statusLabel}`);
+    assertions += 13;
+    details.push(`PointLocationInspector (Double-Click): Nhận diện 5 loại vùng (Núi/Sông/Biển/Hồ/Đất) & 4 trạng thái (Ngập/Không ngập/Không thể ngập/Vùng nước), ${ntArea.adminUnitName}, ${prArea.adminUnitName}`);
 
     // 9. Kiểm thử Chuỗi Mô Phỏng Vật Lý Giai đoạn 1–3 (SCS-CN -> Muskingum -> Manning Q-H -> HAND & Ensemble)
     const readiness = physicalFloodSimulationService.evaluateForecastReadiness();
@@ -2359,6 +2424,16 @@ async function testModule21(): Promise<TestResult> {
     );
     assertions += 1;
     details.push('Style MapLibre: Nguồn terrain-source định tuyến qua khanhhoa-dem:// và đã triệt tiêu hoàn toàn sương mù');
+
+    // 7. Kiểm tra rào cản vùng Khánh Hòa - Ninh Thuận cho ElevationHUD (loại trừ biển & ngoài tỉnh)
+    assert(isPointInKhanhHoaNinhThuanRegion(109.1967, 12.2388) === true, 'Nha Trang phải vượt qua rào cản HUD');
+    assert(isPointInKhanhHoaNinhThuanRegion(108.9950, 11.5650) === true, 'Phan Rang phải vượt qua rào cản HUD');
+    assert(isPointInKhanhHoaNinhThuanRegion(109.2900, 12.2100) === true, 'Đảo Hòn Tre (Khánh Hòa) phải nằm trong rào cản HUD');
+    assert(isPointInKhanhHoaNinhThuanRegion(109.2300, 12.2400) === false, 'Mặt biển Vịnh Nha Trang phải bị chặn bởi rào cản HUD');
+    assert(isPointInKhanhHoaNinhThuanRegion(109.5000, 12.0000) === false, 'Vùng Biển Đông khơi phải bị chặn bởi rào cản HUD');
+    assert(isPointInKhanhHoaNinhThuanRegion(108.4400, 11.9400) === false, 'Đà Lạt (ngoài tỉnh) phải bị chặn bởi rào cản HUD');
+    assertions += 6;
+    details.push('Rào cản HUD Cao độ & Tọa độ: Chỉ hiển thị trong Khánh Hòa - Ninh Thuận, chặn hoàn toàn vùng biển & ngoài tỉnh');
 
     return {
       moduleNumber: 21,

@@ -88,7 +88,7 @@ export const StrahlerRiverControls: React.FC<StrahlerRiverControlsProps> = ({
 
   return (
     <div
-      className="glass-panel p-4 rounded-3xl border-cyan-500/30 space-y-4 w-84 md:w-92 max-h-[calc(100vh-176px)] overflow-y-auto shadow-2xl text-white select-none animate-in fade-in slide-in-from-right-3 duration-200"
+      className="glass-panel p-3.5 sm:p-4 rounded-3xl border-cyan-500/30 space-y-3.5 sm:space-y-4 w-full max-w-[23rem] sm:w-92 max-h-[calc(100dvh-10.5rem)] overflow-y-auto shadow-2xl text-white select-none animate-in fade-in slide-in-from-right-3 duration-200"
       style={{ background: 'rgba(2, 12, 27, 0.95)', backdropFilter: 'blur(22px)' }}
     >
       {/* Header */}

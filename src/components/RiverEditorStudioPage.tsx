@@ -111,39 +111,44 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-slate-950">
       {/* Studio Header */}
-      <header className="h-10 flex-shrink-0 flex items-center justify-between px-4 bg-slate-950/95 border-b border-sky-500/20 z-10">
-        <div className="flex items-center gap-3">
+      <header className="min-h-11 py-1.5 sm:py-0 sm:h-11 flex-shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-4 bg-slate-950/95 border-b border-sky-500/20 z-20">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             onClick={handleBackToMainMap}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold transition whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Trở Về Bản Đồ 3D</span>
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Quay Lại</span>
+            <span className="hidden sm:inline">Trở Về Bản Đồ 3D</span>
           </button>
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-sky-400" />
-            <span className="text-sm font-bold text-white">FVM River & Waterbody Studio</span>
-            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-950 text-sky-300 border border-sky-700/60">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <Layers className="w-4 h-4 text-sky-400 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-white truncate">
+              <span className="sm:hidden">River Studio</span>
+              <span className="hidden sm:inline">FVM River &amp; Waterbody Studio</span>
+            </span>
+            <span className="hidden md:inline-flex px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-950 text-sky-300 border border-sky-700/60 whitespace-nowrap shrink-0">
               Trang Biên Tập Riêng Biệt
             </span>
           </div>
         </div>
 
         {/* Apply to Main Map Button */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {applySuccess && (
-            <span className="text-xs text-emerald-400 font-semibold animate-pulse">
+            <span className="hidden sm:inline text-xs text-emerald-400 font-semibold animate-pulse whitespace-nowrap">
               ✓ Đã đồng bộ về bản đồ chính!
             </span>
           )}
           <button
             onClick={handleApplyToMainMap}
-            className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 transition"
+            className="px-2.5 sm:px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-600/30 transition whitespace-nowrap"
           >
-            <span>⚡ Áp Dụng Về Bản Đồ Chính</span>
+            <span className="sm:hidden">⚡ Áp Dụng</span>
+            <span className="hidden sm:inline">⚡ Áp Dụng Về Bản Đồ Chính</span>
           </button>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/40 px-2 py-1 rounded-lg border border-amber-700/40">
+          <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/40 px-2 py-1 rounded-lg border border-amber-700/40 whitespace-nowrap">
             <AlertTriangle className="w-3 h-3" />
             <span>Trang độc lập — không xung đột</span>
           </div>

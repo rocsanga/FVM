@@ -99,6 +99,88 @@ export function isTileIntersectingKhanhHoa(z: number, x: number, y: number): boo
  */
 const khanhHoaRings: number[][][] = khanhHoaSimplifiedData.coordinates as number[][][];
 
+interface RingWithBBox {
+  ring: number[][];
+  minLon: number;
+  minLat: number;
+  maxLon: number;
+  maxLat: number;
+}
+
+let landMinLon = Infinity;
+let landMinLat = Infinity;
+let landMaxLon = -Infinity;
+let landMaxLat = -Infinity;
+
+const khanhHoaRingsWithBBox: RingWithBBox[] = khanhHoaRings.map((ring) => {
+  let minLon = Infinity;
+  let minLat = Infinity;
+  let maxLon = -Infinity;
+  let maxLat = -Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const lon = ring[i][0];
+    const lat = ring[i][1];
+    if (lon < minLon) minLon = lon;
+    if (lon > maxLon) maxLon = lon;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  }
+  if (minLon < landMinLon) landMinLon = minLon;
+  if (maxLon > landMaxLon) landMaxLon = maxLon;
+  if (minLat < landMinLat) landMinLat = minLat;
+  if (maxLat > landMaxLat) landMaxLat = maxLat;
+  return { ring, minLon, minLat, maxLon, maxLat };
+});
+
+function isPointInPolygonRing(lon: number, lat: number, ring: number[][]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersect =
+      yi > lat !== yj > lat &&
+      lon < ((xj - xi) * (lat - yi)) / (yj - yi || 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Rào cản không gian: kiểm tra tọa độ [lon, lat] có nằm trong khu vực đất liền / đảo
+ * thuộc phạm vi Khánh Hòa – Ninh Thuận hay không (loại trừ vùng biển & ngoài tỉnh).
+ */
+export function isPointInKhanhHoaNinhThuanRegion(lon: number, lat: number): boolean {
+  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
+
+  if (
+    lon < landMinLon ||
+    lon > landMaxLon ||
+    lat < landMinLat ||
+    lat > landMaxLat
+  ) {
+    return false;
+  }
+
+  for (let i = 0; i < khanhHoaRingsWithBBox.length; i++) {
+    const entry = khanhHoaRingsWithBBox[i];
+    if (
+      lon < entry.minLon ||
+      lon > entry.maxLon ||
+      lat < entry.minLat ||
+      lat > entry.maxLat
+    ) {
+      continue;
+    }
+    if (isPointInPolygonRing(lon, lat, entry.ring)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 // Bộ đệm LRU in-memory cho các tile đã mask
 const maskedTileCache = new Map<string, ArrayBuffer>();
 const MAX_CACHE_TILES = 128;

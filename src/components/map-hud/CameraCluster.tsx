@@ -42,7 +42,7 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
   onToggleFullscreen,
 }) => {
   return (
-    <div className="absolute bottom-14 right-4 z-20 flex flex-col items-center gap-1 glass-panel p-1 rounded-xl border border-white/12 shadow-xl bg-slate-950/88">
+    <div className="absolute bottom-14 right-2.5 sm:right-4 z-20 flex flex-col items-center gap-0.5 sm:gap-1 glass-panel p-1 rounded-xl border border-white/12 shadow-xl bg-slate-950/88">
       {/* Reset North Compass Button */}
       <button
         onClick={onResetNorth}
@@ -54,7 +54,7 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
           style={{ transform: `rotate(${-currentBearing}deg)` }}
         />
         <span className="text-[7px] font-mono font-bold text-slate-400 leading-none">{currentBearing}°</span>
-        <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+        <div className="hidden md:block absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
           Hướng Bắc (N)
         </div>
       </button>
@@ -72,7 +72,7 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
         title="Chuyển đổi góc nhìn 2D / 3D (Phím tắt: 3)"
       >
         <span className="text-[10px] font-extrabold font-mono">{is3DMode ? '3D' : '2D'}</span>
-        <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+        <div className="hidden md:block absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
           Góc nhìn: <span className="text-cyan-300 font-bold">{is3DMode ? '3D Sa Bàn' : '2D Mặt Phẳng'}</span>
         </div>
       </button>
@@ -83,7 +83,7 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
           <div className="flex flex-col items-center gap-0.5">
             <button
               onClick={() => onPitchChange(Math.min(85, currentPitch + 15))}
-              className="w-8 h-6 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[9px] font-bold flex items-center justify-center"
+              className="w-8 h-5 sm:h-6 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[9px] font-bold flex items-center justify-center"
               title="Tăng góc nghiêng nhìn ngang"
             >
               +Tilt
@@ -91,7 +91,7 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
             <span className="text-[8px] font-mono text-cyan-300 font-bold leading-none">{currentPitch}°</span>
             <button
               onClick={() => onPitchChange(Math.max(0, currentPitch - 15))}
-              className="w-8 h-6 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[9px] font-bold flex items-center justify-center"
+              className="w-8 h-5 sm:h-6 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/80 transition text-[9px] font-bold flex items-center justify-center"
               title="Giảm góc nghiêng nhìn từ trên cao"
             >
               -Tilt
@@ -139,7 +139,7 @@ export const CameraCluster: React.FC<CameraClusterProps> = React.memo(({
             title={isFullscreen ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5 text-cyan-400" /> : <Maximize2 className="w-3.5 h-3.5 text-slate-400" />}
-            <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
+            <div className="hidden md:block absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-30 shadow-xl">
               Toàn màn hình (F)
             </div>
           </button>

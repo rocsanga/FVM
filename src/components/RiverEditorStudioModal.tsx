@@ -87,8 +87,9 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   // Quản lý hồ đang chỉnh sửa / đổi tên lại từ thư viện hoặc lớp nền
   const [editingSavedLakeId, setEditingSavedLakeId] = useState<number | null>(null);
 
-  // Tab giao diện ngăn kéo bên phải
+  // Tab giao diện ngăn kéo bên phải & trạng thái mở ngăn kéo trên mobile
   const [activeDrawerTab, setActiveDrawerTab] = useState<'attributes' | 'saved' | 'deleted'>('attributes');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false);
 
   // Thuộc tính & Thống kê
   const [properties, setProperties] = useState<RiverFeatureProperties>(
@@ -1024,24 +1025,27 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-40 overflow-hidden flex flex-col justify-between p-4">
+    <div className="absolute inset-0 pointer-events-none z-40 overflow-hidden flex flex-col justify-between p-2 sm:p-4">
       {/* ── Top Bar: Header & Controls ── */}
-      <div className="pointer-events-auto flex items-center justify-between glass-panel bg-slate-950/90 border border-sky-500/30 rounded-2xl p-3 shadow-2xl backdrop-blur-xl">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-tr from-sky-500 via-indigo-600 to-rose-600 rounded-xl shadow-lg shadow-sky-500/20 text-white">
-            <PenTool className="w-5 h-5" />
+      <div className="pointer-events-auto flex items-center justify-between gap-2 glass-panel bg-slate-950/90 border border-sky-500/30 rounded-2xl p-2 sm:p-3 shadow-2xl backdrop-blur-xl">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="p-1.5 sm:p-2 bg-gradient-to-tr from-sky-500 via-indigo-600 to-rose-600 rounded-xl shadow-lg shadow-sky-500/20 text-white shrink-0">
+            <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black tracking-wide text-white uppercase">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-xs sm:text-sm font-black tracking-wide text-white uppercase truncate">
                 FVM River & Waterbody Studio
               </h2>
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-950 text-sky-400 border border-sky-700/60 font-mono">
+              <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-950 text-sky-400 border border-sky-700/60 font-mono">
                 Số Hóa • Tẩy Xóa • Nắn Sông Hồ 3D
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="hidden sm:block text-xs text-slate-400 truncate">
               Biên tập sông hồ • Tẩy xóa đối tượng tùy ý • Bắt dính DEM 30m • Nạp chồng Runtime 3D
+            </p>
+            <p className="sm:hidden text-[10px] text-slate-400 truncate">
+              Đỉnh: <strong className="text-sky-400">{vertices.length}</strong> • Đã lưu: <strong className="text-emerald-400">{savedRivers.length + savedLakes.length}</strong>
             </p>
           </div>
         </div>
@@ -1092,20 +1096,34 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           </div>
         </div>
 
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl transition"
-          title="Đóng công cụ biên tập"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {/* Mobile Drawer Toggle & Close Button */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => setMobileDrawerOpen((v) => !v)}
+            className={`md:hidden px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 border transition whitespace-nowrap ${
+              mobileDrawerOpen
+                ? 'bg-sky-600 text-white border-sky-400'
+                : 'bg-slate-900 text-sky-300 border-sky-500/40 hover:bg-slate-800'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            <span>{mobileDrawerOpen ? 'Xem Bản Đồ' : 'Thuộc Tính'}</span>
+          </button>
+
+          <button
+            onClick={onClose}
+            className="p-1.5 sm:p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl transition"
+            title="Đóng công cụ biên tập"
+          >
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+        </div>
       </div>
 
       {/* ── Main Workspace: Left Toolbar & Right Attribute Drawer ── */}
-      <div className="flex-1 flex justify-between items-start gap-4 my-3 pointer-events-none overflow-hidden">
+      <div className="flex-1 flex justify-between items-start gap-2 sm:gap-4 my-2 sm:my-3 pointer-events-none overflow-hidden relative">
         {/* Left Floating Toolbar */}
-        <div className="pointer-events-auto flex flex-col gap-1.5 glass-panel bg-slate-950/90 border border-white/10 rounded-2xl p-2 shadow-2xl backdrop-blur-xl w-14 items-center">
+        <div className="pointer-events-auto flex flex-col gap-1 sm:gap-1.5 glass-panel bg-slate-950/90 border border-white/10 rounded-2xl p-1.5 sm:p-2 shadow-2xl backdrop-blur-xl w-11 sm:w-14 items-center max-h-full overflow-y-auto no-scrollbar shrink-0">
           {/* Mode: Draw */}
           <button
             onClick={() => {
@@ -1274,7 +1292,22 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         </div>
 
         {/* Right Attributes & Catalog Drawer */}
-        <div className="pointer-events-auto w-96 max-h-full flex flex-col glass-panel bg-slate-950/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden">
+        <div
+          className={`pointer-events-auto ${
+            mobileDrawerOpen ? 'flex absolute inset-0 z-30 md:static' : 'hidden md:flex'
+          } w-full md:w-96 max-h-full flex-col glass-panel bg-slate-950/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden`}
+        >
+          {/* Mobile close bar for drawer */}
+          <div className="md:hidden flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-slate-900">
+            <span className="text-xs font-bold text-sky-300 uppercase tracking-wide">Bảng Thuộc Tính &amp; Lưu Trữ</span>
+            <button
+              onClick={() => setMobileDrawerOpen(false)}
+              className="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-semibold flex items-center gap-1"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Quay lại bản đồ</span>
+            </button>
+          </div>
           {/* Drawer Navigation Tabs */}
           <div className="p-1.5 border-b border-slate-800 flex items-center gap-1 bg-slate-900/80">
             <button
@@ -1954,8 +1987,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       </div>
 
       {/* ── Bottom Bar: Status, Coordinates & Tooltip ── */}
-      <div className="pointer-events-auto flex items-center justify-between glass-panel bg-slate-950/90 border border-white/10 rounded-2xl px-4 py-2 shadow-2xl backdrop-blur-xl text-xs font-mono">
-        <div className="flex items-center gap-2">
+      <div className="pointer-events-auto flex items-center justify-between gap-2 glass-panel bg-slate-950/90 border border-white/10 rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-2xl backdrop-blur-xl text-[11px] sm:text-xs font-mono">
+        <div className="flex items-center gap-2 min-w-0">
           {statusType === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
           {statusType === 'warn' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
           {statusType === 'info' && <Info className="w-4 h-4 text-sky-400 shrink-0" />}

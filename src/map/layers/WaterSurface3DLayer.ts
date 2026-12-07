@@ -27,7 +27,7 @@ import type { BasemapMode } from '../controllers/basemapController';
 export const WATER_SURFACE_3D_LAYER_ID = 'fvm-water-surface-3d-layer';
 
 const BLOCK_SIZE = HYDRO_BLOCK_SIZE; // 16x16 ô raster (~1.48 km)
-const SUBGRID = 16;                   // Khớp 1:1 với 16x16 ô raster (~92m), không bỏ sót sông hẹp hay túi trũng
+const SUBGRID = 8;                    // Lưới đỉnh 8x8 mỗi block (giảm 4x tam giác, fragment shader vẫn lấy mẫu B-Spline full 92m)
 
 interface CachedUniforms {
   u_projection_matrix: WebGLUniformLocation | null;
@@ -40,6 +40,8 @@ interface CachedUniforms {
   u_calibTex: WebGLUniformLocation | null;
   u_texSize: WebGLUniformLocation | null;
   u_exaggeration: WebGLUniformLocation | null;
+  u_meterToMercator: WebGLUniformLocation | null;
+  u_terrainLiftM: WebGLUniformLocation | null;
   u_time: WebGLUniformLocation | null;
   u_sunDir: WebGLUniformLocation | null;
   u_styleMode: WebGLUniformLocation | null;
@@ -186,7 +188,14 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     };
     const onSourceData = (e: any) => {
       if (e?.sourceId === 'terrain-source' && e?.isSourceLoaded && !this.isInteracting) {
-        this.calibPassPending = true;
+        if (this.calibDebounceId === null) {
+          this.calibDebounceId = window.setTimeout(() => {
+            this.calibDebounceId = null;
+            this.calibPassPending = true;
+            this.calibScanCursor = 0;
+            this.map?.triggerRepaint();
+          }, 220);
+        }
       }
     };
 
@@ -410,7 +419,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     }
 
     this.lastWetBlocksVersion = wetInfo.version;
-    const { blockRows, blockCols, blockWetCounts } = wetInfo;
+    const { blockCols, blockWetCounts } = wetInfo;
     const indicesPerBlock = SUBGRID * SUBGRID * 6;
     const src = this.blockIndexTemplates;
     const dst = this.packedIndicesScratch;
@@ -418,33 +427,22 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
     for (let b = 0; b < this.activeBlockCoords.length; b++) {
       const { br, bc } = this.activeBlockCoords[b];
-      let hasWetNearby = false;
-      for (let dr = -1; dr <= 1 && !hasWetNearby; dr++) {
-        const nr = br + dr;
-        if (nr < 0 || nr >= blockRows) continue;
-        const rowOff = nr * blockCols;
-        for (let dc = -1; dc <= 1; dc++) {
-          const nc = bc + dc;
-          if (nc >= 0 && nc < blockCols && blockWetCounts[rowOff + nc] > 0) {
-            hasWetNearby = true;
-            break;
-          }
-        }
-      }
-      if (hasWetNearby) {
+      if (blockWetCounts[br * blockCols + bc] > 0) {
         const start = b * indicesPerBlock;
         dst.set(src.subarray(start, start + indicesPerBlock), outOffset);
         outOffset += indicesPerBlock;
       }
     }
 
+    if (this.vao) gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, dst.subarray(0, outOffset), gl.DYNAMIC_DRAW);
+    if (this.vao) gl.bindVertexArray(null);
     this.indexCount = outOffset;
   }
 
   /**
-   * Hiệu chuẩn chênh lệch Terrarium <-> FABDEM khi camera rảnh (tạm dừng khi đang zoom/kéo để tránh giật frame)
+   * Hiệu chuẩn chênh lệch Terrarium <-> FABDEM theo vùng đang nhìn (viewport-first) để mặt nước khớp khít địa hình 3D.
    */
   private stepTerrainCalibration(): void {
     if (
@@ -463,30 +461,53 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     const { rows, cols, cellWidth, cellHeight } = meta.dimensions;
     const { west, north } = meta.bounds;
     const total = this.activeBlockCoords.length;
-    const batchCount = Math.min(12, total - this.calibScanCursor);
-    let updated = false;
+    const exag = this.map.getTerrain()?.exaggeration ?? 1.0;
 
-    for (let k = 0; k < batchCount; k++) {
-      const { br, bc } = this.activeBlockCoords[this.calibScanCursor++];
+    // Ưu tiên hiệu chuẩn tức thời toàn bộ các block nằm trong khung nhìn hiện tại
+    const bounds = this.map.getBounds();
+    const viewW = bounds.getWest() - 0.05;
+    const viewE = bounds.getEast() + 0.05;
+    const viewS = bounds.getSouth() - 0.05;
+    const viewN = bounds.getNorth() + 0.05;
+
+    let updated = false;
+    const sampleBlock = (br: number, bc: number) => {
       const r = Math.min(rows - 1, br * BLOCK_SIZE + (BLOCK_SIZE >> 1));
       const c = Math.min(cols - 1, bc * BLOCK_SIZE + (BLOCK_SIZE >> 1));
       const lon = west + (c + 0.5) * cellWidth;
       const lat = north - (r + 0.5) * cellHeight;
-
-      const terrariumElev = this.map.queryTerrainElevation([lon, lat]);
+      const terrariumElev = this.map!.queryTerrainElevation([lon, lat]);
       if (terrariumElev !== null && isFinite(terrariumElev)) {
         const pt = hydroFloodSpreadEngine.getStaticTerrainSample(lon, lat);
-        if (pt && !pt.isOcean) {
-          const exag = this.map.getTerrain()?.exaggeration ?? 1.0;
+        if (pt) {
           const unscaledTerrarium = terrariumElev / Math.max(0.1, exag);
-          const diff = Math.max(-1.5, Math.min(4.5, unscaledTerrarium - pt.demElevation_m));
+          const diff = Math.max(0.0, Math.min(18.0, unscaledTerrarium - pt.demElevation_m));
           const cellIdx = br * this.calibCols + bc;
-          if (Math.abs(this.calibGrid[cellIdx] - diff) > 0.2) {
-            this.calibGrid[cellIdx] = diff;
+          if (Math.abs(this.calibGrid![cellIdx] - diff) > 0.15) {
+            this.calibGrid![cellIdx] = diff;
             updated = true;
           }
         }
       }
+    };
+
+    if (this.calibScanCursor === 0) {
+      for (let i = 0; i < total; i++) {
+        const { br, bc } = this.activeBlockCoords[i];
+        const r = Math.min(rows - 1, br * BLOCK_SIZE + (BLOCK_SIZE >> 1));
+        const c = Math.min(cols - 1, bc * BLOCK_SIZE + (BLOCK_SIZE >> 1));
+        const lon = west + (c + 0.5) * cellWidth;
+        const lat = north - (r + 0.5) * cellHeight;
+        if (lon >= viewW && lon <= viewE && lat >= viewS && lat <= viewN) {
+          sampleBlock(br, bc);
+        }
+      }
+    }
+
+    const batchCount = Math.min(180, total - this.calibScanCursor);
+    for (let k = 0; k < batchCount; k++) {
+      const { br, bc } = this.activeBlockCoords[this.calibScanCursor++];
+      sampleBlock(br, bc);
     }
 
     if (this.calibScanCursor >= total) {
@@ -603,7 +624,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       }
       const calibBytes = this.calibBytesScratch;
       for (let i = 0; i < this.calibGrid.length; i++) {
-        const norm = Math.max(0, Math.min(255, Math.round(((this.calibGrid[i] + 2.0) / 8.0) * 255)));
+        const norm = Math.max(0, Math.min(255, Math.round((this.calibGrid[i] / 18.0) * 255)));
         calibBytes[i * 4] = norm;
         calibBytes[i * 4 + 3] = 255;
       }
@@ -668,6 +689,8 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       uniform sampler2D u_calibTex;
       uniform vec2 u_texSize;
       uniform float u_exaggeration;
+      uniform float u_meterToMercator;
+      uniform float u_terrainLiftM;
 
       out vec2 v_uv;
       out vec2 v_mercator;
@@ -691,14 +714,18 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         // để mặt nước nằm phẳng theo cao trình mực nước thay vì đội vách bờ sông lên cao
         float maxD = -1.0;
         float maxWetWse = -9999.0;
-        ivec2 offsets[5] = ivec2[5](
+        ivec2 offsets[9] = ivec2[9](
           ivec2(0, 0),
           ivec2(1, 0),
           ivec2(-1, 0),
           ivec2(0, 1),
-          ivec2(0, -1)
+          ivec2(0, -1),
+          ivec2(1, 1),
+          ivec2(-1, 1),
+          ivec2(1, -1),
+          ivec2(-1, -1)
         );
-        for (int k = 0; k < 5; k++) {
+        for (int k = 0; k < 9; k++) {
           ivec2 ntc = clamp(tc + offsets[k], ivec2(0), maxC);
           float dk = decode16(texelFetch(u_dynamicTex, ntc, 0));
           maxD = max(maxD, dk);
@@ -708,13 +735,14 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
           }
         }
 
-        float calib = texture(u_calibTex, a_uv).r * 8.0 - 2.0;
-        float waterElev = (maxD > -0.05 && maxWetWse > -9000.0)
-          ? (maxWetWse + calib * 0.55 + 0.18)
-          : (dem_m + calib * 0.55 - 0.35);
+        float calib = texture(u_calibTex, a_uv).r * 18.0;
+        float baseElev = (maxD > -0.05 && maxWetWse > -9000.0) ? maxWetWse : dem_m;
+        // Giữ các đỉnh khô sát mép nước nằm cùng mặt phẳng cao trình với mặt nước (tránh gập chéo tam giác xuyên đất gây răng cưa)
+        float shoreBlend = smoothstep(-2.5, -0.05, maxD);
+        float waterElev = baseElev + calib + u_terrainLiftM * shoreBlend;
 
         v_vertexDepth = maxD;
-        gl_Position = projectTileFor3D(a_mercator, waterElev * u_exaggeration);
+        gl_Position = projectTileFor3D(a_mercator, waterElev * u_exaggeration * u_meterToMercator);
       }
     `;
 
@@ -801,18 +829,43 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         }
 
         ivec2 maxC = ivec2(u_texSize) - ivec2(1);
-        ivec2 centerTc = clamp(ivec2(floor(v_uv * u_texSize)), ivec2(0), maxC);
-        vec4 centerStat = texelFetch(u_staticTex, centerTc, 0);
-        if (centerStat.b < 0.05) {
+        vec2 texCoord = v_uv * u_texSize - 0.5;
+        ivec2 baseTc = ivec2(floor(texCoord));
+        vec2 fTc = clamp(texCoord - vec2(baseTc), 0.0, 1.0);
+        ivec2 tc00 = clamp(baseTc, ivec2(0), maxC);
+        ivec2 tc10 = clamp(baseTc + ivec2(1, 0), ivec2(0), maxC);
+        ivec2 tc01 = clamp(baseTc + ivec2(0, 1), ivec2(0), maxC);
+        ivec2 tc11 = clamp(baseTc + ivec2(1, 1), ivec2(0), maxC);
+
+        float b00 = texelFetch(u_staticTex, tc00, 0).b;
+        float b10 = texelFetch(u_staticTex, tc10, 0).b;
+        float b01 = texelFetch(u_staticTex, tc01, 0).b;
+        float b11 = texelFetch(u_staticTex, tc11, 0).b;
+        float smoothStatB = mix(mix(b00, b10, fTc.x), mix(b01, b11, fTc.x), fTc.y);
+        if (smoothStatB < 0.04) {
           discard;
         }
 
         float depth_m = sampleSmoothDepth(v_uv);
-        if (depth_m < -0.12) {
+        if (depth_m < -0.10) {
           discard;
         }
 
-        float seedWeight = step(0.9, centerStat.b);
+        // Lọc mượt song tuyến thay cho step cứng 92m để sông/hồ và vùng trũng hòa quyện tự nhiên
+        float s00 = smoothstep(0.85, 0.98, b00);
+        float s10 = smoothstep(0.85, 0.98, b10);
+        float s01 = smoothstep(0.85, 0.98, b01);
+        float s11 = smoothstep(0.85, 0.98, b11);
+        float seedWeight = mix(mix(s00, s10, fTc.x), mix(s01, s11, fTc.x), fTc.y);
+
+        float p00 = step(0.49, texelFetch(u_dynamicTex, tc00, 0).a);
+        float p10 = step(0.49, texelFetch(u_dynamicTex, tc10, 0).a);
+        float p01 = step(0.49, texelFetch(u_dynamicTex, tc01, 0).a);
+        float p11 = step(0.49, texelFetch(u_dynamicTex, tc11, 0).a);
+        float isPluvial = mix(mix(p00, p10, fTc.x), mix(p01, p11, fTc.x), fTc.y) * (1.0 - seedWeight);
+
+        ivec2 centerTc = clamp(ivec2(floor(v_uv * u_texSize)), ivec2(0), maxC);
+        vec4 centerStat = texelFetch(u_staticTex, centerTc, 0);
         float fByte = centerStat.a * 255.0;
         vec2 flowVec = vec2(0.7, -0.4);
         if (fByte < 254.5) {
@@ -848,6 +901,14 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         vec3 waterCol = mix(cShallow, cMedium, smoothstep(0.04, 0.55, posDepth));
         waterCol = mix(waterCol, cDeep, smoothstep(0.55, 1.50, posDepth));
         waterCol = mix(waterCol, cAbyss, smoothstep(1.50, 3.20, posDepth));
+
+        // Sắc thái riêng cho vùng tụ mưa trũng kín nội đô (hồng san hô -> đỏ thẫm theo độ sâu)
+        vec3 pShallow = vec3(0.98, 0.52, 0.60);
+        vec3 pMedium  = vec3(0.92, 0.30, 0.42);
+        vec3 pDeep    = vec3(0.76, 0.14, 0.26);
+        vec3 pluvialCol = mix(pShallow, pMedium, smoothstep(0.05, 0.65, posDepth));
+        pluvialCol = mix(pluvialCol, pDeep, smoothstep(0.65, 1.80, posDepth));
+        waterCol = mix(waterCol, pluvialCol, isPluvial);
 
         // Tăng độ đậm & sắc xanh neon phát sáng cho mặt nước sông & hồ chứa
         vec3 naturalChannelTint = (u_styleMode >= 1.5)
@@ -912,6 +973,8 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       u_calibTex: gl.getUniformLocation(program, 'u_calibTex'),
       u_texSize: gl.getUniformLocation(program, 'u_texSize'),
       u_exaggeration: gl.getUniformLocation(program, 'u_exaggeration'),
+      u_meterToMercator: gl.getUniformLocation(program, 'u_meterToMercator'),
+      u_terrainLiftM: gl.getUniformLocation(program, 'u_terrainLiftM'),
       u_time: gl.getUniformLocation(program, 'u_time'),
       u_sunDir: gl.getUniformLocation(program, 'u_sunDir'),
       u_styleMode: gl.getUniformLocation(program, 'u_styleMode'),
@@ -992,6 +1055,20 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
     const exag = this.map?.getTerrain()?.exaggeration ?? 1.0;
     if (uniforms.u_exaggeration) gl.uniform1f(uniforms.u_exaggeration, exag);
+    const zoom = this.map?.getZoom() ?? 9.5;
+    if (uniforms.u_meterToMercator) {
+      const centerLat = this.map?.getCenter().lat ?? 12.0;
+      const meterToMercator =
+        1.0 / (2.0 * Math.PI * 6378137.0 * Math.max(0.1, Math.cos((centerLat * Math.PI) / 180.0)));
+      gl.uniform1f(uniforms.u_meterToMercator, meterToMercator);
+    }
+    if (uniforms.u_terrainLiftM) {
+      // Toàn cảnh zoom thấp: nâng khỏi tam giác địa hình thô (~26m); cận cảnh đô thị: nâng nhẹ 6.5m vượt nhiễu mái nhà/tán cây DSM
+      const tZoom = Math.max(0, Math.min(1, (zoom - 9.8) / (13.5 - 9.8)));
+      const smoothT = tZoom * tZoom * (3 - 2 * tZoom);
+      const liftM = 26.0 * (1 - smoothT) + 6.5 * smoothT;
+      gl.uniform1f(uniforms.u_terrainLiftM, liftM);
+    }
 
     const nowMs = performance.now();
     const elapsedSec = (nowMs - this.startTimeMs) * 0.001;
@@ -1012,7 +1089,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(-1.0, -1.0);
+    gl.polygonOffset(-3.0, -3.0);
 
     gl.bindVertexArray(this.vao);
     gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_INT, 0);
@@ -1021,15 +1098,16 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true);
 
-    // Khi người dùng không kéo camera: tiết lưu gợn sóng nhẹ ~18 FPS thay vì ép MapLibre vẽ lại toàn bộ bản đồ 60 FPS liên tục
+    // Khi người dùng không kéo camera: tiết lưu gợn sóng nhẹ (400ms khi nhìn toàn tỉnh T0, 120ms khi đang zoom gần/mô phỏng lũ)
     if ((typeof document === 'undefined' || !document.hidden) && !this.isInteracting) {
       if (this.idleTimerId === null && typeof window !== 'undefined') {
+        const delayMs = this.timelineHour <= 0 && zoom < 10.5 ? 400 : 120;
         this.idleTimerId = window.setTimeout(() => {
           this.idleTimerId = null;
           if (this.visible && !this.isInteracting) {
             this.map?.triggerRepaint();
           }
-        }, 55);
+        }, delayMs);
       }
     }
   }

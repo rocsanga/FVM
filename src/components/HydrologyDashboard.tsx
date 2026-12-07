@@ -178,15 +178,15 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
   return (
     <div className="space-y-6">
       {/* ── Control Bar: Chế độ Thực Tế & Công Cụ Điều Hành AI ─────────────────── */}
-      <div className="glass-panel p-4 rounded-3xl border-white/10 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/20">
+      <div className="glass-panel p-3 sm:p-4 rounded-3xl border-white/10 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="p-2 sm:p-2.5 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/20 shrink-0">
               <Activity className="w-5 h-5 text-white" />
             </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-bold text-white tracking-wide">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-white tracking-wide">
                   Bảng Giám Sát Thủy Văn Liên Tỉnh Thời Gian Thực
                 </h2>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
@@ -322,7 +322,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
 
       {/* ── KPI Summary Cards ───────────────────────────────────────────── */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {/* Card 1: Cảnh báo nguy cấp */}
           <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
             <div className="flex items-center justify-between text-xs text-slate-400">
@@ -404,12 +404,12 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
       )}
 
       {/* ── Filters & Search Toolbar ────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         {/* Category Tabs */}
-        <div className="glass-panel p-1.5 rounded-2xl border-white/10 flex items-center gap-1">
+        <div className="w-full lg:w-auto max-w-full overflow-x-auto no-scrollbar glass-panel p-1.5 rounded-2xl border-white/10 flex items-center gap-1">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap shrink-0 ${
               activeTab === 'all'
                 ? 'bg-cyan-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
@@ -419,59 +419,59 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('regional')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
               activeTab === 'regional'
                 ? 'bg-cyan-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" />
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
             <span>Từng Khu Vực ({regionalWeather.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('stations')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
               activeTab === 'stations'
                 ? 'bg-cyan-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="w-3.5 h-3.5 shrink-0" />
             <span>Trạm Thủy Văn ({stations.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('reservoirs')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
               activeTab === 'reservoirs'
                 ? 'bg-cyan-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Database className="w-3.5 h-3.5" />
+            <Database className="w-3.5 h-3.5 shrink-0" />
             <span>Hồ Chứa & Đập ({reservoirs.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('rain')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${
               activeTab === 'rain'
                 ? 'bg-cyan-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <CloudRain className="w-3.5 h-3.5" />
+            <CloudRain className="w-3.5 h-3.5 shrink-0" />
             <span>Trạm Đo Mưa ({rainStations.length})</span>
           </button>
         </div>
 
         {/* Region & Status Filters & Search */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           {/* Region Filter */}
-          <div className="glass-panel p-1 rounded-xl border-white/10 flex items-center gap-1">
+          <div className="max-w-full overflow-x-auto no-scrollbar glass-panel p-1 rounded-xl border-white/10 flex items-center gap-1">
             {(['all', 'Khanh Hoa', 'Ninh Thuan'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setRegionFilter(r)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition whitespace-nowrap shrink-0 ${
                   regionFilter === r
                     ? 'bg-slate-800 text-cyan-300 font-bold border border-cyan-500/30'
                     : 'text-slate-400 hover:text-slate-200'
@@ -486,7 +486,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'alert' | 'normal')}
-            className="bg-slate-900 border border-slate-700 text-slate-300 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-cyan-500"
+            className="w-full sm:w-auto bg-slate-900 border border-slate-700 text-slate-300 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-cyan-500"
           >
             <option value="all">Mọi Cấp Cảnh Báo</option>
             <option value="alert">Chỉ Điểm Có Báo Động (BĐ 1-3)</option>
@@ -494,14 +494,14 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
           </select>
 
           {/* Search Input */}
-          <div className="relative">
+          <div className="relative w-full sm:w-56">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
               placeholder="Tìm theo tên trạm, huyện..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-48 sm:w-56"
+              className="bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-full"
             />
           </div>
         </div>
@@ -512,9 +512,9 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
       {/* 0. Khí Tượng & Nguy Cơ Lũ Từng Khu Vực (Nha Trang, Ninh Hòa, Cam Ranh, Diên Khánh, Phan Rang...) */}
       {(activeTab === 'all' || activeTab === 'regional') && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-cyan-400" />
+              <MapPin className="w-4 h-4 text-cyan-400 shrink-0" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                 Khí Tượng & Nguy Cơ Lũ Từng Khu Vực ({filteredRegional.length} địa bàn)
               </h3>
@@ -649,9 +649,9 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
       {/* 1. Trạm Thủy Văn */}
       {(activeTab === 'all' || activeTab === 'stations') && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-400" />
+              <Activity className="w-4 h-4 text-cyan-400 shrink-0" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                 Mạng Lưới Trạm Quan Trắc Thủy Văn ({filteredStations.length} trạm)
               </h3>
@@ -777,9 +777,9 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
       {/* 2. Hồ Chứa Thủy Lợi & Thủy Điện */}
       {(activeTab === 'all' || activeTab === 'reservoirs') && (
         <section className="space-y-3 pt-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
-              <Database className="w-4 h-4 text-emerald-400" />
+              <Database className="w-4 h-4 text-emerald-400 shrink-0" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                 Hệ Thống 10 Hồ Thủy Lợi & Thủy Điện Trọng Điểm ({filteredReservoirs.length} công trình)
               </h3>
@@ -917,9 +917,9 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
       {/* 3. Mạng Lưới Trạm Đo Mưa */}
       {(activeTab === 'all' || activeTab === 'rain') && (
         <section className="space-y-3 pt-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-2">
-              <CloudRain className="w-4 h-4 text-blue-400" />
+              <CloudRain className="w-4 h-4 text-blue-400 shrink-0" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                 Mạng Lưới 13 Trạm Đo Mưa Tự Động Toàn Vùng ({filteredRain.length} trạm)
               </h3>

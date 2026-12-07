@@ -80,9 +80,9 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
   const currentStatus = statusColors[r.alert_status] ?? statusColors['normal'];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
       <div
-        className="glass-panel w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border border-white/10 shadow-2xl space-y-6 p-6 sm:p-8"
+        className="glass-panel w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-3xl border border-white/10 shadow-2xl space-y-5 sm:space-y-6 p-4 sm:p-8"
         style={{
           background: 'radial-gradient(ellipse at top, rgba(15,30,55,0.92), rgba(2,8,20,0.96))',
         }}

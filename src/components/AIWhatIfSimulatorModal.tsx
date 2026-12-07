@@ -126,16 +126,16 @@ export const AIWhatIfSimulatorModal: React.FC<AIWhatIfSimulatorModalProps> = Rea
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="w-full max-w-3xl rounded-3xl border border-indigo-500/40 shadow-2xl overflow-hidden flex flex-col text-white"
+        className="w-full max-w-3xl max-h-[92dvh] rounded-3xl border border-indigo-500/40 shadow-2xl overflow-hidden flex flex-col text-white"
         style={{
           background: 'rgba(8, 15, 32, 0.96)',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 50px rgba(99, 102, 241, 0.25)',
         }}
       >
         {/* Header Modal */}
-        <div className="px-6 py-4 border-b border-indigo-900/60 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-indigo-900/60 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 text-indigo-400">
               <Sparkles className="w-5 h-5 animate-pulse" />
@@ -164,7 +164,7 @@ export const AIWhatIfSimulatorModal: React.FC<AIWhatIfSimulatorModalProps> = Rea
         </div>
 
         {/* Nội dung Modal */}
-        <div className="p-6 space-y-6 overflow-y-auto max-h-[75vh]">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto flex-1">
           {/* Hàng nút kịch bản định sẵn (Presets) */}
           <div>
             <label className="text-xs font-semibold text-slate-300 mb-2 block">
@@ -349,7 +349,7 @@ export const AIWhatIfSimulatorModal: React.FC<AIWhatIfSimulatorModalProps> = Rea
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-indigo-950 flex items-center justify-between text-xs">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-indigo-950 flex flex-wrap items-center justify-between gap-2 text-xs">
           <button
             onClick={() => applyPreset('default')}
             className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center gap-1.5"

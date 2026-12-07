@@ -25,7 +25,7 @@ export const ContextualHoverAlertCard: React.FC<ContextualHoverAlertCardProps> =
   if (!data) return null;
 
   // Tính toán vị trí hiển thị để không tràn khỏi mép màn hình
-  const CARD_WIDTH = 290;
+  const CARD_WIDTH = Math.min(290, Math.max(220, containerWidth - 24));
   const CARD_HEIGHT = 170;
   const OFFSET_X = 18;
   const OFFSET_Y = 18;
@@ -67,7 +67,7 @@ export const ContextualHoverAlertCard: React.FC<ContextualHoverAlertCardProps> =
 
   return (
     <div
-      className={`absolute z-40 w-[290px] p-3.5 rounded-2xl border ${borderColor} bg-gradient-to-br ${glowColor} backdrop-blur-xl shadow-2xl pointer-events-none select-none transition-all duration-100 ease-out`}
+      className={`absolute z-40 w-[min(290px,calc(100vw-24px))] p-3.5 rounded-2xl border ${borderColor} bg-gradient-to-br ${glowColor} backdrop-blur-xl shadow-2xl pointer-events-none select-none transition-all duration-100 ease-out`}
       style={{
         left: `${left}px`,
         top: `${top}px`,

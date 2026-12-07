@@ -12,7 +12,8 @@ import {
   Waves,
   Sparkles,
   Moon,
-  Clock
+  Clock,
+  History
 } from 'lucide-react';
 import {
   type BasemapMode,
@@ -29,6 +30,7 @@ export type ActiveToolType =
   | 'symbols'
   | 'strahler_rivers'
   | 'river_editor'
+  | 'historical_flood'
   | 'timeline'
   | 'whatif'
   | 'forecast'
@@ -88,6 +90,13 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       icon: Radio,
       label: 'Trạm Thủy Văn & Hồ Chứa',
       shortcut: 'Telemetry'
+    },
+    {
+      id: 'historical_flood' as const,
+      icon: History,
+      label: 'Tái Hiện Lũ Lịch Sử (2017•2018•2025)',
+      shortcut: 'Dâng • Đỉnh • Co Rút',
+      badge: 'Lũ LS'
     },
     ...(ENABLE_HYDRO_6_LAYERS_FEATURE
       ? [
@@ -174,10 +183,10 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
   const activeBasemapOption = basemapOptions.find((b) => b.id === basemapType) || basemapOptions[0];
 
   return (
-    <div className="absolute top-16 right-4 z-30 flex flex-col items-end gap-1.5 pointer-events-none select-none">
+    <div className={`absolute top-[56px] sm:top-16 right-2.5 sm:right-4 ${showBasemapSubmenu ? 'z-40' : 'z-30'} flex flex-col items-end gap-1.5 pointer-events-none select-none`}>
       {/* ── Submenu Bản Đồ Nền (3 Chế Độ Không Tải Lại Map) ── */}
       {showBasemapSubmenu && (
-        <div className="pointer-events-auto mr-1 mb-1 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-56">
+        <div className="pointer-events-auto absolute right-11 top-0 p-2 bg-slate-900/95 backdrop-blur-xl border border-sky-500/40 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-right-3 duration-200 w-56 max-w-[calc(100vw-4.5rem)] max-h-[calc(100dvh-10rem)] overflow-y-auto z-40">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 pt-1 pb-0.5 border-b border-slate-800">
             Bản Đồ Nền 3D (Mượt)
           </div>
@@ -269,9 +278,9 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       )}
 
       {/* ── Dock Cạnh Phải Chứa Các Icon ── */}
-      <div className="pointer-events-auto glass-panel p-1 rounded-xl border border-white/12 shadow-xl backdrop-blur-xl bg-slate-950/82 flex flex-col items-center gap-1">
+      <div className="pointer-events-auto glass-panel p-1 rounded-xl border border-white/12 shadow-xl backdrop-blur-xl bg-slate-950/82 flex flex-col items-center gap-0.5 sm:gap-1 max-h-[calc(100dvh-285px)] sm:max-h-[calc(100dvh-250px)] overflow-y-auto no-scrollbar">
         {/* Nút Bản Đồ Nền */}
-        <div className="relative group">
+        <div className="relative group shrink-0">
           <button
             onClick={() => setShowBasemapSubmenu(!showBasemapSubmenu)}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
@@ -284,19 +293,19 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
             <Layers className="w-4 h-4" />
           </button>
           {/* Tooltip */}
-          <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+          <div className="hidden md:block absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-white whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Bản Đồ Nền: <span className="text-emerald-400 font-bold">{activeBasemapOption.label}</span>
           </div>
         </div>
 
-        <div className="w-5 h-px bg-slate-800/80 my-0.5" />
+        <div className="w-5 h-px bg-slate-800/80 my-0.5 shrink-0" />
 
         {/* Danh sách các Công Cụ Chính (Single-Active Accordion) */}
         {tools.map((t) => {
           const isActive = activeTool === t.id;
           const Icon = t.icon;
           return (
-            <div key={t.id} className="relative group">
+            <div key={t.id} className="relative group shrink-0">
               <button
                 onClick={() => onToggleTool(isActive ? null : t.id)}
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
@@ -309,7 +318,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
               </button>
 
               {/* Tooltip Hover tinh tế */}
-              <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs text-slate-100 whitespace-nowrap shadow-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all z-40 flex items-center gap-2">
+              <div className="hidden md:flex absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs text-slate-100 whitespace-nowrap shadow-2xl opacity-0 pointer-events-none group-hover:opacity-100 transition-all z-40 items-center gap-2">
                 <span>{t.label}</span>
                 {t.badge && (
                   <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono font-semibold">
@@ -321,10 +330,10 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
           );
         })}
 
-        <div className="w-5 h-px bg-slate-800/80 my-0.5" />
+        <div className="w-5 h-px bg-slate-800/80 my-0.5 shrink-0" />
 
         {/* Nút Bật/Tắt Thanh HUD */}
-        <div className="relative group">
+        <div className="relative group shrink-0">
           <button
             onClick={onToggleHUD}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
@@ -336,7 +345,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
           >
             <Activity className="w-4 h-4" />
           </button>
-          <div className="absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
+          <div className="hidden md:block absolute right-11 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-slate-900/95 border border-slate-700 text-xs text-slate-100 whitespace-nowrap shadow-xl opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-40">
             Thanh HUD Cao Độ: <span className={showHUD ? 'text-cyan-300 font-bold' : 'text-slate-400'}>{showHUD ? 'Bật' : 'Tắt'}</span>
           </div>
         </div>

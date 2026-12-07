@@ -50,7 +50,7 @@ export const UserLocationConsentPrompt: React.FC<UserLocationConsentPromptProps>
   // Đang ở chế độ ghim điểm khi chưa có location -> hiện gợi ý nhỏ
   if (consent === 'accepted' && isPinningMode && !userLocation) {
     return (
-      <div className={`absolute ${positionClass} z-40 pointer-events-auto select-none animate-in fade-in duration-200`}>
+      <div className={`absolute ${positionClass} z-40 w-[calc(100%-1.5rem)] max-w-md pointer-events-auto select-none animate-in fade-in duration-200`}>
         <div className="glass-panel px-3.5 py-2 rounded-2xl border border-amber-500/45 bg-slate-950/92 shadow-2xl flex items-center gap-3 text-xs text-amber-200">
           <Crosshair className="w-4 h-4 text-amber-400 shrink-0" />
           <span>Nhấp chuột vào vị trí bạn muốn kiểm tra trên bản đồ 3D</span>
@@ -71,7 +71,7 @@ export const UserLocationConsentPrompt: React.FC<UserLocationConsentPromptProps>
   // Trạng thái đang lấy GPS hoặc GPS lỗi sau khi người dùng chọn "Có"
   if (consent === 'accepted') {
     return (
-      <div className={`absolute ${positionClass} z-40 pointer-events-auto select-none animate-in fade-in duration-200`}>
+      <div className={`absolute ${positionClass} z-40 w-[calc(100%-1.5rem)] max-w-md pointer-events-auto select-none animate-in fade-in duration-200`}>
         <div className="glass-panel px-3.5 py-2.5 rounded-2xl border border-white/15 bg-slate-950/92 shadow-2xl flex items-center gap-3 max-w-md">
           {status === 'locating' ? (
             <>
@@ -125,7 +125,7 @@ export const UserLocationConsentPrompt: React.FC<UserLocationConsentPromptProps>
 
   // Trạng thái 'pending' lúc mới mở trang web: Cho người dùng chọn Có bật vị trí hay Không
   return (
-    <div className={`absolute ${positionClass} z-40 pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-2 duration-200`}>
+    <div className={`absolute ${positionClass} z-40 w-[calc(100%-1.5rem)] max-w-lg pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-2 duration-200`}>
       <div className="glass-panel px-4 py-3 rounded-2xl border border-cyan-500/35 bg-slate-950/92 shadow-2xl flex flex-col sm:flex-row sm:items-center gap-3 max-w-lg">
         <div className="flex items-start gap-2.5">
           <div className="p-2 rounded-xl bg-cyan-950/90 border border-cyan-600/50 text-cyan-400 shrink-0 mt-0.5">

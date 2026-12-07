@@ -39,6 +39,17 @@
 }
 
 /* Custom Scrollbar */
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -114,6 +125,7 @@
   padding: 10px 12px !important;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7) !important;
   color: #f8fafc !important;
+  max-width: min(280px, calc(100vw - 2rem)) !important;
 }
 
 .fvm-hotspot-popup .maplibregl-popup-close-button {

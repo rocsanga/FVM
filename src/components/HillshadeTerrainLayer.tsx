@@ -42,7 +42,7 @@ export const HillshadeTerrainLayer: React.FC<HillshadeTerrainLayerProps> = ({
   };
 
   return (
-    <div className="glass-panel p-3.5 rounded-2xl border-white/10 space-y-3 w-72 shadow-2xl">
+    <div className="glass-panel p-3.5 rounded-2xl border-white/10 space-y-3 w-full max-w-[20rem] sm:w-72 max-h-[calc(100dvh-10rem)] overflow-y-auto shadow-2xl">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sun className="w-4 h-4 text-amber-400" />

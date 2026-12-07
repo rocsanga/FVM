@@ -134,7 +134,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
     <>
       {/* ── CARD CHI TIẾT ĐIỂM TRÚ ẨN (KHI CLICK SHELTER) ── */}
       {selectedShelter && (
-        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
+        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-2.5 right-2.5 sm:right-auto sm:left-4 z-50 sm:max-w-sm w-auto sm:w-full max-h-[62dvh] overflow-y-auto bg-slate-900/95 backdrop-blur-md border border-emerald-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400">
@@ -221,7 +221,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
       {/* ── CARD CHI TIẾT VÙNG NGẬP (KHI CLICK VÙNG NGẬP) ── */}
       {selectedZone && (
-        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
+        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-2.5 right-2.5 sm:right-auto sm:left-4 z-50 sm:max-w-sm w-auto sm:w-full max-h-[62dvh] overflow-y-auto bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-400">
@@ -266,7 +266,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
 
       {/* ── CARD CHI TIẾT TUYẾN ĐƯỜNG SƠ TÁN ── */}
       {ENABLE_EVACUATION_ROUTE_FEATURE && selectedRoute && (
-        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-50 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
+        <div className={`fixed ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-2.5 right-2.5 sm:right-auto sm:left-4 z-50 sm:max-w-sm w-auto sm:w-full max-h-[62dvh] overflow-y-auto bg-slate-900/95 backdrop-blur-md border border-cyan-500/60 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 animate-in fade-in slide-in-from-left duration-200`}>
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Navigation className="w-5 h-5 text-cyan-400" />
@@ -298,7 +298,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
       )}
 
       {/* ── FLOATING PANEL ĐIỀU KHIỂN CHÍNH (GIAI ĐOẠN MỚI: CHỈ HUY TÁC CHIẾN 3D) ── */}
-      <div className="relative w-84 sm:w-96 max-h-[calc(100vh-176px)] flex flex-col bg-slate-950/95 backdrop-blur-xl border border-cyan-500/50 rounded-3xl p-4 shadow-2xl text-slate-100 space-y-3 select-none">
+      <div className="relative w-full max-w-[24rem] sm:w-96 max-h-[calc(100dvh-10.5rem)] flex flex-col bg-slate-950/95 backdrop-blur-xl border border-cyan-500/50 rounded-3xl p-3.5 sm:p-4 shadow-2xl text-slate-100 space-y-3 select-none">
         {/* Header Tác Chiến */}
         <div className="flex items-center justify-between pb-2 border-b border-slate-800">
           <div className="flex items-center gap-2.5">

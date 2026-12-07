@@ -164,7 +164,7 @@ export const PhysicalScenarioModal: React.FC<PhysicalScenarioModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md">
       <div className="w-full max-w-6xl max-h-[92vh] flex flex-col rounded-3xl bg-slate-900/95 border border-cyan-500/25 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 py-4 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-b border-white/10">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-b border-white/10">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
@@ -192,7 +192,7 @@ export const PhysicalScenarioModal: React.FC<PhysicalScenarioModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
           {/* Banner 3 tiêu chí sẵn sàng dự báo */}
           <div className="p-3.5 rounded-2xl bg-slate-950/80 border border-amber-500/30 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,38 +241,38 @@ export const PhysicalScenarioModal: React.FC<PhysicalScenarioModalProps> = ({
 
           {/* Thanh điều hướng Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-950 border border-white/10">
+            <div className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center gap-1.5 p-1 rounded-2xl bg-slate-950 border border-white/10">
               <button
                 onClick={() => setActiveTab('physics')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === 'physics'
                     ? 'bg-cyan-600 text-white shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <Activity className="w-3.5 h-3.5" />
+                <Activity className="w-3.5 h-3.5 shrink-0" />
                 <span>Chuỗi Vật Lý & Bất Định Đa Mô Hình</span>
               </button>
               <button
                 onClick={() => setActiveTab('evacuation')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === 'evacuation'
                     ? 'bg-cyan-600 text-white shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <AlertTriangle className="w-3.5 h-3.5" />
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>Sơ Tán Kịch Bản (v×h ≥ 0,64)</span>
               </button>
               <button
                 onClick={() => setActiveTab('hooks')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   activeTab === 'hooks'
                     ? 'bg-cyan-600 text-white shadow'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <Database className="w-3.5 h-3.5" />
+                <Database className="w-3.5 h-3.5 shrink-0" />
                 <span>Khung Giai Đoạn 2–3 (Đồng Hóa & Lộ Trình)</span>
               </button>
             </div>

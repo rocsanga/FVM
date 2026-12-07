@@ -380,7 +380,7 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
   return (
     <div
       ref={panelRef}
-      className={`absolute ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-4 z-30 w-80 pointer-events-auto transition-[bottom] duration-200`}
+      className={`absolute ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-2.5 right-2.5 sm:right-auto sm:left-4 z-30 w-auto sm:w-80 max-h-[62dvh] overflow-y-auto pointer-events-auto transition-[bottom] duration-200`}
       style={{
         background: 'rgba(2,8,20,0.88)',
         backdropFilter: 'blur(16px)',

@@ -148,23 +148,27 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
 
   if (loading && regions.length === 0) {
     return (
-      <div className="absolute top-16 left-4 z-30 pointer-events-auto">
+      <div className="absolute top-[56px] sm:top-16 left-2.5 right-14 sm:right-auto sm:left-4 z-30 pointer-events-auto max-w-md">
         <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center gap-2 text-xs text-cyan-300 shadow-xl bg-slate-950/80 backdrop-blur-md">
-          <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400" />
-          <span>Đang kết nối Open-Meteo 11 khu vực...</span>
+          <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400 shrink-0" />
+          <span className="truncate">Đang kết nối Open-Meteo 11 khu vực...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="absolute top-16 left-4 z-30 pointer-events-auto max-w-md w-full select-none">
+    <div
+      className={`absolute top-[56px] sm:top-16 left-2.5 sm:left-4 pointer-events-auto sm:w-full sm:max-w-md select-none ${
+        isExpanded ? 'right-2.5 sm:right-auto z-40' : 'right-14 sm:right-auto z-30'
+      }`}
+    >
       <div className="glass-panel rounded-2xl border border-white/10 shadow-2xl overflow-hidden bg-slate-950/90 backdrop-blur-md text-slate-100 transition-all">
         {/* ── 1. Compact Header Bar (Quick Area Switcher & Status) ─────── */}
-        <div className="p-2.5 space-y-2 border-b border-white/5">
+        <div className="p-2 sm:p-2.5 space-y-1.5 sm:space-y-2 border-b border-white/5">
           {/* Hàng chọn vùng nhanh */}
           <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+            <div className="min-w-0 flex-1 flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 shrink-0">
                 <MapPin className="w-3 h-3 text-cyan-400" />
                 Vùng:
@@ -248,15 +252,15 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
 
           {/* Hàng thông tin tóm lược của Vùng đang chọn */}
           {activeRegion && (
-            <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-0.5">
               {/* Bên trái: Trạng thái mưa + Nhiệt độ */}
               <div
-                className="flex items-center gap-2.5 cursor-pointer group"
+                className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group min-w-0 flex-1 overflow-hidden"
                 onClick={handleFlyToCurrent}
                 title={`Nhấp để bay tới trung tâm ${activeRegion.name}`}
               >
                 <div
-                  className={`p-2 rounded-xl border transition-transform group-hover:scale-105 ${
+                  className={`p-1.5 sm:p-2 rounded-xl border transition-transform group-hover:scale-105 shrink-0 ${
                     activeRegion.isRaining
                       ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
                       : 'bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
@@ -269,27 +273,27 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                   )}
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-black text-white tracking-wide font-mono">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs sm:text-sm font-black text-white tracking-wide font-mono">
                       {activeRegion.temperature_c.toFixed(1)}°C
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[10px] sm:text-[11px] text-slate-400 truncate">
                       (Cảm nhận {activeRegion.apparent_temperature_c.toFixed(1)}°C)
                     </span>
                   </div>
 
                   {/* THỂ HIỆN CÓ ĐANG MƯA KHÔNG (Rõ ràng bằng Badge) */}
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                     {activeRegion.isRaining ? (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
                         Đang Mưa ({activeRegion.precipitation_1h_mm} mm/h)
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        Tạnh Ráo (0 mm/h)
+                        Tạnh Ráo
                       </span>
                     )}
 
@@ -301,10 +305,10 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
               </div>
 
               {/* Bên phải: Cảnh báo Lũ của vùng + Nút bay tới */}
-              <div className="flex flex-col items-end gap-1">
+              <div className="flex items-center justify-between sm:flex-col sm:items-end gap-1.5 shrink-0 w-full sm:w-auto">
                 {/* Badge Nguy Cơ Lũ Khu Vực */}
                 <div
-                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border flex items-center gap-1 ${
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border flex items-center gap-1 whitespace-nowrap ${
                     activeRegion.floodRiskLevel === 'alert3'
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-pulse'
                       : activeRegion.floodRiskLevel === 'alert2'
@@ -316,9 +320,9 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                   title={activeRegion.actionAdvice}
                 >
                   {activeRegion.floodRiskLevel !== 'safe' ? (
-                    <AlertTriangle className="w-3 h-3" />
+                    <AlertTriangle className="w-3 h-3 shrink-0" />
                   ) : (
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                    <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
                   )}
                   <span>{activeRegion.floodRiskText}</span>
                 </div>
@@ -326,11 +330,12 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                 {/* Nút Bay Tới */}
                 <button
                   onClick={handleFlyToCurrent}
-                  className="px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-700/60 text-sky-300 hover:text-white text-[10px] font-semibold flex items-center gap-1 transition"
+                  className="px-2 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-700/60 text-sky-300 hover:text-white text-[10px] font-semibold flex items-center gap-1 transition whitespace-nowrap"
                   title={`Bay camera tới trung tâm ${activeRegion.name}`}
                 >
-                  <Compass className="w-3 h-3" />
-                  <span>Bay Tới {activeRegion.shortName}</span>
+                  <Compass className="w-3 h-3 shrink-0" />
+                  <span className="sm:hidden">Bay Tới</span>
+                  <span className="hidden sm:inline">Bay Tới {activeRegion.shortName}</span>
                 </button>
               </div>
             </div>
@@ -339,9 +344,9 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
 
         {/* ── 2. Expanded Detail / Comparative Matrix Panel ──────────── */}
         {isExpanded && activeRegion && (
-          <div className="p-3 space-y-3 bg-slate-900/50 text-xs max-h-[min(54vh,460px)] overflow-y-auto">
+          <div className="p-2.5 sm:p-3 space-y-3 bg-slate-900/50 text-xs max-h-[min(56dvh,460px)] overflow-y-auto">
             {/* View Mode Switcher Tabs */}
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setHudViewMode('detail')}
@@ -364,7 +369,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                   }`}
                 >
                   <Layers className="w-3 h-3" />
-                  <span>Toàn Bộ 11 Khu Vực ({regions.length})</span>
+                  <span>11 Khu Vực ({regions.length})</span>
                 </button>
               </div>
 
@@ -387,7 +392,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
             {hudViewMode === 'detail' && (
               <div className="space-y-3">
                 {/* 4 Khối Chỉ Số Khí Tượng Cốt Lõi */}
-                <div className="grid grid-cols-4 gap-2 text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
                   <div className="bg-slate-950/70 p-2 rounded-xl border border-slate-800 flex flex-col items-center justify-center">
                     <span className="text-[10px] text-slate-400 mb-0.5">Trạng Thái</span>
                     <span
@@ -425,7 +430,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                 </div>
 
                 {/* Hàng Khí Quyển Phụ: Độ ẩm, Gió, Cảm nhận */}
-                <div className="grid grid-cols-3 gap-2 text-[10px] bg-slate-950/50 p-2 rounded-xl border border-slate-800/80">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 text-[10px] bg-slate-950/50 p-2 rounded-xl border border-slate-800/80">
                   <div className="flex items-center gap-1.5 text-slate-300">
                     <Droplets className="w-3 h-3 text-cyan-400" />
                     <span>Độ ẩm: <strong>{activeRegion.relative_humidity_pct}%</strong></span>
@@ -454,14 +459,14 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                   </div>
 
                   <div className="space-y-1.5 text-[11px]">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="text-slate-400">Lưu vực sông ảnh hưởng:</span>
-                      <span className="font-semibold text-slate-200">{activeRegion.relatedRiver}</span>
+                      <span className="font-semibold text-slate-200 text-right">{activeRegion.relatedRiver}</span>
                     </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="text-slate-400">Trạm quan trắc liên kết:</span>
-                      <span className="font-mono text-cyan-300 font-medium">
+                      <span className="font-mono text-cyan-300 font-medium text-right">
                         {activeRegion.relatedStationName}
                         {activeRegion.riverWaterLevel_m !== undefined && (
                           <span className="text-white ml-1 font-bold">
@@ -592,7 +597,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
             )}
 
             {/* Chân Trang HUD */}
-            <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[9px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800 text-[9px] text-slate-400">
               <div className="flex items-center gap-1 text-emerald-400">
                 <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                 <span>100% Khí tượng thực tế Open-Meteo • 11 Khu vực độc lập</span>

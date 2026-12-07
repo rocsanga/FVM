@@ -17,6 +17,7 @@ export const INSPECTED_POINT_LAYERS = {
 const STATUS_PALETTE: Record<PointFloodStatusCode, { dot: string; halo: string }> = {
   flooded: { dot: '#ef4444', halo: 'rgba(239, 68, 68, 0.45)' },
   dry: { dot: '#10b981', halo: 'rgba(16, 185, 129, 0.35)' },
+  unfloodable: { dot: '#6366f1', halo: 'rgba(99, 102, 241, 0.35)' },
   river: { dot: '#0ea5e9', halo: 'rgba(14, 165, 233, 0.4)' },
   lake: { dot: '#06b6d4', halo: 'rgba(6, 182, 212, 0.4)' },
   ocean: { dot: '#3b82f6', halo: 'rgba(59, 130, 246, 0.35)' },

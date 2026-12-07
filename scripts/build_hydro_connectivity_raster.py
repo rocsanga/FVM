@@ -419,6 +419,66 @@ def main():
         f"({100.0 * connected_land.sum() / (rows * cols):.1f}%)"
     )
 
+    # ═══════════════════════════════════════════════════════════════════════════
+    # PASS 3: PLUVIAL DEPRESSION & URBAN LOW-BASIN PONDING CAPACITY
+    # Xác định các hố trũng kín (DEM_filled - DEM) và vùng trũng đô thị bằng phẳng
+    # nơi nước mưa lắng đọng dâng cao dù không liên thông trực tiếp với sông/biển.
+    # ═══════════════════════════════════════════════════════════════════════════
+    print("🔄 Pass 3: Tính dung tích trũng kín & vùng tụ nước mưa đô thị (Pluvial Ponding)...")
+    gy, gx = np.gradient(dem_f, cell_meters, cell_meters)
+    slope_deg = np.degrees(np.arctan(np.hypot(gx, gy)))
+
+    filled_f = np.full((rows, cols), 99999.0, dtype=np.float32)
+    vis_p3 = np.zeros((rows, cols), dtype=bool)
+    heap3 = []
+    for r in range(rows):
+        for c in (0, cols - 1):
+            vis_p3[r, c] = True
+            filled_f[r, c] = float(dem_f[r, c])
+            heapq.heappush(heap3, (float(dem_f[r, c]), r, c))
+    for c in range(1, cols - 1):
+        for r in (0, rows - 1):
+            vis_p3[r, c] = True
+            filled_f[r, c] = float(dem_f[r, c])
+            heapq.heappush(heap3, (float(dem_f[r, c]), r, c))
+    oy3, ox3 = np.where((seed_type == 3) | is_seed)
+    for r, c in zip(oy3, ox3):
+        if not vis_p3[r, c]:
+            vis_p3[r, c] = True
+            filled_f[r, c] = float(dem_f[r, c])
+            heapq.heappush(heap3, (float(dem_f[r, c]), int(r), int(c)))
+
+    while heap3:
+        z_cur, r, c = heapq.heappop(heap3)
+        for dr, dc, _, _ in neighbors_8:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and not vis_p3[nr, nc]:
+                vis_p3[nr, nc] = True
+                z_next = max(z_cur, float(dem_f[nr, nc]))
+                filled_f[nr, nc] = z_next
+                heapq.heappush(heap3, (z_next, nr, nc))
+
+    sink_m = np.maximum(0.0, filled_f - dem_f)
+    sink_low_m = np.where(
+        (seed_type == 0) & (dem_f >= 0.0) & (dem_f <= 25.0) & (slope_deg <= 6.0) & (sink_m >= 0.15),
+        sink_m,
+        0.0,
+    )
+    # Vùng trũng đồng bằng/đô thị thấp phẳng (DEM <= 5.0m, dốc <= 2.2 độ, thung lũng thấp)
+    # cho phép mô phỏng nước mưa lắng đọng dâng dần từ đáy trũng và rút chậm khi ngừng mưa
+    urban_low_mask = (
+        (seed_type == 0)
+        & (dem_f >= 0.1)
+        & (dem_f <= 5.0)
+        & (slope_deg <= 2.2)
+        & (valley_base_wse_dm <= 120)
+    )
+    urban_pond_m = np.where(urban_low_mask, np.clip((5.0 - dem_f) * 0.45, 0.0, 2.2), 0.0)
+    pluvial_cap_m = np.clip(np.maximum(sink_low_m, urban_pond_m), 0.0, 4.5)
+    pluvial_cap_dm = np.clip(np.round(pluvial_cap_m * 10.0), 0, 250).astype(np.uint8)
+    pluvial_cells = int((pluvial_cap_dm > 0).sum())
+    print(f"✅ Pass 3: {pluvial_cells:,} ô trũng kín / tụ mưa đô thị ({int(round(pluvial_cells * (cell_meters ** 2) / 10000.0)):,} ha)")
+
     cell_area_ha = (cell_meters * cell_meters) / 10000.0
     for rise_m in [0.0, 0.5, 1.5, 2.75, 4.2]:
         rise_dm = int(round(rise_m * 10.0))
@@ -445,7 +505,7 @@ def main():
     flags_station = (origin_station & 0x0F) | ((seed_type & 0x03) << 4) | (estuary_mask.astype(np.uint8) << 6)
     arrival_q = np.where(arrival_min >= 65535, 255, np.clip(np.round(arrival_min / 5.0), 0, 254)).astype(np.uint8)
 
-    header = struct.pack("<4sHHHH", b"FVMH", 1, rows, cols, 0)
+    header = struct.pack("<4sHHHH", b"FVMH", 2, rows, cols, 0)
     payload_bytes = (
         header
         + effective_dem_dm.astype("<i2").tobytes()
@@ -454,6 +514,7 @@ def main():
         + flags_station.astype(np.uint8).tobytes()
         + arrival_q.astype(np.uint8).tobytes()
         + flow_dir.astype(np.uint8).tobytes()
+        + pluvial_cap_dm.astype(np.uint8).tobytes()
     )
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -462,9 +523,9 @@ def main():
 
     gz_mb = os.path.getsize(OUT_BIN_GZ) / (1024 * 1024)
     meta = {
-        "title": "FVM 3D Hydrological Connectivity Raster (~92m)",
-        "version": 1,
-        "format": "FVMH_v1_int16_decimeters",
+        "title": "FVM 3D Hydrological Connectivity & Pluvial Ponding Raster (~92m)",
+        "version": 2,
+        "format": "FVMH_v2_int16_decimeters",
         "bounds": {
             "west": round(west, 8),
             "south": round(south, 8),
@@ -484,6 +545,7 @@ def main():
             "lakeSeedCells": int((seed_type == 2).sum()),
             "oceanCells": int((seed_type == 3).sum()),
             "connectedFloodplainCells": int(connected_land.sum()),
+            "pluvialPondingCells": pluvial_cells,
             "maxSpillRiseMeters": MAX_SPILL_RISE_DM / 10.0,
             "binaryRawBytes": len(payload_bytes),
             "binaryGzipBytes": os.path.getsize(OUT_BIN_GZ),

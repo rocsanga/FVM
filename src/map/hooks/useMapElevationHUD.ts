@@ -7,6 +7,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { ElevationService, type ElevationLookupResult } from '../../data/repositories/DemRepository';
+import { isPointInKhanhHoaNinhThuanRegion } from '../controllers/khanhHoaBoundaryController';
 
 export interface UseMapElevationHUDResult {
   cursorCoords: { lon: number; lat: number } | null;
@@ -34,10 +35,26 @@ export function useMapElevationHUD(
   const pendingCoordsRef = useRef<{ lon: number; lat: number } | null>(null);
 
   const lastCoordsRef = useRef<{ lon: number; lat: number } | null>(null);
+  const wasInsideRegionRef = useRef<boolean>(false);
+
+  const clearCursorTelemetry = useCallback(() => {
+    if (rafCursorRef.current !== null) {
+      cancelAnimationFrame(rafCursorRef.current);
+      rafCursorRef.current = null;
+    }
+    pendingCoordsRef.current = null;
+    lastCoordsRef.current = null;
+    wasInsideRegionRef.current = false;
+    setCursorCoords((prev) => (prev !== null ? null : prev));
+    setCursorElevation((prev) => (prev !== null ? null : prev));
+  }, []);
 
   // Vòng lặp đo FPS thời gian thực (chỉ chạy khi HUD đang hiển thị, tránh tiêu hao CPU nền)
   useEffect(() => {
-    if (!showElevationHUD) return;
+    if (!showElevationHUD) {
+      clearCursorTelemetry();
+      return;
+    }
 
     let animId: number;
     let isWarmup = true;
@@ -65,9 +82,9 @@ export function useMapElevationHUD(
         rafCursorRef.current = null;
       }
     };
-  }, [showElevationHUD]);
+  }, [showElevationHUD, clearCursorTelemetry]);
 
-  // Xử lý sự kiện chuột với RAF throttle, lọc vi sai tọa độ & tạm dừng khi đang zoom/kéo bản đồ
+  // Xử lý sự kiện chuột với RAF throttle, rào cản ranh giới Khánh Hòa - Ninh Thuận & lọc vi sai tọa độ
   const handleMouseMove = useCallback((e: any) => {
     if (!e.lngLat || !showElevationHUD) return;
     if (map && (map.isMoving() || map.isZooming())) return;
@@ -80,44 +97,50 @@ export function useMapElevationHUD(
         const coords = pendingCoordsRef.current;
         if (!coords) return;
 
+        // Rào cản vùng biển & ngoài khu vực Khánh Hòa - Ninh Thuận: không tra cứu DEM, ẩn hiển thị
+        if (!isPointInKhanhHoaNinhThuanRegion(coords.lon, coords.lat)) {
+          if (wasInsideRegionRef.current) {
+            wasInsideRegionRef.current = false;
+            lastCoordsRef.current = null;
+            setCursorCoords(null);
+            setCursorElevation(null);
+          }
+          return;
+        }
+
         // Chỉ cập nhật khi khoảng cách dịch chuyển đủ ý nghĩa (~30m) để giảm thiểu re-render
         if (
+          wasInsideRegionRef.current &&
           lastCoordsRef.current &&
           Math.abs(lastCoordsRef.current.lon - coords.lon) < 0.0003 &&
           Math.abs(lastCoordsRef.current.lat - coords.lat) < 0.0003
         ) {
           return;
         }
+        wasInsideRegionRef.current = true;
         lastCoordsRef.current = coords;
 
         setCursorCoords(coords);
         const elevService = ElevationService.getInstance();
         const result = elevService.lookup(coords.lon, coords.lat);
-        setCursorElevation(result);
+        setCursorElevation(result.isInside ? result : null);
       });
     }
   }, [map, showElevationHUD]);
-
-  const handleMouseLeave = useCallback(() => {
-    if (rafCursorRef.current !== null) {
-      cancelAnimationFrame(rafCursorRef.current);
-      rafCursorRef.current = null;
-    }
-    setCursorCoords(null);
-    setCursorElevation(null);
-  }, []);
 
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
     map.on('mousemove', handleMouseMove);
-    map.on('mouseleave', handleMouseLeave);
+    map.on('mouseleave', clearCursorTelemetry);
+    map.on('mouseout', clearCursorTelemetry);
 
     return () => {
       map.off('mousemove', handleMouseMove);
-      map.off('mouseleave', handleMouseLeave);
+      map.off('mouseleave', clearCursorTelemetry);
+      map.off('mouseout', clearCursorTelemetry);
     };
-  }, [map, isMapLoaded, handleMouseMove, handleMouseLeave]);
+  }, [map, isMapLoaded, handleMouseMove, clearCursorTelemetry]);
 
   return {
     cursorCoords,

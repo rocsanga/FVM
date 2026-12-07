@@ -271,8 +271,8 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
   };
 
   return (
-    <div ref={containerRef} className="relative z-30">
-      <div className="glass-panel rounded-2xl border-white/10 px-3 py-1.5 flex items-center gap-2 w-72 md:w-80 shadow-xl transition-all focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/20">
+    <div ref={containerRef} className="relative z-30 w-full sm:w-auto">
+      <div className="glass-panel rounded-2xl border-white/10 px-3 py-1.5 flex items-center gap-2 w-full sm:w-80 shadow-xl transition-all focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/20">
         <Search className="w-4 h-4 text-cyan-400 shrink-0" />
         <input
           ref={inputRef}
@@ -310,7 +310,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation
           <div className="text-[10px] font-semibold text-slate-400 px-2 py-1 uppercase tracking-wider">
             {query.trim() ? `Kết quả tìm kiếm (${results.length})` : `Địa điểm nổi bật (${results.length}/${PRESET_SEARCH_DATA.length})`}
           </div>
-          <div className="space-y-0.5 max-h-72 overflow-y-auto custom-scrollbar">
+          <div className="space-y-0.5 max-h-[50dvh] sm:max-h-72 overflow-y-auto custom-scrollbar">
             {results.map((item) => (
               <button
                 key={item.id}

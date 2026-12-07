@@ -111,39 +111,39 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-slate-900/95 border border-cyan-500/40 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl text-slate-100 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-200">
+      <div className="bg-slate-900/95 border border-cyan-500/40 rounded-3xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl text-slate-100 overflow-hidden">
 
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-400/40 rounded-2xl">
-              <Brain className="w-6 h-6 text-cyan-300" />
+        <div className="shrink-0 p-3.5 sm:p-5 border-b border-slate-800 flex items-start sm:items-center justify-between gap-2">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="p-2 sm:p-2.5 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-400/40 rounded-2xl shrink-0">
+              <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-wide">
+                <h2 className="text-sm sm:text-lg font-bold text-white tracking-wide">
                   Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench
                 </h2>
                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-semibold">
                   Random Forest ({metrics.totalTrees} Cây)
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-400">
                 Kiểm định phân tách không gian Train/Val/Test • FABDEM + RiverATLAS + Sentinel-1 SAR (Damrey 2017)
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Selector */}
-        <div className="flex border-b border-slate-800 px-4 sm:px-6 bg-slate-950/40 gap-2 overflow-x-auto">
+        <div className="shrink-0 flex border-b border-slate-800 px-3 sm:px-6 bg-slate-950/40 gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('model')}
             className={`py-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${

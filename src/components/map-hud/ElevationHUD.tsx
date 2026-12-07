@@ -31,17 +31,23 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
 }) => {
   if (!showHUD) {
     return (
-      <div className="absolute bottom-3 right-4 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200">
+      <div className="absolute bottom-3 right-2.5 sm:right-4 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-1 duration-200">
         <button
           onClick={() => onToggleHUD(true)}
-          className="glass-panel h-9 px-3 rounded-lg border border-white/12 hover:border-cyan-500/40 text-xs font-medium text-slate-300 hover:text-cyan-300 flex items-center gap-2 shadow-lg bg-slate-950/88 transition group"
+          className="glass-panel h-9 px-2.5 sm:px-3 rounded-lg border border-white/12 hover:border-cyan-500/40 text-xs font-medium text-slate-300 hover:text-cyan-300 flex items-center gap-1.5 sm:gap-2 shadow-lg bg-slate-950/88 transition group"
           title="Hiện thanh HUD cao độ & tọa độ"
         >
           <Activity className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition" />
-          <span>Hiện HUD Cao Độ</span>
+          <span className="sm:hidden">HUD</span>
+          <span className="hidden sm:inline">Hiện HUD Cao Độ</span>
         </button>
       </div>
     );
+  }
+
+  // Cơ chế rào cản: Chỉ hiển thị cao độ & tọa độ khi con trỏ nằm trong khu vực Khánh Hòa - Ninh Thuận
+  if (!cursorCoords) {
+    return null;
   }
 
   // Phân loại địa hình theo cao trình tuyệt đối Z
@@ -55,8 +61,8 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
   const badge = cursorElevation ? getElevationBadge(cursorElevation.elevation) : null;
 
   return (
-    <div className="absolute bottom-3 right-4 z-20 pointer-events-auto">
-      <div className={`glass-panel w-fit max-w-[calc(100vw-2rem)] h-9 px-3 rounded-lg border border-white/12 shadow-lg flex items-center bg-slate-950/88 select-none ${compact ? 'gap-2' : 'gap-2.5'}`}>
+    <div className="absolute bottom-3 right-2.5 sm:right-4 z-20 pointer-events-auto">
+      <div className={`glass-panel w-fit max-w-[calc(100vw-9.5rem)] sm:max-w-[calc(100vw-2rem)] h-9 px-2 sm:px-3 rounded-lg border border-white/12 shadow-lg flex items-center bg-slate-950/88 select-none ${compact ? 'gap-1.5 sm:gap-2' : 'gap-1.5 sm:gap-2.5'}`}>
         {/* Cao độ DEM Kép tức thời (FABDEM DTM & NASADEM DSM) */}
         <div className="flex items-center gap-1.5 shrink-0">
           {!compact && (

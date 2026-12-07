@@ -1,7 +1,7 @@
 {
-  "title": "FVM 3D Hydrological Connectivity Raster (~92m)",
-  "version": 1,
-  "format": "FVMH_v1_int16_decimeters",
+  "title": "FVM 3D Hydrological Connectivity & Pluvial Ponding Raster (~92m)",
+  "version": 2,
+  "format": "FVMH_v2_int16_decimeters",
   "bounds": {
     "west": 108.51736111,
     "south": 11.29958333,
@@ -21,9 +21,10 @@
     "lakeSeedCells": 23575,
     "oceanCells": 1054825,
     "connectedFloodplainCells": 289563,
+    "pluvialPondingCells": 38317,
     "maxSpillRiseMeters": 16.0,
-    "binaryRawBytes": 23130381,
-    "binaryGzipBytes": 3684996
+    "binaryRawBytes": 25700422,
+    "binaryGzipBytes": 3722620
   },
   "stations": [
     {

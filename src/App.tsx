@@ -99,10 +99,10 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-slate-950">
-        <div className="flex flex-col items-center gap-4 glass-panel p-8 rounded-3xl">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-slate-950 p-4">
+        <div className="flex flex-col items-center gap-4 glass-panel p-6 sm:p-8 rounded-3xl max-w-md text-center">
           <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-cyan-300 font-medium tracking-wide">
+          <p className="text-cyan-300 font-medium tracking-wide text-sm sm:text-base">
             Đang khởi tạo 3D Terrain Engine, Biểu Tượng Nổi 3D & Dữ Liệu Viễn Trắc Thủy Văn...
           </p>
           <span className="text-xs text-slate-400">Tỉnh Khánh Hòa (8.500+ km² • 32 Điểm Quan Trắc)</span>
@@ -113,8 +113,8 @@ export default function App() {
 
   if (error || !demData) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-slate-950 p-6">
-        <div className="glass-panel p-8 rounded-3xl border-rose-500/30 max-w-lg text-center">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-slate-950 p-4 sm:p-6">
+        <div className="glass-panel p-6 sm:p-8 rounded-3xl border-rose-500/30 max-w-lg text-center">
           <h2 className="text-xl font-bold text-rose-400 mb-2">Lỗi Nạp Dữ Liệu</h2>
           <p className="text-slate-300 text-sm mb-4">{error}</p>
           <button
@@ -129,16 +129,16 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
+    <div className="h-[100dvh] w-full overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
       {/* ── Compact Operational Header (48px) ── */}
-      <header className="h-12 flex-shrink-0 glass-panel border-b border-white/10 px-4 flex items-center justify-between gap-4 z-40 bg-slate-950/90 backdrop-blur-md">
+      <header className="h-12 flex-shrink-0 glass-panel border-b border-white/10 px-2.5 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 z-40 bg-slate-950/90 backdrop-blur-md">
         {/* Left: Brand Identity */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="p-1.5 bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-600 rounded-xl shadow-md shadow-cyan-500/20">
             <Globe2 className="w-4 h-4 text-white" />
           </div>
           <div className="flex items-center gap-2">
-            <h1 className="text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
+            <h1 className="text-xs sm:text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
               <span>FVM 3D</span>
               <span className="text-cyan-400 font-semibold hidden sm:inline">SYSTEM</span>
             </h1>
@@ -149,47 +149,50 @@ export default function App() {
         </div>
 
         {/* Center: Main Navigation Tab Switcher */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-900/90 border border-slate-800 shadow-inner">
+        <div className="flex items-center p-0.5 sm:p-1 rounded-xl bg-slate-900/90 border border-slate-800 shadow-inner shrink-0">
           <button
             onClick={() => setCurrentAppTab('map3d')}
-            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition-all whitespace-nowrap shrink-0 ${
               currentAppTab === 'map3d'
                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/30'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
             }`}
           >
-            <Mountain className="w-3.5 h-3.5" />
-            <span>Bản Đồ 3D</span>
+            <Mountain className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Bản Đồ</span>
+            <span className="hidden sm:inline">Bản Đồ 3D</span>
           </button>
 
           <button
             onClick={() => setCurrentAppTab('hydrology')}
-            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition-all whitespace-nowrap shrink-0 ${
               currentAppTab === 'hydrology'
                 ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/30'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
-            <span>Bảng Giám Sát</span>
+            <Activity className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Giám Sát</span>
+            <span className="hidden sm:inline">Bảng Giám Sát</span>
           </button>
 
           <button
             onClick={() => setCurrentAppTab('river_studio')}
-            className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-1.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition-all whitespace-nowrap shrink-0 ${
               currentAppTab === 'river_studio'
                 ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/30'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
             }`}
           >
-            <Waves className="w-3.5 h-3.5" />
-            <span>River Studio</span>
+            <Waves className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Studio</span>
+            <span className="hidden sm:inline">River Studio</span>
           </button>
         </div>
 
         {/* Right: Operational Status Ticker */}
-        <div className="flex items-center gap-2 text-xs">
-          <div className="hidden xl:flex items-center gap-2">
+        <div className="flex items-center gap-2 text-xs shrink-0">
+          <div className="hidden 2xl:flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px]">
               <Radio className="w-3 h-3 text-cyan-400" />
               <span className="text-slate-400">Quan trắc:</span>
@@ -237,15 +240,15 @@ export default function App() {
 
         {/* VIEW 2: HYDROLOGY UNIFIED DASHBOARD */}
         <div
-          className={`absolute inset-0 w-full h-full overflow-y-auto bg-slate-950/95 backdrop-blur-xl p-6 transition-opacity duration-200 ${
+          className={`absolute inset-0 w-full h-full overflow-y-auto overflow-x-hidden bg-slate-950/95 backdrop-blur-xl p-3 sm:p-6 transition-opacity duration-200 ${
             currentAppTab === 'hydrology'
               ? 'opacity-100 z-20 pointer-events-auto'
               : 'opacity-0 z-0 pointer-events-none'
           }`}
         >
-          <div className="max-w-7xl mx-auto space-y-6">
+          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
             {/* KPI Summary Cards trong Tab Giám Sát */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="glass-panel p-4 rounded-2xl border-slate-800 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-400 font-medium">Phạm Vi Địa Lý</p>

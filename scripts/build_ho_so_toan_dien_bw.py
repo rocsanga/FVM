@@ -30,7 +30,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
 <style>
   @page {
     size: A4 portrait;
-    margin: 13mm 13mm 14mm 18mm;
+    margin: 12mm 13mm 13mm 18mm;
     @top-left {
       content: "HỒ SƠ DỰ ÁN FVM 3D — KHÁNH HÒA & NINH THUẬN (BẢN IN TRẮNG ĐEN)";
       font-family: "Times New Roman", serif;
@@ -385,7 +385,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
   </tbody>
 </table>
 
-<h1>3. Hệ sinh thái Dữ liệu Địa không gian, Trạm &amp; 10 Hồ chứa</h1>
+<h1>3. Hệ sinh thái Dữ liệu Địa không gian &amp; Mạng Quan trắc</h1>
 <p>Toàn bộ lớp dữ liệu được quy chiếu về hệ tọa độ WGS84 (<code>EPSG:4326</code>). Các tệp ranh giới thô chưa dùng trên web (~3,05 MB) đã được di dời sang <code>data/raw/</code>, đồng thời 3 cặp tệp trạm/hồ trong <code>public/data/</code> và <code>public/data/stations/</code> đã được đồng bộ byte-for-byte kèm trường nguồn tham khảo (<code>source</code>) cho toàn bộ 32 điểm quan trắc.</p>
 
 <table>
@@ -431,27 +431,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
   </tbody>
 </table>
 
-<h2>3.1. Hệ thống 10 hồ chứa trọng yếu (Tổng dung tích 558,91 triệu m³ — Đã hiệu đính)</h2>
-<p>Tất cả 10 hồ chứa đều đã vượt qua kiểm tra cân bằng dung tích (<i>hữu ích + chết = tổng</i>) và kiểm tra trình tự vật lý mực nước (<i>mực chết &lt; MNDBT &le; thiết kế lũ &lt; cao trình đỉnh đập</i>). Trong đợt hiệu đính 06/12/2026: Hồ Hoa Sơn (<code>KH-HO-03</code>) được chuẩn hóa cao trình đỉnh đập lên <b>42,5 m</b> (vượt mực thiết kế lũ 40,2 m), Hồ Suối Dầu (<code>KH-HO-02</code>) được đồng nhất cờ xả tràn, và Trạm Vĩnh Phương (<code>KH-TV-04</code>) được đồng bộ tọa độ về <code>[109.1522, 12.2824]</code> khớp hoàn toàn với dịch vụ AI 1D (lệch 0 km).</p>
-
-<table class="compact-table">
-  <thead>
-    <tr>
-      <th style="width:9%">Mã</th>
-      <th style="width:20%">Tên hồ chứa</th>
-      <th style="width:19%">Địa bàn (65 ĐVHC mới)</th>
-      <th style="width:12%">Tổng DT (tr. m³)</th>
-      <th style="width:10%">Mực chết (m)</th>
-      <th style="width:10%">MNDBT (m)</th>
-      <th style="width:10%">TK lũ (m)</th>
-      <th style="width:10%">Đỉnh đập (m)</th>
-    </tr>
-  </thead>
-  <tbody>
-    __RESERVOIR_ROWS__
-  </tbody>
-</table>
-<p class="small-note">Ghi chú: 9 trạm thủy văn nền (Đồng Trăng, Ninh Hòa, Diên Khánh, Vĩnh Phương, Phan Rang, Tân Mỹ, Phước Hà, Ba Tháp, Quán Thẻ) cùng 13 trạm đo mưa (Hòn Bà, Khánh Vĩnh, Khánh Sơn, Nha Trang, Cam Ranh, Vạn Ninh...) tạo thành mạng 32 điểm giám sát liên tỉnh.</p>
+<p class="small-note">Ghi chú mạng quan trắc: 9 trạm thủy văn nền (Đồng Trăng, Ninh Hòa, Diên Khánh, Vĩnh Phương, Phan Rang, Tân Mỹ, Phước Hà, Ba Tháp, Quán Thẻ) cùng 13 trạm đo mưa (Hòn Bà, Khánh Vĩnh, Khánh Sơn, Nha Trang, Cam Ranh, Vạn Ninh...) tạo thành mạng 32 điểm giám sát liên tỉnh.</p>
 
 <h1>4. Cơ sở Toán học, Thủy lực &amp; Công cụ Chuyên biệt</h1>
 <ol>
@@ -464,6 +444,173 @@ HTML_CONTENT = r"""<!DOCTYPE html>
   <li><b>Giao thức <code>khanhhoa-dem://</code> &amp; Chiếu sáng 6 pha:</b> Giữ nguyên 100% độ cao 3D bên trong tỉnh Khánh Hòa mới và thay toàn bộ mảnh ngoài ranh giới bằng Flat DEM Tile 0,0 m (853 byte, nạp trong 0,0001 ms), đồng thời tắt sương mù mặt đất để làm nổi bật sa bàn 3D.</li>
   <li><b>Cảnh báo cuốn trôi, Định vị GPS &amp; FVM River Editor Studio:</b> Đánh giá nguy cơ cuốn trôi <i>v &times; h</i> tại 20 POI xung yếu, tìm điểm trú ẩn gần nhất theo Haversine; quét ngập 8 hướng bán kính 1–3 km khi người dùng cấp quyền GPS tường minh (<code>Opt-in</code>); xưởng số hóa sông suối hỗ trợ bắt đáy thung lũng DEM trong bán kính 45 m, làm mượt Catmull-Rom bảo toàn cao độ <i>Z</i>, tẩy xóa/khôi phục và xuất/nhập GeoJSON nạp nóng vào WebGL.</li>
 </ol>
+
+<h2>4.1. Giải thích dễ hiểu các thuật toán cốt lõi (Nguyên lý – Cách hoạt động – Mục đích)</h2>
+<div class="callout"><b>Chuỗi mô phỏng vật lý:</b> Mưa dự báo (ECMWF / GFS / ICON) &rarr; <b>SCS-CN</b> (lượng nước chảy tràn) &rarr; <b>Muskingum</b> (dẫn lũ theo dòng sông) &rarr; <b>Manning 1D</b> (lưu lượng &rarr; mực nước, so ngưỡng BĐ1/BĐ2/BĐ3) &rarr; <b>HAND 2D + Priority-Flood</b> (bản đồ vùng ngập &amp; độ sâu). Song song, <b>GeoAI Random Forest</b> đánh giá mức dễ bị ngập theo địa hình.</div>
+
+<table class="compact-table">
+  <thead>
+    <tr>
+      <th style="width:13%">Thuật toán</th>
+      <th style="width:25%">Nguyên lý hoạt động</th>
+      <th style="width:37%">Cách thức hoạt động</th>
+      <th style="width:25%">Mục đích trong dự án</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Random Forest</b> (Rừng ngẫu nhiên)</td>
+      <td>Nhiều cây quyết định cùng dự đoán rồi gộp kết quả; đông cây thì lỗi của từng cây bù trừ nhau nên chính xác hơn một cây.</td>
+      <td>(1) Mỗi cây học trên một phần dữ liệu lấy ngẫu nhiên, mỗi lần tách nhánh chỉ xét một số đặc trưng ngẫu nhiên; (2) mỗi cây hỏi lần lượt các câu dạng "cao độ &le; 5 m?", "cách sông &le; 200 m?"… đến khi ra kết quả; (3) lấy trung bình xác suất của 60 cây và so với ngưỡng 0,55.</td>
+      <td>Dự đoán một vị trí ở Khánh Hòa – Ninh Thuận có dễ bị ngập không, dựa trên 4 yếu tố: cao độ, độ dốc, khoảng cách tới sông và HAND (FABDEM &amp; RiverATLAS).</td>
+    </tr>
+    <tr>
+      <td><b>HAND 2D</b> (Height Above Nearest Drainage)</td>
+      <td>Nước lũ dâng từ sông lên; vị trí nào thấp hơn mặt nước sông gần đó thì bị ngập, càng cao so với lòng sông càng khó ngập.</td>
+      <td>(1) Lấy cao độ mặt đất từ DEM; (2) tìm đoạn sông gần nhất, nội suy mực nước mặt sông (WSE) từ các trạm; (3) HAND = cao độ mặt đất &minus; cao độ đáy sông; (4) nếu HAND &le; 20 m và có đường nước nối thông với sông thì độ sâu ngập = WSE &minus; mặt đất, ngược lại là khô; (5) phân loại: nông (&lt; 0,5 m), trung bình (&lt; 1,5 m), sâu (&ge; 1,5 m).</td>
+      <td>Biến mực nước dự báo tại 12 trạm (AI 1D) thành bản đồ vùng ngập kèm độ sâu, khoảng 0,01 ms/điểm; ngưỡng 20 m loại bỏ "ngập ảo" trên sườn núi.</td>
+    </tr>
+    <tr>
+      <td><b>SCS-CN</b> (Soil Conservation Service – Curve Number)</td>
+      <td>Khi mưa, một phần nước ngấm vào đất hoặc đọng trên lá cây, chỉ phần còn lại chảy tràn xuống sông. Chỉ số CN (0–100) thể hiện mức không thấm của bề mặt: rừng CN thấp, bê tông CN cao.</td>
+      <td>(1) Lượng nước đất giữ tối đa <i>S</i> = 25400/<i>CN</i> &minus; 254 (mm); (2) bỏ tổn thất ban đầu 0,2<i>S</i>; (3) <i>Q</i> = (<i>P</i> &minus; 0,2<i>S</i>)² / (<i>P</i> + 0,8<i>S</i>). Ví dụ <i>P</i> = 190 mm: rừng dốc (CN = 78) &rarr; <i>Q</i> &asymp; 125 mm; đô thị bê tông (CN = 88) &rarr; <i>Q</i> &asymp; 154 mm.</td>
+      <td>Bước đầu tiên của chuỗi mô phỏng vật lý: đổi lượng mưa dự báo thành lượng nước chảy tràn đổ về sông.</td>
+    </tr>
+    <tr>
+      <td><b>Manning 1D</b></td>
+      <td>Lòng sông càng dốc, càng sâu, càng trơn thì nước chảy càng nhanh, lưu lượng càng lớn; làm ngược lại, biết lưu lượng <i>Q</i> sẽ suy ra mực nước <i>H</i>.</td>
+      <td><i>Q</i> = (1/<i>n</i>)&middot;<i>A</i>&middot;<i>R</i><sup>2/3</sup>&middot;<i>S</i><sup>1/2</sup> (<i>n</i>: độ nhám 0,034–0,038; <i>A</i>: diện tích mặt cắt ướt; <i>R</i> = <i>A</i>/<i>P</i>: bán kính thủy lực; <i>S</i>: độ dốc đáy). Mỗi trạm có mặt cắt hình thang (bề rộng đáy, độ xoải bờ); nhận <i>Q</i> từ SCS-CN &rarr; Muskingum, thử dần độ sâu đến khi khớp <i>Q</i>, cộng cao độ đáy sông ra <i>H</i>, rồi so với BĐ1/BĐ2/BĐ3.</td>
+      <td>Đổi lưu lượng (m³/s) thành mực nước (m) tại từng trạm; mực nước này được đưa sang HAND 2D để vẽ bản đồ ngập.</td>
+    </tr>
+    <tr>
+      <td><b>Priority-Flood</b></td>
+      <td>Nước luôn tràn vào chỗ thấp trước; một ô chỉ bị ngập nếu có đường nước nối liền tới sông. Hố trũng bị đồi/đê bao quanh không ngập dù thấp hơn mặt nước sông.</td>
+      <td>(1) Chia bản đồ thành lưới ô ~92,8 m; (2) đưa ô sông (RiverATLAS) và hồ (LakeATLAS) vào hàng đợi ưu tiên, luôn lấy ô thấp nhất trước; (3) xét 8 ô hàng xóm, ghi lại ngưỡng tràn (nước phải dâng bao nhiêu mới tới được ô đó); (4) lặp đến hết lưới; (5) khi mô phỏng, ô bị ngập khi mực nước vượt ngưỡng tràn.</td>
+      <td>Đi kèm HAND 2D để loại bỏ "ngập ảo" ở hố trũng cô lập, kiểm tra nước có thật sự chảy tới được vị trí đó, giúp bản đồ ngập sát thực tế hơn.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="compact-table">
+  <thead>
+    <tr>
+      <th style="width:13%">Cấp báo động</th>
+      <th style="width:22%">Ý nghĩa</th>
+      <th style="width:65%">Tình huống (QĐ 05/2020/QĐ-TTg; Manning 1D so mực nước <i>H</i> với 3 mốc cố định của từng trạm)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="ctr"><b>BĐ1</b></td><td>Nước bắt đầu lên cao</td><td>Lũ mới hình thành, cần theo dõi.</td></tr>
+    <tr><td class="ctr"><b>BĐ2</b></td><td>Nguy hiểm</td><td>Nước tràn bãi, ngập vùng trũng, cần chuẩn bị ứng phó.</td></tr>
+    <tr><td class="ctr"><b>BĐ3</b></td><td>Rất nguy hiểm</td><td>Ngập diện rộng, đe dọa đê và khu dân cư, có thể phải sơ tán.</td></tr>
+  </tbody>
+</table>
+
+<h2>4.2. Danh mục công thức tính toán (Công thức – Dữ liệu cần – Cách tính – Dùng để làm gì)</h2>
+<table class="compact-table">
+  <thead>
+    <tr>
+      <th style="width:4%">#</th>
+      <th style="width:27%">Công thức</th>
+      <th style="width:21%">Dữ liệu cần</th>
+      <th style="width:28%">Mô tả cách tính</th>
+      <th style="width:20%">Dùng để làm gì</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="ctr">1</td>
+      <td><b>Nội suy song tuyến tính</b><br><i>h</i> = (1&minus;<i>d<sub>y</sub></i>)[(1&minus;<i>d<sub>x</sub></i>)<i>h</i><sub>00</sub> + <i>d<sub>x</sub>h</i><sub>10</sub>] + <i>d<sub>y</sub></i>[(1&minus;<i>d<sub>x</sub></i>)<i>h</i><sub>01</sub> + <i>d<sub>x</sub>h</i><sub>11</sub>]</td>
+      <td>Lưới Dual-DEM 699 × 519 (FABDEM/NASADEM, ô ~247 m); tọa độ [Lon, Lat] cần tra.</td>
+      <td>Đổi tọa độ sang vị trí hàng/cột thực trên lưới, lấy 4 nút bao quanh, <i>d<sub>x</sub></i>, <i>d<sub>y</sub></i> là phần lẻ (0–1); cao độ là trung bình có trọng số theo khoảng cách tới 4 nút.</td>
+      <td>Tra cao độ tức thời (0,00032 ms) cho HUD, mặt cắt địa hình 3D, đặc trưng GeoAI và HAND.</td>
+    </tr>
+    <tr>
+      <td class="ctr">2</td>
+      <td><b>Độ dốc Horn 3×3</b><br>&part;<i>z</i>/&part;<i>x</i> = [(<i>z<sub>c</sub></i>+2<i>z<sub>f</sub></i>+<i>z<sub>i</sub></i>) &minus; (<i>z<sub>a</sub></i>+2<i>z<sub>d</sub></i>+<i>z<sub>g</sub></i>)] / (8&Delta;)<br>Độ dốc = arctan&radic;[(&part;<i>z</i>/&part;<i>x</i>)² + (&part;<i>z</i>/&part;<i>y</i>)²]</td>
+      <td>Cửa sổ 3×3 ô cao độ DEM quanh điểm (<i>z<sub>a</sub></i>…<i>z<sub>i</sub></i>); kích thước ô &Delta; (m).</td>
+      <td>Tính chênh cao theo hướng Đông – Tây và Bắc – Nam (ô giữa cạnh nhân trọng số 2), ghép hai thành phần thành góc dốc (độ).</td>
+      <td>Đặc trưng <code>slope_deg</code> của GeoAI; nhận diện sườn dốc để bật cảnh báo sạt lở.</td>
+    </tr>
+    <tr>
+      <td class="ctr">3</td>
+      <td><b>Khoảng cách Haversine</b><br><i>d</i> = 2<i>R</i>&middot;arcsin&radic;[sin²(&Delta;&phi;/2) + cos&phi;<sub>1</sub>cos&phi;<sub>2</sub>sin²(&Delta;&lambda;/2)], <i>R</i> = 6.371 km</td>
+      <td>Tọa độ 2 điểm (vĩ độ &phi;, kinh độ &lambda;) — vị trí người dùng/POI và điểm trú ẩn, trạm, sông.</td>
+      <td>Đổi độ sang radian, tính khoảng cách cung tròn trên mặt cầu Trái Đất.</td>
+      <td>Tìm điểm trú ẩn/trạm gần nhất, đo chiều dài tuyến sông vẽ trong River Studio.</td>
+    </tr>
+    <tr>
+      <td class="ctr">4</td>
+      <td><b>SCS-CN</b><br><i>S</i> = 25400/<i>CN</i> &minus; 254; <i>I<sub>a</sub></i> = 0,2<i>S</i><br><i>Q</i> = (<i>P</i> &minus; <i>I<sub>a</sub></i>)² / (<i>P</i> &minus; <i>I<sub>a</sub></i> + <i>S</i>) khi <i>P</i> &gt; <i>I<sub>a</sub></i>, ngược lại <i>Q</i> = 0</td>
+      <td>Mưa tích lũy <i>P</i> (mm) từ Open-Meteo (ECMWF/GFS/ICON) và mưa tiền kỳ 24 h; chỉ số <i>CN</i> theo lớp phủ (mặc định 78).</td>
+      <td>Cộng dồn mưa từng giờ, tính <i>Q</i> tích lũy; lượng chảy tràn của mỗi giờ = <i>Q</i>(giờ này) &minus; <i>Q</i>(giờ trước).</td>
+      <td>Đổi lượng mưa thành lượng nước chảy tràn đổ về sông — bước 1 của chuỗi mô phỏng vật lý.</td>
+    </tr>
+    <tr>
+      <td class="ctr">5</td>
+      <td><b>Diễn toán Muskingum</b><br><i>O<sub>t</sub></i> = <i>C</i><sub>0</sub><i>I<sub>t</sub></i> + <i>C</i><sub>1</sub><i>I<sub>t&minus;1</sub></i> + <i>C</i><sub>2</sub><i>O<sub>t&minus;1</sub></i><br><i>D</i> = <i>K</i>(1&minus;<i>X</i>) + &Delta;<i>t</i>/2; <i>C</i><sub>0</sub> = (&Delta;<i>t</i>/2 &minus; <i>KX</i>)/<i>D</i>; <i>C</i><sub>1</sub> = (&Delta;<i>t</i>/2 + <i>KX</i>)/<i>D</i>; <i>C</i><sub>2</sub> = (<i>K</i>(1&minus;<i>X</i>) &minus; &Delta;<i>t</i>/2)/<i>D</i></td>
+      <td>Chuỗi lưu lượng vào <i>I</i> (m³/s, từ SCS-CN quy đổi theo diện tích lưu vực + dòng chảy nền); hệ số trễ <i>K</i> (giờ) và hệ số nêm <i>X</i> (0,16–0,25) của từng nhánh sông.</td>
+      <td>Chia bước thời gian con sao cho 2<i>KX</i> &le; &Delta;<i>t</i> để <i>C</i><sub>0</sub>, <i>C</i><sub>1</sub>, <i>C</i><sub>2</sub> &ge; 0 (bảo toàn khối lượng); lặp theo từng giờ để ra lưu lượng ra <i>O</i>.</td>
+      <td>Mô tả con lũ di chuyển và bị làm "dẹt" dọc dòng sông, ra lưu lượng tại trạm theo thời gian.</td>
+    </tr>
+    <tr>
+      <td class="ctr">6</td>
+      <td><b>Manning 1D – mặt cắt hình thang</b><br><i>A</i> = (<i>b</i> + <i>zh</i>)<i>h</i>; <i>P<sub>w</sub></i> = <i>b</i> + 2<i>h</i>&radic;(1+<i>z</i>²); <i>R</i> = <i>A</i>/<i>P<sub>w</sub></i><br><i>v</i> = (1/<i>n</i>)<i>R</i><sup>2/3</sup><i>S</i><sub>0</sub><sup>1/2</sup>; <i>Q</i> = <i>A</i>&middot;<i>v</i></td>
+      <td>Lưu lượng <i>Q</i> từ Muskingum; bề rộng đáy <i>b</i> (28–118 m), độ xoải bờ <i>z</i> (1,8–3,2), độ nhám <i>n</i> (0,034–0,038), độ dốc đáy <i>S</i><sub>0</sub> của 12 trạm.</td>
+      <td>Giải ngược bằng phương pháp chia đôi 30 vòng trên khoảng độ sâu [0,05; 28] m: thử <i>h</i>, tính <i>Q</i>(<i>h</i>), thu hẹp khoảng đến khi khớp <i>Q</i>; mực nước <i>H</i> = cao độ "0" của trạm + <i>h</i>.</td>
+      <td>Đổi lưu lượng (m³/s) thành mực nước (m) và vận tốc dòng chảy <i>v</i> tại từng trạm.</td>
+    </tr>
+    <tr>
+      <td class="ctr">7</td>
+      <td><b>Phân cấp báo động</b><br><i>H</i> &ge; RP100 &rarr; vượt lũ 100 năm; <i>H</i> &ge; BĐ3 &rarr; BĐ3; <i>H</i> &ge; BĐ2 &rarr; BĐ2; <i>H</i> &ge; BĐ1 &rarr; BĐ1</td>
+      <td>Mực nước <i>H</i> (Manning hoặc AI 1D); 3 mốc BĐ1/BĐ2/BĐ3 theo QĐ 05/2020/QĐ-TTg và mực RP100 của từng trạm.</td>
+      <td>So sánh lần lượt từ mốc cao nhất xuống mốc thấp nhất.</td>
+      <td>Tô màu cảnh báo cho trạm, đưa vào báo cáo SitRep.</td>
+    </tr>
+    <tr>
+      <td class="ctr">8</td>
+      <td><b>HAND &amp; độ sâu ngập</b><br>HAND = <i>Z</i><sub>DEM</sub> &minus; <i>Z</i><sub>đáy sông</sub><br><i>h</i>(<i>x</i>,<i>y</i>) = max(0, WSE &minus; <i>Z</i><sub>DEM</sub>) khi HAND &le; 20 m và ô nối thông với sông</td>
+      <td>Cao độ DEM tại điểm; 4 hành lang sông; mực nước các trạm (từ AI 1D/Manning) và cao độ đáy sông.</td>
+      <td>Tìm hành lang sông gần nhất, nội suy có trọng số mực nước mặt (WSE) và cao độ đáy từ các trạm; tính HAND; nếu đạt ngưỡng và được Priority-Flood xác nhận nối thông thì tính độ sâu; phân lớp nông &lt; 0,5 m, trung bình &lt; 1,5 m, sâu &ge; 1,5 m.</td>
+      <td>Biến mực nước tại trạm thành bản đồ vùng ngập và độ sâu trên toàn khu vực (~0,01 ms/điểm).</td>
+    </tr>
+    <tr>
+      <td class="ctr">9</td>
+      <td><b>Priority-Flood (ngưỡng tràn)</b><br>Ngưỡng(ô kề) = max(Ngưỡng(ô đang xét), <i>Z</i>(ô kề)); ô ngập khi mực nước dâng &gt; ngưỡng tràn của ô</td>
+      <td>Lưới raster thủy văn ~92,8 m (FABDEM 30 m); ô sông RiverATLAS và hồ LakeATLAS làm ô gốc.</td>
+      <td>Đưa ô sông/hồ vào hàng đợi ưu tiên (luôn lấy ô thấp nhất), lan sang 8 ô kề và ghi ngưỡng tràn; làm 2 lượt để loại các hố trũng cô lập.</td>
+      <td>Kiểm tra nước có thật sự chảy tới ô đó không, loại bỏ "ngập ảo" của HAND.</td>
+    </tr>
+    <tr>
+      <td class="ctr">10</td>
+      <td><b>Random Forest – gộp xác suất</b><br><i>p</i> = (1/<i>N</i>)&Sigma;<i>p<sub>i</sub></i>; &sigma; = &radic;[(1/<i>N</i>)&Sigma;<i>p<sub>i</sub></i>² &minus; <i>p</i>²]<br>Ngập khi <i>p</i> &ge; 0,55</td>
+      <td>4 đặc trưng: cao độ, độ dốc, khoảng cách tới sông Strahler &ge; 3, HAND; 60 cây đã huấn luyện (nhãn Sentinel-1 SAR bão Damrey 2017).</td>
+      <td>Cho vector 4 đặc trưng đi qua từng cây (so "đặc trưng &le; ngưỡng" để rẽ trái/phải) tới lá lấy <i>p<sub>i</sub></i>; tính trung bình, độ lệch chuẩn và số cây có <i>p<sub>i</sub></i> &ge; 0,5.</td>
+      <td>Đánh giá mức dễ bị ngập của một vị trí và độ bất định của dự đoán (Workbench GeoAI).</td>
+    </tr>
+    <tr>
+      <td class="ctr">11</td>
+      <td><b>Chỉ số cuốn trôi</b><br><i>HI</i> = <i>v</i> &times; <i>h</i> (m²/s)<br>Sơ tán khi <i>v</i>&times;<i>h</i> &ge; 0,64 hoặc <i>h</i> &ge; 0,8 m; cảnh giác khi <i>v</i>&times;<i>h</i> &ge; 0,3 hoặc <i>h</i> &ge; 0,4 m</td>
+      <td>Độ sâu ngập <i>h</i> (HAND) và vận tốc dòng <i>v</i> (Manning hoặc theo cấp độ sâu) tại 20 POI xung yếu.</td>
+      <td>Nhân vận tốc với độ sâu, so với các ngưỡng an toàn cho người đi bộ/xe máy.</td>
+      <td>Cảnh báo nguy cơ bị cuốn trôi, khuyến nghị sơ tán và chỉ đường tới điểm trú ẩn.</td>
+    </tr>
+    <tr>
+      <td class="ctr">12</td>
+      <td><b>Bù sai số AI 1D</b><br><i>H</i><sub>hiệu chỉnh</sub>(<i>t</i>) = <i>H</i><sub>dự báo</sub>(<i>t</i>) + <i>e</i><sub>0</sub>&middot;exp(&minus;0,045<i>t</i>)</td>
+      <td>Mực nước dự báo của mô hình ở tầm <i>t</i> giờ; sai số <i>e</i><sub>0</sub> = mực nước thực đo &minus; mô hình tại thời điểm hiện tại.</td>
+      <td>Cộng sai số hiện tại vào dự báo, giảm dần theo hàm mũ: tầm gần (+1..+6 h) được bù nhiều, tầm xa (+72 h) gần như không bù.</td>
+      <td>Kéo đường dự báo 96 giờ khớp với số đo thực ở các giờ đầu.</td>
+    </tr>
+    <tr>
+      <td class="ctr">13</td>
+      <td><b>Chỉ số kiểm định</b><br>NSE = 1 &minus; &Sigma;(<i>O</i>&minus;<i>P</i>)² / &Sigma;(<i>O</i>&minus;<i>Ō</i>)²<br>Precision = TP/(TP+FP); Recall = TP/(TP+FN); F1 = 2PR/(P+R)<br>IoU = |<i>A</i>&cap;<i>B</i>| / |<i>A</i>&cup;<i>B</i>|</td>
+      <td>Giá trị thực <i>O</i> và dự báo <i>P</i> (mực nước); ma trận nhầm lẫn TP/FP/FN của GeoAI; vùng ngập mô phỏng <i>A</i> và vết ngập Sentinel-1 SAR <i>B</i>.</td>
+      <td>NSE so sai số mô hình với việc chỉ đoán bằng trung bình (1 = hoàn hảo, &le; 0 = không hơn trung bình); F1 cân bằng giữa báo đúng và bỏ sót; IoU = phần giao / phần hợp của hai vùng ngập.</td>
+      <td>Đánh giá trung thực chất lượng AI 1D (NSE), GeoAI (F1, PR-AUC) và bản đồ ngập (IoU).</td>
+    </tr>
+  </tbody>
+</table>
 
 <h1>5. Phân hệ Học máy: GeoAI Random Forest &amp; AI 1D 96 Giờ</h1>
 
@@ -542,7 +689,6 @@ HTML_CONTENT = r"""<!DOCTYPE html>
   <tbody>
     <tr><td class="ctr">01</td><td>DEM Elevation &amp; Terrain-RGB</td><td class="ctr"><b>PASSED</b></td><td>362.781 điểm DEM (1,94 MB); sai số lượng tử &lt; 0,1 m; 5.000 mẫu đạt <b>0,00032 ms/truy vấn</b>.</td></tr>
     <tr><td class="ctr">02</td><td>Telemetry &amp; Mô phỏng Lũ</td><td class="ctr"><b>PASSED</b></td><td>32 điểm quan trắc (9 thủy văn, 10 hồ, 13 mưa); loại bỏ hoàn toàn <code>Math.random()</code>.</td></tr>
-    <tr><td class="ctr">03</td><td>Quản lý 10 Hồ chứa Trọng yếu</td><td class="ctr"><b>PASSED</b></td><td>Tổng 558,91 triệu m³; 10/10 hồ đạt kiểm tra trình tự mực nước &amp; có trường <code>source</code>.</td></tr>
     <tr><td class="ctr">04</td><td>Trắc diện Sông &amp; Manning 1D</td><td class="ctr"><b>PASSED</b></td><td>5 mặt cắt đáy sông (Đồng Trăng, Ninh Hòa, Tân Mỹ, Vĩnh Phương...); tính đúng <i>A, P, R, Q</i>.</td></tr>
     <tr><td class="ctr">05</td><td>Mặt cắt Địa hình 3D Đa tuyến</td><td class="ctr"><b>PASSED</b></td><td>4 hành lang thoát lũ (108 km), lấy mẫu 50 điểm, phát hiện túi nước trũng, xuất CSV/JSON.</td></tr>
     <tr><td class="ctr">06</td><td>GeoAI Random Forest (60 cây)</td><td class="ctr"><b>PASSED</b></td><td>134.267 ô sạch; Test 61.037 ô Nam: F1 0,2236 &gt; Baseline 0,1843; suy luận <b>0,532 ms/lần</b>.</td></tr>
@@ -619,7 +765,7 @@ HTML_CONTENT = r"""<!DOCTYPE html>
   </tbody>
 </table>
 
-<p class="small-note" style="margin-top:6pt; text-align:right;">
+<p class="small-note" style="margin-top:3pt; text-align:right;">
   Xác nhận đối chiếu từ mã nguồn và kết quả thực thi tại <code>d:\projects\FVM</code> — Ngày 06 tháng 12 năm 2026.
 </p>
 
@@ -661,7 +807,7 @@ def build_reservoir_rows():
 
 
 def main():
-    rendered_html = HTML_CONTENT.replace("__RESERVOIR_ROWS__", build_reservoir_rows())
+    rendered_html = HTML_CONTENT
     with open(HTML_OUT, "w", encoding="utf-8") as f:
         f.write(rendered_html)
     print("Wrote B&W HTML:", HTML_OUT)
