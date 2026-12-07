@@ -98,7 +98,7 @@ interface FloodRiskBillboardLayerProps {
   onSelectBillboard?: (item: FloodBillboardItem) => void;
 }
 
-export const FloodRiskBillboardLayer: React.FC<FloodRiskBillboardLayerProps> = ({
+export const FloodRiskBillboardLayer: React.FC<FloodRiskBillboardLayerProps> = React.memo(({
   map,
   visible,
   onSelectBillboard,
@@ -227,4 +227,4 @@ export const FloodRiskBillboardLayer: React.FC<FloodRiskBillboardLayerProps> = (
   }, [map, visible, onSelectBillboard]);
 
   return null;
-};
+});

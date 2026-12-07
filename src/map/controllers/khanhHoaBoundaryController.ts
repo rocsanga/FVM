@@ -163,6 +163,15 @@ export function isPointInKhanhHoaNinhThuanRegion(lon: number, lat: number): bool
     return false;
   }
 
+  ensureRegionAccelGrid();
+  if (regionAccelGrid) {
+    const gc = Math.min(REGION_GRID_N - 1, Math.max(0, ((lon - landMinLon) * regionInvLonSpan) | 0));
+    const gr = Math.min(REGION_GRID_N - 1, Math.max(0, ((lat - landMinLat) * regionInvLatSpan) | 0));
+    const state = regionAccelGrid[gr * REGION_GRID_N + gc];
+    if (state === 1) return true;
+    if (state === 2) return false;
+  }
+
   for (let i = 0; i < khanhHoaRingsWithBBox.length; i++) {
     const entry = khanhHoaRingsWithBBox[i];
     if (
@@ -183,7 +192,187 @@ export function isPointInKhanhHoaNinhThuanRegion(lon: number, lat: number): bool
 
 // Bộ đệm LRU in-memory cho các tile đã mask
 const maskedTileCache = new Map<string, ArrayBuffer>();
-const MAX_CACHE_TILES = 128;
+const MAX_CACHE_TILES = 512;
+
+// Kiểm tra đoạn thẳng [x1,y1]-[x2,y2] có cắt hình chữ nhật [minX,minY,maxX,maxY] không (Cohen-Sutherland / Liang-Barsky nhanh)
+function segmentIntersectsRect(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  minX: number,
+  minY: number,
+  maxX: number,
+  maxY: number
+): boolean {
+  if ((x1 < minX && x2 < minX) || (x1 > maxX && x2 > maxX) || (y1 < minY && y2 < minY) || (y1 > maxY && y2 > maxY)) {
+    return false;
+  }
+  if ((x1 >= minX && x1 <= maxX && y1 >= minY && y1 <= maxY) || (x2 >= minX && x2 <= maxX && y2 >= minY && y2 <= maxY)) {
+    return true;
+  }
+  let t0 = 0;
+  let t1 = 1;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const checks: [number, number][] = [
+    [-dx, x1 - minX],
+    [dx, maxX - x1],
+    [-dy, y1 - minY],
+    [dy, maxY - y1],
+  ];
+  for (let i = 0; i < 4; i++) {
+    const p = checks[i][0];
+    const q = checks[i][1];
+    if (p === 0) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return t0 <= t1;
+}
+
+function classifyRectAgainstKhanhHoa(
+  minLon: number,
+  minLat: number,
+  maxLon: number,
+  maxLat: number
+): 'inside' | 'outside' | 'border' {
+  if (maxLon < landMinLon || minLon > landMaxLon || maxLat < landMinLat || minLat > landMaxLat) {
+    return 'outside';
+  }
+  for (let r = 0; r < khanhHoaRingsWithBBox.length; r++) {
+    const entry = khanhHoaRingsWithBBox[r];
+    if (maxLon < entry.minLon || minLon > entry.maxLon || maxLat < entry.minLat || minLat > entry.maxLat) {
+      continue;
+    }
+    const ring = entry.ring;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      if (segmentIntersectsRect(ring[j][0], ring[j][1], ring[i][0], ring[i][1], minLon, minLat, maxLon, maxLat)) {
+        return 'border';
+      }
+    }
+  }
+  const cx = (minLon + maxLon) * 0.5;
+  const cy = (minLat + maxLat) * 0.5;
+  for (let i = 0; i < khanhHoaRingsWithBBox.length; i++) {
+    const entry = khanhHoaRingsWithBBox[i];
+    if (cx >= entry.minLon && cx <= entry.maxLon && cy >= entry.minLat && cy <= entry.maxLat) {
+      if (isPointInPolygonRing(cx, cy, entry.ring)) {
+        return 'inside';
+      }
+    }
+  }
+  return 'outside';
+}
+
+// Lưới gia tốc không gian 64x64 cho isPointInKhanhHoaNinhThuanRegion (0 = border, 1 = inside, 2 = outside)
+const REGION_GRID_N = 64;
+let regionAccelGrid: Uint8Array | null = null;
+let regionInvLonSpan = 0;
+let regionInvLatSpan = 0;
+
+function ensureRegionAccelGrid(): void {
+  if (regionAccelGrid) return;
+  const grid = new Uint8Array(REGION_GRID_N * REGION_GRID_N);
+  const lonSpan = landMaxLon - landMinLon;
+  const latSpan = landMaxLat - landMinLat;
+  regionInvLonSpan = lonSpan > 0 ? REGION_GRID_N / lonSpan : 0;
+  regionInvLatSpan = latSpan > 0 ? REGION_GRID_N / latSpan : 0;
+  const stepLon = lonSpan / REGION_GRID_N;
+  const stepLat = latSpan / REGION_GRID_N;
+
+  // Khởi tạo toàn bộ cell bằng cách kiểm tra tâm -> 1 (inside) hoặc 2 (outside)
+  for (let r = 0; r < REGION_GRID_N; r++) {
+    const cLat = landMinLat + (r + 0.5) * stepLat;
+    for (let c = 0; c < REGION_GRID_N; c++) {
+      const cLon = landMinLon + (c + 0.5) * stepLon;
+      let inside = false;
+      for (let k = 0; k < khanhHoaRingsWithBBox.length; k++) {
+        const entry = khanhHoaRingsWithBBox[k];
+        if (cLon >= entry.minLon && cLon <= entry.maxLon && cLat >= entry.minLat && cLat <= entry.maxLat) {
+          if (isPointInPolygonRing(cLon, cLat, entry.ring)) {
+            inside = true;
+            break;
+          }
+        }
+      }
+      grid[r * REGION_GRID_N + c] = inside ? 1 : 2;
+    }
+  }
+
+  // Đánh dấu 0 (border) cho mọi cell có cạnh đa giác đi qua
+  for (let k = 0; k < khanhHoaRingsWithBBox.length; k++) {
+    const ring = khanhHoaRingsWithBBox[k].ring;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const x1 = ring[j][0];
+      const y1 = ring[j][1];
+      const x2 = ring[i][0];
+      const y2 = ring[i][1];
+      const c0 = Math.max(0, Math.min(REGION_GRID_N - 1, Math.floor((Math.min(x1, x2) - landMinLon) * regionInvLonSpan)));
+      const c1 = Math.max(0, Math.min(REGION_GRID_N - 1, Math.floor((Math.max(x1, x2) - landMinLon) * regionInvLonSpan)));
+      const r0 = Math.max(0, Math.min(REGION_GRID_N - 1, Math.floor((Math.min(y1, y2) - landMinLat) * regionInvLatSpan)));
+      const r1 = Math.max(0, Math.min(REGION_GRID_N - 1, Math.floor((Math.max(y1, y2) - landMinLat) * regionInvLatSpan)));
+      for (let r = r0; r <= r1; r++) {
+        const minLat = landMinLat + r * stepLat;
+        const maxLat = minLat + stepLat;
+        for (let c = c0; c <= c1; c++) {
+          if (grid[r * REGION_GRID_N + c] === 0) continue;
+          const minLon = landMinLon + c * stepLon;
+          const maxLon = minLon + stepLon;
+          if (segmentIntersectsRect(x1, y1, x2, y2, minLon, minLat, maxLon, maxLat)) {
+            grid[r * REGION_GRID_N + c] = 0;
+          }
+        }
+      }
+    }
+  }
+
+  regionAccelGrid = grid;
+}
+
+// Tái sử dụng Canvas singleton tránh cấp phát bộ nhớ liên tục khi zoom
+let sharedMaskCanvas: OffscreenCanvas | HTMLCanvasElement | null = null;
+let sharedMaskCtx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null = null;
+let sharedMainCanvas: OffscreenCanvas | HTMLCanvasElement | null = null;
+let sharedMainCtx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null = null;
+
+function getReusableCanvases(width: number, height: number) {
+  if (!sharedMaskCanvas || !sharedMaskCtx) {
+    sharedMaskCanvas =
+      typeof OffscreenCanvas !== 'undefined'
+        ? new OffscreenCanvas(width, height)
+        : Object.assign(document.createElement('canvas'), { width, height });
+    sharedMaskCtx = sharedMaskCanvas.getContext('2d', { willReadFrequently: true }) as
+      | CanvasRenderingContext2D
+      | OffscreenCanvasRenderingContext2D
+      | null;
+  }
+  if (!sharedMainCanvas || !sharedMainCtx) {
+    sharedMainCanvas =
+      typeof OffscreenCanvas !== 'undefined'
+        ? new OffscreenCanvas(width, height)
+        : Object.assign(document.createElement('canvas'), { width, height });
+    sharedMainCtx = sharedMainCanvas.getContext('2d', { willReadFrequently: true }) as
+      | CanvasRenderingContext2D
+      | OffscreenCanvasRenderingContext2D
+      | null;
+  }
+  return {
+    maskCanvas: sharedMaskCanvas,
+    maskCtx: sharedMaskCtx,
+    mainCanvas: sharedMainCanvas,
+    mainCtx: sharedMainCtx,
+  };
+}
 
 /**
  * Áp dụng Mask trên Tile DEM:
@@ -197,8 +386,11 @@ export async function maskDemTileBuffer(
   y: number
 ): Promise<ArrayBuffer> {
   const cacheKey = `${z}_${x}_${y}`;
-  if (maskedTileCache.has(cacheKey)) {
-    return maskedTileCache.get(cacheKey)!.slice(0);
+  const cached = maskedTileCache.get(cacheKey);
+  if (cached) {
+    maskedTileCache.delete(cacheKey);
+    maskedTileCache.set(cacheKey, cached);
+    return cached.slice(0);
   }
 
   // Nếu không có môi trường trình duyệt đồ họa Canvas -> trả về nguyên bản
@@ -208,32 +400,43 @@ export async function maskDemTileBuffer(
 
   try {
     const tile = calculateTileBBox(z, x, y);
+    const tileClass = classifyRectAgainstKhanhHoa(tile.lonMin, tile.latMin, tile.lonMax, tile.latMax);
+    if (tileClass === 'inside') {
+      if (maskedTileCache.size >= MAX_CACHE_TILES) {
+        const firstKey = maskedTileCache.keys().next().value;
+        if (firstKey) maskedTileCache.delete(firstKey);
+      }
+      maskedTileCache.set(cacheKey, rawBuffer);
+      return rawBuffer.slice(0);
+    }
+    if (tileClass === 'outside') {
+      return getFlatDemTileArrayBuffer();
+    }
+
     const width = 256;
     const height = 256;
+    const { maskCtx, mainCanvas, mainCtx } = getReusableCanvases(width, height);
+    if (!maskCtx || !mainCtx) return rawBuffer;
 
-    // 1. Tạo Mask Canvas 256x256 để vẽ ranh giới đa giác Khánh Hòa
-    let maskCanvas: OffscreenCanvas | HTMLCanvasElement;
-    if (typeof OffscreenCanvas !== 'undefined') {
-      maskCanvas = new OffscreenCanvas(width, height);
-    } else {
-      maskCanvas = document.createElement('canvas');
-      maskCanvas.width = width;
-      maskCanvas.height = height;
-    }
-    const maskCtx = maskCanvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-    if (!maskCtx) return rawBuffer;
-
-    // Nền đen = Ngoài Khánh Hòa
+    // 1. Tạo Mask 256x256 chỉ vẽ các đa giác giao cắt với tile
     maskCtx.fillStyle = '#000000';
     maskCtx.fillRect(0, 0, width, height);
 
-    // Vẽ các đa giác Khánh Hòa màu trắng = Trong Khánh Hòa
     maskCtx.fillStyle = '#ffffff';
     const lonSpan = tile.lonMax - tile.lonMin;
     const latSpan = tile.latMax - tile.latMin;
 
-    for (let r = 0; r < khanhHoaRings.length; r++) {
-      const ring = khanhHoaRings[r];
+    for (let r = 0; r < khanhHoaRingsWithBBox.length; r++) {
+      const entry = khanhHoaRingsWithBBox[r];
+      if (
+        tile.lonMax < entry.minLon ||
+        tile.lonMin > entry.maxLon ||
+        tile.latMax < entry.minLat ||
+        tile.latMin > entry.maxLat
+      ) {
+        continue;
+      }
+      const ring = entry.ring;
       if (ring.length < 3) continue;
 
       maskCtx.beginPath();
@@ -259,7 +462,6 @@ export async function maskDemTileBuffer(
       const blob = new Blob([rawBuffer], { type: 'image/png' });
       imgBitmap = await createImageBitmap(blob);
     } else {
-      // Fallback HTMLImageElement
       const blob = new Blob([rawBuffer], { type: 'image/png' });
       const url = URL.createObjectURL(blob);
       const img = new Image();
@@ -272,18 +474,11 @@ export async function maskDemTileBuffer(
       imgBitmap = img;
     }
 
-    let mainCanvas: OffscreenCanvas | HTMLCanvasElement;
-    if (typeof OffscreenCanvas !== 'undefined') {
-      mainCanvas = new OffscreenCanvas(width, height);
-    } else {
-      mainCanvas = document.createElement('canvas');
-      mainCanvas.width = width;
-      mainCanvas.height = height;
-    }
-    const mainCtx = mainCanvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-    if (!mainCtx) return rawBuffer;
-
+    mainCtx.clearRect(0, 0, width, height);
     mainCtx.drawImage(imgBitmap as any, 0, 0, width, height);
+    if (typeof ImageBitmap !== 'undefined' && imgBitmap instanceof ImageBitmap) {
+      imgBitmap.close();
+    }
     const mainImgData = mainCtx.getImageData(0, 0, width, height);
     const pixels = mainImgData.data;
 
@@ -357,8 +552,20 @@ export function registerKhanhHoaDemProtocol(maplibre: any): void {
     const x = parseInt(match[2], 10);
     const y = parseInt(match[3], 10);
 
-    // 1. Nếu tile nằm hoàn toàn ngoài Khánh Hòa -> Trả về Tile phẳng 0m ngay lập tức (0ms)
+    // 1. Nếu tile nằm hoàn toàn ngoài Khánh Hòa (kể cả vùng biển & góc ngoài đa giác) -> Trả về Tile phẳng 0m ngay lập tức (0ms, 0 fetch)
     if (!isTileIntersectingKhanhHoa(z, x, y)) {
+      return { data: getFlatDemTileArrayBuffer() };
+    }
+    const cacheKey = `${z}_${x}_${y}`;
+    const cached = maskedTileCache.get(cacheKey);
+    if (cached) {
+      maskedTileCache.delete(cacheKey);
+      maskedTileCache.set(cacheKey, cached);
+      return { data: cached.slice(0) };
+    }
+    const tile = calculateTileBBox(z, x, y);
+    const tileClass = classifyRectAgainstKhanhHoa(tile.lonMin, tile.latMin, tile.lonMax, tile.latMax);
+    if (tileClass === 'outside') {
       return { data: getFlatDemTileArrayBuffer() };
     }
 
@@ -371,7 +578,17 @@ export function registerKhanhHoaDemProtocol(maplibre: any): void {
       }
       const rawBuffer = await resp.arrayBuffer();
 
-      // 3. Mask các pixel ngoài ranh giới để tắt cao độ 3D vùng ngoài
+      // Nếu tile nằm hoàn toàn bên trong đất liền Khánh Hòa -> trả thẳng buffer gốc (0ms CPU, không giải/nén lại PNG)
+      if (tileClass === 'inside') {
+        if (maskedTileCache.size >= MAX_CACHE_TILES) {
+          const firstKey = maskedTileCache.keys().next().value;
+          if (firstKey) maskedTileCache.delete(firstKey);
+        }
+        maskedTileCache.set(cacheKey, rawBuffer);
+        return { data: rawBuffer.slice(0) };
+      }
+
+      // 3. Tile biên: Mask các pixel ngoài ranh giới để tắt cao độ 3D vùng ngoài
       const maskedBuffer = await maskDemTileBuffer(rawBuffer, z, x, y);
       return { data: maskedBuffer };
     } catch (fetchErr) {

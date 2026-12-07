@@ -211,6 +211,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
   const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
   const [mapSnapshotUri, setMapSnapshotUri] = useState<string | null>(null);
+  const containerSizeRef = useRef<{ width: number; height: number }>({ width: 1200, height: 840 });
 
   // Trạng thái phân hệ Biểu Tượng Nổi 3D & Thân Neo
   const [hydroGeojson, setHydroGeojson] = useState<HydrologyFeatureCollection | null>(null);
@@ -410,6 +411,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showFloodHazardLayer, setShowFloodHazardLayer] = useState<boolean>(false);
   const [showEvacNetworkLayer, setShowEvacNetworkLayer] = useState<boolean>(false);
   const [showFloodBillboards, setShowFloodBillboards] = useState<boolean>(true);
+  const isHoverLayerActiveRef = useRef<boolean>(false);
+  isHoverLayerActiveRef.current = showFloodHazardLayer || showSatelliteCompare;
   const [floodScenario, setFloodScenario] = useState<FloodScenario>('all');
   const [floodDepthClass, setFloodDepthClass] = useState<FloodDepthClass>('all');
   const [selectedFloodZone, setSelectedFloodZone] = useState<FloodZoneProperties | null>(null);
@@ -485,37 +488,58 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         whatIfScenarioRef.current,
         hints
       );
+
+      // Cập nhật điểm ghim lên bản đồ WebGL ngay lập tức trước khi React render card
+      if (mapRef.current) {
+        InspectedPointController.updatePoint(
+          mapRef.current,
+          initialSnapshot.lon,
+          initialSnapshot.lat,
+          initialSnapshot.flood.status
+        );
+      }
+
       setInspectedPointData({
         ...initialSnapshot,
         weather: null,
         weatherLoading: true,
       });
 
-      // Nạp đầy đủ ĐVHC, vùng nguy cơ HEC-RAS, mặt nước hồ/vịnh và raster thủy văn nếu chưa xong
-      Promise.all([
-        pointLocationInspectorService.ensureAdminUnitsLoaded(),
-        pointLocationInspectorService.ensureHazardZonesLoaded(),
-        pointLocationInspectorService.ensureWaterBodiesLoaded(),
-        hydroFloodSpreadEngine.ensureLoaded().catch(() => {}),
-      ]).then(() => {
-        if (reqId !== inspectReqSeqRef.current) return;
-        const refreshed = pointLocationInspectorService.buildSynchronousSnapshot(
-          lon,
-          lat,
-          timelineHourRef.current,
-          whatIfScenarioRef.current,
-          hints
-        );
-        setInspectedPointData((prev) =>
-          prev
-            ? {
-                ...refreshed,
-                weather: prev.weather,
-                weatherLoading: prev.weatherLoading,
-              }
-            : null
-        );
-      });
+      // Chỉ nạp thêm ĐVHC, vùng nguy cơ HEC-RAS, mặt nước hồ/vịnh hoặc raster thủy văn nếu còn thiếu
+      if (!pointLocationInspectorService.isAllDataLoaded() || !hydroFloodSpreadEngine.isLoaded()) {
+        Promise.all([
+          pointLocationInspectorService.ensureAdminUnitsLoaded(),
+          pointLocationInspectorService.ensureHazardZonesLoaded(),
+          pointLocationInspectorService.ensureWaterBodiesLoaded(),
+          hydroFloodSpreadEngine.ensureLoaded().catch(() => {}),
+        ]).then(() => {
+          if (reqId !== inspectReqSeqRef.current) return;
+          const refreshed = pointLocationInspectorService.buildSynchronousSnapshot(
+            lon,
+            lat,
+            timelineHourRef.current,
+            whatIfScenarioRef.current,
+            hints
+          );
+          if (mapRef.current) {
+            InspectedPointController.updatePoint(
+              mapRef.current,
+              refreshed.lon,
+              refreshed.lat,
+              refreshed.flood.status
+            );
+          }
+          setInspectedPointData((prev) =>
+            prev
+              ? {
+                  ...refreshed,
+                  weather: prev.weather,
+                  weatherLoading: prev.weatherLoading,
+                }
+              : null
+          );
+        });
+      }
 
     // Tải nhiệt độ & lượng mưa thời gian thực tại tọa độ vừa nhấn đúp
     pointLocationInspectorService
@@ -603,6 +627,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     inspectReqSeqRef.current++;
     inspectWeatherSeqRef.current++;
     inspectedPointHintsRef.current = undefined;
+    if (mapRef.current) {
+      InspectedPointController.updatePoint(mapRef.current, null, null, 'dry');
+    }
     setInspectedPointData(null);
   }, []);
 
@@ -712,7 +739,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       pitch: DEFAULT_CAMERA.PITCH,
       bearing: DEFAULT_CAMERA.BEARING,
       ...MAPLIBRE_SMOOTH_PERF_OPTIONS,
-      pixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1,
+      pixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1,
       canvasContextAttributes: {
         antialias: true,
         preserveDrawingBuffer: false,
@@ -757,7 +784,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       const candidateWaterLayers = [
         RIVER_LAYERS.WATER_POLY_FILL,
         RIVER_LAYERS.RIVER_LINE,
-        RIVER_LAYERS.RIVER_TRENCH,
         RIVER_LAYERS.RIVER_GLOW,
         RIVER_LAYERS.GEBCO_FILL,
       ].filter((id) => Boolean(map.getLayer(id)));
@@ -801,9 +827,24 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
     let hoverRafId: number | null = null;
     let lastHoverEvent: any = null;
+    let lastHoverCheckMs = 0;
+    let lastHoverTitle = '';
+    let lastHoverX = -999;
+    let lastHoverY = -999;
 
     const processHoverCheck = () => {
       hoverRafId = null;
+      if (!isHoverLayerActiveRef.current) {
+        if (lastHoverTitle !== '') {
+          lastHoverTitle = '';
+          setHoverAlertData((prev) => (prev !== null ? null : prev));
+        }
+        return;
+      }
+      const now = performance.now();
+      if (now - lastHoverCheckMs < 75) return;
+      lastHoverCheckMs = now;
+
       const e = lastHoverEvent;
       if (!e || !mapRef.current) return;
       if (mapRef.current.isMoving() || mapRef.current.isZooming()) return;
@@ -814,47 +855,94 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         return map.getLayoutProperty(id, 'visibility') === 'visible';
       });
       if (candidateLayers.length === 0) {
-        setHoverAlertData((prev) => (prev !== null ? null : prev));
+        if (lastHoverTitle !== '') {
+          lastHoverTitle = '';
+          setHoverAlertData((prev) => (prev !== null ? null : prev));
+        }
         return;
       }
 
       const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
       if (hits && hits.length > 0) {
         const p = hits[0].properties || {};
+        const title = String(p.zone_name || p.name || 'Vùng Rủi Ro Ngập Lụt');
+        const sx = Math.round(e.point.x);
+        const sy = Math.round(e.point.y);
+        if (
+          title === lastHoverTitle &&
+          Math.abs(sx - lastHoverX) < 12 &&
+          Math.abs(sy - lastHoverY) < 12
+        ) {
+          return;
+        }
+        lastHoverTitle = title;
+        lastHoverX = sx;
+        lastHoverY = sy;
         setHoverAlertData({
           type: 'hazard',
-          title: p.zone_name || p.name || 'Vùng Rủi Ro Ngập Lụt',
+          title,
           severity: 'high',
           metrics: [
             { label: 'Mức ngập', value: p.depth_range_m || p.depth_range || '---', highlight: true },
             { label: 'Chu kỳ lặp', value: p.return_period ? `${p.return_period} năm` : '---' },
           ],
           warningMessage: 'Khu vực có nguy cơ ngập sâu theo mô hình tính toán thủy lực.',
-          screenPos: { x: Math.round(e.point.x), y: Math.round(e.point.y) },
+          screenPos: { x: sx, y: sy },
         });
         return;
       }
-      setHoverAlertData((prev) => (prev !== null ? null : prev));
+      if (lastHoverTitle !== '') {
+        lastHoverTitle = '';
+        setHoverAlertData((prev) => (prev !== null ? null : prev));
+      }
     };
 
-    map.on('mousemove', (e) => {
+    const handleHoverMouseMove = (e: any) => {
+      if (!isHoverLayerActiveRef.current) return;
       if (map.isMoving() || map.isZooming()) return;
       lastHoverEvent = e;
       if (hoverRafId === null) {
         hoverRafId = requestAnimationFrame(processHoverCheck);
       }
-    });
+    };
 
-    map.on('mouseout', () => {
+    const handleHoverMouseOut = () => {
       if (hoverRafId !== null) {
         cancelAnimationFrame(hoverRafId);
         hoverRafId = null;
       }
-      setHoverAlertData((prev) => (prev !== null ? null : prev));
-    });
+      if (lastHoverTitle !== '') {
+        lastHoverTitle = '';
+        setHoverAlertData((prev) => (prev !== null ? null : prev));
+      }
+    };
+
+    map.on('mousemove', handleHoverMouseMove);
+    map.on('mouseout', handleHoverMouseOut);
+
+    // Theo dõi kích thước container mà không gây forced layout reflow trong render()
+    const containerEl = mapContainerRef.current;
+    const syncContainerSize = () => {
+      if (!containerEl) return;
+      containerSizeRef.current = {
+        width: containerEl.clientWidth || 1200,
+        height: containerEl.clientHeight || 840,
+      };
+    };
+    syncContainerSize();
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' && containerEl
+        ? new ResizeObserver(syncContainerSize)
+        : null;
+    if (resizeObserver && containerEl) {
+      resizeObserver.observe(containerEl);
+    }
 
     return () => {
       if (hoverRafId !== null) cancelAnimationFrame(hoverRafId);
+      resizeObserver?.disconnect();
+      map.off('mousemove', handleHoverMouseMove);
+      map.off('mouseout', handleHoverMouseOut);
       map.off('dblclick', handleMapDblClick);
       map.off('style.load', handleInspectedStyleLoad);
       InspectedPointController.cleanup(map);
@@ -1010,6 +1098,110 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     [clearOtherMobileFeatures]
   );
 
+  const handleSelectSearchLocation = useCallback(
+    (coords: [number, number], zoom?: number, pitch?: number) => {
+      flyTo(coords, zoom || 13.5, pitch || 60, 0);
+    },
+    [flyTo]
+  );
+
+  const handleSelectEvacShelter = useCallback(
+    (shelter: EmergencyShelter, coords: [number, number]) => {
+      setSelectedEmergencyShelter(shelter);
+      setSelectedShelterCoords(coords);
+    },
+    []
+  );
+
+  const handleSelectCriticalPOI = useCallback(
+    (poi: any) => {
+      if (poi && poi.coordinates) flyTo(poi.coordinates, 13.5, 60, 0);
+    },
+    [flyTo]
+  );
+
+  const handleSelectHotspot = useCallback((hotspot: any) => {
+    console.log('[FVM 3D Hotspot]', hotspot.name, hotspot.alert_level);
+  }, []);
+
+  const handleFloodRiskDetected = useCallback((hasRisk: boolean) => {
+    setWhatIfScenario((prev) => (prev.hasFlood === hasRisk ? prev : { ...prev, hasFlood: hasRisk }));
+  }, []);
+
+  const handleCloseSmartBadge = useCallback(() => setSelectedFeature(null), []);
+
+  const handleOpenBadgeReservoirDetail = useCallback(
+    (feature: HydrologyFeature) => {
+      const service = TelemetryStreamService.getInstance();
+      const found = service.getReservoirs().find((r) => r.id === feature.properties.id);
+      if (found) {
+        if (onOpenReservoirDetail) onOpenReservoirDetail(found);
+        else setInternalReservoirModal(found);
+      }
+    },
+    [onOpenReservoirDetail]
+  );
+
+  const handleToggleElevationHUDFromDock = useCallback(() => {
+    if (isMobileRef.current) {
+      clearOtherMobileFeatures('tool');
+    }
+    setShowElevationHUD((prev) => !prev);
+  }, [clearOtherMobileFeatures]);
+
+  const handleToggleToolFromDock = useCallback(
+    (tool: ActiveToolType) => {
+      setShowBasemapSubmenu(false);
+      if (tool === 'forecast') {
+        clearOtherMobileFeatures('modal');
+        setShowFloodForecastModal(true);
+        if (!isMobileRef.current) setActiveTool('timeline');
+      } else if (tool === 'geoai') {
+        clearOtherMobileFeatures('modal');
+        setShowGeoAIModal(true);
+        setActiveTool(null);
+      } else if (tool === 'physics_scenario') {
+        clearOtherMobileFeatures('modal');
+        setShowPhysicalScenarioModal(true);
+        setActiveTool(null);
+      } else if (tool === 'sitrep') {
+        clearOtherMobileFeatures('tool', 'sitrep');
+        try {
+          if (mapRef.current) {
+            mapRef.current.once('render', () => {
+              if (mapRef.current) {
+                setMapSnapshotUri(mapRef.current.getCanvas().toDataURL('image/png'));
+              }
+            });
+            mapRef.current.triggerRepaint();
+          }
+        } catch (err) {
+          console.warn('Lỗi snapshot SitRep:', err);
+        }
+        setActiveTool('sitrep');
+      } else if (tool === 'whatif') {
+        if (ENABLE_FLOOD_SIMULATION_FEATURE) {
+          clearOtherMobileFeatures('modal');
+          setShowWhatIfModal(true);
+        }
+      } else if (tool === 'hazard') {
+        setActiveTool((cur) => {
+          const next = cur === 'hazard' ? null : 'hazard';
+          if (next) clearOtherMobileFeatures('tool', 'hazard');
+          if (next === 'hazard') setShowFloodHazardLayer(true);
+          return next;
+        });
+      } else {
+        setActiveTool((cur) => {
+          const next = cur === tool ? null : tool;
+          if (next) clearOtherMobileFeatures('tool', next);
+          return next;
+        });
+      }
+    },
+    [clearOtherMobileFeatures]
+  );
+
   return (
     <div className="relative w-full h-full overflow-hidden select-none bg-slate-950">
       {/* Container WebGL Canvas */}
@@ -1023,7 +1215,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       >
         <div className="pointer-events-auto w-full sm:w-auto">
           <SmartSearchBar
-            onSelectLocation={(coords, zoom, pitch) => flyTo(coords, zoom || 13.5, pitch || 60, 0)}
+            onSelectLocation={handleSelectSearchLocation}
             onOpenChange={handleSearchOpenChange}
           />
         </div>
@@ -1067,58 +1259,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       {/* Right Toolstrip Dock */}
       <RightToolstripDock
         activeTool={activeTool}
-        onToggleTool={(tool) => {
-          setShowBasemapSubmenu(false);
-          if (tool === 'forecast') {
-            clearOtherMobileFeatures('modal');
-            setShowFloodForecastModal(true);
-            if (!isMobileRef.current) setActiveTool('timeline');
-          } else if (tool === 'geoai') {
-            clearOtherMobileFeatures('modal');
-            setShowGeoAIModal(true);
-            setActiveTool(null);
-          } else if (tool === 'physics_scenario') {
-            clearOtherMobileFeatures('modal');
-            setShowPhysicalScenarioModal(true);
-            setActiveTool(null);
-          } else if (tool === 'sitrep') {
-            clearOtherMobileFeatures('tool', 'sitrep');
-            try {
-              if (mapRef.current) {
-                mapRef.current.once('render', () => {
-                  if (mapRef.current) {
-                    setMapSnapshotUri(mapRef.current.getCanvas().toDataURL('image/png'));
-                  }
-                });
-                mapRef.current.triggerRepaint();
-              }
-            } catch (err) {
-              console.warn('Lỗi snapshot SitRep:', err);
-            }
-            setActiveTool('sitrep');
-          } else if (tool === 'whatif') {
-            if (ENABLE_FLOOD_SIMULATION_FEATURE) {
-              clearOtherMobileFeatures('modal');
-              setShowWhatIfModal(true);
-            }
-          } else if (tool === 'hazard') {
-            const next = activeTool === 'hazard' ? null : 'hazard';
-            if (next) clearOtherMobileFeatures('tool', 'hazard');
-            setActiveTool(next);
-            if (next === 'hazard') setShowFloodHazardLayer(true);
-          } else {
-            const next = activeTool === tool ? null : tool;
-            if (next) clearOtherMobileFeatures('tool', next);
-            setActiveTool(next);
-          }
-        }}
+        onToggleTool={handleToggleToolFromDock}
         showHUD={showElevationHUD}
-        onToggleHUD={() => {
-          if (isMobileRef.current) {
-            clearOtherMobileFeatures('tool');
-          }
-          setShowElevationHUD((prev) => !prev);
-        }}
+        onToggleHUD={handleToggleElevationHUDFromDock}
         basemapType={basemapMode}
         onChangeBasemap={switchBasemap}
         satelliteProvider={satelliteProvider}
@@ -1450,9 +1593,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       {/* Widget Khí Tượng Thực Tế Open-Meteo Live (100% Số Liệu Thực Tế) */}
       <OpenMeteoLiveHUD
         onFlyToRegion={handleFlyToOpenMeteo}
-        onFloodRiskDetected={(hasRisk) => {
-          setWhatIfScenario((prev) => ({ ...prev, hasFlood: hasRisk }));
-        }}
+        onFloodRiskDetected={handleFloodRiskDetected}
         isHidden={isOpenMeteoHidden}
         onToggleHidden={handleToggleOpenMeteoHidden}
         hideTriggerButton={hasMobileNonOpenMeteoFeature}
@@ -1491,16 +1632,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       {/* Smart Badge 3D khi chọn trạm */}
       <SmartBadge3D
         feature={selectedFeature}
-        onClose={() => setSelectedFeature(null)}
+        onClose={handleCloseSmartBadge}
         timelineExpanded={isTimelineExpanded}
-        onOpenReservoirDetail={(feature) => {
-          const service = TelemetryStreamService.getInstance();
-          const found = service.getReservoirs().find((r) => r.id === feature.properties.id);
-          if (found) {
-            if (onOpenReservoirDetail) onOpenReservoirDetail(found);
-            else setInternalReservoirModal(found);
-          }
-        }}
+        onOpenReservoirDetail={handleOpenBadgeReservoirDetail}
       />
 
       {/* Modal Chi Tiết Hồ Kỹ Thuật */}
@@ -1625,18 +1759,15 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         visible={showFloodHazardLayer}
         selectedScenario={floodScenario}
         selectedDepthClass={floodDepthClass}
-        onSelectZone={(zone) => setSelectedFloodZone(zone)}
+        onSelectZone={setSelectedFloodZone}
       />
 
       <EvacuationNetworkLayer
         map={mapRef.current}
         isMapLoaded={isLoaded}
         visible={ENABLE_EVACUATION_ROUTE_FEATURE && showEvacNetworkLayer}
-        onSelectShelter={(shelter, coords) => {
-          setSelectedEmergencyShelter(shelter);
-          setSelectedShelterCoords(coords);
-        }}
-        onSelectRoute={(route) => setSelectedEvacRoute(route)}
+        onSelectShelter={handleSelectEvacShelter}
+        onSelectRoute={setSelectedEvacRoute}
       />
 
       {/* Vector Dòng Chảy & Lưới Mưa */}
@@ -1662,9 +1793,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         showBridges={basemapMode === 'dark_urban'}
         currentHour={timelineHour}
         scenarioParams={whatIfScenario}
-        onSelectPOI={(poi) => {
-          if (poi && poi.coordinates) flyTo(poi.coordinates, 13.5, 60, 0);
-        }}
+        onSelectPOI={handleSelectCriticalPOI}
       />
 
       <HazardHotspotBeaconLayer
@@ -1674,9 +1803,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onlyCriticalRed={false}
         timelineHour={activeTool === 'timeline' ? timelineHour : undefined}
         scenarioParams={whatIfScenario}
-        onSelectHotspot={(hotspot) => {
-          console.log('[FVM 3D Hotspot]', hotspot.name, hotspot.alert_level);
-        }}
+        onSelectHotspot={handleSelectHotspot}
       />
 
       {showFloodForecastModal && (
@@ -1716,8 +1843,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
       <ContextualHoverAlertCard
         data={hoverAlertData}
-        containerWidth={mapContainerRef.current?.clientWidth || 1200}
-        containerHeight={mapContainerRef.current?.clientHeight || 840}
+        containerWidth={containerSizeRef.current.width}
+        containerHeight={containerSizeRef.current.height}
       />
 
       {activeTool === 'cross_section' && (

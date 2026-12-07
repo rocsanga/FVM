@@ -133,6 +133,59 @@ export interface PointInspectionData {
 
 const khanhHoaRings: number[][][] = khanhHoaSimplifiedData.coordinates as number[][][];
 
+interface RingBBox {
+  minLon: number;
+  minLat: number;
+  maxLon: number;
+  maxLat: number;
+}
+
+function computeRingBBox(ring: number[][]): RingBBox {
+  let minLon = Infinity;
+  let minLat = Infinity;
+  let maxLon = -Infinity;
+  let maxLat = -Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const lon = ring[i][0];
+    const lat = ring[i][1];
+    if (lon < minLon) minLon = lon;
+    if (lon > maxLon) maxLon = lon;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  }
+  return { minLon, minLat, maxLon, maxLat };
+}
+
+function computeGeometryBBox(type: string, coordinates: any): RingBBox {
+  let minLon = Infinity;
+  let minLat = Infinity;
+  let maxLon = -Infinity;
+  let maxLat = -Infinity;
+  const expand = (ring: number[][]) => {
+    for (let i = 0; i < ring.length; i++) {
+      const lon = ring[i][0];
+      const lat = ring[i][1];
+      if (lon < minLon) minLon = lon;
+      if (lon > maxLon) maxLon = lon;
+      if (lat < minLat) minLat = lat;
+      if (lat > maxLat) maxLat = lat;
+    }
+  };
+  if (type === 'Polygon' && Array.isArray(coordinates?.[0])) {
+    expand(coordinates[0]);
+  } else if (type === 'MultiPolygon' && Array.isArray(coordinates)) {
+    for (const poly of coordinates) {
+      if (Array.isArray(poly?.[0])) expand(poly[0]);
+    }
+  }
+  return { minLon, minLat, maxLon, maxLat };
+}
+
+const khanhHoaRingsWithBBox = khanhHoaRings.map((ring) => ({
+  ring,
+  ...computeRingBBox(ring),
+}));
+
 /**
  * Tính khoảng cách Haversine (km) giữa 2 tọa độ địa lý
  */
@@ -189,12 +242,21 @@ export function isPointInKhanhHoaBoundary(lon: number, lat: number): boolean {
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
 
   // Đặc khu Trường Sa (ngoài vùng bounding box đất liền)
-  if (haversineDistanceKm(lon, lat, 111.9167, 8.6417) <= 180) {
+  if (lat < 10.8 && haversineDistanceKm(lon, lat, 111.9167, 8.6417) <= 180) {
     return true;
   }
 
-  for (let i = 0; i < khanhHoaRings.length; i++) {
-    if (isPointInRing(lon, lat, khanhHoaRings[i])) {
+  for (let i = 0; i < khanhHoaRingsWithBBox.length; i++) {
+    const entry = khanhHoaRingsWithBBox[i];
+    if (
+      lon < entry.minLon ||
+      lon > entry.maxLon ||
+      lat < entry.minLat ||
+      lat > entry.maxLat
+    ) {
+      continue;
+    }
+    if (isPointInRing(lon, lat, entry.ring)) {
       return true;
     }
   }
@@ -220,13 +282,17 @@ class PointLocationInspectorService {
   private adminUnitsLoaded = false;
   private adminUnitsPromise: Promise<void> | null = null;
 
-  private hazardZones: FloodHazardZoneFeature[] = [];
+  private hazardZones: Array<FloodHazardZoneFeature & { _bbox?: RingBBox }> = [];
   private hazardZonesLoaded = false;
   private hazardZonesPromise: Promise<void> | null = null;
 
-  private waterBodies: WaterBodyPolygonFeature[] = [];
+  private waterBodies: Array<WaterBodyPolygonFeature & { _bbox?: RingBBox }> = [];
   private waterBodiesLoaded = false;
   private waterBodiesPromise: Promise<void> | null = null;
+
+  public isAllDataLoaded(): boolean {
+    return this.adminUnitsLoaded && this.hazardZonesLoaded && this.waterBodiesLoaded;
+  }
 
   public static getInstance(): PointLocationInspectorService {
     if (!PointLocationInspectorService.instance) {
@@ -241,7 +307,10 @@ class PointLocationInspectorService {
   }
 
   public setHazardZones(zones: FloodHazardZoneFeature[]): void {
-    this.hazardZones = zones;
+    this.hazardZones = zones.map((z) => ({
+      ...z,
+      _bbox: z.geometry ? computeGeometryBBox(z.geometry.type, z.geometry.coordinates) : undefined,
+    }));
     this.hazardZonesLoaded = true;
   }
 
@@ -306,7 +375,7 @@ class PointLocationInspectorService {
           if (fs.existsSync(filePath)) {
             const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
             if (Array.isArray(raw?.features)) {
-              this.hazardZones = raw.features;
+              this.setHazardZones(raw.features);
             }
           }
           this.hazardZonesLoaded = true;
@@ -317,7 +386,7 @@ class PointLocationInspectorService {
         if (res.ok) {
           const raw = await res.json();
           if (Array.isArray(raw?.features)) {
-            this.hazardZones = raw.features;
+            this.setHazardZones(raw.features);
           }
         }
         this.hazardZonesLoaded = true;
@@ -352,7 +421,10 @@ class PointLocationInspectorService {
           if (fs.existsSync(filePath)) {
             const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
             if (Array.isArray(raw?.features)) {
-              this.waterBodies = raw.features;
+              this.waterBodies = raw.features.map((wb: WaterBodyPolygonFeature) => ({
+                ...wb,
+                _bbox: wb.geometry ? computeGeometryBBox(wb.geometry.type, wb.geometry.coordinates) : undefined,
+              }));
             }
           }
           this.waterBodiesLoaded = true;
@@ -363,7 +435,10 @@ class PointLocationInspectorService {
         if (res.ok) {
           const raw = await res.json();
           if (Array.isArray(raw?.features)) {
-            this.waterBodies = raw.features;
+            this.waterBodies = raw.features.map((wb: WaterBodyPolygonFeature) => ({
+              ...wb,
+              _bbox: wb.geometry ? computeGeometryBBox(wb.geometry.type, wb.geometry.coordinates) : undefined,
+            }));
           }
         }
         this.waterBodiesLoaded = true;
@@ -382,6 +457,10 @@ class PointLocationInspectorService {
     lat: number
   ): { kind: 'ocean' | 'lake' | 'river'; name: string } | null {
     for (const wb of this.waterBodies) {
+      const bb = wb._bbox;
+      if (bb && (lon < bb.minLon || lon > bb.maxLon || lat < bb.minLat || lat > bb.maxLat)) {
+        continue;
+      }
       const geom = wb.geometry;
       if (!geom) continue;
       let hit = false;
@@ -453,6 +532,10 @@ class PointLocationInspectorService {
     lat: number
   ): InspectedFloodStatus['hazardZoneMatch'] {
     for (const z of this.hazardZones) {
+      const bb = z._bbox;
+      if (bb && (lon < bb.minLon || lon > bb.maxLon || lat < bb.minLat || lat > bb.maxLat)) {
+        continue;
+      }
       const geom = z.geometry;
       if (!geom) continue;
       let hit = false;
@@ -806,13 +889,25 @@ class PointLocationInspectorService {
     }
 
     const pt = hydroFloodSpreadEngine.evaluatePoint(lon, lat, timelineHour, whatIfScenario);
-    const around = hydroFloodSpreadEngine.scanFloodAroundPoint(
-      lon,
-      lat,
-      1000,
-      timelineHour,
-      whatIfScenario
-    );
+    const isStaticBaseline =
+      !isSimulationActive &&
+      (whatIfScenario.hasFlood === false || timelineHour <= 0 || timelineHour >= 72);
+    const around = isStaticBaseline
+      ? {
+          around: {
+            floodedPct: 0,
+            floodedCellsCount: 0,
+            nearestFloodDistanceM: null as number | null,
+            nearestFloodDirectionVi: null as string | null,
+          },
+        }
+      : hydroFloodSpreadEngine.scanFloodAroundPoint(
+          lon,
+          lat,
+          1000,
+          timelineHour,
+          whatIfScenario
+        );
 
     if (!pt || !pt.isInside) {
       return this.buildFloodResult({

@@ -53,10 +53,13 @@ export function buildInspectedPointFeatureCollection(
 }
 
 export class InspectedPointController {
+  private static lastPointKeyByMap = new WeakMap<MapLibreMap, string>();
+
   public static setupLayers(map: MapLibreMap): void {
     if (!map || !map.style) return;
 
     if (!map.getSource(INSPECTED_POINT_SOURCE_ID)) {
+      this.lastPointKeyByMap.delete(map);
       map.addSource(INSPECTED_POINT_SOURCE_ID, {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -115,17 +118,23 @@ export class InspectedPointController {
     status: PointFloodStatusCode = 'dry'
   ): void {
     if (!map || !map.style) return;
+    const key = lon === null || lat === null ? 'empty' : `${lon}|${lat}|${status}`;
+    if (this.lastPointKeyByMap.get(map) === key && map.getSource(INSPECTED_POINT_SOURCE_ID)) {
+      return;
+    }
     if (!map.getSource(INSPECTED_POINT_SOURCE_ID)) {
       this.setupLayers(map);
     }
     const src = map.getSource(INSPECTED_POINT_SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
     if (src && typeof src.setData === 'function') {
+      this.lastPointKeyByMap.set(map, key);
       src.setData(buildInspectedPointFeatureCollection(lon, lat, status));
     }
   }
 
   public static cleanup(map: MapLibreMap): void {
     if (!map || !map.style) return;
+    this.lastPointKeyByMap.delete(map);
     for (const layerId of Object.values(INSPECTED_POINT_LAYERS)) {
       if (map.getLayer(layerId)) {
         map.removeLayer(layerId);

@@ -432,8 +432,6 @@ export class UserLocationController {
       );
       src.setData(fc);
     }
-
-    this.ensureLayerOrdering(map);
   }
 
   public static cleanup(map: MapLibreMap): void {

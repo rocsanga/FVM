@@ -52,11 +52,67 @@ export class RiverExportManager {
   private cachedBaseRivers: any = null;
   private cachedBaseWaterPoly: any = null;
   private hasAppliedToRuntime = false;
+  private mutationVersion = 1;
+  private appliedVersionByMap = new WeakMap<MapLibreMap, number>();
 
   // Trạng thái đồng bộ catalog tầng dự án
   private projectCatalogLoaded = false;
   private projectCatalogLoadPromise: Promise<boolean> | null = null;
   private projectSyncTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private static simplifyDenseCoords(
+    pts: Array<[number, number, number?]>,
+    eps: number = 1e-5
+  ): Array<[number, number, number?]> {
+    if (!Array.isArray(pts) || pts.length <= 2500) return pts;
+    const dedup: Array<[number, number, number?]> = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const prev = dedup[dedup.length - 1];
+      if (pts[i][0] !== prev[0] || pts[i][1] !== prev[1]) {
+        dedup.push(pts[i]);
+      }
+    }
+    if (dedup.length <= 2500) return dedup;
+    const stack: Array<[number, number]> = [[0, dedup.length - 1]];
+    const keep = new Uint8Array(dedup.length);
+    keep[0] = 1;
+    keep[dedup.length - 1] = 1;
+    while (stack.length > 0) {
+      const [s, e] = stack.pop()!;
+      let maxD = 0;
+      let idx = s;
+      const ax = dedup[s][0];
+      const ay = dedup[s][1];
+      const bx = dedup[e][0];
+      const by = dedup[e][1];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len2 = dx * dx + dy * dy;
+      for (let i = s + 1; i < e; i++) {
+        let dist: number;
+        if (len2 === 0) {
+          dist = Math.hypot(dedup[i][0] - ax, dedup[i][1] - ay);
+        } else {
+          const t = Math.max(0, Math.min(1, ((dedup[i][0] - ax) * dx + (dedup[i][1] - ay) * dy) / len2));
+          dist = Math.hypot(dedup[i][0] - (ax + t * dx), dedup[i][1] - (ay + t * dy));
+        }
+        if (dist > maxD) {
+          maxD = dist;
+          idx = i;
+        }
+      }
+      if (maxD > eps) {
+        keep[idx] = 1;
+        if (idx - s > 1) stack.push([s, idx]);
+        if (e - idx > 1) stack.push([idx, e]);
+      }
+    }
+    const out: Array<[number, number, number?]> = [];
+    for (let i = 0; i < dedup.length; i++) {
+      if (keep[i]) out.push(dedup[i]);
+    }
+    return out;
+  }
 
   private constructor() {
     this.loadFromStorage();
@@ -81,6 +137,9 @@ export class RiverExportManager {
           this.memoryCache.clear();
           for (const f of parsed.features) {
             if (f.properties && f.properties.hyriv_id) {
+              if (Array.isArray(f.geometry?.coordinates) && f.geometry.coordinates.length > 2500) {
+                f.geometry.coordinates = RiverExportManager.simplifyDenseCoords(f.geometry.coordinates) as any;
+              }
               this.memoryCache.set(Number(f.properties.hyriv_id), f);
             }
           }
@@ -232,6 +291,9 @@ export class RiverExportManager {
             this.deletedCache.has(String(id)) ||
             (river?.properties?.name ? this.deletedCache.has(river.properties.name) : false);
           if (id && !isDel && !this.memoryCache.has(id)) {
+            if (Array.isArray(river.geometry?.coordinates) && river.geometry.coordinates.length > 2500) {
+              river.geometry.coordinates = RiverExportManager.simplifyDenseCoords(river.geometry.coordinates) as any;
+            }
             this.memoryCache.set(id, river);
             mergedAny = true;
           }
@@ -249,6 +311,7 @@ export class RiverExportManager {
         }
 
         if (mergedAny) {
+          this.mutationVersion++;
           this.writeCachesToLocalStorage();
         }
         return mergedAny;
@@ -303,6 +366,7 @@ export class RiverExportManager {
   }
 
   private syncToStorage(): void {
+    this.mutationVersion++;
     this.writeCachesToLocalStorage();
     this.scheduleProjectCatalogSync();
     this.notifyChange();
@@ -683,9 +747,11 @@ export class RiverExportManager {
   public async applyToRuntimeMap(map: MapLibreMap): Promise<boolean> {
     if (!map) return false;
 
-    // Luôn nạp bản mới nhất từ localStorage và hợp nhất với catalog tầng dự án
-    this.loadFromStorage();
+    // Tránh đọc lại localStorage & cập nhật lại MapLibre nếu dữ liệu không đổi trên cùng instance map
     await this.ensureProjectCatalogLoaded();
+    if (this.appliedVersionByMap.get(map) === this.mutationVersion) {
+      return false;
+    }
 
     const customFeatures = this.getSavedRivers().filter((r) => !this.isRiverDeleted(r.properties));
     const savedLakes = this.getSavedLakes().filter((l) => !this.isLakeDeleted(l.properties));
@@ -822,6 +888,7 @@ export class RiverExportManager {
 
       this.hasAppliedToRuntime =
         customFeatures.length > 0 || savedLakes.length > 0 || this.deletedCache.size > 0;
+      this.appliedVersionByMap.set(map, this.mutationVersion);
 
       if (typeof map.triggerRepaint === 'function') {
         map.triggerRepaint();

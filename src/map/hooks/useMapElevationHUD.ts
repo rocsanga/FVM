@@ -36,6 +36,7 @@ export function useMapElevationHUD(
 
   const lastCoordsRef = useRef<{ lon: number; lat: number } | null>(null);
   const wasInsideRegionRef = useRef<boolean>(false);
+  const lastHudUpdateMsRef = useRef<number>(0);
 
   const clearCursorTelemetry = useCallback(() => {
     if (rafCursorRef.current !== null) {
@@ -108,7 +109,11 @@ export function useMapElevationHUD(
           return;
         }
 
-        // Chỉ cập nhật khi khoảng cách dịch chuyển đủ ý nghĩa (~30m) để giảm thiểu re-render
+        // Chỉ cập nhật tối đa ~20Hz (50ms) và khi dịch chuyển >= ~30m để di chuột mượt 60 FPS
+        const now = performance.now();
+        if (now - lastHudUpdateMsRef.current < 48) {
+          return;
+        }
         if (
           wasInsideRegionRef.current &&
           lastCoordsRef.current &&
@@ -117,6 +122,7 @@ export function useMapElevationHUD(
         ) {
           return;
         }
+        lastHudUpdateMsRef.current = now;
         wasInsideRegionRef.current = true;
         lastCoordsRef.current = coords;
 

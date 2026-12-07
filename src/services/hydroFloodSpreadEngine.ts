@@ -1164,15 +1164,19 @@ export class HydroFloodSpreadEngine {
     const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
     const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
 
+    const radiusSq = radiusMeters * radiusMeters;
+
     for (let r = rStart; r <= rEnd; r++) {
       const cellLat = this.north - (r + 0.5) * ch;
       const dyM = (cellLat - lat) * metersPerDegLat;
+      const dyMSq = dyM * dyM;
+      if (dyMSq > radiusSq) continue;
 
       for (let c = cStart; c <= cEnd; c++) {
         const cellLon = this.west + (c + 0.5) * cw;
         const dxM = (cellLon - lon) * metersPerDegLon;
-        const distM = Math.hypot(dxM, dyM);
-        if (distM > radiusMeters) continue;
+        const distSq = dxM * dxM + dyMSq;
+        if (distSq > radiusSq) continue;
 
         const idx = r * this.cols + c;
         const seedCode = (this.flagsStation[idx] >> 4) & 0x03;
@@ -1187,6 +1191,7 @@ export class HydroFloodSpreadEngine {
         const { depthDm } = this.computeCellFloodState(idx, timelineHour, false, stationRises, seaSurgeM, pluvialFactor);
         const depthM = depthDm * 0.1;
         if (depthDm > 0 && depthM > 0.05) {
+          const distM = Math.sqrt(distSq);
           floodedCellsCount++;
           if (depthM > maxDepthM) maxDepthM = depthM;
 

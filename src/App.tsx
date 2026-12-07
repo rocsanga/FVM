@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   Mountain,
   CheckCircle2,
@@ -90,11 +90,13 @@ export default function App() {
     return () => window.removeEventListener('fvm:river-data-updated', handleRiverDataUpdated);
   }, []);
 
-  // Tự động hot-reload bản đồ chính khi chuyển tab về Bản Đồ 3D
+  // Tự động hot-reload bản đồ chính chỉ khi chuyển từ tab khác quay về Bản Đồ 3D
+  const prevAppTabRef = useRef<'map3d' | 'hydrology' | 'river_studio'>(currentAppTab);
   useEffect(() => {
-    if (currentAppTab === 'map3d') {
+    if (currentAppTab === 'map3d' && prevAppTabRef.current !== 'map3d') {
       window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
     }
+    prevAppTabRef.current = currentAppTab;
   }, [currentAppTab]);
 
   if (loading) {

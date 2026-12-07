@@ -622,8 +622,6 @@ export class RiverLayersController {
     };
 
     if (onSelectRiver) {
-      map.on('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
-      map.on('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
       map.on('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
       map.on('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
       map.on('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
@@ -660,8 +658,6 @@ export class RiverLayersController {
     }
 
     this.registeredEvents.set(map, () => {
-      map.off('mouseenter', RIVER_LAYERS.RIVER_LINE, setCursorPointer);
-      map.off('mouseleave', RIVER_LAYERS.RIVER_LINE, resetCursor);
       map.off('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
       map.off('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);

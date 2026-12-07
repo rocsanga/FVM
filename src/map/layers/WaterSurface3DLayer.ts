@@ -93,6 +93,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private needsDynamicUpload = true;
   private pendingDirtyRect: DirtyRect | null = null;
   private requiresFullDynamicUpload = true;
+  private subBufScratch: Uint8Array | null = null;
 
   // Cache hướng nắng theo chu kỳ 30 giây (tránh tạo Intl.DateTimeFormat mỗi frame)
   private cachedSunDir: [number, number] = [-0.707, 0.707];
@@ -583,7 +584,11 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       if (dirty && dirty.maxRow >= dirty.minRow && dirty.maxCol >= dirty.minCol) {
         const subW = dirty.maxCol - dirty.minCol + 1;
         const subH = dirty.maxRow - dirty.minRow + 1;
-        const subBuf = new Uint8Array(subW * subH * 4);
+        const neededBytes = subW * subH * 4;
+        if (!this.subBufScratch || this.subBufScratch.length < neededBytes) {
+          this.subBufScratch = new Uint8Array(neededBytes);
+        }
+        const subBuf = this.subBufScratch.subarray(0, neededBytes);
         for (let r = 0; r < subH; r++) {
           const srcStart = ((dirty.minRow + r) * this.texCols + dirty.minCol) * 4;
           subBuf.set(dynamicRGBA.subarray(srcStart, srcStart + subW * 4), r * subW * 4);
@@ -1098,10 +1103,11 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true);
 
-    // Khi người dùng không kéo camera: tiết lưu gợn sóng nhẹ (400ms khi nhìn toàn tỉnh T0, 120ms khi đang zoom gần/mô phỏng lũ)
+    // Khi người dùng không kéo camera: tiết lưu gợn sóng nhẹ (400ms toàn cảnh T0, 220ms cận cảnh T0, 120ms khi mô phỏng lũ)
     if ((typeof document === 'undefined' || !document.hidden) && !this.isInteracting) {
       if (this.idleTimerId === null && typeof window !== 'undefined') {
-        const delayMs = this.timelineHour <= 0 && zoom < 10.5 ? 400 : 120;
+        const isStaticT0 = this.timelineHour <= 0 || this.timelineHour >= 72 || this.scenario.hasFlood === false;
+        const delayMs = isStaticT0 ? (zoom < 10.5 ? 400 : 220) : 120;
         this.idleTimerId = window.setTimeout(() => {
           this.idleTimerId = null;
           if (this.visible && !this.isInteracting) {

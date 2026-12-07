@@ -172,9 +172,9 @@ export const MAPLIBRE_SMOOTH_PERF_OPTIONS = {
   minZoom: CAMERA_ZOOM_LIMITS.MIN,
   maxZoom: CAMERA_ZOOM_LIMITS.MAX,
   maxPitch: 85,
-  maxTileCacheSize: 256,
+  maxTileCacheSize: 512,
   maxTileCacheZoomLevels: 6,
-  fadeDuration: 150,
+  fadeDuration: 100,
   cancelPendingTileRequestsWhileZooming: true,
 } as const;
 
@@ -318,7 +318,7 @@ export function createUnifiedMapStyle(
           visibility: isHypso ? 'none' : 'visible',
         },
         paint: {
-          'raster-fade-duration': 180,
+          'raster-fade-duration': 80,
           'raster-opacity': 1,
           'raster-saturation': isDark ? -0.96 : 0.28,
           'raster-contrast': isDark ? 0.42 : 0.12,

@@ -6,7 +6,7 @@
  * ra khỏi TerrainMapEngine để tránh re-render toàn bộ cây UI & 20 lớp bản đồ.
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useCallback } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { Gauge } from 'lucide-react';
 import { ElevationHUD } from './ElevationHUD';
@@ -78,6 +78,11 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [resetNorth, toggle2D3D, zoomIn, zoomOut, onToggleFullscreen]);
 
+  const handlePitchChange = useCallback(
+    (p: number) => map?.easeTo({ pitch: p, duration: 400 }),
+    [map]
+  );
+
   return (
     <>
       {/* Badge FPS góc trên phải */}
@@ -95,7 +100,7 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
           is3DMode={is3DMode}
           onResetNorth={resetNorth}
           onToggle2D3D={toggle2D3D}
-          onPitchChange={(p) => map?.easeTo({ pitch: p, duration: 400 })}
+          onPitchChange={handlePitchChange}
           onZoomIn={zoomIn}
           onZoomOut={zoomOut}
           isFullscreen={isFullscreen}
