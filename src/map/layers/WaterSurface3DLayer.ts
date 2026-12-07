@@ -143,6 +143,9 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   }
 
   public markGeometryAndStaticDirty(): void {
+    if (hydroFloodSpreadEngine.isLoaded()) {
+      hydroFloodSpreadEngine.updateFloodField(this.timelineHour, this.scenario);
+    }
     this.texturesUploaded = false;
     this.needsDynamicUpload = true;
     this.requiresFullDynamicUpload = true;

@@ -1,34 +1,32 @@
-#let navy = rgb("#0B2545")
-
 #align(center)[
   #heading(numbering: none, outlined: true)[TÀI LIỆU THAM KHẢO]
 ]
-#v(0.2em)
+#v(0.15em)
 
-#set par(hanging-indent: 1.6em, spacing: 0.45em)
+#set par(hanging-indent: 1.2em, spacing: 0.22em, justify: false, leading: 0.38em)
 
-[1] NASA JPL, _NASADEM Merged DEM Global 1 arc second V001_, NASA LP DAAC, 2020. #link("https://doi.org/10.5067/MEASURES/NASADEM/NASADEM_HGT.001")[doi:10.5067/MEASURES/NASADEM/NASADEM_HGT.001].
+[1] Thủ tướng Chính phủ, _Quyết định số 05/2020/QĐ-TTg quy định mực nước tương ứng với các cấp báo động lũ trên các sông thuộc phạm vi cả nước_, Hà Nội, 2020.
 
-[2] U.S. Soil Conservation Service (USDA), _Urban Hydrology for Small Watersheds (TR-55)_, 2nd ed., Washington, DC, 1986.
+[2] IFRC & VNRC, _Vietnam: Typhoon Damrey — Emergency Plan of Action & Situation Reports_, ReliefWeb, 11/2017.
 
-[3] H. Butler, M. Daly, A. Doyle, S. Gillies, S. Hagen, T. Schaub, _The GeoJSON Format_, RFC 7946, Internet Engineering Task Force (IETF), 2016. #link("https://doi.org/10.17487/RFC7946")[doi:10.17487/RFC7946].
+[3] A. D. Nobre et al., _Height Above the Nearest Drainage (HAND)_, J. Hydrol., 404, pp. 13–29, 2011.
 
-[4] L. Breiman, _Random Forests_, Machine Learning, vol. 45, no. 1, pp. 5–32, 2001. #link("https://doi.org/10.1023/A:1010933404324")[doi:10.1023/A:1010933404324].
+[4] F. Macchione, P. Costabile, C. Costanzo, _Moving to 3-D flood hazard maps for enhancing risk communication_, Environ. Model. Softw., 111, pp. 510–522, 2019.
 
-[5] K. J. Beven, M. J. Kirkby, _A Physically Based, Variable Contributing Area Model of Basin Hydrology_, Hydrological Sciences Bulletin, vol. 24, no. 1, pp. 43–69, 1979; A. D. Nobre et al., _Height Above the Nearest Drainage (HAND) — A Hydrologically Relevant New Terrain Model_, Journal of Hydrology, vol. 404, pp. 13–29, 2011.
+[5] L. Hawker et al., _A 30 m global map of elevation with forests and buildings removed (FABDEM)_, Environ. Res. Lett., 17(2), 024016, 2022 (CC BY-NC-SA 4.0).
 
-[6] L. Hawker, P. Uhe, L. Paulo, J. Sosa, J. Savage, C. Sampson, J. Neal, _A 30 m global map of elevation with forests and buildings removed (FABDEM)_, Environmental Research Letters, vol. 17, no. 2, 024016, 2022. #link("https://doi.org/10.1088/1748-9326/ac4d4f")[doi:10.1088/1748-9326/ac4d4f].
+[6] NASA JPL, _NASADEM Merged DEM Global 1 arc second V001_, NASA LP DAAC, 2020.
 
-[7] GEBCO Compilation Group, _GEBCO Gridded Bathymetry Data_, General Bathymetric Chart of the Oceans, 2026. #link("https://www.gebco.net")[https://www.gebco.net].
+[7] GEBCO Compilation Group, _GEBCO 2026 Gridded Bathymetry Data_, 2026 (https://www.gebco.net).
 
-[8] B. Lehner, G. Grill, _Global river hydrography and network routing: baseline data and new approaches to study the world's large river systems (HydroSHEDS / RiverATLAS)_, Hydrological Processes, vol. 27, no. 15, pp. 2171–2186, 2013.
+[8] S. Linke et al., _Global hydro-environmental sub-basin and river reach characteristics at high spatial resolution (HydroATLAS / RiverATLAS)_, Sci. Data, 6, 283, 2019.
 
-[9] Open-Meteo, _Open-Source Weather Forecast and Historical Climate API_, 2026. #link("https://open-meteo.com")[https://open-meteo.com].
+[9] ESA, _Copernicus Sentinel-1A SAR IW GRD (VV+VH, 10 m)_, ảnh bão Damrey 05/11/2017 (`2017-11-05T10:48:32Z`) và ảnh nền 12/10/2017 (`2017-10-12T10:48:30Z`).
 
-[10] MapLibre Organization, _MapLibre GL JS — Interactive Vector Tile Maps in WebGL_, v5.2, 2025. #link("https://maplibre.org")[https://maplibre.org].
+[10] USDA Soil Conservation Service, _Urban Hydrology for Small Watersheds (TR-55)_, 1986.
 
-[11] Quốc hội nước CHXHCN Việt Nam, _Nghị quyết số 202/2025/QH15 về sắp xếp đơn vị hành chính cấp tỉnh_, và Ủy ban Thường vụ Quốc hội, _Nghị quyết số 1667/NQ-UBTVQH15 về sắp xếp các đơn vị hành chính cấp xã của tỉnh Khánh Hòa năm 2025_, Hà Nội, 2025.
+[11] R. Barnes, C. Lehman, D. Mulla, _Priority-Flood: An optimal depression-filling and watershed-labeling algorithm_, Comput. Geosci., 62, pp. 117–127, 2014.
 
-[12] European Space Agency (ESA), _Copernicus Sentinel-1 SAR Level-1 GRD Products for Flood Mapping (Typhoon Damrey, November 2017)_, Copernicus Data Space Ecosystem, 2017.
+[12] S. R. Abt et al., _Human stability in a high flood hazard zone_, J. Am. Water Resour. Assoc., 25(4), pp. 881–890, 1989.
 
-[13] J. Brooke, _SUS: A "Quick and Dirty" Usability Scale_, in _Usability Evaluation in Industry_, P. W. Jordan, B. Thomas, I. L. McClelland, B. Weerdmeester (Eds.), Taylor & Francis, London, pp. 189–194, 1996.
+[13] L. Breiman, _Random Forests_, Machine Learning, 45(1), pp. 5–32, 2001.

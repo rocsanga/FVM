@@ -2,6 +2,11 @@
  * src/models/riverEditor/riverExportManager.ts
  * Quản Lý Lưu Trữ, Nạp Chồng & Xuất Bản Tuyến Sông & Tẩy Xóa Hồ Sông (Storage, Export, Eraser & Hot-Reload Manager)
  * Phân hệ: FVM River Editor Studio
+ *
+ * Lưu trữ 2 tầng an toàn:
+ * 1. Tầng trình duyệt: localStorage (tách riêng từng key, lọc gọn dữ liệu tránh tràn hạn mức 5MB).
+ * 2. Tầng dự án: /api/river-studio/catalog <-> public/data/hydro/river_studio_custom_catalog.json
+ *    giúp dữ liệu sông/hồ đã chỉnh sửa không bao giờ mất khi đổi cổng, đổi trình duyệt hay build lại.
  */
 
 import type { Map as MapLibreMap } from 'maplibre-gl';
@@ -17,6 +22,25 @@ import { hydroFloodSpreadEngine } from '../../services/hydroFloodSpreadEngine';
 const STORAGE_KEY = 'fvm_custom_rivers_catalog_v1';
 const DELETED_STORAGE_KEY = 'fvm_deleted_hydro_features_v1';
 const LAKES_STORAGE_KEY = 'fvm_custom_lakes_v1';
+const PROJECT_CATALOG_API_URL = '/api/river-studio/catalog';
+const PROJECT_CATALOG_STATIC_URL = '/data/hydro/river_studio_custom_catalog.json';
+
+interface ProjectHydroCatalogPayload {
+  version?: number;
+  updatedAt?: string | null;
+  rivers?: CustomRiverFeature[];
+  lakes?: CustomLakeFeature[];
+  deleted?: DeletedFeatureItem[];
+}
+
+function sanitizeDeletedItem(item: DeletedFeatureItem): DeletedFeatureItem {
+  return {
+    id: item.id,
+    name: item.name,
+    type: item.type,
+    deletedAt: item.deletedAt || new Date().toISOString(),
+  };
+}
 
 export class RiverExportManager {
   private static instance: RiverExportManager | null = null;
@@ -27,6 +51,12 @@ export class RiverExportManager {
   // Cache dữ liệu gốc để không phải fetch lại mạng mỗi lần tẩy xóa
   private cachedBaseRivers: any = null;
   private cachedBaseWaterPoly: any = null;
+  private hasAppliedToRuntime = false;
+
+  // Trạng thái đồng bộ catalog tầng dự án
+  private projectCatalogLoaded = false;
+  private projectCatalogLoadPromise: Promise<boolean> | null = null;
+  private projectSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
   private constructor() {
     this.loadFromStorage();
@@ -40,68 +70,233 @@ export class RiverExportManager {
   }
 
   private loadFromStorage(): void {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+
+    // 1. Tải danh sách sông đã tạo/chỉnh sửa
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        // 1. Tải danh sách sông đã tạo/chỉnh sửa
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as CustomRiverFeatureCollection;
-          if (parsed && Array.isArray(parsed.features)) {
-            this.memoryCache.clear();
-            for (const f of parsed.features) {
-              if (f.properties && f.properties.hyriv_id) {
-                this.memoryCache.set(f.properties.hyriv_id, f);
-              }
-            }
-          }
-        }
-
-        // 2. Tải danh sách đối tượng sông/hồ đã tẩy xóa
-        const deletedRaw = window.localStorage.getItem(DELETED_STORAGE_KEY);
-        if (deletedRaw) {
-          const parsedDeleted = JSON.parse(deletedRaw) as DeletedFeatureItem[];
-          if (Array.isArray(parsedDeleted)) {
-            this.deletedCache.clear();
-            for (const item of parsedDeleted) {
-              this.deletedCache.set(item.id, item);
-            }
-          }
-        }
-
-        // 3. Tải danh sách hồ đã tạo
-        const lakesRaw = window.localStorage.getItem(LAKES_STORAGE_KEY);
-        if (lakesRaw) {
-          const parsedLakes = JSON.parse(lakesRaw) as CustomLakeFeature[];
-          if (Array.isArray(parsedLakes)) {
-            this.lakesCache.clear();
-            for (const l of parsedLakes) {
-              if (l.properties && l.properties.lake_id) {
-                this.lakesCache.set(l.properties.lake_id, l);
-              }
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CustomRiverFeatureCollection;
+        if (parsed && Array.isArray(parsed.features)) {
+          this.memoryCache.clear();
+          for (const f of parsed.features) {
+            if (f.properties && f.properties.hyriv_id) {
+              this.memoryCache.set(Number(f.properties.hyriv_id), f);
             }
           }
         }
       }
     } catch (err) {
-      console.warn('[RiverExportManager] Không thể nạp từ localStorage:', err);
+      console.warn('[RiverExportManager] Không thể nạp danh sách sông từ localStorage:', err);
+    }
+
+    // 2. Tải danh sách đối tượng sông/hồ đã tẩy xóa (loại bỏ originalFeature nặng nếu có từ bản cũ)
+    try {
+      const deletedRaw = window.localStorage.getItem(DELETED_STORAGE_KEY);
+      if (deletedRaw) {
+        const parsedDeleted = JSON.parse(deletedRaw) as DeletedFeatureItem[];
+        if (Array.isArray(parsedDeleted)) {
+          this.deletedCache.clear();
+          let hadBloatedOriginal = false;
+          for (const item of parsedDeleted) {
+            if (item && item.id !== undefined && item.id !== null) {
+              if (item.originalFeature !== undefined) hadBloatedOriginal = true;
+              this.deletedCache.set(item.id, sanitizeDeletedItem(item));
+            }
+          }
+          if (hadBloatedOriginal) {
+            window.localStorage.setItem(
+              DELETED_STORAGE_KEY,
+              JSON.stringify(Array.from(this.deletedCache.values()))
+            );
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[RiverExportManager] Không thể nạp danh sách tẩy xóa từ localStorage:', err);
+    }
+
+    // 3. Tải danh sách hồ đã tạo
+    try {
+      const lakesRaw = window.localStorage.getItem(LAKES_STORAGE_KEY);
+      if (lakesRaw) {
+        const parsedLakes = JSON.parse(lakesRaw) as CustomLakeFeature[];
+        if (Array.isArray(parsedLakes)) {
+          this.lakesCache.clear();
+          for (const l of parsedLakes) {
+            if (l.properties && l.properties.lake_id) {
+              this.lakesCache.set(Number(l.properties.lake_id), l);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('[RiverExportManager] Không thể nạp danh sách hồ từ localStorage:', err);
+    }
+  }
+
+  private writeCachesToLocalStorage(): void {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+
+    // Ghi tách biệt từng key để lỗi ở 1 key không bao giờ làm mất 2 key còn lại
+    try {
+      const col = this.toFeatureCollection();
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(col));
+    } catch (err) {
+      console.warn('[RiverExportManager] Không thể ghi danh sách sông vào localStorage:', err);
+    }
+
+    try {
+      const deletedList = Array.from(this.deletedCache.values()).map(sanitizeDeletedItem);
+      window.localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedList));
+    } catch (err) {
+      console.warn('[RiverExportManager] Không thể ghi danh sách tẩy xóa vào localStorage:', err);
+    }
+
+    try {
+      const lakesList = Array.from(this.lakesCache.values());
+      window.localStorage.setItem(LAKES_STORAGE_KEY, JSON.stringify(lakesList));
+    } catch (err) {
+      console.warn('[RiverExportManager] Không thể ghi danh sách hồ vào localStorage:', err);
+    }
+  }
+
+  /**
+   * Nạp dữ liệu sông/hồ tùy biến từ file dự án (public/data/hydro/river_studio_custom_catalog.json)
+   * và hợp nhất với localStorage để không bao giờ bị mất khi đổi cổng hoặc trình duyệt.
+   */
+  public async ensureProjectCatalogLoaded(forceReload = false): Promise<boolean> {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') {
+      return false;
+    }
+    if (this.projectCatalogLoaded && !forceReload) {
+      return false;
+    }
+    if (this.projectCatalogLoadPromise && !forceReload) {
+      return this.projectCatalogLoadPromise;
+    }
+
+    this.projectCatalogLoadPromise = (async () => {
+      try {
+        let payload: ProjectHydroCatalogPayload | null = null;
+        for (const url of [PROJECT_CATALOG_API_URL, PROJECT_CATALOG_STATIC_URL]) {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (res.ok) {
+              const contentType = res.headers.get('content-type') || '';
+              if (contentType.includes('json') || url.endsWith('.json')) {
+                payload = (await res.json()) as ProjectHydroCatalogPayload;
+                break;
+              }
+            }
+          } catch {
+            // Thử URL kế tiếp
+          }
+        }
+
+        this.projectCatalogLoaded = true;
+        if (!payload || typeof payload !== 'object') {
+          return false;
+        }
+
+        const projectRivers = Array.isArray(payload.rivers) ? payload.rivers : [];
+        const projectLakes = Array.isArray(payload.lakes) ? payload.lakes : [];
+        const projectDeleted = Array.isArray(payload.deleted) ? payload.deleted : [];
+
+        const localWasEmpty =
+          this.memoryCache.size === 0 &&
+          this.lakesCache.size === 0 &&
+          this.deletedCache.size === 0;
+        const projectIsEmpty =
+          projectRivers.length === 0 &&
+          projectLakes.length === 0 &&
+          projectDeleted.length === 0;
+
+        // Nếu trình duyệt đang có dữ liệu cũ nhưng file dự án đang trống -> tự động sao lưu vào dự án
+        if (!localWasEmpty && projectIsEmpty) {
+          this.scheduleProjectCatalogSync();
+          return false;
+        }
+
+        let mergedAny = false;
+        for (const river of projectRivers) {
+          const id = Number(river?.properties?.hyriv_id);
+          if (id && !this.memoryCache.has(id)) {
+            this.memoryCache.set(id, river);
+            mergedAny = true;
+          }
+        }
+        for (const lake of projectLakes) {
+          const id = Number(lake?.properties?.lake_id);
+          if (id && !this.lakesCache.has(id)) {
+            this.lakesCache.set(id, lake);
+            mergedAny = true;
+          }
+        }
+        for (const del of projectDeleted) {
+          if (del && del.id !== undefined && del.id !== null && !this.deletedCache.has(del.id)) {
+            this.deletedCache.set(del.id, sanitizeDeletedItem(del));
+            mergedAny = true;
+          }
+        }
+
+        if (mergedAny) {
+          this.writeCachesToLocalStorage();
+        }
+        return mergedAny;
+      } catch (err) {
+        console.warn('[RiverExportManager] Không thể nạp catalog tầng dự án:', err);
+        this.projectCatalogLoaded = true;
+        return false;
+      } finally {
+        this.projectCatalogLoadPromise = null;
+      }
+    })();
+
+    return this.projectCatalogLoadPromise;
+  }
+
+  /**
+   * Đồng bộ ngầm danh mục sông/hồ tùy biến xuống tệp dự án (chỉ hoạt động khi chạy Vite dev server)
+   */
+  private scheduleProjectCatalogSync(): void {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+
+    if (this.projectSyncTimer !== null) {
+      clearTimeout(this.projectSyncTimer);
+    }
+
+    this.projectSyncTimer = setTimeout(() => {
+      this.projectSyncTimer = null;
+      void this.persistToProjectFileNow();
+    }, 150);
+  }
+
+  public async persistToProjectFileNow(): Promise<boolean> {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return false;
+    try {
+      const payload: ProjectHydroCatalogPayload = {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        rivers: Array.from(this.memoryCache.values()),
+        lakes: Array.from(this.lakesCache.values()),
+        deleted: Array.from(this.deletedCache.values()).map(sanitizeDeletedItem),
+      };
+      const res = await fetch(PROJECT_CATALOG_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      return res.ok;
+    } catch {
+      // Môi trường build tĩnh không có dev middleware -> bỏ qua an toàn
+      return false;
     }
   }
 
   private syncToStorage(): void {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const col = this.toFeatureCollection();
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(col));
-
-        const deletedList = Array.from(this.deletedCache.values());
-        window.localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedList));
-
-        const lakesList = Array.from(this.lakesCache.values());
-        window.localStorage.setItem(LAKES_STORAGE_KEY, JSON.stringify(lakesList));
-      }
-    } catch (err) {
-      console.warn('[RiverExportManager] Không thể ghi vào localStorage:', err);
-    }
+    this.writeCachesToLocalStorage();
+    this.scheduleProjectCatalogSync();
     this.notifyChange();
   }
 
@@ -218,23 +413,33 @@ export class RiverExportManager {
 
   /**
    * Tẩy xóa một đối tượng sông hoặc hồ có sẵn
+   * Lưu ý: Không lưu nguyên object MapLibre GeoJSONFeature vào localStorage để tránh tràn quota 5MB
    */
   public eraseFeature(
     id: string | number,
     name: string,
     type: 'river' | 'lake',
-    originalFeature?: any
+    _originalFeature?: any
   ): void {
-    this.deletedCache.set(id, {
+    this.deletedCache.set(id, sanitizeDeletedItem({
       id,
       name,
       type,
       deletedAt: new Date().toISOString(),
-      originalFeature
-    });
+    }));
     // Nếu đối tượng cũng nằm trong memoryCache của sông tự vẽ, loại bỏ luôn
     if (typeof id === 'number') {
       this.memoryCache.delete(id);
+    }
+    if (type === 'lake') {
+      const numericLakeId = typeof id === 'number'
+        ? id
+        : typeof id === 'string' && id.startsWith('custom_lake_')
+        ? Number(id.replace('custom_lake_', ''))
+        : NaN;
+      if (!Number.isNaN(numericLakeId)) {
+        this.lakesCache.delete(numericLakeId);
+      }
     }
     this.syncToStorage();
   }
@@ -273,7 +478,7 @@ export class RiverExportManager {
   }
 
   // ───────────────────────────────────────────────────────────────────────────
-  // XUẤT BẢN & ĐÓNG GÓI GEOJSON
+  // XUẤT BẢN & ĐÓNG GÓI GEOJSON (ĐẦY ĐỦ SÔNG + HỒ + DANH SÁCH TẨY XÓA)
   // ───────────────────────────────────────────────────────────────────────────
 
   /**
@@ -292,60 +497,139 @@ export class RiverExportManager {
   }
 
   /**
-   * Xuất chuỗi định dạng JSON chuẩn bị tải xuống
+   * Xuất chuỗi định dạng JSON đầy đủ (gồm tuyến sông, hồ chứa và đối tượng đã tẩy xóa)
    */
   public exportToGeoJsonString(): string {
-    const col = this.toFeatureCollection();
-    return JSON.stringify(col, null, 2);
+    const baseCol = this.toFeatureCollection();
+    const bundle = {
+      ...baseCol,
+      features: [
+        ...baseCol.features,
+        ...Array.from(this.lakesCache.values()),
+      ],
+      deletedFeatures: Array.from(this.deletedCache.values()).map(sanitizeDeletedItem),
+    };
+    return JSON.stringify(bundle, null, 2);
   }
 
   /**
-   * Nhập (Import) tập tin GeoJSON từ bên ngoài vào thư viện
+   * Nhập (Import) tập tin GeoJSON hoặc catalog phục hồi (hỗ trợ cả sông LineString, hồ Polygon & danh sách tẩy xóa)
    */
   public importFromGeoJsonString(jsonStr: string): { success: boolean; count: number; error?: string } {
     try {
       const parsed = JSON.parse(jsonStr);
       let importedCount = 0;
+      let importSeq = 0;
 
-      if (parsed.type === 'FeatureCollection' && Array.isArray(parsed.features)) {
-        let importSeq = 0;
-        for (const f of parsed.features) {
-          if (f.geometry && f.geometry.type === 'LineString' && Array.isArray(f.geometry.coordinates)) {
-            importSeq += 1;
-            const hyrivId = f.properties?.hyriv_id || (950000 + (Date.now() % 30000) + importSeq);
-            const standardizedFeature: CustomRiverFeature = {
-              type: 'Feature',
-              properties: {
-                hyriv_id: hyrivId,
-                name: f.properties?.name || `Sông Nhập Khẩu #${hyrivId}`,
-                river_system: f.properties?.river_system || 'Sông Cái Nha Trang',
-                basin_name: f.properties?.basin_name || 'Lưu Vực Tỉnh',
-                province: f.properties?.province || 'Khánh Hòa',
-                strahler: f.properties?.strahler || 3,
-                length_km: f.properties?.length_km || 0,
-                width_m: f.properties?.width_m || 25,
-                depth_m: f.properties?.depth_m || 2.0,
-                dis_av_cms: f.properties?.dis_av_cms || 10.0,
-                dis_max_cms: f.properties?.dis_max_cms || 80.0,
-                slope_deg: f.properties?.slope_deg || 0.1,
-                is_custom_edited: true,
-                edited_timestamp: new Date().toISOString(),
-                ...f.properties
-              },
-              geometry: {
-                type: 'LineString',
-                coordinates: f.geometry.coordinates
-              }
-            };
-            this.memoryCache.set(hyrivId, standardizedFeature);
-            importedCount++;
+      const importRiverFeature = (f: any) => {
+        if (!f?.geometry || f.geometry.type !== 'LineString' || !Array.isArray(f.geometry.coordinates)) {
+          return;
+        }
+        importSeq += 1;
+        const hyrivId = Number(f.properties?.hyriv_id) || (950000 + (Date.now() % 30000) + importSeq);
+        const standardizedFeature: CustomRiverFeature = {
+          type: 'Feature',
+          properties: {
+            ...f.properties,
+            hyriv_id: hyrivId,
+            name: f.properties?.name || `Sông Nhập Khẩu #${hyrivId}`,
+            river_system: f.properties?.river_system || 'Sông Cái Nha Trang',
+            basin_name: f.properties?.basin_name || 'Lưu Vực Tỉnh',
+            province: f.properties?.province || 'Khánh Hòa',
+            strahler: f.properties?.strahler || 3,
+            length_km: f.properties?.length_km || 0,
+            width_m: f.properties?.width_m || 25,
+            depth_m: f.properties?.depth_m || 2.0,
+            dis_av_cms: f.properties?.dis_av_cms || 10.0,
+            dis_max_cms: f.properties?.dis_max_cms || 80.0,
+            slope_deg: f.properties?.slope_deg || 0.1,
+            is_custom_edited: true,
+            edited_timestamp: new Date().toISOString(),
+          },
+          geometry: {
+            type: 'LineString',
+            coordinates: f.geometry.coordinates
+          }
+        };
+        this.memoryCache.set(hyrivId, standardizedFeature);
+        importedCount++;
+      };
+
+      const importLakeFeature = (f: any) => {
+        if (!f?.geometry || f.geometry.type !== 'Polygon' || !Array.isArray(f.geometry.coordinates)) {
+          return;
+        }
+        importSeq += 1;
+        const lakeId = Number(f.properties?.lake_id) || (850000 + (Date.now() % 30000) + importSeq);
+        const standardizedLake: CustomLakeFeature = {
+          type: 'Feature',
+          properties: {
+            ...f.properties,
+            lake_id: lakeId,
+            name: f.properties?.name || `Hồ Nhập Khẩu #${lakeId}`,
+            lake_type: f.properties?.lake_type || 'reservoir',
+            basin_name: f.properties?.basin_name || 'Lưu Vực Tỉnh',
+            province: f.properties?.province || 'Khánh Hòa',
+            area_km2: Number(f.properties?.area_km2) || 1.2,
+            perimeter_km: Number(f.properties?.perimeter_km) || 0,
+            avg_depth_m: Number(f.properties?.avg_depth_m ?? f.properties?.depth_m) || 5.0,
+            capacity_million_m3: Number(f.properties?.capacity_million_m3 ?? f.properties?.volume_mcm) || 0,
+            is_custom_edited: true,
+            edited_timestamp: new Date().toISOString(),
+          },
+          geometry: {
+            type: 'Polygon',
+            coordinates: f.geometry.coordinates
+          }
+        };
+        this.lakesCache.set(lakeId, standardizedLake);
+        importedCount++;
+      };
+
+      const importDeletedList = (list: any) => {
+        if (!Array.isArray(list)) return;
+        for (const item of list) {
+          if (item && item.id !== undefined && item.id !== null) {
+            this.deletedCache.set(item.id, sanitizeDeletedItem({
+              id: item.id,
+              name: item.name || `Đối tượng #${item.id}`,
+              type: item.type === 'lake' ? 'lake' : 'river',
+              deletedAt: item.deletedAt || new Date().toISOString(),
+            }));
           }
         }
+      };
+
+      if (parsed?.type === 'FeatureCollection' && Array.isArray(parsed.features)) {
+        for (const f of parsed.features) {
+          if (f?.geometry?.type === 'LineString') {
+            importRiverFeature(f);
+          } else if (f?.geometry?.type === 'Polygon') {
+            importLakeFeature(f);
+          }
+        }
+        importDeletedList(parsed.deletedFeatures || parsed.deleted);
         this.syncToStorage();
         return { success: true, count: importedCount };
-      } else {
-        return { success: false, count: 0, error: 'Định dạng GeoJSON không hợp lệ (cần FeatureCollection LineString)' };
       }
+
+      // Hỗ trợ định dạng catalog dự án / bản sao lưu localStorage ({ rivers, lakes, deleted })
+      if (parsed && typeof parsed === 'object' && (Array.isArray(parsed.rivers) || Array.isArray(parsed.lakes) || Array.isArray(parsed.deleted))) {
+        const rawRivers = Array.isArray(parsed.rivers)
+          ? parsed.rivers
+          : Array.isArray(parsed.rivers?.features)
+          ? parsed.rivers.features
+          : [];
+        for (const f of rawRivers) importRiverFeature(f);
+        if (Array.isArray(parsed.lakes)) {
+          for (const l of parsed.lakes) importLakeFeature(l);
+        }
+        importDeletedList(parsed.deleted || parsed.deletedFeatures);
+        this.syncToStorage();
+        return { success: true, count: importedCount };
+      }
+
+      return { success: false, count: 0, error: 'Định dạng GeoJSON không hợp lệ (cần FeatureCollection LineString/Polygon hoặc Catalog River Studio)' };
     } catch (err: unknown) {
       return { success: false, count: 0, error: err instanceof Error ? err.message : 'Lỗi phân tích cú pháp JSON' };
     }
@@ -357,18 +641,25 @@ export class RiverExportManager {
 
   /**
    * Nạp chồng trực tiếp (Hot-Reload) các tuyến sông mới & lọc bỏ các sông/hồ đã tẩy xóa
+   * trên toàn bộ các lớp bản đồ (Vector 2D + Mặt Nước 3D WebGL).
    */
   public async applyToRuntimeMap(map: MapLibreMap): Promise<boolean> {
     if (!map) return false;
 
-    // Luôn đảm bảo nạp dữ liệu mới nhất từ bộ nhớ localStorage
+    // Luôn nạp bản mới nhất từ localStorage và hợp nhất với catalog tầng dự án
     this.loadFromStorage();
+    await this.ensureProjectCatalogLoaded();
 
     const customFeatures = this.getSavedRivers();
     const savedLakes = this.getSavedLakes();
 
-    // Tối ưu khởi động: Nếu không có sông/hồ tùy biến hoặc đối tượng đã xóa, bỏ qua việc tải lại 1.6MB GeoJSON
-    if (customFeatures.length === 0 && savedLakes.length === 0 && this.deletedCache.size === 0) {
+    // Chỉ bỏ qua khi khởi động lần đầu hoàn toàn trống; nếu trước đó đã từng áp dụng thì vẫn phải cập nhật lại để khôi phục/xóa sạch
+    if (
+      customFeatures.length === 0 &&
+      savedLakes.length === 0 &&
+      this.deletedCache.size === 0 &&
+      !this.hasAppliedToRuntime
+    ) {
       return false;
     }
 
@@ -376,7 +667,6 @@ export class RiverExportManager {
     let appliedWaterPoly = false;
 
     try {
-
       // 1. Cập nhật Mạng Lưới Sông (RIVERS)
       const riverSource = map.getSource(RIVER_SOURCES.RIVERS) as any;
       if (riverSource && typeof riverSource.setData === 'function') {
@@ -395,8 +685,8 @@ export class RiverExportManager {
           const hyId = f.properties?.hyriv_id;
           const strId = f.properties?.id;
           const name = f.properties?.name;
-          if (hyId && this.deletedCache.has(hyId)) return false;
-          if (strId && this.deletedCache.has(strId)) return false;
+          if (hyId !== undefined && this.deletedCache.has(hyId)) return false;
+          if (strId !== undefined && this.deletedCache.has(strId)) return false;
           if (name && this.deletedCache.has(name)) return false;
           if (f.properties?.strahler === 5 || f.properties?.name?.includes('nắn vệ tinh')) return false;
           return true;
@@ -429,14 +719,14 @@ export class RiverExportManager {
           const strId = f.properties?.id;
           const name = f.properties?.name;
           const code = f.properties?.reservoir_code;
-          if (strId && this.deletedCache.has(strId)) return false;
+          if (strId !== undefined && this.deletedCache.has(strId)) return false;
           if (name && this.deletedCache.has(name)) return false;
           if (code && this.deletedCache.has(code)) return false;
           return true;
         });
 
         // Chuẩn hóa thuộc tính hồ tùy biến để các lớp fill, line và label hiển thị chuẩn xác
-        const customLakes = this.getSavedLakes().map((l) => ({
+        const customLakes = savedLakes.map((l) => ({
           ...l,
           properties: {
             ...l.properties,
@@ -446,6 +736,7 @@ export class RiverExportManager {
             volume_mcm: l.properties.capacity_million_m3 || ((l.properties.area_km2 || 1.2) * (l.properties.avg_depth_m || 5.0)),
             area_km2: l.properties.area_km2 || 1.2,
             depth_m: l.properties.avg_depth_m || 5.0,
+            is_custom_edited: true,
           }
         }));
 
@@ -458,11 +749,30 @@ export class RiverExportManager {
         appliedWaterPoly = true;
       }
 
-      // 3. Đồng bộ nguồn sông/hồ tùy biến vào động cơ mặt nước WebGL 3D
-      if (hydroFloodSpreadEngine.isLoaded() && (customFeatures.length > 0 || this.getSavedLakes().length > 0)) {
-        hydroFloodSpreadEngine.applyCustomHydroFeatures(customFeatures, this.getSavedLakes());
-        RiverLayersController.refreshWaterSurfaceGeometry(map);
+      // 3. Đồng bộ nguồn sông/hồ tùy biến vào động cơ mặt nước WebGL 3D (kể cả khi raster đang tải ngầm)
+      if (customFeatures.length > 0 || savedLakes.length > 0) {
+        if (hydroFloodSpreadEngine.isLoaded()) {
+          hydroFloodSpreadEngine.applyCustomHydroFeatures(customFeatures, savedLakes);
+          RiverLayersController.refreshWaterSurfaceGeometry(map);
+        } else {
+          hydroFloodSpreadEngine
+            .ensureLoaded()
+            .then(() => {
+              const latestRivers = this.getSavedRivers();
+              const latestLakes = this.getSavedLakes();
+              if (latestRivers.length > 0 || latestLakes.length > 0) {
+                hydroFloodSpreadEngine.applyCustomHydroFeatures(latestRivers, latestLakes);
+                RiverLayersController.refreshWaterSurfaceGeometry(map);
+              }
+            })
+            .catch(() => {
+              // Bỏ qua nếu môi trường không hỗ trợ tải raster
+            });
+        }
       }
+
+      this.hasAppliedToRuntime =
+        customFeatures.length > 0 || savedLakes.length > 0 || this.deletedCache.size > 0;
 
       if (typeof map.triggerRepaint === 'function') {
         map.triggerRepaint();

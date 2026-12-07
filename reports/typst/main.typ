@@ -37,7 +37,7 @@
 )
 
 #set text(font: ("Times New Roman", "Libertinus Serif"), size: 14pt, lang: "vi", fill: rgb("#111827"))
-#set par(justify: true, leading: 0.45em, spacing: 0.44em)
+#set par(justify: true, leading: 0.46em, spacing: 0.44em)
 #set list(spacing: 0.28em, body-indent: 0.42em, marker: [•])
 #set enum(spacing: 0.28em, body-indent: 0.42em)
 
@@ -65,19 +65,20 @@
 
 #show raw: set text(size: 11.5pt)
 #set table(
-  inset: (x: 4.5pt, y: 3.5pt),
+  inset: (x: 3.5pt, y: 2.2pt),
   stroke: 0.5pt + border-gray,
   fill: (_, y) => if y == 0 { deep-blue } else if calc.odd(y) { soft-bg } else { white },
 )
-#show table: set par(justify: false)
+#show table: set par(justify: false, leading: 0.42em)
+#show table: set text(size: 14pt)
 #show table.cell.where(y: 0): set text(fill: white, weight: "bold")
 
 #set figure(gap: 0.35em)
-#show figure: set block(above: 0.42em, below: 0.42em, breakable: false)
+#show figure: set block(above: 0.36em, below: 0.36em, breakable: false)
 #show figure.where(kind: table): set figure(supplement: [Bảng])
 #show figure.where(kind: table): set figure.caption(position: top)
 #show figure.where(kind: image): set figure(supplement: [Hình])
-#show figure.caption: set text(size: 12pt, style: "italic", fill: rgb("#334155"))
+#show figure.caption: set text(size: 14pt, style: "italic", fill: rgb("#334155"))
 
 // ============================================================================
 // TRANG BÌA (COVER PAGE)
@@ -110,10 +111,11 @@
       radius: 6pt,
       inset: (x: 12pt, y: 12pt),
     )[
-      #text(size: 16.5pt, weight: "bold", fill: navy)[
-        BẢN ĐỒ SÔNG NGÒI, ĐỊA HÌNH 3D\
-        VÀ HỆ THỐNG CẢNH BÁO LỤT TẠI KHÁNH HÒA\
-        (NỀN TẢNG FVM 3D)
+      #text(size: 16pt, weight: "bold", fill: navy)[
+        FVM 3D - BẢN ĐỒ SÔNG NGÒI,
+        ĐỊA HÌNH 3D\
+        VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT
+        TẠI KHÁNH HÒA
       ]
     ]
 
@@ -138,7 +140,7 @@
     ]
 
     #v(1fr)
-    #text(size: 14pt, weight: "bold", fill: navy)[Khánh Hòa, năm 2026]
+    #text(size: 14pt, weight: "bold", fill: navy)[]
     #v(0.6em)
   ]
 ]
@@ -153,5 +155,4 @@
 #pagebreak()
 #include "chapters/B_descriptions.typ"
 #include "chapters/C_conclusion.typ"
-#pagebreak()
 #include "chapters/D_references.typ"

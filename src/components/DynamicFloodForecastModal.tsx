@@ -236,15 +236,15 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-300">Thượng Nguồn Đồi Núi (Khánh Vĩnh)</div>
-                  <div className="text-xs text-slate-400">Lớp phủ rừng dốc • CN = 78</div>
-                  <div className="text-2xl font-bold text-sky-400">65.9%</div>
-                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt đổ về lòng sông</div>
+                  <div className="text-xs text-slate-400">Lớp phủ rừng dốc • CN = 78, P = 190 mm</div>
+                  <div className="text-2xl font-bold text-sky-400">65.7%</div>
+                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt (Q = 124,8 mm)</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-300">Đồng Bằng &amp; Đô Thị (Nha Trang, Phan Rang)</div>
-                  <div className="text-xs text-slate-400">Bê tông hóa cao • CN = 88</div>
-                  <div className="text-2xl font-bold text-amber-400">82.4%</div>
-                  <div className="text-[11px] text-slate-500">Thấm ít, nguy cơ nghẽn cống tiêu thoát tức thời</div>
+                  <div className="text-xs text-slate-400">Bê tông hóa cao • CN = 88, P = 190 mm</div>
+                  <div className="text-2xl font-bold text-amber-400">81.0%</div>
+                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt (Q = 154,0 mm)</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-300">Gia Tăng Lưu Lượng Đổ Về Hồ (ΔQ)</div>

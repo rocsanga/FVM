@@ -34,6 +34,7 @@ export type ActiveToolType =
   | 'forecast'
   | 'hazard'
   | 'geoai'
+  | 'physics_scenario'
   | 'basemap'
   | 'cross_section'
   | 'sitrep';
@@ -105,6 +106,13 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       label: 'Trí Tuệ Nhân Tạo GeoAI (RF 60 Cây)',
       shortcut: 'Random Forest',
       badge: 'AI'
+    },
+    {
+      id: 'physics_scenario' as const,
+      icon: Activity,
+      label: 'Mô Phỏng Kịch Bản Ngập Vật Lý (+1h..+6h)',
+      shortcut: 'SCS-CN • ECMWF/GFS/ICON',
+      badge: 'Kịch Bản'
     },
     ...(ENABLE_FLOOD_SIMULATION_FEATURE
       ? [

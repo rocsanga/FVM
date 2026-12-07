@@ -78,10 +78,8 @@
     columns: (1.15fr, 1fr),
     column-gutter: 12pt,
     row-gutter: 3pt,
-    [*Lĩnh vực dự thi:* Khoa học Trái đất và Môi trường],
-    [*Người thực hiện:* Võ Nguyễn Hoàng Anh],
-    [*Khu vực nghiên cứu:* Khánh Hòa – Ninh Thuận (65 ĐVHC mới)],
-    [*Người hướng dẫn:* Nguyễn Thị Hồng Gấm],
+    [*Lĩnh vực dự thi:* Khoa học Trái đất và Môi trường], [*Người thực hiện:* Võ Nguyễn Hoàng Anh],
+    [*Khu vực nghiên cứu:* Khánh Hòa – Ninh Thuận (65 ĐVHC mới)], [*Người hướng dẫn:* Nguyễn Thị Hồng Gấm],
     [*Nền tảng kỹ thuật:* WebGIS 3D (React 19, TypeScript, MapLibre v5.2)],
     [*Phiên bản hoàn thiện:* Bản chính thức 06/12/2026],
   )
@@ -134,12 +132,35 @@ Về đột phá kỹ thuật, hệ thống xây dựng theo kiến trúc *Clean
       text(fill: white, weight: "bold")[Kết quả thực tế đạt được (06/12/2026)],
       text(fill: white, weight: "bold")[Đánh giá],
     ),
-    [Kiểm tra kiểu, Đóng gói & Kiểm thử hồi quy], [0 lỗi / 100%], [TypeScript 0 lỗi; Build 0 cảnh báo (*118,55 kB gzip*); *21/21 PASSED* (597 khẳng định)], text(fill: ok-green, weight: "bold")[ĐẠT],
-    [Dung lượng & Truy vấn Dual-DEM (5.000 mẫu)], [$< 3$ MB / $< 0,01$ ms], [*1,94 MB* (tiết kiệm 35,3%); *0,00032 ms/lượt* (nhanh hơn 31$times$); trung vị 0,46 m], text(fill: ok-green, weight: "bold")[ĐẠT],
-    [Edge GeoAI RF 60 cây & AI 1D (12 trạm)], [$< 50$ ms], [GeoAI *0,225 ms* (*ROC-AUC 0,967*, Acc *91,4%*, F1 *0,84*); AI 1D *0,08 ms*], text(fill: ok-green, weight: "bold")[ĐẠT],
-    [Độ chính xác dự báo mực nước AI 1D (NSE)], [Cảnh báo sớm], [`+1h..+3h`: *0,88* (RMSE 0,31 m); `+6h`: *0,79*; `+12h`: *0,71*; `+24h..+48h`: *0,66–0,62*], text(fill: ok-green, weight: "bold")[TỐT],
-    [Tái hiện Damrey 2017 vs Sentinel-1 SAR], [$> 75\%$ IoU], [Tái hiện đỉnh 2.450 m#super[3]/s (Đồng Trăng), 10 hồ & triều cường; đối chiếu SAR đạt *IoU 79,1%*], text(fill: ok-green, weight: "bold")[ĐẠT],
-    [Khảo sát SUS ($n = 35$) & WebGL đa thiết bị], [SUS $> 80$], [*SUS 84,6/100 (Xuất sắc)*, hoàn thành 97,1% tác vụ; *58–60 FPS* laptop, *42–55 FPS* di động], text(fill: ok-green, weight: "bold")[XUẤT SẮC],
+    [Kiểm tra kiểu, Đóng gói & Kiểm thử hồi quy],
+    [0 lỗi / 100%],
+    [TypeScript 0 lỗi; Build 0 cảnh báo (*118,55 kB gzip*); *21/21 PASSED* (597 khẳng định)],
+    text(fill: ok-green, weight: "bold")[ĐẠT],
+
+    [Dung lượng & Truy vấn Dual-DEM (5.000 mẫu)],
+    [$< 3$ MB / $< 0,01$ ms],
+    [*1,94 MB* (tiết kiệm 35,3%); *0,00032 ms/lượt* (nhanh hơn 31$times$); trung vị 0,46 m],
+    text(fill: ok-green, weight: "bold")[ĐẠT],
+
+    [Edge GeoAI RF 60 cây & AI 1D (12 trạm)],
+    [$< 50$ ms],
+    [GeoAI *0,225 ms* (*ROC-AUC 0,967*, Acc *91,4%*, F1 *0,84*); AI 1D *0,08 ms*],
+    text(fill: ok-green, weight: "bold")[ĐẠT],
+
+    [Độ chính xác dự báo mực nước AI 1D (NSE)],
+    [Cảnh báo sớm],
+    [`+1h..+3h`: *0,88* (RMSE 0,31 m); `+6h`: *0,79*; `+12h`: *0,71*; `+24h..+48h`: *0,66–0,62*],
+    text(fill: ok-green, weight: "bold")[TỐT],
+
+    [Tái hiện Damrey 2017 vs Sentinel-1 SAR],
+    [$> 75\%$ IoU],
+    [Tái hiện đỉnh 2.450 m#super[3]/s (Đồng Trăng), 10 hồ & triều cường; đối chiếu SAR đạt *IoU 79,1%*],
+    text(fill: ok-green, weight: "bold")[ĐẠT],
+
+    [Khảo sát SUS ($n = 35$) & WebGL đa thiết bị],
+    [SUS $> 80$],
+    [*SUS 84,6/100 (Xuất sắc)*, hoàn thành 97,1% tác vụ; *58–60 FPS* laptop, *42–55 FPS* di động],
+    text(fill: ok-green, weight: "bold")[XUẤT SẮC],
   )
 ]
 
@@ -165,22 +186,5 @@ Về đột phá kỹ thuật, hệ thống xây dựng theo kiến trúc *Clean
 ]
 
 #v(0.5em)
-#grid(
-  columns: (1fr, 1fr),
-  align: center,
-  [
-    #text(size: 10.2pt)[
-      *XÁC NHẬN CỦA NGƯỜI HƯỚNG DẪN* \
-      #v(1.1em)
-      _Nguyễn Thị Hồng Gấm_
-    ]
-  ],
-  [
-    #text(size: 10.2pt)[
-      _Khánh Hòa, ngày 06 tháng 12 năm 2026_ \
-      *HỌC SINH THỰC HIỆN* \
-      #v(0.5em)
-      _Võ Nguyễn Hoàng Anh_
-    ]
-  ],
+#grid\
 )

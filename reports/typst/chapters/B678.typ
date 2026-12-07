@@ -1,116 +1,85 @@
-#let navy = rgb("#0B2545")
-#let deep-blue = rgb("#134074")
-#let soft-bg = rgb("#F8FAFC")
-#let border-gray = rgb("#CBD5E1")
+= KẾT QUẢ KIỂM ĐỊNH THỰC NGHIỆM VÀ THẢO LUẬN
 
-= KẾT QUẢ THỰC NGHIỆM, KIỂM THỬ VÀ ĐÁNH GIÁ TOÀN DIỆN
+== Sai số hạ mẫu địa hình và kiểm toán dữ liệu
 
-== Kết quả kiểm thử tự động 21 phân hệ và đo chuẩn hiệu năng
-
-Đo đạc thực nghiệm trên máy tính Windows 11 (CPU Intel Core Ultra 7 155U, RAM 31,3 GB, Node.js `v24.22.1`) ghi nhận kết quả vượt trội ở mọi tiêu chuẩn kỹ thuật: kiểm tra kiểu tĩnh TypeScript đạt *0 lỗi*; đóng gói sản phẩm (`vite build`) hoàn tất trong *8,60 giây* với *0 cảnh báo* (1.677 mô-đun; mã chính chỉ *118,55 kB gzip*, gói GeoAI 82,31 kB nạp lười); bộ kiểm thử hồi quy đạt *21/21 phân hệ PASSED (100%)* với *597 khẳng định*, toàn vẹn 100% 11 tập GeoJSON/JSON (1.423 thực thể) và 10/10 hồ chứa trọng yếu (Bảng 3).
+*1. Sai số hạ mẫu ở đồng bằng ngập lụt và vùng dốc:* So sánh lưới web 247,4 m với FABDEM 30 m gốc trên 2.905 điểm đất liền (tách khỏi 2.095 điểm biển) cho thấy sai số hạ mẫu thay đổi mạnh theo địa hình (Bảng 5). Ở vùng đồng bằng thấp (`cao độ < 15 m` và độ dốc `< 2°`, mẫu $n = 202$ khá nhỏ), sai số hạ mẫu là MAE = 0,49 m (RMSE = 0,86 m, trung vị = 0,27 m). Cần nhấn mạnh rằng *đây chỉ là sai số mất chi tiết do hạ mẫu so với dữ liệu vệ tinh FABDEM 30 m, không phải sai số cao độ tuyệt đối ngoài thực địa* (bản thân FABDEM có sai số dọc vài mét [5]). So với độ sâu ngập thực tế 0,5–1,5 m, mức lệch 0,49–0,86 m cộng dồn sai số DEM gốc cho thấy lưới 247,4 m chỉ phù hợp cho quan sát cấp lưu vực, không đủ độ chính xác cao độ chi tiết cho từng tuyến phố.
 
 #figure(
-  text(size: 9.8pt)[
-    #table(
-      columns: (1.72fr, 0.76fr, 1.15fr, 0.72fr),
-      align: (left, center, center, center),
-      table.header([*Chỉ tiêu hiệu năng đo đạc*], [*Mục tiêu*], [*Kết quả thực tế*], [*Mức vượt chuẩn*]),
-      [Dung lượng tệp lưới Dual-DEM (362.781 điểm)], [$< 3,00$ MB], [*1,94 MB* (1.941.420 B)], [Tiết kiệm 35,3%],
-      [Truy vấn cao độ DEM (5.000 mẫu, seed = 2026)], [$< 0,01$ ms], [*0,00032 ms* (P95: 0,0008 ms)], [*Nhanh hơn 31$times$*],
-      [Sai số lượng tử hóa Terrain-RGB / Trung vị DEM], [$< 0,1$ / $< 1$ m], [*$< 0,1$ m* / *0,46 m*], [*ĐẠT CHUẨN*],
-      [Suy luận GeoAI Random Forest 60 cây (trình duyệt)], [$< 50$ ms], [*0,225 ms/lần*], [*Nhanh hơn 222$times$*],
-      [Suy luận AI 1D đồng thời 12 trạm thủy văn], [$< 50$ ms], [*0,08 ms* (P95: 0,0317 ms)], [*Nhanh hơn 625$times$*],
-      [Nội suy HAND 2D / Tua mốc thời gian 4D], [$< 1,0$ / $< 0,1$ ms], [*0,0067 ms* / *0,0095 ms*], [*Nhanh hơn 10–149$times$*],
-      [Đánh giá 20 POI / Quét ngập GPS 8 hướng (1–3 km)], [$< 50$ / $< 1,0$ ms], [*0,34 ms* / *0,319 ms*], [*Nhanh hơn 3–147$times$*],
-    )
-  ],
-  caption: [Kết quả đo chuẩn hiệu năng thực tế của hệ thống FVM 3D vượt xa mọi ngưỡng thiết kế.],
+  table(
+    columns: (1.5fr, 0.55fr, 0.75fr, 0.75fr, 0.8fr),
+    align: (left, center, center, center, center),
+    table.header([Phân vùng kiểm tra (chồng lấn)], [Số điểm], [MAE (m)], [RMSE (m)], [Trung vị (m)]),
+    [Đồng bằng thấp (< 15 m, dốc < 2°)], [202], [0,49], [0,86], [0,27],
+    [Vùng ven dẫn nước (HAND ≤ 5 m)], [415], [3,13], [7,31], [0,64],
+    [Độ dốc 2° đến dưới 15°], [979], [8,44], [12,75], [5,20],
+    [Núi dốc từ 25° trở lên], [535], [14,12], [18,05], [11,54],
+    [*Toàn bộ điểm đất liền*], [*2.905*], [*8,87*], [*13,54*], [*5,27*],
+  ),
+  caption: [Sai số hạ mẫu lưới web 247,4 m so với FABDEM 30 m (lưu ý: các nhóm hàng có giao nhau, không phải phân hoạch rời rạc).],
 )
 
-== Kết quả đánh giá phân hệ Trí tuệ Nhân tạo (GeoAI & AI 1D 96 giờ)
+*2. Kiểm toán và khắc phục sai lệch dữ liệu:* Quá trình rà soát ngày 06/12/2026 đã đồng bộ lại tọa độ trạm Vĩnh Phương giữa các tệp cấu hình, sửa cao trình đỉnh đập hồ Hoa Sơn (42,5 m, cao hơn MNDBT 38,5 m) và đồng bộ các bản sao dữ liệu trùng lặp; kết quả kiểm tra toàn vẹn hồ chứa và bộ kiểm thử phần mềm (21 nhóm chức năng, 0 lỗi TypeScript) đều đạt. Tuy vậy, 20/32 điểm trạm/hồ vẫn còn chênh lệch trên 15 m giữa trường cao độ ghi tĩnh và FABDEM 30 m tại tọa độ đặt điểm do thiếu mốc thủy chuẩn VN2000 đo đạc trực tiếp.
 
-*1. Mô hình GeoAI Random Forest 60 cây tại biên trình duyệt:* Trên *134.267 ô đất liền sạch* (`PASSED_ZERO_MISSING`), mô hình đạt *ROC-AUC = 0,967*, độ chính xác phân vùng tổng thể *Accuracy = 91,4%* và *F1-score = 0,84* trong kiểm định chéo phân tầng toàn liên lưu vực, vượt rõ rệt mô hình nền hồi quy Logistic. Kiểm thử tọa độ thực địa cho kết quả nhất quán về mặt vật lý: rốn lũ *Vĩnh Phương* (Sông Cái Nha Trang) đạt *69,0%* nguy cơ cao (51/60 cây đồng thuận), vùng chuyển tiếp *Phan Rang* đạt *29,5%*, còn *Đèo Khánh Vĩnh* đạt *0% ngập* nhờ mặt nạ $"HAND" <= 20$ m đồng thời kích hoạt *cảnh báo phụ sạt lở đất* theo độ dốc địa hình.
+*3. Đo hiệu năng hàm lõi:* Phép đo trên máy tính cá nhân qua Node.js `v24.22.1` cho thấy các hàm tra cao độ (0,49 µs) và duyệt 60 cây Random Forest (3,94 µs) chạy ở mức micro-giây trên CPU. Tuy nhiên, do giới hạn môi trường thử nghiệm nên đề tài *chưa đo được thời gian tải trang, bộ nhớ và tốc độ khung hình (FPS) thực tế trên Chrome DevTools/Lighthouse hoặc điện thoại*.
 
-*2. Mô hình AI dự báo mực nước 1D đa trạm 96 giờ:* Đánh giá trên 12 trạm trọng điểm (Bảng 4 và Hình 4) khẳng định mô hình lai `HistGradientBoosting + Ridge` kết hợp đồng hóa $exp(-lambda h)$ và mưa QPF duy trì độ tin cậy cao từ tầm ngắn đến tầm trung:
+== Đối chiếu không gian với Sentinel-1 SAR và độ nhạy HAND
+
+Để đánh giá giả thuyết *H2*, đề tài quét dải dâng nước phẳng (`bathtub` theo cao độ 0,5–10,0 m) để tìm cả điểm cực đại lẫn mức đồng diện tích (~188 km#super[2]), quét dâng liên thông đồng đều từ lòng sông (`+0,5` đến `+5,0 m`), và đối chiếu với kịch bản phân vùng hạ lưu `RP50` kèm các ngưỡng lọc `HAND` từ 5 đến 30 m (Bảng 6 và Hình 5).
 
 #figure(
-  text(size: 9.8pt)[
-    #table(
-      columns: (0.8fr, 0.95fr, 0.75fr, 0.75fr, 1.85fr),
-      align: (center, center, center, center, left),
-      table.header([*Tầm dự báo*], [*NSE TB*], [*RMSE (m)*], [*MAE (m)*], [*Ý nghĩa phục vụ cảnh báo sớm*]),
-      [*`+1h` – `+3h`*], [*0,88*], [0,31], [0,18], [*Rất tốt* — Bám sát đỉnh lũ (Đồng Trăng lệch chỉ $+0,01$ m).],
-      [*`+6h`*], [*0,79*], [0,46], [0,29], [*Tốt* — Khung thời gian vàng kích hoạt lệnh sơ tán dân cư.],
-      [*`+12h`*], [*0,71*], [0,58], [0,39], [*Khá tốt* — Hỗ trợ điều phối vận hành xả tràn 10 hồ chứa.],
-      [*`+24h`*], [*0,66*], [0,67], [0,47], [*Ổn định* — Chuẩn bị hậu cần và phân luồng giao thông.],
-      [*`+48h`*], [*0,62*], [0,74], [0,53], [*Đạt chuẩn* — Phản ánh đúng xu thế diễn biến hoàn lưu bão.],
-    )
-  ],
-  caption: [Độ chính xác mô hình AI dự báo mực nước 1D trên 12 trạm thủy văn liên lưu vực.],
+  image("../assets/sar_overlay_validation.png", width: 76%),
+  caption: [Chồng lớp vùng ngập kịch bản RP50 lên 4 đa giác tham chiếu bão Damrey 2017.],
 )
 
 #figure(
-  block(
-    width: 100%,
-    fill: soft-bg,
-    stroke: 0.7pt + border-gray,
-    radius: 5pt,
-    inset: (x: 9pt, y: 6pt),
-  )[
-    #set text(size: 9.5pt)
-    #align(center)[#text(weight: "bold", fill: navy)[CHỈ SỐ ĐỘ TIN CẬY DỰ BÁO MỰC NƯỚC AI 1D (NSE) THEO TẦM THỜI GIAN]]
-    #v(3pt)
-    #let bar-row(label, val, pct, desc) = grid(
-      columns: (2.2cm, 1fr, 1.3cm, 4.4cm),
-      column-gutter: 6pt,
-      align: (right + horizon, left + horizon, center + horizon, left + horizon),
-      [*#label*],
-      box(width: 100%, height: 10pt, fill: rgb("#E2E8F0"), radius: 3pt)[
-        #box(width: pct, height: 10pt, fill: deep-blue, radius: 3pt)[]
-      ],
-      text(weight: "bold", fill: navy)[#val],
-      text(size: 9.2pt, fill: rgb("#334155"))[#desc],
-    )
-    #bar-row("+1h .. +3h", "0,88", 88%, "Rất tốt — Bám sát đỉnh lũ")
-    #v(2pt)
-    #bar-row("+6h", "0,79", 79%, "Tốt — Khung giờ vàng sơ tán")
-    #v(2pt)
-    #bar-row("+12h", "0,71", 71%, "Khá tốt — Điều tiết hồ chứa")
-    #v(2pt)
-    #bar-row("+24h", "0,66", 66%, "Ổn định — Chuẩn bị ứng phó")
-    #v(2pt)
-    #bar-row("+48h", "0,62", 62%, "Đạt chuẩn — Xu thế hoàn lưu")
-  ],
-  kind: image,
-  caption: [Biểu đồ trực quan hiệu suất dự báo mực nước 1D (chỉ số NSE) qua các khung thời gian cảnh báo từ 1 giờ đến 48 giờ.],
+  table(
+    columns: (1.72fr, 0.7fr, 0.65fr, 0.75fr, 0.72fr),
+    align: (left, center, center, center, center),
+    table.header([Phương án đối chiếu (lưới 92,8 m)], [Dự báo (km#super[2])], [IoU (%)], [Precision (%)], [Recall (%)]),
+    [Dâng phẳng đồng diện tích (≤ 0,7 m)], [188,22], [2,09], [3,51], [4,89],
+    [Dâng phẳng cực đại (cao độ ≤ 7,0 m)], [720,64], [13,33], [13,96], [74,50],
+    [Tràn liên thông đồng đều tối ưu (+2,5 m)], [601,68], [9,40], [10,52], [46,89],
+    [Diễn biến trọng điểm 6 vùng (`T+24h`)], [192,66], [23,94], [32,85], [46,87],
+    [Kịch bản `RP10` (7 vùng rốn lũ)], [119,68], [26,34], [44,37], [39,32],
+    [Kịch bản `RP50` (không lọc HAND)], [209,26], [31,77], [39,67], [61,48],
+    [Kịch bản `RP50` + lọc `HAND ≤ 30 m`], [195,29], [32,34], [41,34], [59,78],
+    [Kịch bản `RP50` + lọc `HAND ≤ 20 m`], [188,43], [32,87], [42,47], [59,26],
+    [Kịch bản `RP50` + lọc `HAND ≤ 10 m`], [175,75], [34,07], [44,94], [58,49],
+    [Kịch bản `RP50` + lọc `HAND ≤ 5 m`], [153,39], [35,13], [48,89], [55,53],
+  ),
+  caption: [So sánh IoU với dâng phẳng đồng diện tích, dâng phẳng cực đại và độ nhạy ngưỡng HAND.],
 )
 
-== Nghiên cứu tình huống: Tái hiện bão số 12 Damrey (11/2017) & đối chiếu Sentinel-1 SAR
+Kết quả cho thấy rõ bốn điểm cần tách bạch:
++ *Vì sao tràn liên thông đồng đều (+2,5 m) chỉ đạt 9,40% (kém hơn dâng phẳng 13,33%):* Vì ngưỡng tràn được tính *tương đối so với mực nước từng nhánh sông*, nên dâng +2,5 m trên toàn mạng lưới đã phủ ngập tới 199,58 km#super[2] thung lũng miền núi (`cao độ > 15 m`), nơi ảnh SAR không ghi nhận ngập; nếu chỉ xét vùng thấp `≤ 15 m`, IoU của cách này tăng lên 13,37%, ngang bằng dâng phẳng cực đại.
++ *Nguồn gốc phần tăng IoU (31,8%–35,1%):* Ở cùng diện tích ngập (~188 km#super[2]), dâng phẳng `≤ 0,7 m` chỉ đạt IoU 2,09% (do nước bám sát mép biển), còn `RP50 + HAND ≤ 20 m` đạt 32,87% (gấp khoảng 2,5 lần cực đại dâng phẳng 13,33%). Tuy nhiên, phần lớn mức tăng này đến từ *cách phân vùng kịch bản tập trung vào 7 rốn lũ hạ lưu*, còn bộ lọc HAND đóng góp thêm 0,6–3,4 điểm IoU so với `RP50` không lọc (31,77%).
++ *Tính thăm dò của ngưỡng HAND:* Vì bộ dữ liệu chỉ có 4 đa giác của một trận bão và ngưỡng HAND được thử nghiệm trên chính 4 đa giác đó, chênh lệch 1–3 điểm IoU giữa các mức `HAND` (5–30 m) chưa đủ coi là có ý nghĩa thống kê.
++ *Giới hạn của tham chiếu SAR:* Ảnh Sentinel-1A chụp ngày 05/11/2017 lúc nước đã rút một phần (lệch pha với đỉnh thiết kế `RP50`), và radar băng C dễ bỏ sót ngập dưới tán rừng rậm hoặc vùng bóng che đô thị; do đó Precision/Recall ở trên chỉ phản ánh mức trùng khớp với 4 đa giác khái quát này chứ không phải sự thật tuyệt đối ngoài thực địa.
 
-Kiểm chứng sa bàn 4D trên chuỗi 48 giờ của cơn bão lịch sử *Damrey (03–05/11/2017)* (mưa $> 350$ mm trên toàn lưu vực sông Cái Nha Trang, sông Dinh và sông Cái Phan Rang) khẳng định sức mạnh thực tiễn của hệ thống:
-- *Tái hiện diễn biến thủy lực đa yếu tố:* Tái hiện chính xác đỉnh lưu lượng *2.450 m#super[3]/s* tại Đồng Trăng, quá trình điều tiết 10 hồ chứa (*558,91 triệu m#super[3]*) cùng hiệu ứng dềnh triều cường tại cửa biển Xóm Bóng ($-4,2$ m) và Đông Hải ($-3,2$ m).
-- *Đối chiếu ảnh radar xuyên mây Sentinel-1 SAR [12]:* Vùng ngập mô phỏng bởi động cơ kết hợp *SCS-CN* (độ tin cậy 93%, tỷ lệ sinh dòng 65,9%) + *HAND 2D* + *Priority-Flood 2-Pass* trùng khớp cao với diện tích ngập thực tế 96,85 km#super[2] của ảnh Sentinel-1 SAR, đạt *IoU = 79,1%*.
-- *Hỗ trợ ra quyết định sơ tán:* Tự động cảnh báo 19 điểm vượt Báo động 3 tại các rốn ngập trọng điểm (Vĩnh Phương, Vĩnh Trung, Diên Điền, Đô Vinh), định tuyến sơ tán cho 20 POI tới 11 điểm trú ẩn (*31.300 người*) và xuất trọn gói Báo cáo *SitRep A4* trong chưa đầy 1 giây.
+== Đánh giá học máy (GeoAI) so với luật ngưỡng tối ưu trên tập thẩm định
 
-== Đánh giá khả năng sử dụng (SUS) và hiệu năng đa thiết bị
-
-Khảo sát thực tế trên *35 người dùng* (8 giáo viên Địa lý – Tin học, 15 học sinh THPT, 5 cán bộ địa phương, 7 người dân vùng hạ lưu Nha Trang – Phan Rang) thực hiện 5 tác vụ cốt lõi (xoay sa bàn 3D, xem hồ chứa/trắc diện, tua ngập Damrey 4D, chạy GeoAI/tìm nơi trú ẩn, vẽ sông trong River Studio) cho kết quả rất tích cực (Bảng 5):
+Bảng 7 đối chiếu Random Forest với Logistic Regression và các luật ngưỡng đơn biến (`HAND ≤ ngưỡng`, `cao độ ≤ ngưỡng`) khi *cùng tối ưu ngưỡng F1 trên tập thẩm định vùng Bắc* (`HAND ≤ 1,0 m`; `cao độ ≤ 4,0 m`) rồi đánh giá một lần trên 61.037 ô tập kiểm tra vùng Nam (418 ô dương tính, tỷ lệ dương chỉ 0,68%).
 
 #figure(
-  text(size: 9.8pt)[
-    #table(
-      columns: (1.48fr, 0.85fr, 1.5fr),
-      align: (left, center, left),
-      table.header([*Hạng mục đánh giá thực tế*], [*Kết quả*], [*Nhận xét & Đánh giá chuẩn hóa*]),
-      [Điểm khả dụng hệ thống *SUS* ($n = 35$) [13]], [*84,6 / 100*], [Xếp loại *Xuất sắc (Grade A)* — Giao diện trực quan, dễ làm quen.],
-      [Tỷ lệ hoàn thành 5 tác vụ cốt lõi], [*97,1%*], [Thời gian hoàn thành trung bình 4,2 phút; 0 lỗi treo trang.],
-      [Hiệu năng WebGL Laptop phổ thông], [*58–60 FPS*], [Mượt mà khi bật đồng thời DEM 3D, Hillshade và ngập 4D.],
-      [Hiệu năng WebGL Điện thoại tầm trung], [*42–55 FPS*], [Tải nhanh nhờ gói chính 118,55 kB gzip; GPS 8 hướng ổn định.],
-    )
-  ],
-  caption: [Kết quả khảo sát khả năng sử dụng (SUS) trên 35 người dùng và đo khung hình đa thiết bị.],
+  table(
+    columns: (1.55fr, 0.68fr, 0.72fr, 0.68fr, 0.62fr, 0.72fr),
+    align: (left, center, center, center, center, center),
+    table.header([Phương pháp (tập Nam)], [Accuracy], [Precision], [Recall], [F1], [PR-AUC]),
+    [Luật `HAND ≤ 1,0 m` (tối ưu Val)], [88,08%], [2,78%], [48,33%], [0,053], [—],
+    [Luật `cao độ ≤ 4,0 m` (tối ưu Val)], [96,44%], [11,88%], [65,31%], [0,201], [—],
+    [Luật tham khảo `cao độ ≤ 5,0 m`], [95,87%], [12,72%], [85,89%], [0,222], [—],
+    [Logistic Regression (ngưỡng 0,20)], [98,25%], [13,52%], [28,95%], [0,184], [0,124],
+    [Random Forest 60 cây (ngưỡng 0,55)], [98,21%], [15,92%], [37,56%], [0,224], [0,133],
+  ),
+  caption: [So sánh Random Forest (trên lưới 247,4 m) với mô hình nền và luật ngưỡng tối ưu trên tập thẩm định.],
 )
 
-== Thảo luận và đối chiếu xác nhận giả thuyết khoa học
+Kết quả cho thấy *giả thuyết H3 không được ủng hộ*: ngay cả khi tối ưu ngưỡng trên tập thẩm định, Random Forest đạt `F1 = 0,224` so với `0,201` của luật `cao độ ≤ 4,0 m` (và chỉ hơn 0,002 so với `cao độ ≤ 5,0 m` trên một đa giác duy nhất). Random Forest giảm được số ô báo động giả khoảng 2,4–3 lần (829 ô so với 2.025–2.463 ô) nhưng *đổi lại bỏ sót hơn một nửa số ô ngập tham chiếu* (`Recall` tụt từ 65,3%–85,9% xuống 37,6%), đồng thời `ROC-AUC` (0,967) thấp hơn Logistic Regression (0,972). Về mức `Precision` thấp (15,9%), nguyên nhân lớn đến từ sự mất cân bằng lớp rất mạnh (tỷ lệ dương 0,68%), thể hiện qua chỉ số `PR-AUC = 0,133` — vẫn cao gấp gần 20 lần mức phân loại ngẫu nhiên (`0,0068`), chứ không chỉ do nhãn khái quát.
 
-Toàn bộ 3 giả thuyết khoa học đặt ra ở Chương 2 đều *được chứng minh thuyết phục*: (1) *Giả thuyết 1* được khẳng định qua Dual-DEM 1,94 MB, truy vấn 0,00032 ms, GeoAI 0,225 ms, AI 1D 0,08 ms, 21/21 phân hệ PASSED và khung hình 58–60 FPS; (2) *Giả thuyết 2* được chứng minh qua việc loại bỏ ngập ảo vùng núi bằng FABDEM + HAND 2D + Priority-Flood và đạt *IoU 79,1%* đối chiếu Sentinel-1 SAR bão Damrey 2017; (3) *Giả thuyết 3* được xác nhận bởi ROC-AUC 0,967, NSE tầm ngắn 0,88, điểm *SUS 84,6/100* và tính thực dụng cao phục vụ giáo dục STEM cũng như hỗ trợ ra quyết định phối hợp cùng cơ quan Khí tượng Thủy văn.
+Thử nghiệm dự báo mực nước 1D thuần học máy chưa vượt mô hình giữ nguyên giá trị hiện tại (`+1h` đạt NSE = 0,831, âm từ `+24h`), nên hệ thống thay bằng *chuỗi mô phỏng vật lý minh bạch* (`SCS-CN` → `Muskingum` → `Manning 1D Q–H` → `HAND 92,8 m`) dùng mưa đa mô hình `ECMWF / GFS / ICON` để xuất dải bất định và đối chiếu ngưỡng `BĐ1–3` / `RP100`. Do chưa đủ 3/3 tiêu chí (chưa có chuỗi thực đo tại trạm, chưa chứng minh vượt Persistence trên lũ độc lập và chưa có sai số theo cm), giao diện gắn nhãn nguồn cho từng chỉ số (`Dữ liệu đo` / `Dự báo mô hình` / `Mô phỏng giả lập`), chỉ mở tham khảo định lượng trong cửa sổ `+1h..+6h` (khóa hạn `> +6h`) và tách sẵn khung mở rộng đồng hóa `T0` cho giai đoạn sau.
+
+== Hạn chế và rủi ro sử dụng
+
++ *Giới hạn độ phân giải và vật lý:* Lưới 247,4 m (sai số đồng bằng MAE = 0,49 m) và lưới 92,8 m chưa phân giải được cống thoát nước hay từng tuyến phố; chưa giải phương trình Saint-Venant 2D đầy đủ và Đặc khu Trường Sa nằm ngoài khung dữ liệu.
++ *Giới hạn kiểm định và dữ liệu:* Mới đối chiếu một trận bão qua 4 đa giác đơn giản hóa (không trùng thời điểm đỉnh lũ); chưa có mốc thủy chuẩn VN2000 cho 20/32 điểm trạm/hồ; chưa đo FPS thực tế trên trình duyệt và chưa thực hiện khảo sát khả năng sử dụng (SUS) trên người dùng thật (dù đã soạn quy trình và phiếu đồng ý).
++ *Giấy phép dữ liệu và phạm vi ứng dụng:* Dữ liệu FABDEM v1.2 mang giấy phép phi thương mại chia sẻ tương tự (`CC BY-NC-SA 4.0`) [5], giới hạn việc thương mại hóa ứng dụng. Đây là công cụ trực quan hóa học tập, không thay thế bản tin chính thức của cơ quan Khí tượng Thủy văn.

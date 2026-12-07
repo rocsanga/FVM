@@ -27,6 +27,7 @@ import {
   MapPin,
   CloudSun,
 } from 'lucide-react';
+import { DataStatusBadge } from './DataStatusBadge';
 import {
   TelemetryStreamService,
   HydrologyStationTelemetry,
@@ -583,7 +584,8 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-right text-[11px]">
+                  <div className="text-right text-[11px] flex flex-col items-end gap-0.5">
+                    <DataStatusBadge status={reg.isLive ? 'model_forecast' : 'simulated'} />
                     <span className="text-slate-400 block text-[10px]">Tích lũy 24h</span>
                     <span className="font-mono font-bold text-white">
                       {reg.accumulated_24h_mm} mm
@@ -678,15 +680,18 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                           {st.river} • {st.district} ({st.province})
                         </p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] border ${alert.cls} shrink-0`}>
-                        {alert.label}
-                      </span>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] border ${alert.cls}`}>
+                          {alert.label}
+                        </span>
+                        <DataStatusBadge status="simulated" />
+                      </div>
                     </div>
 
                     {/* Mực nước lớn & thanh đo */}
                     <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-slate-400">Mực nước thực tế:</span>
+                        <span className="text-xs text-slate-400">Mực nước tham chiếu:</span>
                         <div className="flex items-baseline gap-1 font-mono">
                           <span className="text-xl font-black text-white">
                             {st.water_level_m.toFixed(2)}
@@ -809,9 +814,12 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                           {res.district} • {res.province} (Lưu vực: {res.river})
                         </p>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] border ${alert.cls} shrink-0`}>
-                        {alert.label}
-                      </span>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] border ${alert.cls}`}>
+                          {alert.label}
+                        </span>
+                        <DataStatusBadge status="simulated" />
+                      </div>
                     </div>
 
                     {/* Dung tích & % nước */}

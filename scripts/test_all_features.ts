@@ -72,6 +72,11 @@ import {
 } from '../src/map/controllers/inspectedPointController';
 import { WaterSurface3DLayer } from '../src/map/layers/WaterSurface3DLayer';
 import {
+  physicalFloodSimulationService,
+  MAX_ALLOWED_SKILL_HORIZON_HOURS,
+  SUB_BASIN_SPECS,
+} from '../src/services/physicalFloodSimulationService';
+import {
   BASEMAP_LAYER_IDS,
   BASEMAP_ROTATION_INTERVAL_MS,
   CAMERA_ZOOM_LIMITS,
@@ -2107,6 +2112,127 @@ async function testModule20(): Promise<TestResult> {
     );
     assertions += 9;
     details.push(`PointLocationInspector (Double-Click): Nhận diện 65 ĐVHC (${ntArea.adminUnitName}, ${prArea.adminUnitName}), Nhiệt độ ${pointWeather.temperatureC}°C, Mưa 1h ${pointWeather.precipitation1hMm}mm, Ngập T0=${drySnap.flood.status}/T24=${floodSnap.flood.statusLabel}`);
+
+    // 9. Kiểm thử Chuỗi Mô Phỏng Vật Lý Giai đoạn 1–3 (SCS-CN -> Muskingum -> Manning Q-H -> HAND & Ensemble)
+    const readiness = physicalFloodSimulationService.evaluateForecastReadiness();
+    assert(
+      readiness.isForecastCapable === false &&
+        readiness.metCount === 0 &&
+        readiness.classificationLabel === 'Mô phỏng kịch bản ngập',
+      `Khi thiếu chuỗi thực đo, hệ thống phải phân loại "Mô phỏng kịch bản ngập" (0/3 tiêu chí)`
+    );
+
+    const scs190 = physicalFloodSimulationService.computeScsCnCumulativeExcessMm(190, 78);
+    assert(
+      scs190 > 123 && scs190 < 127,
+      `SCS-CN (P=190mm, CN=78) phải cho ~124.8mm (~65.7%), thực tế: ${scs190.toFixed(2)}mm`
+    );
+
+    const muskingumOut = physicalFloodSimulationService.routeMuskingumSeries(
+      [40, 120, 260, 180, 90, 60, 45],
+      3.5,
+      0.22,
+      1.0,
+      40
+    );
+    assert(
+      muskingumOut.length === 7 && muskingumOut.every((q) => q >= 0) && Math.max(...muskingumOut) <= 260,
+      'Diễn toán Muskingum phải bảo toàn dương và làm mượt đỉnh lũ'
+    );
+
+    const syntheticEnsemble = {
+      latitude: 12.2388,
+      longitude: 109.1967,
+      fetchedAt: 'test',
+      isOfflineFallback: true,
+      models: [
+        {
+          modelId: 'ecmwf_ifs025' as const,
+          modelLabel: 'ECMWF IFS 0.25°',
+          hourlyRainMm: Array.from({ length: 30 }, (_, i) => (i < 6 ? 18 : 6)),
+          hourlyTimes: [],
+          currentIndex: 0,
+          next6hRainMm: 108,
+          past24hRainMm: 65,
+          isOfflineFallback: true,
+        },
+        {
+          modelId: 'gfs_seamless' as const,
+          modelLabel: 'NOAA GFS',
+          hourlyRainMm: Array.from({ length: 30 }, (_, i) => (i < 6 ? 28 : 10)),
+          hourlyTimes: [],
+          currentIndex: 0,
+          next6hRainMm: 168,
+          past24hRainMm: 85,
+          isOfflineFallback: true,
+        },
+        {
+          modelId: 'icon_seamless' as const,
+          modelLabel: 'DWD ICON',
+          hourlyRainMm: Array.from({ length: 30 }, (_, i) => (i < 6 ? 12 : 4)),
+          hourlyTimes: [],
+          currentIndex: 0,
+          next6hRainMm: 72,
+          past24hRainMm: 50,
+          isOfflineFallback: true,
+        },
+      ],
+    };
+
+    const bundle = physicalFloodSimulationService.runMultiModelUncertaintyScenario(syntheticEnsemble, {
+      horizonsHours: [1, 3, 6, 12, 24],
+    });
+    assert(
+      bundle.maxAllowedSkillHorizonHours === 6 &&
+        bundle.stationEnvelopesByHorizon[6].length === SUB_BASIN_SPECS.length &&
+        bundle.stationEnvelopesByHorizon[6][0].isSkillWindowAllowed === true &&
+        bundle.stationEnvelopesByHorizon[12][0].isSkillWindowAllowed === false,
+      `Cửa sổ định lượng chỉ hợp lệ <= +${MAX_ALLOWED_SKILL_HORIZON_HOURS}h và khóa > +6h`
+    );
+
+    const env6 = bundle.stationEnvelopesByHorizon[6];
+    assert(
+      env6.every((e) => e.stageMinM <= e.stageMedianM && e.stageMedianM <= e.stageMaxM),
+      'Dải bất định đa mô hình min <= median <= max phải hợp lệ trên toàn bộ 12 trạm'
+    );
+
+    const sp6 = bundle.spatialUncertaintyByHorizon[6];
+    assert(
+      sp6.rasterLoaded === true &&
+        sp6.areaMinHa !== null &&
+        sp6.areaMaxHa !== null &&
+        sp6.areaMinHa <= (sp6.areaMedianHa ?? 0) &&
+        (sp6.areaMedianHa ?? 0) <= sp6.areaMaxHa,
+      `Dải bất định diện tích HAND 92,8 m tại +6h phải hợp lệ (thực tế: ${sp6.areaMinHa}–${sp6.areaMaxHa} ha)`
+    );
+
+    const evacDanger = physicalFloodSimulationService.evaluateEvacuationRule(0.8, 0.9);
+    const evacSafe = physicalFloodSimulationService.evaluateEvacuationRule(0.2, 0.4);
+    assert(
+      evacDanger.exceedsStabilityThreshold === true &&
+        evacDanger.severity === 'danger_evacuate' &&
+        evacSafe.exceedsStabilityThreshold === false &&
+        evacDanger.contextLabel.includes('Minh họa theo kịch bản'),
+      'Quy tắc sơ tán thủy lực v*h >= 0.64 m2/s phải phân loại chính xác và gắn nhãn kịch bản'
+    );
+
+    const parsedGauge = physicalFloodSimulationService.parseObservedGaugeCSV(
+      'station_id,timestamp,water_level_m\nKH-TV-04,2026-11-15T06:00,4.25\nINVALID,2026-11-15T06:00,1.0'
+    );
+    const t0Assim = physicalFloodSimulationService.assimilatePhysicalT0Bias(
+      { 'KH-TV-04': 4.25 },
+      4.0
+    );
+    const mlHookOff = physicalFloodSimulationService.applyResidualMLHook(4.2, 0.3, false);
+    assert(
+      parsedGauge.length === 1 &&
+        parsedGauge[0].stationId === 'KH-TV-04' &&
+        t0Assim.assimilatedStations === 1 &&
+        mlHookOff.applied === false,
+      'Hook Giai đoạn 2–3 (CSV thực đo, đồng hóa T0, khóa Residual ML khi chưa hiệu chỉnh) phải hoạt động chuẩn'
+    );
+    assertions += 8;
+    details.push(`Chuỗi vật lý Giai đoạn 1–3: ${readiness.classificationLabel} (0/3), +6h HAND=${sp6.areaMinHa}–${sp6.areaMaxHa} ha, v*h>=0.64 & Hooks GĐ2–3`);
 
     details.push(`AITemporalFloodEngine: Lưới ngập 4D 13 mốc thời gian (-24h .. +72h) & Giám sát 20 POIs`);
     details.push(`Đa trạng thái Thủy văn: Tĩnh (0h, +72h = 0 ha) ↔ Động (+24h đỉnh lũ = ${stateDynamic24.inundatedArea_ha} ha)`);

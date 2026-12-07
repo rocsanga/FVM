@@ -192,7 +192,8 @@ class FloodForecastingService {
     return {
       predicted_rise_m: rise,
       discharge_surge_m3s: surge,
-      confidence_pct: Math.max(82, Math.round(96 - hour * 0.5)), // Độ tin cậy giảm dần theo thời gian
+      // @deprecated Quy ước nội bộ giữ tương thích API/kiểm thử; không hiển thị trên giao diện người dùng
+      confidence_pct: Math.max(82, Math.round(96 - hour * 0.5)),
       alert_level: alert
     };
   }

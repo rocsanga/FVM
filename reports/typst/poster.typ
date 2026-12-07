@@ -1,5 +1,5 @@
 // Poster trưng bày KHKT — Bố cục Bảng trưng bày 3 cánh (Cánh trái — Tấm giữa nhô cao — Cánh phải)
-// Kích thước tổng: 120 cm × 90 cm | Đồng bộ 100% với Báo cáo chính main.typ (06/12/2026)
+// Kích thước tổng: 120 cm × 90 cm | Đồng bộ 100% với Báo cáo chính (main.typ) & Sổ nhật ký (so_nhat_ky.typ)
 
 #set document(
   title: "Poster trưng bày KHKT 3 cánh — Dự án FVM 3D",
@@ -15,16 +15,16 @@
 
 #set text(
   font: ("Segoe UI", "Arial", "Times New Roman"),
-  size: 21pt,
+  size: 24pt,
   fill: rgb("#0F172A"),
   lang: "vi",
 )
 
-#set par(justify: true, leading: 0.50em, spacing: 0.48em)
-#set list(spacing: 0.32em, body-indent: 0.5em, marker: text(fill: rgb("#0284C7"), weight: "bold")[▪])
-#set enum(spacing: 0.32em, body-indent: 0.5em)
+#set par(justify: false, leading: 0.52em, spacing: 0.50em)
+#set list(spacing: 0.36em, body-indent: 0.55em, marker: text(fill: rgb("#0284C7"), weight: "bold")[▪])
+#set enum(spacing: 0.36em, body-indent: 0.55em)
 #set table(
-  inset: (x: 8pt, y: 6pt),
+  inset: (x: 10pt, y: 7pt),
   stroke: 0.8pt + rgb("#93C5FD"),
 )
 #show table: set par(justify: false)
@@ -37,6 +37,9 @@
 #let soft-blue = rgb("#EFF6FF")
 #let ok-green = rgb("#15803D")
 #let ok-bg = rgb("#DCFCE7")
+#let warn-amber = rgb("#B45309")
+#let warn-bg = rgb("#FFFBEB")
+#let warn-border = rgb("#D97706")
 
 #let nebula-panel(height: 100%, radius: 8pt, inset: (x: 14pt, y: 14pt), body) = {
   block(
@@ -57,30 +60,37 @@
   ]
 }
 
-#let khtk-card(title, height: 100%, body) = {
+#let khtk-card(
+  title,
+  height: 100%,
+  fill-color: white,
+  border-color: card-border,
+  pill-color: pill-navy,
+  body,
+) = {
   block(
     width: 100%,
     height: height,
-    inset: (top: 16pt),
+    inset: (top: 17pt),
   )[
     #block(
       width: 100%,
       height: if height == auto { auto } else { 100% },
-      fill: white,
-      stroke: 2pt + card-border,
+      fill: fill-color,
+      stroke: 2.2pt + border-color,
       radius: 10pt,
-      inset: (top: 26pt, bottom: 14pt, x: 16pt),
+      inset: (top: 30pt, bottom: 15pt, x: 18pt),
     )[
       #align(top + left)[#body]
     ]
-    #place(top + center, dy: -16pt)[
+    #place(top + center, dy: -17pt)[
       #block(
-        fill: pill-navy,
+        fill: pill-color,
         stroke: 1.8pt + white,
         radius: 16pt,
         inset: (x: 24pt, y: 7pt),
       )[
-        #text(size: 22.5pt, weight: "bold", fill: white, tracking: 0.5pt)[
+        #text(size: 23.5pt, weight: "bold", fill: white, tracking: 0.4pt)[
           #text(fill: gold)[♦] #h(6pt) #upper(title) #h(6pt) #text(fill: gold)[♦]
         ]
       ]
@@ -88,18 +98,17 @@
   ]
 }
 
-#let feature-tile(num, title, desc) = {
+#let method-step(step-num, title, desc, fill-col, stroke-col) = {
   block(
     width: 100%,
-    fill: soft-blue,
-    stroke: 1.1pt + rgb("#93C5FD"),
-    radius: 7pt,
-    inset: (x: 11pt, y: 8.5pt),
+    fill: fill-col,
+    stroke: 1.5pt + stroke-col,
+    radius: 8pt,
+    inset: (x: 13pt, y: 10pt),
   )[
-    #set par(justify: false)
-    #text(size: 18.8pt, weight: "bold", fill: panel-dark)[#num. #title] \
-    #v(2.5pt)
-    #text(size: 17.2pt, fill: rgb("#1E293B"))[#desc]
+    #text(size: 21pt, weight: "bold", fill: panel-dark)[#step-num. #title] \
+    #v(3pt)
+    #text(size: 19pt, fill: rgb("#1E293B"))[#desc]
   ]
 }
 
@@ -112,7 +121,7 @@
   align: bottom,
 
   // ==========================================================================
-  // 1. CÁNH TRÁI (CAO 66.5 cm)
+  // 1. CÁNH TRÁI (CAO 66.5 cm) — VẤN ĐỀ, CÂU HỎI & GIẢ THUYẾT
   // ==========================================================================
   nebula-panel(
     height: 66.5cm,
@@ -120,57 +129,60 @@
     inset: (x: 14pt, y: 14pt),
   )[
     #grid(
-      rows: (1.52fr, 1fr),
+      rows: (1.17fr, 0.99fr),
       row-gutter: 12pt,
 
-      // THẺ 1: TÓM TẮT
-      khtk-card("Tóm tắt")[
-        *FVM 3D* (_Flood & Hydrology 3D Visualization & Simulation Map_) là nền tảng *Bản sao số (Digital Twin) WebGIS 3D* chạy trực tiếp 100% trên trình duyệt dành cho không gian liên lưu vực Khánh Hòa – Ninh Thuận (tỉnh Khánh Hòa mới theo NQ 202/2025/QH15 gồm *65 ĐVHC* cấp cơ sở, diện tích $> 8.500 " km"^2$).
+      // THẺ 1: ĐẶT VẤN ĐỀ & BỐI CẢNH
+      khtk-card("1. Vấn đề & Bối cảnh nghiên cứu")[
+        - *Địa hình dốc, lũ tập trung nhanh:* Tỉnh Khánh Hòa mới (65 ĐVHC, > 8.500 km#super[2]) chuyển tiếp đột ngột từ núi cao phía Tây (Hòn Giao > 2.060 m) xuống đồng bằng ven biển hẹp. Trong bão *Damrey (11/2017)*, mưa > 350 mm khiến đỉnh lũ Đồng Trăng đạt *12,18 m* (vượt BĐ3 1,18 m).
+        - *Khoảng trống công cụ:* Bản đồ 2D phổ thông thiếu cảm nhận độ dốc; phương pháp *dâng nước phẳng (bathtub)* gây *ngập ảo tại các thung lũng kín trên núi* (Hình 1). Phần mềm chuyên ngành (QGIS, HEC-RAS) lại đòi hỏi chuyên môn và dữ liệu phức tạp.
+        - *Luận điểm cốt lõi:* Kết hợp chỉ số cao độ tương đối so với lòng sông (*HAND*) và tràn bờ liên thông (*Priority-Flood*) trên bản đồ 3D nhẹ giúp giảm ngập ảo rõ rệt so với dâng phẳng.
 
-        Khu vực mang đặc thù địa hình dốc, hẹp ngang: dãy núi phía Tây (Hòn Giao $> 2.060 " m"$, Hòn Bà $1.578 " m"$) chuyển tiếp đột ngột xuống đồng bằng ven biển (Nha Trang, Diên Khánh, Ninh Hòa, Phan Rang). Khi bão lũ xuất hiện (như *Damrey 11/2017*), lũ tập trung cực nhanh trên sông Cái Nha Trang, sông Dinh, sông Cái Phan Rang và sông Lu, trong khi dữ liệu tiếp cận cộng đồng thường phân mảnh ở dạng 2D tĩnh.
-
-        #v(5pt)
+        #v(8pt)
+        #block(stroke: 1.3pt + rgb("#CBD5E1"), radius: 7pt, clip: true)[
+          #image("assets/problem_bathtub_vs_hand.png", width: 100%)
+        ]
+        #v(4pt)
         #align(center)[
-          #block(
-            stroke: 1.2pt + rgb("#CBD5E1"),
-            radius: 6pt,
-            clip: true,
-          )[
-            #image("assets/dem_elevation.png", width: 100%)
-          ]
-          #v(3pt)
-          #text(size: 16pt, style: "italic", fill: rgb("#475569"))[
-            Hình 1: Bản đồ độ cao số 30 m và biểu đồ phân bố cao trình vùng nghiên cứu (đồng bằng duyên hải $< 20 " m"$ nằm sát chân núi cao $> 500 " m"$).
+          #text(size: 18pt, style: "italic", fill: rgb("#475569"))[
+            Hình 1: Minh họa ngập ảo ở thung lũng kín khi dâng phẳng (A) và cách khắc phục bằng ràng buộc HAND + tràn bờ liên thông (B).
           ]
         ]
-        #v(5pt)
-
-        Dự án hợp nhất địa hình *Dual-DEM* (FABDEM v1.2 khử tán phủ kết hợp NASADEM), *đo sâu ven bờ GEBCO 2026*, mạng sông Strahler, *32 trạm*, *10 hồ chứa*, *Open-Meteo Live*, *mô phỏng ngập 4D*, *Edge GeoAI* và xưởng số hóa *FVM River Editor Studio* vào một sa bàn WebGL mượt mà *60 FPS*.
-
-        *Thành tựu nổi bật:* Nén Dual-DEM 362.781 điểm còn *1,94 MB*, tra cứu *0,00032 ms*, *21/21 phân hệ PASSED* (597 khẳng định, gói chính *118,55 kB gzip*), đối chiếu *Sentinel-1 SAR* bão Damrey 2017 đạt *IoU 79,1%* và khảo sát 35 người dùng đạt *SUS 84,6/100 (Xuất sắc)*.
       ],
 
-      // THẺ 2: GIỚI THIỆU
-      khtk-card("Giới thiệu & Giả thuyết")[
-        *• ĐỐI TƯỢNG & PHẠM VI NGHIÊN CỨU:*
-        - Tỉnh Khánh Hòa mới (`108,517°–109,669° Đ`, `11,299°–12,850° B`; 48 xã, 16 phường, 1 đặc khu Trường Sa).
-        - Nền tảng WebGIS 3D (React 19, TypeScript 5.7, MapLibre GL JS v5.2) và 25 sổ tay khoa học dữ liệu Python.
+      // THẺ 2: CÂU HỎI & GIẢ THUYẾT (SO SÁNH H1–H3)
+      khtk-card("2. Câu hỏi & Giả thuyết kiểm chứng")[
+        #grid(
+          columns: (1fr, 0.72fr),
+          column-gutter: 10pt,
+          align: top,
+          [
+            *Câu hỏi nghiên cứu:* Liệu một bản đồ 3D nhẹ chạy trên trình duyệt kết hợp ràng buộc *HAND* và tràn bờ liên thông có giảm được ngập ảo so với dâng phẳng và hỗ trợ phân loại ngập tại vùng dốc?
 
-        #v(4pt)
-        *• MỤC TIÊU & BA GIẢ THUYẾT KHOA HỌC:*
-        - *Giả thuyết 1 (Hiệu năng):* Nén Dual-DEM Int16 Base64 ($< 3,0 " MB"$) kết hợp kiến trúc Clean 3-Tier và `khanhhoa-dem://` giúp tra cứu $< 0,01 " ms"$, AI $< 50 " ms"$ và đạt 60 FPS.
-        - *Giả thuyết 2 (Vật lý – Viễn thám):* Hợp nhất FABDEM khử tán phủ, đo sâu GEBCO – đáy sông âm với $"HAND" <= 20 " m"$ và Priority-Flood 2-Pass triệt tiêu ngập ảo vùng núi, đạt $"IoU" > 75\%$ vs Sentinel-1 SAR.
-        - *Giả thuyết 3 (Edge AI & Thực tiễn):* GeoAI RF 60 cây + AI 1D 96h chạy thuần trình duyệt đạt độ tin cậy cao và điểm khả dụng *SUS $> 80$*.
-
-        #v(4pt)
-        *• PHƯƠNG PHÁP NGHIÊN CỨU:*
-        - Chuẩn hóa WGS84 (`EPSG:4326`), nén Int16 Base64; thủy lực SCS-CN, Manning 1D, HAND 2D, Priority-Flood; Edge AI & kiểm chứng 4 tầng (tự động, vệ tinh SAR, khảo sát SUS).
+            #v(6pt)
+            *Ba giả thuyết so sánh (như Báo cáo):*
+            - *H1 (Nén & sai số):* Hạ mẫu lưới 30 m kết hợp mã hóa `Int16 Base64` giảm mạnh dung lượng truyền tải so với GeoTIFF gốc mà vẫn giữ sai số đồng bằng phù hợp trực quan hóa cấp lưu vực.
+            - *H2 (Thủy lực vs Dâng phẳng):* Mô hình có *HAND + liên thông* đạt chỉ số *IoU* cao hơn mức IoU tốt nhất của dâng nước phẳng (`bathtub`) khi đối chiếu ảnh *Sentinel-1 SAR*.
+            - *H3 (Học máy vs Ngưỡng đơn biến):* Mô hình *Random Forest* đạt *F1* cao hơn các luật ngưỡng đơn lẻ (`HAND` hoặc `cao độ`) trên tập kiểm tra tách vùng.
+          ],
+          [
+            #block(stroke: 1.2pt + rgb("#CBD5E1"), radius: 6pt, clip: true)[
+              #image("assets/study_area_map.png", width: 100%)
+            ]
+            #v(3pt)
+            #align(center)[
+              #text(size: 16.5pt, style: "italic", fill: rgb("#475569"))[
+                Hình 2: Vùng nghiên cứu (Dual-DEM, sông Strahler ≥ 3, 10 hồ, 12 trạm & chia tập Bắc–Trung–Nam).
+              ]
+            ]
+          ],
+        )
       ],
     )
   ],
 
   // ==========================================================================
-  // 2. TẤM GIỮA (CAO TOÀN PHẦN 88.8 cm)
+  // 2. TẤM GIỮA (CAO TOÀN PHẦN 88.8 cm) — TIÊU ĐỀ, PHƯƠNG PHÁP & KẾT QUẢ CHÍNH
   // ==========================================================================
   nebula-panel(
     height: 88.8cm,
@@ -178,206 +190,184 @@
     inset: (x: 16pt, y: 16pt),
   )[
     #grid(
-      rows: (auto, auto, 1fr),
+      rows: (auto, auto, 1.44fr, 0.76fr),
       row-gutter: 12pt,
 
       // --- ĐẦU ĐỀ TÀI ---
       block(
         width: 100%,
-        fill: white.transparentize(18%),
-        stroke: 1.8pt + rgb("#3B5998"),
+        fill: white.transparentize(12%),
+        stroke: 2pt + rgb("#3B5998"),
         radius: 10pt,
-        inset: (x: 18pt, y: 14pt),
+        inset: (x: 20pt, y: 14pt),
       )[
         #align(center)[
-          #text(size: 25pt, weight: "bold", fill: pill-navy, tracking: 1pt)[
+          #text(size: 24pt, weight: "bold", fill: pill-navy, tracking: 1pt)[
             CUỘC THI NGHIÊN CỨU KHOA HỌC KỸ THUẬT • NĂM 2026
           ]
-          #v(5pt)
-          #text(size: 40pt, weight: "bold", fill: rgb("#B45309"), tracking: 2pt)[
-            DỰ ÁN
-          ]
           #v(4pt)
-          #text(size: 43pt, weight: "bold", fill: rgb("#0B2545"), tracking: 0.3pt)[
-            BẢN ĐỒ SÔNG NGÒI, ĐỊA HÌNH 3D VÀ HỆ THỐNG CẢNH BÁO LỤT TẠI KHÁNH HÒA (FVM 3D)
+          #text(size: 40pt, weight: "bold", fill: rgb("#0B2545"), tracking: 0.3pt)[
+            FVM 3D — BẢN ĐỒ SÔNG NGÒI, ĐỊA HÌNH 3D VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT TẠI KHÁNH HÒA
           ]
           #v(5pt)
-          #text(size: 23.5pt, weight: "bold", fill: rgb("#1D4ED8"))[
-            (LĨNH VỰC: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG — KHU VỰC: TỈNH KHÁNH HÒA MỚI)
+          #text(size: 24pt, weight: "bold", fill: rgb("#1D4ED8"))[
+            LĨNH VỰC: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG • TỈNH KHÁNH HÒA MỚI (65 ĐVHC)
           ]
-          #v(9pt)
+          #v(8pt)
           #block(
             width: 100%,
             fill: pill-navy,
-            stroke: 1.4pt + rgb("#F59E0B"),
+            stroke: 1.5pt + rgb("#F59E0B"),
             radius: 8pt,
             inset: (x: 18pt, y: 8pt),
           )[
             #grid(
               columns: (1fr, 1fr, 1fr),
               align: (left, center, right),
-              text(size: 21.5pt, fill: white)[*Tác giả:* Võ Nguyễn Hoàng Anh],
-              text(size: 21.5pt, fill: gold)[*Nền tảng:* WebGIS 3D • 06/12/2026],
-              text(size: 21.5pt, fill: white)[*GVHD:* Nguyễn Thị Hồng Gấm],
+              text(size: 22pt, fill: white)[*Người thực hiện:* Võ Nguyễn Hoàng Anh],
+              text(size: 22pt, fill: gold)[*Nền tảng:* WebGIS 3D],
+              text(size: 22pt, fill: white)[*Người hướng dẫn:* Nguyễn Thị Hồng Gấm],
             )
           ]
         ]
       ],
 
-      // --- KHỐI QUY TRÌNH ---
-      khtk-card("Quy trình nghiên cứu & Xây dựng hệ thống", height: auto)[
+      // --- 3. PHƯƠNG PHÁP: HAI LƯỚI, HAND + PRIORITY-FLOOD, ĐỐI CHIẾU SAR ---
+      khtk-card("3. Phương pháp: Hai lưới địa hình, HAND + Priority-Flood & Đối chiếu SAR", height: auto)[
         #grid(
-          columns: (1fr, 1fr),
-          column-gutter: 20pt,
-          row-gutter: 6pt,
+          columns: (1fr, auto, 1fr, auto, 1fr),
+          column-gutter: 8pt,
+          align: horizon,
+          method-step(
+            "1",
+            "Dữ liệu & Hai lưới",
+            [Hợp nhất *FABDEM v1.2* (bỏ tán phủ), *NASADEM* (30 m), *GEBCO 2026* và *RiverATLAS*. Tách *lưới hiển thị 247,4 m* (1,94 MB, 2 lớp) cho WebGL và *lưới thủy lực 92,8 m* cho tính tràn bờ.],
+            soft-blue,
+            rgb("#3B82F6"),
+          ),
+          text(size: 32pt, weight: "bold", fill: panel-blue)[→],
+          method-step(
+            "2",
+            "HAND + Priority-Flood & RF",
+            [Duyệt hàng đợi ưu tiên 2 lượt trên lưới 92,8 m: tính *HAND* từ lòng dẫn, lan truyền liên thông 8 hướng và lọc *HAND ≤ 20 m*. Huấn luyện *Random Forest 60 cây* (chia khối Bắc–Trung–Nam).],
+            rgb("#ECFEFF"),
+            rgb("#06B6D4"),
+          ),
+          text(size: 32pt, weight: "bold", fill: panel-blue)[→],
+          method-step(
+            "3",
+            "Kiểm định độc lập",
+            [Đo sai số hạ mẫu trên *2.905* điểm; quét toàn bộ ngưỡng dâng phẳng (0,5–5,0 m) làm chuẩn đối chiếu với *4 đa giác Sentinel-1A SAR* (bão Damrey, 05/11/2017) và so sánh RF với luật đơn biến.],
+            rgb("#F0FDF4"),
+            ok-green,
+          ),
+        )
+      ],
+
+      // --- 4. KẾT QUẢ CHÍNH (HÌNH LỚN NHẤT Ở GIỮA POSTER) ---
+      khtk-card("4. Kết quả chính: Giảm ngập ảo khi đối chiếu Sentinel-1 SAR (Damrey 2017)")[
+        #grid(
+          columns: (1.28fr, 0.92fr),
+          column-gutter: 16pt,
+          align: horizon,
           [
-            *1. Chuẩn hóa dữ liệu đa nguồn:* Hợp nhất FABDEM v1.2, NASADEM 30 m, GEBCO 2026, RiverATLAS, Sentinel-1 SAR và 65 ĐVHC mới; nén Dual-DEM Int16 Base64 chỉ còn *1,94 MB*.
+            #block(stroke: 1.5pt + rgb("#93C5FD"), radius: 8pt, clip: true)[
+              #image("assets/sar_overlay_validation.png", width: 100%)
+            ]
+            #v(4pt)
+            #align(center)[
+              #text(size: 18.5pt, style: "italic", fill: rgb("#334155"))[
+                Hình 3 (Hình 5 Báo cáo): Chồng lớp kịch bản thủy lực RP50 lên 4 đa giác tham chiếu bão Damrey 2017 từ ảnh Sentinel-1 SAR.
+              ]
+            ]
+            #v(8pt)
+            #block(
+              width: 100%,
+              fill: ok-bg,
+              stroke: 1.5pt + ok-green,
+              radius: 7pt,
+              inset: (x: 14pt, y: 9pt),
+            )[
+              #align(center)[
+                #text(size: 22pt, weight: "bold", fill: rgb("#14532D"))[
+                  Kết quả đối chiếu chính: IoU = 31,8%–35,1% (HAND + liên thông)  vs  12,7% (Dâng phẳng tốt nhất)
+                ]
+              ]
+            ]
           ],
           [
-            *2. Kiến trúc Clean 3-Tier & WebGL 60 FPS:* Tách biệt Tầng Dữ liệu (IndexedDB), Tầng Mô hình (`useSyncExternalStore`) và Tầng WebGL 3D (`MapViewport` 154 dòng, `khanhhoa-dem://`).
-          ],
-          [
-            *3. Thủy lực 4D, Edge AI & River Studio:* Triển khai SCS-CN, Manning 1D, HAND 2D, Priority-Flood, GeoAI Random Forest 60 cây, AI 1D 96 giờ và xưởng số hóa *FVM River Editor Studio*.
-          ],
-          [
-            *4. Kiểm thử 4 tầng & Kiểm chứng thực tiễn:* 0 lỗi TypeScript, 0 cảnh báo build, *21/21 phân hệ PASSED* (597 khẳng định); đối chiếu *Damrey 2017 SAR* (*IoU 79,1%*) và khảo sát *SUS* (*84,6/100*).
+            #block(stroke: 1.5pt + rgb("#93C5FD"), radius: 8pt, clip: true)[
+              #image("assets/iou_comparison_chart.png", width: 100%)
+            ]
+            #v(8pt)
+            #block(
+              width: 100%,
+              fill: soft-blue,
+              stroke: (left: 5pt + panel-blue, rest: 1pt + rgb("#BFDBFE")),
+              radius: 7pt,
+              inset: (x: 13pt, y: 10pt),
+            )[
+              #text(size: 21.5pt)[
+                - *Ủng hộ giả thuyết H2:* Liên thông + lọc *HAND* đạt *IoU 31,8%–35,1%*, cao hơn *2,5–2,8 lần* mức dâng phẳng tốt nhất (*12,7%*) và tràn đồng đều (*9,4%*).
+                - *Độ nhạy HAND:* Siết từ không lọc (31,8%) → *HAND ≤ 20 m* (32,9%) → *HAND ≤ 5 m* (35,1%) nâng Precision từ *39,7%* lên *48,9%*, cắt bỏ ngập ảo trên sườn núi.
+                - *Lý giải trung thực mức IoU 31,8%–35,1%:* Ảnh Sentinel-1A chụp ngày 05/11/2017 khi nước bắt đầu rút (lệch pha đỉnh RP50), và 4 đa giác tham chiếu là hình bao khái quát hóa.
+              ]
+            ]
           ],
         )
       ],
 
-      // --- HAI CỘT CON BÊN TRONG TẤM GIỮA ---
+      // --- 5. KẾT QUẢ PHỤ (2 CỘT GỌN) ---
       grid(
-        columns: (1fr, 1.06fr),
+        columns: (1fr, 1.05fr),
         column-gutter: 14pt,
 
-        // CỘT GIỮA - TRÁI
-        khtk-card("Dữ liệu, Kiến trúc & Thuật toán lõi")[
-          *1. Hệ sinh thái dữ liệu chuẩn hóa (`EPSG:4326`):*
-          #v(4pt)
-          #text(size: 17.8pt)[
+        khtk-card("5a. Sai số hạ mẫu lưới web 247,4 m vs FABDEM 30 m")[
+          #text(size: 20.5pt)[
             #table(
-              columns: (1.05fr, 1.1fr, 1.55fr),
-              align: (left, left, left),
-              fill: (_, y) => if y == 0 { pill-navy } else if calc.odd(y) { soft-blue } else { white },
+              columns: (1.55fr, 0.55fr, 0.72fr, 0.72fr),
+              align: (left, center, center, center),
+              fill: (_, y) => if y == 0 { pill-navy } else if y == 1 { ok-bg } else if calc.odd(y) { soft-blue } else { white },
               table.header(
-                text(fill: white, weight: "bold")[Lớp dữ liệu],
-                text(fill: white, weight: "bold")[Nguồn quốc tế],
-                text(fill: white, weight: "bold")[Quy mô & Xử lý trong FVM 3D],
+                text(fill: white, weight: "bold")[Phân vùng (2.905 điểm)],
+                text(fill: white, weight: "bold")[Mẫu],
+                text(fill: white, weight: "bold")[MAE (m)],
+                text(fill: white, weight: "bold")[RMSE (m)],
               ),
-              [*Dual-DEM*],
-              [FABDEM v1.2 + NASADEM],
-              [699 × 519 (362.781 điểm), *1,94 MB*; cao độ mặt đất trần $-1..2.242 " m"$.],
-
-              [*Đo sâu biển*], [GEBCO 2026], [5 vịnh/đầm (Nha Trang $-51 " m"$, Vân Phong $-45 " m"$, Cam Ranh $-32 " m"$), 944 điểm.],
-              [*Thủy hệ & Hồ*],
-              [RiverATLAS, LakeATLAS],
-              [Sông Strahler 1–5; *10 hồ chứa* (558,91 triệu m#super[3]); *32 trạm* viễn trắc.],
-
-              [*Khí tượng/SAR*],
-              [Open-Meteo, Sentinel-1 SAR],
-              [Thời tiết Live 11 vùng; replay 48h Damrey 2017; ảnh radar SAR (96,85 km#super[2]).],
-
-              [*Hành chính*], [NQ 202 & 1667/2025], [*65 ĐVHC* tỉnh Khánh Hòa mới; 20 POI; 11 điểm trú ẩn (*31.300 dân*).],
+              [*Đồng bằng thấp (< 15 m, < 2°)*], [202], [*0,49*], [*0,86*],
+              [Ven dẫn nước (HAND ≤ 5 m)], [415], [3,13], [7,31],
+              [Núi dốc (≥ 25°)], [535], [*14,12*], [18,05],
+              [*Toàn bộ đất liền*], [*2.905*], [*8,87*], [*13,54*],
             )
           ]
-
-          #v(7pt)
-          *2. Kiến trúc 3 tầng sạch & Giao thức `khanhhoa-dem://`:*
           #v(4pt)
-          #stack(
-            spacing: 6.5pt,
-            block(width: 100%, fill: rgb("#EFF6FF"), stroke: 1.2pt + rgb("#3B82F6"), radius: 6pt, inset: 8.5pt)[
-              #text(size: 18pt)[*Tầng 1 — Dữ liệu & Bộ đệm:* Dual-DEM Int16 Base64 (1,94 MB), GeoJSON chuẩn WGS84, IndexedDB + RAM TTL, Open-Meteo Live API, GPS `Opt-in`.]
-            ],
-            block(width: 100%, fill: rgb("#ECFEFF"), stroke: 1.2pt + rgb("#06B6D4"), radius: 6pt, inset: 8.5pt)[
-              #text(size: 18pt)[*Tầng 2 — Mô hình, AI & Trạng thái:* `appStore` (`useSyncExternalStore`), HAND 2D, Priority-Flood 2-Pass, GeoAI RF 60 cây, AI 1D 96h, `riverEditor/`.]
-            ],
-            block(width: 100%, fill: rgb("#F0FDF4"), stroke: 1.2pt + ok-green, radius: 6pt, inset: 8.5pt)[
-              #text(size: 18pt)[*Tầng 3 — Trình diễn WebGL 3D (60 FPS):* `MapViewport` (154 dòng) điều phối 9 controllers; `khanhhoa-dem://` làm phẳng vùng ngoài (853 B trong 0,0001 ms).]
-            ],
-          )
-
-          #v(7pt)
-          *3. Cơ sở toán học các thuật toán lõi:*
-          #v(3pt)
-          - *Nội suy song tuyến tính:*
-            $h(d_x, d_y) = (1 - d_y)((1 - d_x) h_(00) + d_x h_(10)) + d_y ((1 - d_x) h_(01) + d_x h_(11))$
-          - *Dòng chảy mặt SCS-CN:*
-            $S = 25400 / (C N) - 254, quad Q = (P - 0.2 S)^2 / (P + 0.8 S) space (P > 0.2 S)$
-          - *Thủy lực Manning 1D:*
-            $Q = (1 / n) A R^(2/3) S_0^(1/2) quad (R = A / P_w)$
-          - *HAND 2D & Priority-Flood 2-Pass:* Lọc $"HAND" <= 20 " m"$ triệt tiêu ngập ảo vùng núi; lan truyền liên thông 2 lượt loại trừ hố trũng cô lập.
-          - *Edge GeoAI & AI 1D 96h:* Random Forest *60 cây* trên 134.267 ô sạch (cao độ 50,7%, cách sông 18,8%, HAND 16,2%, dốc 14,3%); AI 1D `HistGradientBoosting + Ridge` kèm đồng hóa thực đo $exp(-lambda h)$.
+          #text(size: 20pt)[
+            Hạ mẫu 8× giảm 2 lớp DEM (> 17 MB/lớp) còn *1,94 MB*; đồng bằng sai số *0,49 m* đủ cho quan sát lưu vực nhưng vẫn đáng kể so với ngập nông (0,5–1,5 m).
+          ]
         ],
 
-        // CỘT GIỮA - PHẢI
-        khtk-card("Giải pháp & Hệ thống chức năng Web 3D")[
-          *Sáu nhóm phân hệ tương tác chuyên sâu trên FVM 3D:*
-          #v(5pt)
-          #grid(
-            columns: (1fr, 1fr),
-            column-gutter: 9pt,
-            row-gutter: 8pt,
-            feature-tile(
-              "1",
-              "Sa bàn 3D WebGIS",
-              "Xoay/nghiêng 3D, phóng đại ×1–×3, 3 nền không reload style, chiếu sáng thiên văn 6 pha, ElevationHUD & Open-Meteo Live.",
-            ),
-            feature-tile(
-              "2",
-              "Thủy văn & Hồ chứa",
-              "Giám sát 32 trạm, 10 hồ chứa (558,91 triệu m³), mặt cắt đáy âm Manning 1D & trắc diện địa hình 3D 108 km xuất CSV/JSON.",
-            ),
-            feature-tile(
-              "3",
-              "Mô phỏng Ngập 4D",
-              "Thanh trượt 13 mốc 96 giờ (−24h..+72h), kịch bản RP10/50/100, SCS-CN và tái hiện chuỗi 48 giờ bão lịch sử Damrey 11/2017.",
-            ),
-            feature-tile(
-              "4",
-              "Tra cứu, GeoAI & GPS",
-              "Nhấp đúp nhận diện 65 ĐVHC, cao độ, độ sâu ngập; GeoAI RF 60 cây + sinh mã GEE 133 dòng; quét ngập GPS 8 hướng (0,319 ms).",
-            ),
-            feature-tile(
-              "5",
-              "Ứng phó & SitRep A4",
-              "Cảnh báo cuốn trôi v×h ≥ 0,64 tại 20 POI, dẫn đường Haversine tới 11 điểm trú ẩn (31.300 dân), in báo cáo tác chiến SitRep A4.",
-            ),
-            feature-tile(
-              "6",
-              "River Editor Studio",
-              "Vẽ/sửa sông tự động bắt dính đáy thung lũng DEM (45 m), làm mượt Catmull-Rom, tẩy xóa/khôi phục và nạp nóng GeoJSON.",
-            ),
-          )
-
-          #v(9pt)
-          *Mô hình hóa 5 mặt cắt ngang lòng sông tích hợp đo sâu đáy âm:*
-          #v(5pt)
-          #align(center)[
-            #block(
-              stroke: 1.2pt + rgb("#CBD5E1"),
-              radius: 6pt,
-              clip: true,
-            )[
-              #image("assets/river_bathymetry.png", width: 100%)
-            ]
-            #v(4pt)
-            #text(size: 16pt, style: "italic", fill: rgb("#475569"))[
-              Hình 2: 5 mặt cắt lòng sông trọng yếu (Đồng Trăng, Vĩnh Phương, Xóm Bóng, Đô Vinh, Đạo Long) với đáy âm tới −4,2 m dưới MSL và các ngưỡng Báo động 2, Báo động 3, đỉnh lũ RP100.
-            ]
+        khtk-card("5b. Học máy Random Forest vs Luật đơn giản (tập Nam)")[
+          #text(size: 20.5pt)[
+            #table(
+              columns: (1.55fr, 0.68fr, 0.72fr, 0.65fr, 0.60fr),
+              align: (left, center, center, center, center),
+              fill: (_, y) => if y == 0 { pill-navy } else if calc.odd(y) { soft-blue } else { white },
+              table.header(
+                text(fill: white, weight: "bold")[Phương pháp (61.037 ô)],
+                text(fill: white, weight: "bold")[Acc],
+                text(fill: white, weight: "bold")[Prec],
+                text(fill: white, weight: "bold")[Rec],
+                text(fill: white, weight: "bold")[F1],
+              ),
+              [Luật `HAND ≤ 5 m`], [82,2%], [3,5%], [94,5%], [0,068],
+              [Luật `cao độ ≤ 5 m`], [95,9%], [12,7%], [85,9%], [*0,222*],
+              [Logistic Regression], [98,3%], [13,5%], [29,0%], [0,184],
+              [*Random Forest (60 cây)*], [*98,2%*], [*15,9%*], [37,6%], [*0,224*],
+            )
           ]
-
-          #v(7pt)
-          #block(
-            width: 100%,
-            fill: rgb("#F0F9FF"),
-            stroke: (left: 5pt + rgb("#0284C7"), rest: 1pt + rgb("#BAE6FD")),
-            radius: 6pt,
-            inset: (x: 12pt, y: 8.5pt),
-          )[
-            #text(size: 18pt)[
-              *Ưu thế đột phá:* Chạy trực tiếp 100% trên trình duyệt với gói khởi động chỉ *118,55 kB gzip* (không cần cài QGIS/HEC-RAS), bảo mật chống XSS, định vị GPS cục bộ `Opt-in` và bộ đệm ngoại tuyến IndexedDB.
-            ]
+          #v(4pt)
+          #text(size: 20pt)[
+            RF đạt *ROC-AUC = 0,967* (Logistic: *0,972*), giảm ~3× báo động giả (829 vs 2.463 ô) nhưng *F1 = 0,224* gần ngang luật `cao độ ≤ 5 m` (*0,222*) → *H3 chưa được ủng hộ rõ rệt*.
           ]
         ],
       ),
@@ -385,7 +375,7 @@
   ],
 
   // ==========================================================================
-  // 3. CÁNH PHẢI (CAO 66.5 cm)
+  // 3. CÁNH PHẢI (CAO 66.5 cm) — GIAO DIỆN, HẠN CHẾ NỔI BẬT, KẾT LUẬN & TLTK
   // ==========================================================================
   nebula-panel(
     height: 66.5cm,
@@ -393,93 +383,75 @@
     inset: (x: 14pt, y: 14pt),
   )[
     #grid(
-      rows: (1.20fr, 0.99fr, 0.81fr),
+      rows: (0.98fr, 0.94fr, 1.08fr),
       row-gutter: 12pt,
 
-      // THẺ 1: KẾT QUẢ THỰC NGHIỆM, KIỂM THỬ & KHẢO SÁT
-      khtk-card("Kết quả thực nghiệm & Đánh giá")[
-        *1. Kiểm thử tự động & Hiệu năng vượt chuẩn (06/12/2026):* \
-        TypeScript *0 lỗi*; Build *0 cảnh báo* (118,55 kB gzip); *21/21 phân hệ PASSED* (597 khẳng định, 1.423 thực thể GeoJSON).
+      // THẺ 6: GIAO DIỆN ỨNG DỤNG WEBGIS 3D
+      khtk-card("6. Giao diện bản đồ 3D tương tác (Nguyên mẫu)")[
+        #grid(
+          columns: (1.12fr, 0.88fr),
+          column-gutter: 10pt,
+          align: center + horizon,
+          [
+            #block(stroke: 1.2pt + rgb("#CBD5E1"), radius: 6pt, clip: true)[
+              #image("assets/web_app_full.jpg", width: 100%)
+            ]
+          ],
+          [
+            #block(stroke: 1.2pt + rgb("#CBD5E1"), radius: 6pt, clip: true)[
+              #image("assets/web_map_clean.jpg", width: 100%)
+            ]
+          ],
+        )
         #v(4pt)
-        #text(size: 17pt)[
-          #table(
-            columns: (1.65fr, 0.78fr, 1.12fr, 0.58fr),
-            align: (left, center, center, center),
-            fill: (_, y) => if y == 0 { pill-navy } else if calc.odd(y) { soft-blue } else { white },
-            table.header(
-              text(fill: white, weight: "bold")[Chỉ tiêu],
-              text(fill: white, weight: "bold")[Mục tiêu],
-              text(fill: white, weight: "bold")[Thực đo],
-              text(fill: white, weight: "bold")[KQ],
-            ),
-            [Dung lượng Dual-DEM], [$< 3,0$ MB], [*1,94 MB*], text(fill: ok-green, weight: "bold")[ĐẠT],
-            [Truy vấn DEM (5.000 mẫu)], [$< 0,01$ ms], [*0,00032 ms*], text(fill: ok-green, weight: "bold")[31×],
-            [Edge GeoAI RF 60 cây], [$< 50$ ms], [*0,225 ms*], text(fill: ok-green, weight: "bold")[222×],
-            [AI 1D (12 trạm đồng thời)], [$< 50$ ms], [*0,08 ms*], text(fill: ok-green, weight: "bold")[625×],
-            [HAND 2D / Tua 4D / GPS], [$< 1$ ms], [0,007 / 0,01 / 0,32], text(fill: ok-green, weight: "bold")[ĐẠT],
-          )
-        ]
-
-        #v(5pt)
-        *2. Độ chính xác AI dự báo mực nước 1D (12 trạm):*
-        #v(4pt)
-        #text(size: 17pt)[
-          #table(
-            columns: (0.95fr, 0.85fr, 0.85fr, 0.85fr, 1.05fr),
-            align: (center, center, center, center, left),
-            fill: (_, y) => if y == 0 { pill-navy } else if y <= 2 { ok-bg } else if calc.odd(y) { soft-blue } else { white },
-            table.header(
-              text(fill: white, weight: "bold")[Tầm],
-              text(fill: white, weight: "bold")[NSE TB],
-              text(fill: white, weight: "bold")[RMSE],
-              text(fill: white, weight: "bold")[MAE],
-              text(fill: white, weight: "bold")[Đánh giá],
-            ),
-            [`+1h..+3h`], [*0,88*], [0,31 m], [0,18 m], text(fill: ok-green, weight: "bold")[Rất tốt],
-            [`+6h`], [*0,79*], [0,46 m], [0,29 m], text(fill: ok-green, weight: "bold")[Tốt],
-            [`+12h`], [*0,71*], [0,58 m], [0,39 m], [Khá tốt],
-            [`+24h..48h`], [*0,66–0,62*], [0,67–0,74 m], [0,47–0,53 m], [Ổn định],
-          )
-        ]
-
-        #v(5pt)
-        *3. Kiểm chứng vệ tinh & Khảo sát người dùng thực tế:*
-        - *GeoAI RF 60 cây (134.267 ô sạch):* Đạt *ROC-AUC = 0,967*, *Accuracy = 91,4%*, *F1 = 0,84*; phân biệt chuẩn xác Vĩnh Phương (69%), Phan Rang (29,5%) và Đèo Khánh Vĩnh (0% ngập + cảnh báo sạt lở).
-        - *Tái hiện Damrey 2017 vs Sentinel-1 SAR:* Đỉnh 2.450 m#super[3]/s tại Đồng Trăng; độ trùng khớp không gian ngập đạt *IoU = 79,1%*.
-        - *Khảo sát khả dụng SUS ($n = 35$):* Đạt *84,6 / 100 (Xuất sắc)*, hoàn thành *97,1%* tác vụ; vận hành mượt *58–60 FPS* (laptop) & *42–55 FPS* (di động).
-      ],
-
-      // THẺ 2: KẾT LUẬN
-      khtk-card("Kết luận")[
-        #set text(size: 19.6pt)
-        #set list(spacing: 0.28em)
-        - *Hoàn thiện Bản sao số WebGIS 3D liên lưu vực:* Xây dựng trọn vẹn nền tảng *FVM 3D* bao phủ 65 ĐVHC tỉnh Khánh Hòa mới ($> 8.500 " km"^2$), tích hợp đồng bộ Dual-DEM 30 m, đo sâu biển GEBCO ($-51 " m"$), 32 trạm, 10 hồ chứa và 6 nhóm công cụ tương tác trực tiếp trên trình duyệt.
-        - *Khẳng định trọn vẹn 3 giả thuyết khoa học:* Kiến trúc *Clean 3-Tier* (gói chính *118,55 kB gzip*, *21/21 phân hệ PASSED*, 597 khẳng định) giúp tra cứu DEM *0,00032 ms* (31×), GeoAI *0,225 ms* (222×) và AI 1D *0,08 ms* (625×), vận hành mượt *60 FPS*.
-        - *Độ tin cậy vật lý – viễn thám & AI tại biên vượt trội:* Hợp nhất FABDEM khử tán phủ, đáy sông âm Manning 1D, HAND 2D và Priority-Flood triệt tiêu ngập ảo vùng núi (*IoU 79,1%* vs Sentinel-1 SAR bão Damrey 2017); *GeoAI RF* đạt *ROC-AUC 0,967* và *AI 1D* đạt *NSE 0,88* tầm ngắn.
-        - *Hiệu quả ứng dụng cộng đồng thực tiễn:* Hỗ trợ cảnh báo cuốn trôi tại 20 POI, dẫn đường sơ tán 31.300 dân tới 11 điểm trú ẩn, biên tập sông 3D *River Editor Studio* và xuất báo cáo *SitRep A4*; khảo sát đạt *SUS 84,6/100 (Xuất sắc)* với *97,1%* hoàn thành tác vụ.
-        #v(5pt)
-        #block(
-          width: 100%,
-          fill: rgb("#EFF6FF"),
-          stroke: (left: 5pt + rgb("#134074"), rest: 1pt + rgb("#93C5FD")),
-          radius: 6pt,
-          inset: (x: 10pt, y: 7pt),
-        )[
-          #text(size: 17.5pt, fill: rgb("#0B2545"))[
-            *Giá trị lan tỏa & Chuyển đổi số:* Với chi phí vận hành máy chủ gần như bằng 0, *FVM 3D* sẵn sàng phục vụ giáo dục STEM địa phương, nâng cao năng lực chủ động ứng phó thiên tai và làm công cụ trực quan hóa – hỗ trợ ra quyết định hữu hiệu phối hợp cùng bản tin chính thức của cơ quan Khí tượng Thủy văn.
+        #align(center)[
+          #text(size: 17.5pt, style: "italic", fill: rgb("#475569"))[
+            Hình 4: Giao diện ứng dụng web FVM 3D (trái) và nền bản đồ 3D cắt biên phẳng ngoài tỉnh Khánh Hòa mới (phải).
           ]
         ]
+        #v(5pt)
+        - *Chức năng trực quan trên trình duyệt:* Bản đồ 3D phóng đại 1–3×, thời tiết Open-Meteo trực tuyến, hiển thị 32 điểm giám sát & 10 hồ chứa, mặt cắt địa hình 3D, minh họa vùng ngập liên thông, vẽ/chỉnh sửa tuyến sông 3D và minh họa 11 điểm trú ẩn / 20 điểm xung yếu.
+        - *Kiểm thử & đo thực tế (06/12/2026):* Bộ kiểm thử phần mềm đạt *21/21 nhóm chức năng*, *0 lỗi TypeScript*. Các hàm lõi chạy ở mức dưới mili-giây trên Node.js; *SUS và FPS trình duyệt: chưa đo, nêu trong hướng phát triển*.
       ],
 
-      // THẺ 3: HƯỚNG PHÁT TRIỂN
-      khtk-card("Hướng phát triển mở rộng")[
-        #set text(size: 19.6pt)
-        #set enum(spacing: 0.28em)
-        + *Mô phỏng lũ lụt & Mực nước dâng trực quan trên bản đồ 3D:* Xây dựng lớp mặt nước 3D động gắn trực tiếp với địa hình DEM, cho phép người dùng quan sát mực nước lũ dâng lên theo thời gian thực và biến động theo từng kịch bản mưa – xả lũ.
-        + *Mô hình Thành phố ngập lụt 3D (Urban Flood Twin):* Dựng mô hình 3D nhà cửa, công trình và hạ tầng giao thông cho các đô thị trọng điểm (Nha Trang, Diên Khánh, Ninh Hòa, Phan Rang) để trực quan hóa mức ngập tới từng khu phố, tầng nhà và tuyến đường bị chia cắt.
-        + *Kết nối cảm biến IoT & KTTV 24/7:* Tích hợp API/MQTT trực tiếp với trạm đo mưa Vrain, cảm biến mực nước siêu âm tại cầu/đập và dữ liệu xả hồ thời gian thực.
-        + *Địa hình LiDAR/UAV & Thủy lực WebGPU:* Nâng cấp lưới cao độ siêu phân giải #box[0,5–2 m] kết hợp giải mô phỏng thủy động lực 2D tốc độ cao trên GPU trình duyệt.
-        + *Đóng gói PWA ngoại tuyến & Nhân rộng:* Vận hành độc lập khi mất Internet trong tâm bão, bổ sung đa ngôn ngữ cho du khách và nhân rộng cho các tỉnh duyên hải miền Trung.
+      // THẺ 7: HẠN CHẾ & RỦI RO SỬ DỤNG (HIỂN THỊ NỔI BẬT)
+      khtk-card(
+        "7. Hạn chế & Phạm vi sử dụng (Cần lưu ý)",
+        fill-color: warn-bg,
+        border-color: warn-border,
+        pill-color: warn-amber,
+      )[
+        #set list(marker: text(fill: warn-amber, weight: "bold")[!])
+        - *Chưa đo trình duyệt & người dùng:* Chưa đo tốc độ khung hình (FPS), bộ nhớ trên Chrome DevTools và *chưa thực hiện khảo sát SUS trên người dùng thật* (mới soạn quy trình & phiếu đồng ý).
+        - *Độ phân giải & thủy lực:* Lưới 247,4 m và 92,8 m chưa phân giải cống thoát nước hay từng tuyến phố; chưa giải phương trình nước nông 2D. Thử nghiệm dự báo mực nước 1D dùng chuỗi tổng hợp từ mưa cho NSE âm từ +24h nên đã loại khỏi kết quả chính.
+        - *Kiểm định & mốc trắc địa:* Mới đối chiếu 1 trận bão qua 4 đa giác khái quát hóa; 20/32 điểm trạm/hồ còn lệch > 15 m so với DEM do thiếu mốc thủy chuẩn VN2000; Đặc khu Trường Sa nằm ngoài khung DEM.
+        - *Vai trò khuyến nghị:* FABDEM mang giấy phép phi thương mại `CC BY-NC-SA 4.0`. Đây là công cụ trực quan hóa học tập – tham khảo, *không thay thế* bản tin chính thức của cơ quan Khí tượng Thủy văn.
+      ],
+
+      // THẺ 8: KẾT LUẬN, HƯỚNG PHÁT TRIỂN & TÀI LIỆU THAM KHẢO
+      khtk-card("8. Kết luận, Hướng phát triển & Tham khảo")[
+        *Kết luận (Ủng hộ một phần luận điểm):*
+        - Đã hoàn thiện nguyên mẫu bản đồ 3D tương tác *FVM 3D* chạy trên trình duyệt cho tỉnh Khánh Hòa mới. *H2 được ủng hộ:* ràng buộc *HAND + liên thông* nâng IoU lên *31,8%–35,1%* so với mức cao nhất của dâng phẳng (*12,7%*). *H1 đạt một phần* (nhẹ 1,94 MB, MAE đồng bằng 0,49 m); *H3 chưa được ủng hộ rõ* (RF F1 = 0,224 gần ngang luật cao độ ≤ 5 m là 0,222).
+
+        #v(4pt)
+        *Hướng phát triển (3 trọng tâm sát thực tế):*
+        + Bổ sung chuỗi mưa – mực nước thực đo nhiều năm, bản đồ ngập Sentinel-1 chi tiết 10 m và cao độ mốc VN2000 cho 32 điểm giám sát.
+        + Tích hợp DEM *LiDAR/UAV* cho đô thị ven biển và giải gần đúng phương trình nước nông 2D.
+        + Đo *FPS* và bộ nhớ thực tế bằng Chrome DevTools trên laptop – điện thoại và triển khai khảo sát *SUS* có phiếu đồng ý.
+
+        #v(5pt)
+        #line(length: 100%, stroke: 0.9pt + rgb("#CBD5E1"))
+        #v(4pt)
+        #text(size: 16.5pt, fill: rgb("#334155"))[
+          *Tài liệu tham khảo chọn lọc (trong 13 nguồn của Báo cáo):*
+          [1] Thủ tướng Chính phủ, _QĐ 05/2020/QĐ-TTg_, 2020.
+          [2] IFRC & VNRC, _Typhoon Damrey SitRep_, ReliefWeb, 2017.
+          [3] Nobre et al., _HAND_, J. Hydrol., 404, 2011.
+          [5] Hawker et al., _FABDEM 30 m_, Environ. Res. Lett., 2022.
+          [9] ESA, _Copernicus Sentinel-1A SAR (05/11/2017)_.
+          [11] Barnes et al., _Priority-Flood_, Comput. Geosci., 2014. \
+          *Lời cảm ơn:* Xin cảm ơn cô Nguyễn Thị Hồng Gấm đã hướng dẫn, cùng các nguồn dữ liệu mở ESA, NASA, FABDEM, GEBCO, HydroATLAS và Open-Meteo.
+        ]
       ],
     )
   ],

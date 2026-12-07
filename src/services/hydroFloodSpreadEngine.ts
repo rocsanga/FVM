@@ -615,20 +615,41 @@ export class HydroFloodSpreadEngine {
     timelineHour: number,
     scenario: FloodScenarioParams = {}
   ): FloodFieldUpdateStats | null {
+    if (!this.loaded) return null;
+    const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
+    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+    return this.computeStatsFromRises(stationRises, timelineHour, seaSurgeM, isStatic);
+  }
+
+  /**
+   * Tính thống kê trường ngập trên lưới HAND 92,8 m trực tiếp từ vector mực nước dâng theo trạm
+   * (dùng cho chuỗi mô phỏng vật lý SCS-CN -> Muskingum -> Q-H và dải bất định đa mô hình).
+   */
+  public computeStatsForStationRises(
+    stationRises: Float32Array,
+    timelineHour: number = 6,
+    seaSurgeM: number = 0
+  ): FloodFieldUpdateStats | null {
+    return this.computeStatsFromRises(stationRises, timelineHour, seaSurgeM, false);
+  }
+
+  private computeStatsFromRises(
+    stationRises: Float32Array,
+    timelineHour: number,
+    seaSurgeM: number,
+    isStatic: boolean
+  ): FloodFieldUpdateStats | null {
     if (!this.loaded || !this.activeIndices || !this.demDm || !this.spillRiseDm || !this.valleyBaseWseDm || !this.flagsStation || !this.arrivalQ) {
       return null;
     }
     const t0 = performance.now();
-    const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
-    const seaSurgeM = scenario.externalBias_m ?? 0;
-    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
-
     const active = this.activeIndices;
     const nActive = active.length;
     let floodedLandCells = 0;
     let maxDepthDm = 0;
     let sumRise = 0;
-    for (let s = 0; s < 12; s++) sumRise += stationRises[s];
+    for (let s = 0; s < 12; s++) sumRise += stationRises[s] ?? 0;
 
     if (!isStatic) {
       for (let k = 0; k < nActive; k++) {
@@ -1148,6 +1169,7 @@ export class HydroFloodSpreadEngine {
             if (((this.flagsStation[idx] >> 4) & 0x03) !== 3) {
               const stIdx = this.flagsStation[idx] & 0x0f;
               this.flagsStation[idx] = (stIdx & 0x0f) | (1 << 4);
+              this.valleyBaseWseDm[idx] = this.demDm[idx];
               this.spillRiseDm[idx] = 0;
               this.arrivalQ[idx] = 0;
               newSeedCells.push(idx);
@@ -1182,6 +1204,7 @@ export class HydroFloodSpreadEngine {
             if (((this.flagsStation[idx] >> 4) & 0x03) !== 3) {
               const stIdx = this.flagsStation[idx] & 0x0f;
               this.flagsStation[idx] = (stIdx & 0x0f) | (2 << 4);
+              this.valleyBaseWseDm[idx] = this.demDm[idx];
               this.spillRiseDm[idx] = 0;
               this.arrivalQ[idx] = 0;
               newSeedCells.push(idx);

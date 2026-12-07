@@ -1,20 +1,34 @@
-= XÂY DỰNG VÀ TRIỂN KHAI CÁC PHÂN HỆ CHỨC NĂNG CỦA TRANG WEB
+= TRIỂN KHAI ỨNG DỤNG TRÊN TRÌNH DUYỆT
 
-== Tiến trình phát triển hệ thống qua 5 giai đoạn
+== Tóm tắt lộ trình xây dựng
 
-Ứng dụng *FVM 3D* được hoàn thiện có hệ thống từ tháng 10 đến tháng 12/2026 qua 5 cột mốc kỹ nghệ: (1) *Khởi tạo lõi WebGIS 3D & Dual-DEM:* xây dựng khung React/MapLibre 3D, nén lưới Dual-DEM 362.781 điểm còn 1,94 MB và dịch vụ cao độ micro-giây; (2) *Chuẩn hóa dữ liệu & Kiểm thử:* xây dựng 25 sổ tay Jupyter kiểm kê 24 lớp dữ liệu và bộ kiểm thử tự động 21 phân hệ; (3) *Thủy lực 4D, AI 1D & River Studio:* triển khai HAND 2D, Priority-Flood 2-Pass, SCS-CN, Manning 1D, AI 1D 96 giờ, replay Damrey 2017 và *FVM River Editor Studio*; (4) *Tỉnh Khánh Hòa mới (65 ĐVHC) & `khanhhoa-dem://`:* chuẩn hóa địa giới sau sáp nhập theo NQ 202/2025/QH15, làm phẳng vùng ngoài tỉnh, triệt tiêu sương mù và tích hợp GPS `Opt-in` 8 hướng; (5) *Edge GeoAI & Hoàn thiện:* biên dịch GeoAI RF 60 cây chạy thuần trình duyệt, tách gói nạp lười, gia cố chống XSS và khảo sát thực nghiệm SUS.
+Ứng dụng được xây dựng từ tháng 10 đến tháng 12/2026 qua giai đoạn khảo sát và 5 chặng triển khai (chi tiết từng đợt ghi trong Sổ nhật ký nghiên cứu):
+- *Chuẩn bị (01/10–25/10):* Khảo sát công cụ hiện có, chuyển từ nguyên mẫu 2D sang bản đồ 3D để thể hiện độ dốc núi – đồng bằng.
+- *Chặng 1–2 (26/10–11/11):* Dựng nền bản đồ 3D, hạ mẫu địa hình kép xuống 1,94 MB, tích hợp sông RiverATLAS, đo sâu GEBCO, 32 điểm giám sát, bỏ lớp đai cao độ 3D gây giật hình và lập 25 sổ tay Jupyter kiểm kê dữ liệu.
+- *Chặng 3–4 (12/11–26/11):* Loại bỏ thử nghiệm đồ họa 6 tầng gây tụt khung hình; xây dựng lưới thủy lực 92,8 m, công cụ vẽ sông tự bắt dính đáy thung lũng và thử nghiệm mô hình học máy.
+- *Chặng 5 (27/11–07/12):* Cập nhật 65 ĐVHC, đồng bộ dữ liệu trạm/hồ, ẩn màn hình dự báo AI giả lập, thay bằng chuỗi mô phỏng vật lý đa mô hình (`ECMWF/GFS/ICON`) gắn nhãn nguồn dữ liệu và khóa hạn `> +6h`, đồng thời chạy kiểm định định lượng.
 
-== Sáu nhóm phân hệ chức năng cốt lõi trên sa bàn 3D
+== Các chức năng chính trên giao diện
 
-Giao diện được thiết kế theo triết lý *"Sa bàn số toàn màn hình — Dữ liệu theo ngữ cảnh"*, hội tụ 6 nhóm công cụ tương tác chuyên sâu:
+Giao diện đặt bản đồ 3D làm trung tâm cùng các bảng công cụ mở theo nhu cầu (Hình 4 và Bảng 4). Các chức năng mô phỏng mang tính thăm dò kịch bản được giữ tách biệt với lớp dữ liệu tham chiếu thực và có thông báo giới hạn sử dụng.
 
-+ *Sa bàn 3D WebGIS & Chiếu sáng thiên văn 6 pha:* Xoay/nghiêng 3D mượt mà, phóng đại địa hình ($times 1,0$–$times 3,0$), chuyển tức thì 3 nền bản đồ (*Vệ tinh*, *Hypsometric*, *Nền tối IOC*) không tải lại style; giải thuật thiên văn theo tọa độ $(12 degree "B", 109 degree "Đ")$ tạo bóng đổ *Hillshade* chân thực qua 6 pha ngày – đêm. Cụm HUD gồm *ElevationHUD* (cao độ AMSL, độ dốc, ĐVHC tức thời), *OpenMeteoLiveHUD* (mưa/thời tiết trực tiếp) và *SmartSearchBar* (tìm 65 ĐVHC, 10 hồ chứa và tọa độ GPS đảo chiều).
-+ *Giám sát Thủy văn, Điều hành Hồ chứa & Trắc diện 3D:* Theo dõi tập trung *32 trạm quan trắc* phân ngưỡng Báo động 1/2/3; hộp thoại quản trị *10 hồ chứa trọng yếu* (Đá Bàn 81 triệu m#super[3], Sông Than 85 triệu m#super[3], Sông Sắt 69,3 triệu m#super[3], Suối Dầu 33,3 triệu m#super[3], Hoa Sơn 22 triệu m#super[3]...) hiển thị dung tích, MNDBT, đỉnh đập và lưu lượng xả tràn; mô phỏng mặt cắt *Manning 1D* (5 trạm) và trắc diện địa hình 3D đa tuyến (108 km) xuất CSV/JSON.
-+ *Mô phỏng Ngập lụt 4D & Tái hiện Bão Damrey 2017:* Thanh trượt thời gian 4D tua mượt *13 mốc* trong khung 96 giờ ($-24$h đến $+72$h) hoặc so sánh kịch bản lũ cực đoan (*RP10/RP50/RP100*) bằng khối nước WebGL 3D bán trong suốt; tích hợp mưa QPF + SCS-CN và chế độ *Historical Replay* tái hiện 48 giờ bão Damrey 11/2017.
-+ *Tra cứu Điểm, Bàn làm việc GeoAI & Quét ngập GPS 8 hướng:* Nhấp đúp mọi tọa độ để mở thẻ thông tin (*PointLocationInfoCard*: ĐVHC, cao độ, thời tiết, độ sâu ngập theo giờ); *GeoAI Workbench* thực thi *Random Forest 60 cây* trực tiếp trên trình duyệt kèm mức đồng thuận cây, đóng góp đặc trưng và trình xuất 133 dòng mã *Google Earth Engine*; định vị GPS `Opt-in` tự động quét nguy cơ ngập bán kính 1–3 km theo *8 hướng la bàn* trong 0,319 ms.
-+ *Điều hướng Ứng phó Khẩn cấp & Báo cáo SitRep A4:* Tự động khoanh vùng *20 điểm xung yếu (POI)* vượt ngưỡng cuốn trôi $v times h >= 0,64$ m#super[2]/s, hiển thị *11 điểm trú ẩn an toàn* (sức chứa *31.300 người*), *7 hành lang sơ tán* kèm chỉ đường Haversine gần nhất; tự động tổng hợp và in *Báo cáo Tình huống Khẩn cấp (SitRep)* chuẩn khổ A4 (`@media print`).
-+ *Xưởng Số hóa & Biên tập Sông suối 3D (FVM River Editor Studio):* Vẽ mới nhánh sông tự động bắt dính đáy thung lũng DEM 30 m (*Valley Snapping*), làm mượt *Catmull-Rom Spline* bảo toàn cao độ $Z$, chọn sửa trực tiếp sông RiverATLAS có sẵn, cắt đoạn, đảo chiều dòng chảy, tẩy xóa (*Eraser Tool*) có danh mục khôi phục, *Undo/Redo* đa tầng và xuất/nhập GeoJSON nạp nóng (*Hot-Reload*) trực tiếp vào sa bàn WebGL.
+#figure(
+  image("../assets/web_app_full.jpg", width: 80%),
+  kind: image,
+  caption: [Giao diện chính của ứng dụng web FVM 3D với địa hình 3D tỉnh Khánh Hòa mới, các hồ chứa, thanh tìm kiếm và bảng thời tiết Open-Meteo.],
+)
 
-== Tối ưu hóa hiệu năng WebGL 60 FPS, khả năng chịu lỗi và bảo mật
-
-Hệ thống ứng dụng đồng bộ 4 kỹ thuật tối ưu chuyên nghiệp: (1) *tách gói & nạp lười (Code-Splitting)* thu gọn gói khởi động chính còn *118,55 kB gzip*, chỉ tải các hộp thoại phân tích nặng theo nhu cầu; (2) *mô-đun hóa đồ họa WebGL* gồm 9 bộ điều khiển lớp độc lập quanh thành phần `MapViewport` tinh gọn *154 dòng*, duy trì ổn định *60 FPS*; (3) *quản trị trạng thái và chịu lỗi* bằng `useSyncExternalStore`, `AppErrorBoundary` và bộ đệm ngoại tuyến IndexedDB có TTL; (4) *bảo mật và tính tất định*: TypeScript Strict 0 lỗi, loại bỏ 100% `innerHTML` chống XSS và loại bỏ 100% `Math.random()` trong mọi động cơ thủy văn.
+#figure(
+  table(
+    columns: (1.15fr, 2.35fr),
+    align: (left, left),
+    table.header([Nhóm chức năng], [Vai trò trong nền tảng]),
+    [Hiển thị địa hình 3D], [Xoay/nghiêng, phóng đại cao độ 1–3×, đổi 3 nền bản đồ, bóng đổ theo góc mặt trời và đọc cao độ tại con trỏ.],
+    [Thủy hệ & mặt cắt], [Xem 32 điểm giám sát, 10 hồ chứa, thời tiết trực tuyến, vẽ tuyến cắt địa hình 3D và xem 5 mặt cắt Manning 1D.],
+    [Ngập liên thông & SAR], [Minh họa vùng ngập theo kịch bản chu kỳ lặp hoặc bão Damrey 2017 dựa trên lưới HAND và tràn bờ liên thông.],
+    [Chuỗi vật lý (+1h..+6h)], [Nối mưa `ECMWF/GFS/ICON` qua `SCS-CN`, `Muskingum`, `Manning 1D` sang `HAND 92,8 m`; đối chiếu BĐ1–3/RP100, khóa `> +6h` và gắn nhãn nguồn dữ liệu.],
+    [Đánh giá điểm & GPS], [Ước tính nguy cơ ngập bằng Random Forest tại tọa độ chọn; định vị GPS bật thủ công để quét 8 hướng xung quanh.],
+    [Sơ tán & biên tập sông], [Cảnh báo điểm vượt ngưỡng cuốn trôi, tìm khoảng cách tới 11 điểm trú ẩn, in mẫu SitRep và vẽ/chỉnh sửa tuyến sông 3D.],
+  ),
+  caption: [Tóm tắt các nhóm chức năng triển khai trên giao diện FVM 3D.],
+)

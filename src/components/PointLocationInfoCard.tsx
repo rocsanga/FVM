@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { PointInspectionData, PointFloodStatusCode } from '../services/pointLocationInspectorService';
 import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
+import { DataStatusBadge } from './DataStatusBadge';
 
 export interface PointLocationInfoCardProps {
   data: PointInspectionData | null;
@@ -227,8 +228,11 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
               <Droplets className="w-3 h-3 text-cyan-400 shrink-0" />
               <span>{weather.rainStatusText} · {weather.weatherDescription}</span>
             </span>
-            <span className={`shrink-0 font-mono ${weather.isLive ? 'text-emerald-400' : 'text-amber-400'}`}>
-              {weather.isLive ? `Live ${weather.fetchedAt}` : 'Dự phòng'}
+            <span className="shrink-0 flex items-center gap-1.5">
+              <DataStatusBadge
+                status={weather.isLive ? 'model_forecast' : 'simulated'}
+                customLabel={weather.isLive ? `Dự báo mô hình (${weather.fetchedAt})` : 'Mô phỏng giả lập'}
+              />
             </span>
           </div>
         )}
@@ -259,9 +263,12 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
               </span>
             </div>
 
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${style.badgeBg}`}>
-              {style.badgeText}
-            </span>
+            <div className="flex items-center gap-1.5 flex-wrap justify-end">
+              <DataStatusBadge status="simulated" />
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${style.badgeBg}`}>
+                {style.badgeText}
+              </span>
+            </div>
           </div>
 
           <div className={`text-sm font-bold ${style.titleColor}`}>

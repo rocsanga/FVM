@@ -9,7 +9,7 @@
     "acquisition_cycle": "Peak Flood Event (05/11/2017)",
     "acquisition_timestamp": "2017-11-05T10:48:32Z",
     "pre_flood_reference": "2017-10-12T10:48:30Z",
-    "processing_method": "Google Earth Engine: Lee Speckle Filter (7x7), Calibrated Sigma0 Backscatter Difference (Delta Sigma0 < -16.8 dB), Otsu Automated Thresholding, Horn Slope Mask (< 5.0 deg)",
+    "processing_method": "Google Earth Engine: Lee Speckle Filter (7x7), Calibrated Sigma0 Absolute Backscatter Threshold (Sigma0 < -16.8 dB), Otsu Automated Thresholding, Horn Slope Mask (< 5.0 deg)",
     "total_inundated_area_km2": 96.85,
     "total_inundated_area_ha": 9685,
     "total_affected_households": 24850,

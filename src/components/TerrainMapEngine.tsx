@@ -49,6 +49,9 @@ const RiverCrossSectionModal = lazy(() =>
 const GeoAIWorkbenchModal = lazy(() =>
   import('./GeoAIWorkbenchModal').then((m) => ({ default: m.GeoAIWorkbenchModal }))
 );
+const PhysicalScenarioModal = lazy(() =>
+  import('./PhysicalScenarioModal').then((m) => ({ default: m.PhysicalScenarioModal }))
+);
 const InteractiveCrossSectionModal = lazy(() =>
   import('./InteractiveCrossSectionModal').then((m) => ({ default: m.InteractiveCrossSectionModal }))
 );
@@ -191,6 +194,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [selectedBathymetryStationId, setSelectedBathymetryStationId] = useState<string | null>(null);
   const [showCrossSectionModal, setShowCrossSectionModal] = useState<boolean>(false);
   const [showGeoAIModal, setShowGeoAIModal] = useState<boolean>(false);
+  const [showPhysicalScenarioModal, setShowPhysicalScenarioModal] = useState<boolean>(false);
 
   // Dòng Thời Gian Lũ Tương Lai & Đối Chiếu Sentinel-1 SAR
   const [timelineHour, setTimelineHour] = useState<number>(0);
@@ -764,6 +768,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           } else if (tool === 'geoai') {
             setShowGeoAIModal(true);
             setActiveTool(null);
+          } else if (tool === 'physics_scenario') {
+            setShowPhysicalScenarioModal(true);
+            setActiveTool(null);
           } else if (tool === 'sitrep') {
             try {
               if (mapRef.current) {
@@ -1214,6 +1221,17 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           <GeoAIWorkbenchModal
             isOpen={showGeoAIModal}
             onClose={() => setShowGeoAIModal(false)}
+            onFlyToCoordinates={(coords) => flyTo(coords, 12.8, 68, -15)}
+          />
+        </Suspense>
+      )}
+
+      {/* Modal Mô Phỏng Kịch Bản Ngập Vật Lý & Bất Định Đa Mô Hình */}
+      {showPhysicalScenarioModal && (
+        <Suspense fallback={null}>
+          <PhysicalScenarioModal
+            isOpen={showPhysicalScenarioModal}
+            onClose={() => setShowPhysicalScenarioModal(false)}
             onFlyToCoordinates={(coords) => flyTo(coords, 12.8, 68, -15)}
           />
         </Suspense>

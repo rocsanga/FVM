@@ -1,56 +1,60 @@
-= LÍ DO CHỌN ĐỀ TÀI VÀ TỔNG QUAN VẤN ĐỀ NGHIÊN CỨU
+= ĐẶT VẤN ĐỀ, TỔNG QUAN VÀ MỤC TIÊU NGHIÊN CỨU
 
-== Tính cấp thiết thực tiễn và bối cảnh liên lưu vực mới
+== Bối cảnh và khoảng trống thực tiễn
 
-Không gian liên lưu vực *Khánh Hòa – Ninh Thuận* — nay hợp nhất thành *tỉnh Khánh Hòa mới* theo Nghị quyết 202/2025/QH15 và 1667/NQ-UBTVQH15 với diện tích trên *8.500 km#super[2]* và *65 đơn vị hành chính cấp cơ sở* [11] — mang đặc thù địa hình phân bậc mạnh, hẹp ngang và độ dốc lớn: dãy núi phía Tây (Hòn Giao $> 2.060$ m, Hòn Bà $1.578$ m, Phước Bình – Bác Ái) chuyển tiếp đột ngột xuống các đồng bằng ven biển đông dân cư (Nha Trang, Diên Khánh, Ninh Hòa, Cam Lâm, Phan Rang – Tháp Chàm) trước khi đổ ra hệ thống vịnh, đầm biển sâu (Vân Phong, Nha Trang, Cam Ranh, Đầm Nại). Khi có mưa lớn hoặc bão — điển hình như cơn bão số 12 lịch sử *Damrey (11/2017)* — lũ trên các sông ngắn và dốc (*sông Cái Nha Trang*, *sông Dinh*, *sông Cái Phan Rang*, *sông Lu*) tập trung cực nhanh, cộng hưởng cùng xả điều tiết hồ chứa và triều cường gây ngập sâu vùng hạ lưu.
-
-Trong bối cảnh sáp nhập địa giới và vận hành chính quyền hai cấp, yêu cầu cấp thiết đặt ra là một *nền tảng sa bàn số 3D thống nhất cho toàn tỉnh mới*. Hiện nay, thông tin địa hình, thủy hệ, 10 hồ chứa, trạm thủy văn, dự báo mưa, vùng ngập lịch sử và điểm sơ tán còn nằm rời rạc dưới dạng bảng biểu hoặc bản đồ 2D tĩnh, khiến cộng đồng, học sinh và cán bộ cơ sở khó nắm bắt trực quan mối liên hệ giữa *địa hình 3D* và *diễn biến dâng ngập theo từng giờ* tại vị trí cụ thể.
-
-== Tổng quan giải pháp hiện có và định vị ưu thế của FVM 3D
+Tỉnh Khánh Hòa mới (hợp nhất Khánh Hòa và Ninh Thuận theo Nghị quyết 202/2025/QH15 và 1667/NQ-UBTVQH15) có diện tích trên 8.500 km#super[2] gồm 65 đơn vị hành chính cấp cơ sở. Địa hình dốc đứng từ dãy núi phía Tây (đỉnh Hòn Giao trên 2.060 m, Hòn Bà 1.578 m) xuống đồng bằng duyên hải hẹp như Nha Trang, Diên Khánh, Ninh Hòa và Phan Rang – Tháp Chàm (Hình 1). Trong các trận bão lớn như bão số 12 *Damrey* (11/2017, mưa trên 350 mm, đỉnh lũ trạm Đồng Trăng đạt 12,18 m vượt Báo động 3 là 1,18 m [1], [2]), lũ trên các sông ngắn và dốc lên nhanh và tràn đồng bằng hạ lưu.
 
 #figure(
-  text(size: 10pt)[
-    #table(
-      columns: (1.05fr, 1.35fr, 1.45fr),
-      align: (left, left, left),
-      table.header([*Nhóm công cụ*], [*Ưu điểm nổi bật*], [*Khoảng trống & Giải pháp đột phá của FVM 3D*]),
-      [GIS & thủy lực chuyên ngành (QGIS, ArcGIS, HEC-RAS)],
-      [Phân tích không gian chuyên sâu; giải phương trình thủy động lực 1D–2D chi tiết.],
-      [Cài đặt nặng, đòi hỏi phần cứng cao và kỹ năng chuyên môn; không thể chia sẻ tức thời trên web cho cộng đồng.],
-
-      [Bản đồ thời tiết & 2D đại chúng (Windy, Google Maps)],
-      [Thân thiện, cập nhật thời tiết nhanh, dễ mở trên máy tính và điện thoại.],
-      [Chỉ là bản đồ 2D phẳng, thiếu địa hình 3D theo lưu vực, thiếu hồ chứa, mặt cắt đáy sông và dẫn đường sơ tán.],
-
-      [*Nền tảng WebGIS 3D — FVM 3D (Đề tài đề xuất)*],
-      [*Chạy 100% trên trình duyệt (WebGL 3D 60 FPS)*; hợp nhất Dual-DEM + GEBCO + 65 ĐVHC + 32 trạm/10 hồ + GeoAI/AI 1D + ngập 4D + biên tập sông 3D.],
-      [*Thu hẹp hoàn toàn khoảng cách* giữa thủy lực hàn lâm và thực tiễn: nén siêu nhẹ (1,94 MB), phản hồi $< 1$ ms, trực quan hóa 4D thời gian thực và hỗ trợ sơ tán tại chỗ.],
-    )
-  ],
-  caption: [Định vị ưu thế vượt trội của nền tảng WebGIS 3D FVM 3D so với các giải pháp hiện có.],
+  image("../assets/study_area_map.png", width: 48%),
+  caption: [Khu vực nghiên cứu Khánh Hòa – Ninh Thuận (địa hình Dual-DEM, sông cấp Strahler ≥ 3, 12 trạm thủy văn, 10 hồ chứa và phân vùng chia tập GeoAI).],
 )
 
-== Mục tiêu nghiên cứu và đóng góp độc lập của tác giả
+== Tổng quan nghiên cứu và so sánh công cụ
 
-*Mục tiêu tổng quát:* Xây dựng hoàn chỉnh nền tảng web *FVM 3D* đóng vai trò *Bản sao số (Digital Twin) địa hình – thủy văn 3D* cho toàn tỉnh Khánh Hòa mới, phục vụ trực quan hóa đa chiều, mô phỏng ngập 4D, cảnh báo sớm bằng AI, điều hướng sơ tán và biên tập sông suối trực tuyến. Bốn mục tiêu kỹ thuật cốt lõi gồm:
-+ Nén lưới *Dual-DEM* (FABDEM/NASADEM) xuống $< 3,0$ MB với độ trễ tra cứu $< 0,01$ ms/lượt, đồng bộ đo sâu GEBCO 2026 và 65 ĐVHC mới.
-+ Triển khai kiến trúc *Clean 3-Tier* (React 19, TypeScript 5.7 đạt 0 lỗi, MapLibre GL JS v5.2), sáng tạo giao thức `khanhhoa-dem://` vận hành mượt mà *60 FPS*.
-+ Tích hợp đồng bộ thuật toán vật lý (Bilinear, SCS-CN, Manning 1D, HAND 2D, Priority-Flood 2-Pass), *GeoAI Random Forest 60 cây* ($< 50$ ms), *AI 1D 96 giờ* (12 trạm) và xưởng biên tập *FVM River Editor Studio*.
-+ Đạt 100% kiểm thử tự động (21/21 phân hệ), đối chiếu ảnh vệ tinh Sentinel-1 SAR bão Damrey 2017 và khảo sát khả năng sử dụng chuẩn quốc tế *SUS*.
+Trên thế giới và tại Việt Nam, nhiều nghiên cứu đã chứng minh hiệu quả của chỉ số *HAND* (độ cao tương đối so với lòng dẫn gần nhất) trong lập bản đồ ngập nhanh quy mô lưu vực như Nobre và cộng sự (2011) [3]. Trong lĩnh vực học máy thủy văn, thuật toán cây quyết định và *Random Forest* thường được ứng dụng để đánh giá độ nhạy cảm ngập và lũ quét. Về truyền thông rủi ro, Macchione và cộng sự (2019) [4] chỉ ra rằng chuyển từ bản đồ 2D tĩnh sang môi trường WebGL 3D giúp người không chuyên nhận diện độ dốc và vùng trũng trực quan hơn.
 
-*Phân định phần việc:* Khai thác nguồn mở quốc tế (FABDEM v1.2, NASADEM, GEBCO 2026, RiverATLAS, Sentinel-1 SAR, Open-Meteo, MapLibre, React, Scikit-Learn), tác giả trực tiếp nghiên cứu phương pháp luận, viết kịch bản nén Dual-DEM cùng 25 sổ tay Jupyter, thiết kế kiến trúc 3 tầng, lập trình toàn bộ ứng dụng WebGIS 3D và thuật toán, xây dựng bộ kiểm thử tự động và tổ chức kiểm định thực nghiệm.
+Bảng 1 đối chiếu tính năng giữa *FVM 3D* và ba nhóm công cụ phổ biến hiện nay (cổng giám sát thiên tai trong nước *VNDMS/VRAIN*, trang thời tiết *Windy* và bộ công cụ GIS/thủy lực *QGIS/HEC-RAS*). Cần lưu ý rằng QGIS là phần mềm GIS tổng quát chứ không phải mô hình thủy lực; rào cản của QGIS và HEC-RAS đối với người dùng phổ thông là yêu cầu chuyên môn kỹ thuật và khâu chuẩn bị dữ liệu đầu vào phức tạp.
 
-= CÂU HỎI NGHIÊN CỨU, VẤN ĐỀ VÀ GIẢ THUYẾT KHOA HỌC
+#figure(
+  table(
+    columns: (1.05fr, 1.35fr, 1.4fr),
+    align: (left, left, left),
+    table.header([Nhóm công cụ], [Ưu điểm chính], [Hạn chế với người dùng phổ thông]),
+    [VNDMS, VRAIN], [Số liệu quan trắc mưa, mực nước chính thức theo thời gian thực.], [Hiển thị chủ yếu dạng bản đồ 2D và bảng điểm; ít trực quan hóa độ dốc địa hình 3D.],
+    [Windy], [Dễ mở trên web/điện thoại; theo dõi hướng gió, mây và lượng mưa trực quan.], [Không có lớp sông, hồ chứa địa phương hay phân tích vùng ngập theo lưu vực.],
+    [QGIS, HEC-RAS], [Chuyên sâu phân tích không gian (QGIS) và giải thủy động lực 1D–2D chi tiết (HEC-RAS).], [Đòi hỏi đào tạo chuyên môn, chuẩn bị dữ liệu phức tạp; khó chia sẻ tương tác nhanh.],
+    [FVM 3D (đề tài)], [Chạy trực tiếp trên trình duyệt; hợp nhất DEM 3D, sông, hồ và ràng buộc HAND.], [Mới là nguyên mẫu học tập – nghiên cứu; độ phân giải chưa tới từng tuyến phố.],
+  ),
+  caption: [So sánh tính năng giữa FVM 3D và các nhóm công cụ hiện có.],
+)
 
-== Vấn đề và câu hỏi nghiên cứu
+== Luận điểm cốt lõi, đóng góp và giả thuyết
 
-*Vấn đề trung tâm:* Làm thế nào để nén, chuẩn hóa và hợp nhất đồng bộ địa hình số, đo sâu cửa biển, mạng sông phân cấp, 32 trạm – 10 hồ chứa, khí tượng trực tiếp và mô hình học máy vào *một ứng dụng WebGIS 3D thuần trình duyệt* đạt phản hồi tức thời, mô phỏng ngập 4D chuẩn vật lý và hỗ trợ trực tiếp cộng đồng?
-+ *Câu hỏi 1 (Hiệu năng WebGIS 3D):* Mã hóa Int16 Base64 cho Dual-DEM kết hợp kiến trúc 3 tầng và giao thức `khanhhoa-dem://` có đưa dung lượng địa hình xuống $< 3,0$ MB, độ trễ tra cứu $< 0,01$ ms và duy trì 60 FPS trên trình duyệt phổ thông hay không?
-+ *Câu hỏi 2 (Hợp nhất Thủy lực – Địa hình):* Kết hợp địa hình trần FABDEM, đo sâu GEBCO 2026 – đáy sông âm, SCS-CN, Manning 1D, HAND 2D và Priority-Flood 2-Pass nâng cao độ trùng khớp không gian ngập (đối chiếu Sentinel-1 SAR bão Damrey 2017) ra sao?
-+ *Câu hỏi 3 (Edge GeoAI & Tác động thực tiễn):* Triển khai GeoAI Random Forest 60 cây và AI 1D 96 giờ chạy trực tiếp trên trình duyệt có đạt độ trễ $< 50$ ms, độ chính xác cao và điểm khả dụng SUS $> 80$ từ người dùng thực tế hay không?
+*Phạm vi và luận điểm chính:* Thay vì dàn trải theo mọi tính năng phụ trợ, luận điểm trung tâm của đề tài là: *phân vùng kịch bản hạ lưu kết hợp bộ lọc HAND và tràn bờ liên thông trên bản đồ 3D nhẹ cho IoU cao hơn phương pháp dâng nước phẳng (bathtub), trong đó bộ lọc HAND đóng góp thêm cải thiện ở rìa vùng cao*. Các tính năng khác (xem trắc diện mặt đất, công cụ vẽ sông, định vị GPS cục bộ, xuất mẫu báo cáo SitRep) đóng vai trò công cụ hỗ trợ thao tác trên cùng một nền tảng.
 
-== Giả thuyết khoa học
+*Tính mới và đối tượng sử dụng:* Đề tài kết hợp đồng thời hai lớp DEM (FABDEM bỏ tán phủ và NASADEM bề mặt), cắt biên phẳng ngoài ranh giới tỉnh Khánh Hòa mới và lưới liên thông thủy lực trên một ứng dụng web mở không cần cài đặt. Đối tượng phục vụ là học sinh trung học (học địa lý – STEM địa phương), người dân vùng trũng tìm hiểu đặc điểm địa hình và cán bộ cơ sở tham khảo trực quan.
 
-+ *Giả thuyết 1 (Hiệu năng vượt chuẩn):* Nén Dual-DEM Int16 Base64 nạp RAM kết hợp 9 bộ điều khiển WebGL độc lập và nạp lười giúp sa bàn 3D vận hành ổn định 60 FPS với dung lượng $< 3,0$ MB, truy vấn DEM $< 0,01$ ms và suy luận AI $< 50$ ms.
-+ *Giả thuyết 2 (Độ chính xác vật lý – viễn thám):* Hợp nhất FABDEM khử tán phủ, đo sâu GEBCO – đáy sông âm với mặt nạ $"HAND" <= 20$ m và Priority-Flood 2-Pass sẽ triệt tiêu ngập ảo vùng núi và tái hiện sát phạm vi ngập lịch sử ($"IoU" > 75\%$ so với Sentinel-1 SAR).
-+ *Giả thuyết 3 (Hiệu quả Edge AI & Ứng dụng):* Trí tuệ nhân tạo chạy trực tiếp phía trình duyệt kết hợp quản trị 32 trạm/10 hồ, quét ngập GPS 8 hướng và xưởng biên tập sông 3D đạt độ tin cậy cao trong cảnh báo sớm và nhận đánh giá xuất sắc (SUS $> 80$).
+*Giả thuyết kiểm chứng (dạng so sánh):* Đề tài kiểm tra ba giả thuyết so sánh trực tiếp thay vì đặt ngưỡng tùy ý:
++ *H1 (Nén và sai số):* Hạ mẫu lưới 30 m kết hợp mã hóa `Int16 Base64` giảm mạnh dung lượng truyền tải so với GeoTIFF gốc trong khi giữ sai số hạ mẫu đồng bằng dưới 1 m so với DEM nguồn.
++ *H2 (Phân vùng thủy văn + lọc HAND vs dâng phẳng):* Kịch bản phân vùng hạ lưu kết hợp bộ lọc HAND và tràn bờ liên thông đạt chỉ số giao trên hợp (IoU) cao hơn mức IoU tốt nhất cũng như mức đồng diện tích của phương pháp dâng nước phẳng (`bathtub`) khi đối chiếu tham chiếu Sentinel-1 SAR.
++ *H3 (Học máy vs ngưỡng đơn biến):* Mô hình Random Forest đạt điểm F1 cao hơn rõ rệt các luật ngưỡng đơn lẻ dựa trên riêng HAND hoặc riêng cao độ khi cùng tối ưu ngưỡng trên tập thẩm định.
+
+Bảng 2 tóm tắt các thuật ngữ viết tắt xuất hiện trong báo cáo.
+
+#figure(
+  table(
+    columns: (1.05fr, 2.45fr),
+    align: (left, left),
+    table.header([Thuật ngữ], [Ý nghĩa]),
+    [`DTM`, `DSM`, `Int16`, `Base64`], [Mô hình mặt đất trần (DTM) và bề mặt có tán phủ (DSM); số nguyên 2 byte và mã hóa văn bản.],
+    [`Strahler`, `HAND`], [Cấp phân nhánh sông; độ cao của một điểm so với mặt nước lòng dẫn gần nhất theo hướng thoát.],
+    [`bathtub`, `Priority-Flood`], [Dâng nước phẳng theo cao độ tuyệt đối; thuật toán duyệt hàng đợi ưu tiên xử lý trũng và liên thông.],
+    [`SAR`, `IoU`, `GEE`], [Ảnh radar Sentinel-1; chỉ số giao trên hợp; nền tảng điện toán đám mây Google Earth Engine.],
+    [`RP10/50/100`, `MNDBT`], [Kịch bản lũ chu kỳ lặp 10/50/100 năm; mực nước dâng bình thường của hồ chứa.],
+    [`MAE`, `RMSE`, `NSE`], [Sai số tuyệt đối trung bình; căn bậc hai sai số toàn phương trung bình; chỉ số Nash–Sutcliffe.],
+    [`Accuracy`, `F1`, `ROC/PR-AUC`], [Tỷ lệ phân loại đúng; trung bình điều hòa Precision–Recall; diện tích dưới đường cong ROC và Precision–Recall.],
+    [`Random Forest`, `Persistence`], [Mô hình tổ hợp nhiều cây quyết định; mô hình nền dự báo bằng cách giữ nguyên giá trị hiện tại.],
+    [`POI`, `SitRep`], [Điểm hạ tầng xung yếu (trường học, trạm y tế, cầu); mẫu báo cáo tình huống.],
+  ),
+  caption: [Bảng chú giải thuật ngữ dùng trong báo cáo.],
+)

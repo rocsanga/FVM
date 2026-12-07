@@ -146,6 +146,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const handleSaveCurrentRiverRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const handleApplyTo3DMapRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const handleEditSavedLakeRef = useRef<(lake: CustomLakeFeature) => void>(() => {});
+  const handleEditSavedRiverRef = useRef<(river: CustomRiverFeature) => void>(() => {});
 
   // Khởi tạo Editor Layers trên Map khi Modal mở
   useEffect(() => {
@@ -154,8 +155,14 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     RiverEditorController.setupEditorLayers(map);
     refreshCatalogs();
 
-    // Tự động nạp chồng các sông & hồ đã lưu lên bản đồ Studio ngay khi mở
-    exportManager.applyToRuntimeMap(map);
+    // Tự động nạp catalog tầng dự án & nạp chồng các sông/hồ đã lưu lên bản đồ Studio ngay khi mở
+    let cancelled = false;
+    (async () => {
+      await exportManager.ensureProjectCatalogLoaded();
+      if (cancelled) return;
+      refreshCatalogs();
+      await exportManager.applyToRuntimeMap(map);
+    })();
 
     const handleStudioRequestApply = async () => {
       await handleApplyTo3DMapRef.current();
@@ -205,6 +212,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      cancelled = true;
       window.removeEventListener('fvm:studio-request-apply', handleStudioRequestApply);
       window.removeEventListener('keydown', handleKeyDown);
       RiverEditorController.clearEditorLayers(map);
@@ -263,7 +271,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           const name = p.name || p.river_system || (isRiver ? `Nhánh Sông #${id}` : `Hồ Chứa #${id}`);
           const type: 'river' | 'lake' = isRiver ? 'river' : 'lake';
 
-          exportManager.eraseFeature(id, name, type, hit);
+          exportManager.eraseFeature(id, name, type);
           await exportManager.applyToRuntimeMap(map);
           refreshCatalogs();
           RiverEditorController.updateEraserHighlight(map, null);
@@ -326,7 +334,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
             exportManager.saveLake(lakeToEdit);
             if (p.id) {
-              exportManager.eraseFeature(p.id, lakeToEdit.properties.name, 'lake', hit);
+              exportManager.eraseFeature(p.id, lakeToEdit.properties.name, 'lake');
               await exportManager.applyToRuntimeMap(map);
             }
             handleEditSavedLakeRef.current(lakeToEdit);
@@ -341,6 +349,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
           if (coords && Array.isArray(coords) && coords.length >= 2) {
             const hyrivId = p.hyriv_id ? Number(p.hyriv_id) : nextStudioFeatureId(930000);
+            const existingSavedRiver = p.hyriv_id ? exportManager.getRiverById(hyrivId) : undefined;
+            if (existingSavedRiver) {
+              handleEditSavedRiverRef.current(existingSavedRiver);
+              RiverEditorController.updateEraserHighlight(map, null);
+              return;
+            }
             const riverToEdit: CustomRiverFeature = {
               type: 'Feature',
               properties: {
@@ -378,7 +392,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
             // Tự động ẩn tuyến sông gốc để tránh trùng lặp
             if (p.hyriv_id) {
-              exportManager.eraseFeature(p.hyriv_id, riverToEdit.properties.name, 'river', hit);
+              exportManager.eraseFeature(p.hyriv_id, riverToEdit.properties.name, 'river');
               await exportManager.applyToRuntimeMap(map);
               refreshCatalogs();
             }
@@ -837,6 +851,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       await handleUpdateSavedLake();
     }
     const success = await exportManager.applyToRuntimeMap(map);
+    await exportManager.persistToProjectFileNow();
     // Luôn phát tín hiệu đồng bộ tức thì sang bản đồ chính
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('fvm:river-data-updated', { detail: { timestamp: Date.now() } }));
@@ -876,6 +891,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setStatusMessage(`Đang chỉnh sửa tuyến đã lưu: "${river.properties.name}". Nhấp Cập Nhật khi hoàn thành.`);
     setStatusType('info');
   };
+  handleEditSavedRiverRef.current = handleEditSavedRiver;
 
   // Hủy chế độ chỉnh sửa tuyến đã lưu
   const handleCancelEditingSaved = () => {
@@ -992,7 +1008,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         if (res.success) {
           refreshCatalogs();
           if (map) await exportManager.applyToRuntimeMap(map);
-          setStatusMessage(`Đã nhập thành công ${res.count} tuyến sông từ tệp GeoJSON.`);
+          await exportManager.persistToProjectFileNow();
+          setStatusMessage(`Đã nhập thành công ${res.count} đối tượng sông/hồ và đồng bộ lên toàn bản đồ.`);
           setStatusType('success');
         } else {
           setStatusMessage(`Lỗi nhập GeoJSON: ${res.error}`);

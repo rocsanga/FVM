@@ -736,7 +736,7 @@ export class RiverLayersController {
       if (waterLayer && options.showWaterSurface !== undefined) {
         waterLayer.setVisible(options.showWaterSurface);
       }
-      // Chế độ Mặt Nước Chân Thực: làm dịu đường tim sông/viền polygon để WaterSurface3DLayer hiển thị liền mạch tự nhiên
+      // Chế độ Mặt Nước Chân Thực: đồng bộ tuyệt đối màu & độ mờ của sông/hồ chỉnh sửa với sông/hồ nền để WaterSurface3DLayer hiển thị liền mạch
       if (map.getLayer(RIVER_LAYERS.WATER_POLY_FILL)) {
         map.setPaintProperty(RIVER_LAYERS.WATER_POLY_FILL, 'fill-opacity', naturalMode ? 0.16 : 0.72);
       }

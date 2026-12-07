@@ -29,6 +29,32 @@ export interface HourlyWeatherForecast {
   isOfflineFallback: boolean;
 }
 
+export type WeatherEnsembleModelId = 'ecmwf_ifs025' | 'gfs_seamless' | 'icon_seamless';
+
+export interface RainModelSeries {
+  modelId: WeatherEnsembleModelId;
+  modelLabel: string;
+  /** Chuỗi lượng mưa theo giờ (mm/h): gồm quá khứ 24h và dự báo tới +24h */
+  hourlyRainMm: number[];
+  /** Thời gian ISO tương ứng từng giờ */
+  hourlyTimes: string[];
+  /** Vị trí chỉ số T0 (giờ hiện tại) trong mảng hourlyRainMm */
+  currentIndex: number;
+  /** Tổng mưa tích lũy 6h tới (+1h..+6h) */
+  next6hRainMm: number;
+  /** Tổng mưa 24h quá khứ */
+  past24hRainMm: number;
+  isOfflineFallback: boolean;
+}
+
+export interface MultiModelRainEnsemble {
+  latitude: number;
+  longitude: number;
+  fetchedAt: string;
+  models: RainModelSeries[];
+  isOfflineFallback: boolean;
+}
+
 export interface RainStationObservation {
   stationId: string;
   stationName: string;
@@ -447,6 +473,119 @@ export class WeatherApiLoader {
       forecast24h_mm: 64.2,
       weatherDescription: 'Mưa rải rác duyên hải Nam Trung Bộ (Lưu đệm)',
       fetchedAt: new Date().toISOString(),
+      isOfflineFallback: true,
+    };
+  }
+
+  /**
+   * Truy vấn song song nhiều mô hình mưa từ Open-Meteo (ECMWF, GFS, ICON)
+   * phục vụ hiển thị dải bất định min–max trong mô phỏng vật lý (Giai đoạn 1).
+   */
+  public static async fetchMultiModelRainEnsemble(
+    lat: number = 12.2533,
+    lon: number = 109.1522
+  ): Promise<MultiModelRainEnsemble> {
+    const cacheKey = `fvm_ensemble_rain_${lat.toFixed(2)}_${lon.toFixed(2)}`;
+    const modelDefs: Array<{ id: WeatherEnsembleModelId; label: string }> = [
+      { id: 'ecmwf_ifs025', label: 'ECMWF IFS' },
+      { id: 'gfs_seamless', label: 'NOAA GFS' },
+      { id: 'icon_seamless', label: 'DWD ICON' },
+    ];
+
+    return OfflineCacheService.getOrFetch<MultiModelRainEnsemble>(
+      cacheKey,
+      async () => {
+        try {
+          const modelsParam = modelDefs.map((m) => m.id).join(',');
+          const url = `${this.BASE_URL}?latitude=${lat}&longitude=${lon}&hourly=precipitation&models=${modelsParam}&timezone=Asia%2FBangkok&past_days=1&forecast_days=2`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Open-Meteo Ensemble API error ${res.status}`);
+          }
+          const raw = await res.json();
+          const hourly = raw.hourly || {};
+          const times: string[] = Array.isArray(hourly.time) ? hourly.time : [];
+          const nowHourPrefix = new Date().toISOString().slice(0, 13);
+          let curIdx = times.findIndex((t) => t.startsWith(nowHourPrefix));
+          if (curIdx < 0) curIdx = Math.min(23, Math.max(0, times.length - 25));
+
+          const models: RainModelSeries[] = modelDefs.map((def) => {
+            const key = `precipitation_${def.id}`;
+            const rawArr: unknown[] = Array.isArray(hourly[key])
+              ? hourly[key]
+              : Array.isArray(hourly.precipitation)
+              ? hourly.precipitation
+              : [];
+            const series = rawArr.map((v) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0));
+            const next6h = series.slice(curIdx + 1, curIdx + 7).reduce((s, v) => s + v, 0);
+            const past24h = series.slice(Math.max(0, curIdx - 23), curIdx + 1).reduce((s, v) => s + v, 0);
+            return {
+              modelId: def.id,
+              modelLabel: def.label,
+              hourlyRainMm: series,
+              hourlyTimes: times,
+              currentIndex: curIdx,
+              next6hRainMm: Number(next6h.toFixed(1)),
+              past24hRainMm: Number(past24h.toFixed(1)),
+              isOfflineFallback: false,
+            };
+          });
+
+          return {
+            latitude: Number(raw.latitude ?? lat),
+            longitude: Number(raw.longitude ?? lon),
+            fetchedAt: new Date().toISOString(),
+            models,
+            isOfflineFallback: false,
+          };
+        } catch (err) {
+          console.warn('[WeatherApiLoader] Không gọi được Open-Meteo đa mô hình, dùng dữ liệu mẫu ngoại tuyến:', err);
+          return this.createFallbackMultiModelEnsemble(lat, lon, modelDefs);
+        }
+      },
+      30 * 60 * 1000
+    );
+  }
+
+  private static createFallbackMultiModelEnsemble(
+    lat: number,
+    lon: number,
+    modelDefs: Array<{ id: WeatherEnsembleModelId; label: string }>
+  ): MultiModelRainEnsemble {
+    const now = new Date();
+    const times: string[] = [];
+    for (let i = -23; i <= 24; i++) {
+      times.push(new Date(now.getTime() + i * 3600000).toISOString().slice(0, 16));
+    }
+    const curIdx = 23;
+    // Ba dải cường độ mưa minh họa khác nhau giữa 3 mô hình (ECMWF vừa, GFS thấp hơn, ICON cao hơn)
+    const scales = [1.0, 0.78, 1.24];
+    const models: RainModelSeries[] = modelDefs.map((def, mIdx) => {
+      const s = scales[mIdx] ?? 1.0;
+      const series = times.map((_, idx) => {
+        const dt = idx - curIdx;
+        if (dt < -6 || dt > 12) return Number((0.4 * s).toFixed(1));
+        const pulse = Math.exp(-((dt - 2) * (dt - 2)) / 18.0);
+        return Number((18.5 * s * pulse).toFixed(1));
+      });
+      const next6h = series.slice(curIdx + 1, curIdx + 7).reduce((a, b) => a + b, 0);
+      const past24h = series.slice(0, curIdx + 1).reduce((a, b) => a + b, 0);
+      return {
+        modelId: def.id,
+        modelLabel: def.label,
+        hourlyRainMm: series,
+        hourlyTimes: times,
+        currentIndex: curIdx,
+        next6hRainMm: Number(next6h.toFixed(1)),
+        past24hRainMm: Number(past24h.toFixed(1)),
+        isOfflineFallback: true,
+      };
+    });
+    return {
+      latitude: lat,
+      longitude: lon,
+      fetchedAt: new Date().toISOString(),
+      models,
       isOfflineFallback: true,
     };
   }
