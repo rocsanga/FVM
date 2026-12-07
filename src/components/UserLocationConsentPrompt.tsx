@@ -136,7 +136,7 @@ export const UserLocationConsentPrompt: React.FC<UserLocationConsentPromptProps>
               Bạn có muốn bật định vị chính xác (GPS) trên bản đồ 3D?
             </div>
             <p className="text-[11px] text-slate-400 leading-snug">
-              Gắn chấm vị trí thực tế để bay tới xem ngập lụt xung quanh, mưa và gió tại chỗ. Không tự động bật bảng chi tiết.
+              Gắn chấm vị trí thực tế để tra cứu ngập lụt xung quanh, mưa và gió tại chỗ. Tọa độ GPS chỉ xử lý cục bộ trên trình duyệt, không lưu trữ trên máy chủ.
             </p>
           </div>
         </div>

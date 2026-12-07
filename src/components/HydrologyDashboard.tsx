@@ -169,7 +169,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
         };
       default:
         return {
-          label: '✓ An Toàn',
+          label: 'Dưới ngưỡng BĐ1',
           cls: 'bg-cyan-950/80 text-cyan-300 border-cyan-800 font-medium',
         };
     }
@@ -490,7 +490,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
           >
             <option value="all">Mọi Cấp Cảnh Báo</option>
             <option value="alert">Chỉ Điểm Có Báo Động (BĐ 1-3)</option>
-            <option value="normal">Điểm An Toàn</option>
+            <option value="normal">Điểm Dưới BĐ1 (Tham khảo)</option>
           </select>
 
           {/* Search Input */}

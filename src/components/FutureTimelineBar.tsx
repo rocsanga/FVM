@@ -176,7 +176,7 @@ export const TIMELINE_STAGES: TimelineDataPoint[] = [
   {
     hour: 72,
     label: '+72h',
-    stage: 'Hạ lưu thông suốt (An Toàn)',
+    stage: 'Nước rút về lòng dẫn (mô phỏng)',
     phase: 'future',
     discharge_m3s: 1150,
     water_rise_m: 0.3,

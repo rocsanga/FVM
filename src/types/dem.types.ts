@@ -67,6 +67,8 @@ export interface DemMetadata {
   originalResolutionMeters: number;
   gridResolutionMeters: number;
   encoding: string;
+  elevationScale?: number;
+  canopyScale?: number;
   dualDem?: {
     dtmSource: string;
     dsmSource: string;
@@ -83,6 +85,7 @@ export interface DemGridPayload {
   landmarks: LandmarkInfo[];
   elevationsBase64: string;
   dsmElevationsBase64?: string;
+  chmElevationsBase64?: string;
 }
 
 export type DemSourceMode = 'dtm' | 'dsm' | 'canopy';

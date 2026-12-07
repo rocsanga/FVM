@@ -1,80 +1,77 @@
 = DỮ LIỆU, KIẾN TRÚC VÀ PHƯƠNG PHÁP NGHIÊN CỨU
 
-== Nguồn dữ liệu và chuẩn hóa hai lớp địa hình
+== Nguồn dữ liệu, hệ quy chiếu và chuẩn hóa hai lớp địa hình
 
-Toàn bộ dữ liệu quy chiếu về hệ tọa độ WGS84 trong khung 108,517°–109,669° Đ và 11,299°–12,850° B (Đặc khu Trường Sa nằm ngoài khung này nên chưa có địa hình 3D). Bảng 3 phân tách rõ dữ liệu thực và dữ liệu khởi tạo/ước lượng.
+Toàn bộ dữ liệu quy chiếu về hệ tọa độ ngang `WGS84` trong khung 108,517°–109,669° Đ và 11,299°–12,850° B (Đặc khu Trường Sa nằm ngoài khung nên chưa có địa hình 3D). Về mặt chuẩn độ cao đứng, `FABDEM` và `NASADEM` dùng geoid `EGM2008`, trong khi mực nước các trạm thủy văn Việt Nam dùng hệ độ cao quốc gia Hòn Dấu; độ lệch giữa hai mặt chuẩn có thể đạt vài decimét đến gần 1 m (cùng bậc với độ sâu ngập nông). Hiện hệ thống dùng độ cao tương đối so với lòng dẫn (`HAND`) cho mô phỏng ngập nên triệt tiêu phần lớn độ lệch hằng số này, nhưng chưa quy đổi cao trình tuyệt đối sang mốc `VN2000/Hòn Dấu`. Bảng 3 phân tách dữ liệu thực và dữ liệu ước lượng/tổng hợp.
 
 #figure(
   table(
-    columns: (0.95fr, 1.35fr, 1.2fr),
+    columns: (0.95fr, 1.40fr, 1.15fr),
     align: (left, left, left),
-    table.header([Nhóm dữ liệu], [Nguồn và xử lý], [Tính chất]),
-    [Địa hình kép (Dual-DEM)], [FABDEM v1.2 (bỏ tán phủ) [5] & NASADEM (bề mặt) [6], gốc khoảng 30,8 m; hạ mẫu 8× thành lưới 699 × 519 (khoảng 247,4 m), mã hóa `Int16 Base64` còn 1,94 MB.], [Dữ liệu vệ tinh thực (đã hạ mẫu)],
-    [Độ sâu ven bờ], [GEBCO 2026 [7] tại 5 vịnh/đầm (Nha Trang sâu tới −51 m).], [Dữ liệu đo sâu toàn cầu],
-    [Sông, hồ, trạm], [RiverATLAS [8]; 65 ĐVHC; 32 điểm giám sát (9 trạm thủy văn, 13 trạm mưa, 10 hồ tổng 558,91 triệu m#super[3]).], [Tên và vị trí thật; mực nước/lưu lượng hiển thị là giá trị khởi tạo giả lập],
-    [Thời tiết & ảnh radar], [Open-Meteo trực tuyến; 4 đa giác bão Damrey từ Sentinel-1A [9].], [Thời tiết thật; 4 đa giác khái quát hóa],
-    [Mặt cắt, kịch bản & chuỗi 1D], [5 mặt cắt Manning 1D (hai điểm hạ lưu đáy âm −1,5 đến −4,2 m); đa giác kịch bản `RP10/50/100`, `T+24h`; chuỗi 1D 12 trạm.], [Tham số ước lượng, vùng minh họa tổng hợp quanh các rốn lũ và chuỗi sinh từ mưa],
+    table.header([Nhóm dữ liệu], [Nguồn và xử lý], [Tính chất & giấy phép]),
+    [Địa hình kép hai lớp],
+    [`FABDEM` v1.2 (bỏ cây và công trình) [5] & `NASADEM` [6], gốc 30,8 m; hạ mẫu khối `4×` (trung bình khối `4×4` kết hợp giữ cực tiểu `24.714` ô rãnh sông `RiverATLAS`) thành lưới *1.396 hàng (B–N) × 1.036 cột (Đ–T)* (`123,7 m`), lưu `Int16` bước `0,1 m` + chiều cao tán phủ nén vi sai `base64_delta_rle_v2` còn `2,34 MB`.],
+    [Dữ liệu vệ tinh thực (đã hạ mẫu); `FABDEM` mang giấy phép phi thương mại `CC BY-NC-SA 4.0`.],
+
+    [Độ sâu ven bờ], [`GEBCO` 2026 [7] tại 5 vịnh/đầm (Nha Trang sâu tới −51 m).], [Dữ liệu đo sâu toàn cầu (mở).],
+    [Sông, hồ, trạm, ĐVHC & POI],
+    [`RiverATLAS` [8]; 65 `ĐVHC` (sau NQ 202/2025/QH15); 11 điểm trú ẩn & 20 điểm xung yếu (`POI`); 32 điểm giám sát (9 trạm danh mục + 13 trạm mưa + 10 hồ tổng 558,91 triệu m#super[3]) và 3 nút mô phỏng 1D bổ sung.],
+    [Tên và vị trí tham khảo thực; mực nước/lưu lượng tĩnh là giá trị khởi tạo mô phỏng; ranh giới/POI tổng hợp nguồn mở.],
+
+    [Thời tiết, nền bản đồ & ảnh radar],
+    [`Open-Meteo` trực tuyến; 3 nền bản đồ (`Esri Imagery/Clarity`, `Google Satellite`, `EOX Sentinel-2`) + nền tối GPU; 4 đa giác bão Damrey từ `Sentinel-1A` [9]; nhãn tham chiếu `GloFAS` trên SitRep.],
+    [Thời tiết thật; 4 đa giác `SAR` khái quát hóa; nền bản đồ theo điều khoản từng nhà cung cấp; `GloFAS` mới gắn nhãn tham chiếu tĩnh.],
+
+    [Mặt cắt, kịch bản & chuỗi 1D],
+    [5 mặt cắt `Manning` 1D; 3 cấp kịch bản minh họa nhỏ/vừa/lớn (`RP10/50/100`), diễn biến 24 giờ; chuỗi 1D 12 nút trạm.],
+    [Tham số ước lượng, đa giác tổng hợp quanh 7 rốn lũ và chuỗi sinh từ mưa.],
   ),
-  caption: [Nguồn dữ liệu và mức độ thực nghiệm trong FVM 3D.],
+  caption: [Nguồn dữ liệu, giấy phép và mức độ thực nghiệm trong FVM 3D.],
 )
 
-*Lý giải mức giảm dung lượng 1,94 MB:* Tệp địa hình chứa hai lớp (FABDEM và NASADEM), mỗi lớp có 362.781 nút lưới lưu bằng số nguyên 2 byte mã hóa Base64 (khoảng 0,97 MB/lớp, tổng 1,94 MB). So với một tệp GeoTIFF 30 m gốc (hơn 17 MB), mức giảm dung lượng chủ yếu đến từ *hạ mẫu 64 lần* số điểm lưới (8× mỗi chiều) chứ không phải thuật toán nén đặc biệt, với đánh đổi là giảm chi tiết ở địa hình dốc.
-
-== Kiến trúc 3 tầng và vai trò của hai lưới 247,4 m – 92,8 m
-
-Ứng dụng chia thành 3 tầng độc lập (Hình 2): (1) *Tầng Dữ liệu* lưu tệp địa hình, bộ đệm ngoại tuyến trình duyệt và gọi dịch vụ thời tiết; (2) *Tầng Tính toán* thực hiện nội suy cao độ, thuật toán tràn bờ thủy văn và suy luận học máy; (3) *Tầng Hiển thị 3D* dựng địa hình WebGL với giao thức cắt biên tùy chỉnh giúp giữ nguyên khối 3D trong tỉnh Khánh Hòa mới và làm phẳng vùng ngoài tỉnh bằng ô đệm 0 m gọn nhẹ.
+*Chi tiết lưới 123,7 m và khắc phục sai số lượng tử `Int16`:* Phiên bản ban đầu dùng lưới bước nhảy `8×` (`data[::8, ::8]`, 699 × 519 nút, bước góc `0,002222°/ô` ~ `247,4 m`) lưu `Int16` theo đơn vị mét (`±0,5 m` lượng tử), gây mất chi tiết sườn dốc và thung lũng hẹp. Để khắc phục trong giới hạn `< 3 MB`, hệ thống đã chuyển sang: (i) *lưu `Int16` theo đơn vị décimét* (`hệ số tỷ lệ = 0,1 m`), giảm 10 lần sai số lượng tử xuống `±0,05 m` mà không tăng kích thước từ mã; (ii) *tổng hợp khối `4×4` căn tâm* (`1.396` hàng B–N × `1.036` cột Đ–T = `1.446.256` nút, bước góc `0,001111°/ô` ~ `123,7 m` tại xích đạo hoặc `121,0 m` Đ–T × `122,9 m` B–N ở `12,1°B`) kết hợp bảo toàn đáy thung lũng trên `24.714` ô sông `RiverATLAS` (`min(mean, min + 0,5 m)`); và (iii) *nén vi sai 2D + zero-RLE* (`base64_delta_rle_v2`) cùng tách lớp thứ hai thành chiều cao tán `DSM − DTM`, đạt `2,34 MB` và giải mã đồng bộ trong `< 45 ms`. Hình 2 minh họa bản đồ độ cao số `NASADEM` 30 m cùng biểu đồ phân bố cao trình vùng nghiên cứu.
 
 #figure(
-  block(width: 100%, stroke: 0.6pt + luma(140), inset: 5pt, radius: 3pt)[
-    #set text(size: 13pt)
-    #set par(justify: false, leading: 0.4em)
-    #grid(
-      columns: (1fr, 1fr, 1fr),
-      column-gutter: 5pt,
-      block(width: 100%, stroke: 0.5pt + luma(160), inset: 4pt)[
-        *1. Dữ liệu & Hai lưới*\
-        • *Lưới 247,4 m* (1,94 MB): nạp vào RAM để *hiển thị 3D* và tra cao độ điểm.\
-        • *Lưới 92,8 m*: tiền xử lý *thủy lực* vì 247,4 m không đủ phân giải lòng sông hẹp.
-      ],
-      block(width: 100%, stroke: 0.5pt + luma(160), inset: 4pt)[
-        *2. Động cơ Thủy văn & AI*\
-        • Nội suy song tuyến tính.\
-        • Dòng chảy SCS-CN, Manning 1D.\
-        • HAND và tràn bờ liên thông 2 lượt.\
-        • Random Forest (60 cây).
-      ],
-      block(width: 100%, stroke: 0.5pt + luma(160), inset: 4pt)[
-        *3. Giao diện 3D WebGL*\
-        • Dựng khối 3D theo ranh giới tỉnh, làm phẳng vùng ngoài.\
-        • Chuyển 3 nền bản đồ, xem mặt cắt, công cụ vẽ sông và báo cáo.
-      ],
-    )
-  ],
-  kind: image,
-  caption: [Kiến trúc 3 tầng và sự phân vai giữa lưới hiển thị 247,4 m với lưới thủy lực 92,8 m.],
+  image("../assets/dem_elevation.png", width: 96%),
+  caption: [Bản đồ độ cao số `NASADEM` 30 m khu vực Khánh Hòa – Ninh Thuận (trái) và phân bố cao trình địa hình thể hiện vùng đồng bằng duyên hải (< 20 m) và ranh giới bán sơn địa – núi cao (> 500 m) (phải).],
+)
+
+== Kiến trúc 3 tầng và luồng dữ liệu
+
+Ứng dụng tách thành 3 tầng độc lập (Hình 3): (1) Tầng Dữ liệu quản lý lưới web 123,7 m (`2,34 MB`), lưới thủy lực 92,8 m (`fvm_hydro_raster_90m.bin.gz`), bộ đệm trình duyệt và gọi API `Open-Meteo`; (2) Tầng Tính toán chạy nội suy song tuyến tính, chuỗi vật lý `SCS-CN → Muskingum → Manning 1D → HAND` và suy luận `Rừng ngẫu nhiên`; (3) Tầng Hiển thị 3D kết xuất bằng `MapLibre GL JS` với giao thức `khanhhoa-dem://` giữ khối 3D trong ranh giới tỉnh và làm phẳng vùng ngoài bằng ô đệm 0 m.
+
+#figure(
+  image("../assets/method_workflow.png", width: 100%),
+  caption: [Sơ đồ luồng dữ liệu qua 3 tầng của FVM 3D và sự phân vai giữa lưới hiển thị 123,7 m (nâng cấp từ 247,4 m) với lưới thủy lực 92,8 m.],
 )
 
 == Phương pháp thủy văn và học máy
 
-*1. Nội suy song tuyến tính cao độ:* Cao độ $h$ tại điểm bất kỳ trong ô lưới được nội suy từ 4 đỉnh lân cận $h_(00), h_(10), h_(01), h_(11)$ theo tọa độ tương đối trong ô lưới $d_x, d_y in [0, 1]$:
+*1. Nội suy song tuyến tính cao độ:* Cao độ $h$ tại điểm bất kỳ trong ô lưới được nội suy từ 4 đỉnh lân cận $h_(00), h_(10), h_(01), h_(11)$ theo tọa độ tương đối $d_x, d_y in [0, 1]$:
 $ h(d_x, d_y) = (1 - d_y)((1 - d_x) h_(00) + d_x h_(10)) + d_y ((1 - d_x) h_(01) + d_x h_(11)) $
 
-*2. Dòng chảy mặt SCS-CN và lưu lượng Manning 1D:* Phương pháp SCS-CN [10] ước lượng độ sâu dòng chảy mặt $Q_"run"$ (mm) từ lượng mưa $P$ (mm) và chỉ số đường cong $C N$ (với lượng giữ tối đa $S$ mm):
-$ S = 25400 / (C N) - 254, quad Q_"run" = cases(0 & "khi " P <= "0,2" S, (P - "0,2" S)^2 / (P + "0,8" S) & "khi " P > "0,2" S) $
-Với trận mưa giả định $P$ = 190 mm ở điều kiện ẩm trung bình (AMC II), vùng rừng dốc ($C N = 78$) sinh $Q_"run"$ = 124,8 mm (tỷ lệ 65,7%), còn vùng đô thị ($C N = 88$) sinh $Q_"run"$ = 154,0 mm (81,0%). Tại 5 mặt cắt sông, lưu lượng $Q_"flow"$ (m#super[3]/s) tính theo công thức Manning 1D: $Q_"flow" = (1/n) A R^(2/3) S_0^(1/2)$, trong đó $n$ là hệ số nhám (0,035–0,038), $A$ là diện tích ướt (m#super[2]), $R = A / P_w$ là bán kính thủy lực ($P_w$ là chu vi ướt, m) và $S_0$ là độ dốc đáy. Hình 3 trình bày 3 mặt cắt tiêu biểu: trạm Đồng Trăng (đáy +0,8 m; Báo động 3 là 11,0 m theo Quyết định 05/2020/QĐ-TTg [1]) và *hai trong ba mặt cắt có đáy âm* dưới mực nước biển trung bình (Cầu Vĩnh Phương −1,5 m; Cầu Xóm Bóng −4,2 m) dùng tham số ước lượng thủy lực vì ảnh vệ tinh không xuyên qua mặt nước sông.
+*2. Dòng chảy mặt `SCS-CN`, `Muskingum` và `Manning` 1D:* Phương pháp `SCS-CN` [10] (với giả định chuẩn tổn thất ban đầu $I_a = 0,2 S$) ước lượng độ sâu dòng chảy mặt $Q_"mặt"$ (mm) từ lượng mưa $P$ (mm) và chỉ số đường cong $C N$:
+$
+  S = 25400 / (C N) - 254, quad Q_"mặt" = cases(0 & "khi " P <= "0,2" S, (P - "0,2" S)^2 / (P + "0,8" S) & "khi " P > "0,2" S)
+$
+Ví dụ với kịch bản mưa lớn ngắn hạn $P = 190$ mm (khoảng 54% tổng mưa bão Damrey >350 mm) ở ẩm độ trung bình (AMC II), vùng rừng dốc ($C N = 78$) sinh $Q_"mặt" = 124,8$ mm (65,7%), còn đô thị ($C N = 88$) sinh $Q_"mặt" = 154,0$ mm (81,0%). Lưu lượng từ tiểu lưu vực được diễn toán qua 12 nút sông bằng phương pháp `Muskingum` [20] với tham số cấu hình ước lượng $K = "1,8–7,4 giờ"$ và $X = "0,16–0,25"$, sau đó quy đổi ra mực nước theo công thức `Manning` 1D: $Q = (1/n) A R^(2/3) S_0^(1/2)$. Tại Đồng Trăng (trạm chính thức theo QĐ 05/2020/QĐ-TTg [1], Báo động 3 = 11,0 m), lưu lượng đỉnh ước tính đạt 2.450 m#super[3]/s tại mực nước 12,2 m, phù hợp bậc độ lớn lũ lịch sử Damrey (đỉnh 12,18 m). Tuy nhiên, Hình 4 phân tách rõ: Cầu Vĩnh Phương và Cầu Xóm Bóng (cửa sông chịu thủy triều) không thuộc danh mục trạm QĐ 05/2020, nên các đường ngang trên hai mặt cắt này chỉ là ngưỡng tràn tham chiếu ước lượng(cùng đáy âm ước lượng −1,5 m và −4,2 m), không phải mực nước quy định pháp lý hay phân tích tần suất 100 năm chính thức.
 
 #figure(
-  image("../assets/river_bathymetry_clean.png", width: 88%),
-  caption: [Ba mặt cắt lòng sông tiêu biểu (Đồng Trăng đáy +0,8 m; Vĩnh Phương −1,5 m; Xóm Bóng −4,2 m) với ngưỡng Báo động 3 và chu kỳ lặp 100 năm.],
+  image("../assets/river_bathymetry_clean.png", width: 100%),
+  caption: [Ba mặt cắt lòng sông tiêu biểu (tham số ước lượng `Manning` 1D; tách bạch ngưỡng QĐ 05/2020 tại Đồng Trăng với ngưỡng tham chiếu ước lượng tại Vĩnh Phương và Xóm Bóng).],
 )
 
-*3. HAND, tràn bờ liên thông và cách tạo các kịch bản ngập:*
-- *Lưới thủy lực 92,8 m (HAND & tràn bờ):* Từ các ô sông RiverATLAS và hồ chứa, lượt duyệt 1 theo cao độ DEM tăng dần (cơ chế Priority-Flood [11]) gán cao độ đáy thung lũng gần nhất để tính chỉ số HAND [3]; lượt duyệt 2 theo ngưỡng bờ chắn thấp nhất xác định mực nước dâng tối thiểu (`spill_rise`) để nước tràn liên thông 8 hướng tới từng ô đất. Tại các điểm xung yếu, hệ thống kiểm tra ngưỡng cuốn trôi người đi bộ $v times h >= "0,64"$ m#super[2]/s [12].
-- *Cách tạo các lớp kịch bản `RP10/50/100` và `T+24h`:* Khác với lưới dâng đồng đều từ lòng sông, các lớp kịch bản `RP10/50/100` (7 vùng ngập trọng điểm tại Vĩnh Phương, Vĩnh Ngọc, Diên Điền, Ninh Hòa, Phước Sơn, An Hải, Sông Pha) và lớp diễn biến theo giờ `T+1h..T+24h` (6 vùng rốn lũ chính) được *xây dựng dạng đa giác tổng hợp quanh các rốn lũ hạ lưu đã biết* (độ rộng mở rộng theo hệ số chu kỳ lặp 0,85; 1,15; 1,45), KHÔNG phải đầu ra chạy giải phương trình thủy động lực 2D. Trong kiểm định, các lớp này đóng vai trò mặt nạ vùng ngập hạ lưu để thử nghiệm tác dụng cắt lọc của bộ lọc `HAND`.
+*3. Chỉ số `HAND`, tràn bờ liên thông và kịch bản minh họa:*
+- *Lưới thủy lực 92,8 m:* Từ mạng sông hồ `RiverATLAS`/`LakeATLAS`, thuật toán Priority-Flood [11] chạy hai lượt: lượt 1 tính độ cao tương đối `HAND` [3], lượt 2 mô phỏng nước tràn liên thông 8 hướng qua bờ thấp nhất có xét ma sát. Vận tốc $v$ (kiểm tra ngưỡng cuốn trôi $v times h >= "0,64"$ m#super[2]/s [12]) ước lượng theo `Manning` từ độ dốc địa hình và độ nhám tán phủ (`NASADEM − FABDEM`).
+- *Kịch bản minh họa (`RP10/50/100`):* Gồm 7 vùng rốn lũ hạ lưu (Vĩnh Phương, Vĩnh Ngọc, Diên Điền, Ninh Hòa, Phước Sơn, An Hải, Sông Pha) phóng theo hệ số bán kính `0,85 / 1,15 / 1,45` cho 3 mức Nhỏ/Vừa/Lớn. Đây là đa giác minh họa (không phải mô phỏng 2D hay phân tích tần suất lặp), dùng làm mặt nạ đánh giá các bộ lọc ngập.
 
-*4. Mô hình phân loại GeoAI (Random Forest 60 cây trên lưới 247,4 m):* Huấn luyện bằng scikit-learn theo Breiman [13] trên *134.267 ô đất liền của lưới web 247,4 m* (lọc trong ranh giới tỉnh từ lưới 699 × 519 điểm). Bốn đặc trưng gồm cao độ FABDEM, độ dốc theo toán tử Horn 3×3, khoảng cách ngắn nhất tới 1.171 đỉnh sông RiverATLAS cấp Strahler ≥ 3 và giá trị `HAND` ước lượng bằng hiệu cao độ ô lưới trừ cao độ DEM tại đỉnh sông gần nhất. Nhãn ngập lấy từ 4 đa giác bão Damrey 2017. Để giảm tự tương quan không gian, dữ liệu được *chia theo ba khối vĩ độ* (Hình 1): huấn luyện ở vùng Trung (39.991 ô), tinh chỉnh ngưỡng trên tập thẩm định vùng Bắc (33.239 ô) và đánh giá ở vùng Nam (61.037 ô). Cần lưu ý rằng tập kiểm tra vùng Nam chỉ có đúng 1 đa giác đơn giản hóa, nên phép kiểm định tách vùng này còn nhiều hạn chế.
+*4. Học máy không gian (`Rừng ngẫu nhiên` 60 cây):*
+- *Dữ liệu và chia khối:* Huấn luyện bằng `scikit-learn` [24] theo Breiman [13] trên `134.267` ô lưới `247,4 m` trong tỉnh, chia 3 khối vĩ độ (Hình 1): Trung (`39.991` ô, `2,48%` ngập), Bắc (`33.239` ô, `1,86%` ngập) để chọn siêu tham số (`60` cây, sâu tối đa `10`, ngưỡng `0,55`; đối chứng Hồi quy Logistic ngưỡng `0,20`), và Nam (`61.037` ô, `0,68%` ngập) làm tập kiểm tra độc lập.
+- *Bốn đặc trưng đầu vào:* Cao độ `FABDEM`, độ dốc `Horn` 3×3 [23], khoảng cách tới `1.171` đỉnh sông `Strahler ≥ 3` và `HAND*` (chênh cao với đỉnh sông gần nhất theo đường chim bay — khác với `HAND` thoát nước 92,8 m). Khi chạy trên trình duyệt, đặc trưng trích xuất trực tiếp từ lưới `123,7 m`.
+- *Kiểm định mở rộng:* Bổ sung kiểm định chéo luân phiên 3 vùng (`LORO-CV`) và bootstrap trên `384` khối không gian (`0,03° × 0,03°`).
 
-== Quy trình đối chiếu ảnh radar Sentinel-1 SAR
+== Quy trình đối chiếu ảnh radar xuyên mây Sentinel-1
 
-Ảnh *Sentinel-1A* (chế độ IW GRD, phân cực VV + VH, độ phân giải gốc 10 m) chụp ngày *05/11/2017* (lúc 10:48Z, sau tâm bão một ngày khi nước bắt đầu rút ở một số khu vực) so sánh với ảnh nền ngày *12/10/2017* [9]. Theo siêu dữ liệu xử lý trên Google Earth Engine, ảnh được lọc đốm Lee, tách mặt nước theo *ngưỡng tán xạ ngược tuyệt đối $sigma^0$ < −16,8 dB* theo phương pháp Otsu và loại sườn dốc ≥ 5° (thống kê toàn vùng ghi nhận 96,85 km#super[2]). Tệp lưu trên web hiện là 4 đa giác khái quát hóa (9–14 đỉnh/đa giác) có tổng diện tích hình học 134,03 km#super[2] (135,05 km#super[2] trên lưới 92,8 m). Đánh giá trùng khớp giữa vùng mô phỏng $M_"pred"$ và vùng tham chiếu $M_"obs"$ bằng chỉ số giao trên hợp:
-$ "IoU" = (|M_"pred" inter M_"obs"|) / (|M_"pred" union M_"obs"|), quad "Precision" = (|M_"pred" inter M_"obs"|) / (|M_"pred"|), quad "Recall" = (|M_"pred" inter M_"obs"|) / (|M_"obs"|) $
+Ảnh `Sentinel-1A` (10 m, chụp `05/11/2017` khi nước bắt đầu rút, đối chiếu nền `12/10/2017`) [9] được lọc nhiễu đốm `Lee` [22], tách nước bằng ngưỡng `Otsu` [21] ($sigma^0 < -16,8$ dB) và loại sườn dốc `≥ 5°`, thu được `96,85 km²` mặt nước. Trên web, lớp tham chiếu được rút gọn thành 4 đa giác khái quát (`134,03 km²`, raster hóa 92,8 m là `135,05 km²` — rộng hơn ~38% do gộp một phần mô đất không ngập).
+
+Do không lưu mặt nạ `SAR` 10 m thô, phép đo `IoU` đối chiếu trên 4 đa giác này theo 3 phạm vi: toàn đất liền tỉnh (`7.973,86 km²`), khung bao 4 đa giác (`2.885,50 km²`) và bên trong 7 vùng `RP50`. Riêng đa giác kiểm tra vùng Nam (Phan Rang – Đầm Nại) có nhiều ao tôm, ruộng muối và đầm phá nên dễ nhiễu tín hiệu nước trên ảnh `SAR`.

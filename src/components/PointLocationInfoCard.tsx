@@ -109,9 +109,9 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
             <div className="text-[10px] font-mono text-slate-400 flex items-center gap-2">
               <span>{lat.toFixed(4)}°N, {lon.toFixed(4)}°E</span>
               {elevationM !== null && (
-                <span className="inline-flex items-center gap-0.5 text-cyan-300">
+                <span className="inline-flex items-center gap-0.5 text-cyan-300" title="Cao độ nội suy từ lưới FABDEM hạ mẫu ~247 m (làm tròn mét, sai số ±1–9 m theo địa hình)">
                   <Mountain className="w-2.5 h-2.5" />
-                  {elevationM >= 0 ? `+${elevationM.toFixed(1)}` : elevationM.toFixed(1)} m
+                  ~{Math.round(elevationM)} m (±)
                 </span>
               )}
             </div>

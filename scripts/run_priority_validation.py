@@ -33,19 +33,10 @@ DATA_DIR = os.path.join(ROOT_DIR, "data")
 
 
 def load_dem_json():
-    path = os.path.join(PUBLIC_DATA, "khanhhoa_ninhthuan_dem_grid.json")
-    with open(path, "r", encoding="utf-8") as f:
-        d = json.load(f)
-    import base64
+    from dem_grid_codec import load_dem_grid_json
 
-    dtm = np.frombuffer(base64.b64decode(d["elevationsBase64"]), dtype=np.int16).reshape(
-        d["dimensions"]["rows"], d["dimensions"]["cols"]
-    )
-    dsm = None
-    if d.get("dsmElevationsBase64"):
-        dsm = np.frombuffer(base64.b64decode(d["dsmElevationsBase64"]), dtype=np.int16).reshape(
-            d["dimensions"]["rows"], d["dimensions"]["cols"]
-        )
+    path = os.path.join(PUBLIC_DATA, "khanhhoa_ninhthuan_dem_grid.json")
+    d, dtm, dsm = load_dem_grid_json(path)
     return d, dtm, dsm, os.path.getsize(path)
 
 

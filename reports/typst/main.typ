@@ -18,7 +18,7 @@
     if counter(page).get().first() > 1 {
       align(right)[
         #set text(size: 10pt, style: "italic", fill: luma(110))
-        Báo cáo nghiên cứu KHKT — Dự án FVM 3D (Khánh Hòa)
+
       ]
       v(-0.55em)
       line(length: 100%, stroke: 0.4pt + luma(200))
@@ -37,13 +37,13 @@
 )
 
 #set text(font: ("Times New Roman", "Libertinus Serif"), size: 14pt, lang: "vi", fill: rgb("#111827"))
-#set par(justify: true, leading: 0.46em, spacing: 0.44em)
-#set list(spacing: 0.28em, body-indent: 0.42em, marker: [•])
-#set enum(spacing: 0.28em, body-indent: 0.42em)
+#set par(justify: true, leading: 0.39em, spacing: 0.32em)
+#set list(spacing: 0.22em, body-indent: 0.38em, marker: [•])
+#set enum(spacing: 0.22em, body-indent: 0.38em)
 
 #set heading(numbering: "1.1.")
 #show heading.where(level: 1): it => {
-  block(above: 0.72em, below: 0.35em, sticky: true)[
+  block(above: 0.55em, below: 0.25em, sticky: true)[
     #set text(size: 14pt, weight: "bold", fill: navy)
     #it
     #v(-0.45em)
@@ -51,37 +51,37 @@
   ]
 }
 #show heading.where(level: 2): it => {
-  block(above: 0.56em, below: 0.26em, sticky: true)[
+  block(above: 0.44em, below: 0.20em, sticky: true)[
     #set text(size: 14pt, weight: "bold", fill: deep-blue)
     #it
   ]
 }
 #show heading.where(level: 3): it => {
-  block(above: 0.4em, below: 0.2em, sticky: true)[
+  block(above: 0.38em, below: 0.18em, sticky: true)[
     #set text(size: 14pt, weight: "bold", style: "italic", fill: rgb("#1E293B"))
     #it
   ]
 }
 
-#show raw: set text(size: 11.5pt)
+#show raw: set text(size: 11pt)
 #set table(
-  inset: (x: 3.5pt, y: 2.2pt),
+  inset: (x: 3.0pt, y: 1.8pt),
   stroke: 0.5pt + border-gray,
   fill: (_, y) => if y == 0 { deep-blue } else if calc.odd(y) { soft-bg } else { white },
 )
-#show table: set par(justify: false, leading: 0.42em)
-#show table: set text(size: 14pt)
+#show table: set par(justify: false, leading: 0.34em)
+#show table: set text(size: 12pt)
 #show table.cell.where(y: 0): set text(fill: white, weight: "bold")
 
-#set figure(gap: 0.35em)
-#show figure: set block(above: 0.36em, below: 0.36em, breakable: false)
+#set figure(gap: 0.26em)
+#show figure: set block(above: 0.26em, below: 0.26em, breakable: false)
 #show figure.where(kind: table): set figure(supplement: [Bảng])
 #show figure.where(kind: table): set figure.caption(position: top)
 #show figure.where(kind: image): set figure(supplement: [Hình])
-#show figure.caption: set text(size: 14pt, style: "italic", fill: rgb("#334155"))
+#show figure.caption: set text(size: 13pt, style: "italic", fill: rgb("#334155"))
 
 // ============================================================================
-// TRANG BÌA (COVER PAGE)
+// TRANG BÌA (COVER PAGE) — Đối chiếu quy định ẩn danh của cuộc thi trước khi nộp
 // ============================================================================
 #page(
   header: none,
@@ -95,53 +95,36 @@
   ),
 )[
   #align(center)[
-    #v(1.6em)
-    #text(size: 12pt, weight: "bold", fill: deep-blue)[CUỘC THI KHOA HỌC KỸ THUẬT ]
+    #v(1.4em)
+    #text(size: 12pt, weight: "bold", fill: deep-blue)[CUỘC THI KHOA HỌC KỸ THUẬT CẤP TỈNH]
     #v(0.25em)
     #text(size: 15pt, weight: "bold", fill: navy)[BÁO CÁO KẾT QUẢ NGHIÊN CỨU]
 
-    #v(0.9fr)
+    #v(0.8fr)
     #text(size: 13.5pt, weight: "bold", fill: accent-blue)[LĨNH VỰC DỰ THI: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG]
 
-    #v(0.7fr)
-    #block(
-      width: 94%,
-      fill: tint-bg,
-      stroke: 1pt + deep-blue,
-      radius: 6pt,
-      inset: (x: 12pt, y: 12pt),
-    )[
-      #text(size: 16pt, weight: "bold", fill: navy)[
-        FVM 3D - BẢN ĐỒ SÔNG NGÒI,
-        ĐỊA HÌNH 3D\
-        VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT
-        TẠI KHÁNH HÒA
-      ]
+    #v(0.65fr)
+
+    #text(size: 16pt, weight: "bold", fill: navy)[
+      FVM 3D – BẢN ĐỒ SÔNG NGÒI,
+      ĐỊA HÌNH 3D\
+      VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT
+      TẠI KHÁNH HÒA
     ]
 
-    #v(0.6em)
-    #text(size: 13.5pt, style: "italic", fill: rgb("#334155"))[
-
-    ]
-
-    #v(1fr)
-    #block(width: 82%)[
+    #v(0.8fr)
+    #block(width: 84%)[
       #align(left)[
+        #set par(justify: false, leading: 0.55em)
+        \
         *Người thực hiện:* Võ Nguyễn Hoàng Anh \
         *Người hướng dẫn:* Nguyễn Thị Hồng Gấm
       ]
     ]
 
-    #v(0.8fr)
-    #block(width: 90%)[
-      #set par(justify: true, leading: 0.45em)
-      #set text(size: 13pt)
-
-    ]
-
-    #v(1fr)
-    #text(size: 14pt, weight: "bold", fill: navy)[]
-    #v(0.6em)
+    #v(0.9fr)
+    #text(size: 13.5pt, weight: "bold", fill: navy)[KHÁNH HÒA, NĂM 2026]
+    #v(0.5em)
   ]
 ]
 
@@ -150,7 +133,7 @@
 #align(center)[
   #text(size: 14.5pt, weight: "bold", fill: navy)[MỤC LỤC]
 ]
-#v(0.3em)
+#v(0.25em)
 #outline(title: none, depth: 2, indent: 1.4em)
 #pagebreak()
 #include "chapters/B_descriptions.typ"

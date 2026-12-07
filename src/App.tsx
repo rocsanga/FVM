@@ -204,9 +204,12 @@ export default function App() {
               <CloudSun className="w-3 h-3 text-cyan-400" />
               <span>Open-Meteo Live</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-[11px] text-emerald-300">
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-[11px] text-emerald-300"
+              title="Dữ liệu nguồn: FABDEM v1.2 (CC BY-NC-SA 4.0), NASADEM, GEBCO 2026, RiverATLAS, Sentinel-1 (ESA Copernicus), Open-Meteo, Esri/Google/EOX. Chỉ phục vụ nghiên cứu & giáo dục."
+            >
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-              <span>GloFAS • Sentinel-1</span>
+              <span>FABDEM (CC BY-NC-SA) • Sentinel-1</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 bg-emerald-950/50 px-2 py-1 rounded-lg border border-emerald-800/60 font-mono">
@@ -304,8 +307,11 @@ export default function App() {
             </Suspense>
 
             <SimulationSafetyDisclaimer variant="banner" className="mb-2" />
-            <footer className="border-t border-slate-800/80 pt-4 pb-2 text-center text-xs text-slate-500">
-              FVM 3D System • Hệ thống Bản Đồ 3D Thủy Văn &amp; Địa Hình Tỉnh Khánh Hòa (Phục vụ nghiên cứu &amp; giáo dục)
+            <footer className="border-t border-slate-800/80 pt-4 pb-2 text-center text-xs text-slate-500 space-y-1">
+              <div>FVM 3D System • Hệ thống Bản Đồ 3D Thủy Văn &amp; Địa Hình Tỉnh Khánh Hòa (Phục vụ nghiên cứu &amp; giáo dục, không thay thế bản tin KTTV chính thức)</div>
+              <div className="text-[11px] text-slate-500">
+                Nguồn dữ liệu &amp; bản quyền: FABDEM v1.2 (Hawker et al., 2022 — <span className="text-slate-400">CC BY-NC-SA 4.0</span>), NASADEM (NASA), GEBCO 2026, RiverATLAS/LakeATLAS, ESA Sentinel-1, Open-Meteo, Esri/Google/EOX.
+              </div>
             </footer>
           </div>
         </div>

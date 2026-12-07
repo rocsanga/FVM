@@ -745,8 +745,8 @@ export class WeatherApiLoader {
     }
     return {
       floodRiskLevel: 'safe',
-      floodRiskText: 'Mức An Toàn',
-      actionAdvice: `Thủy văn tại ${areaName} duy trì ngưỡng bình thường, các tuyến giao thông và vùng trũng lưu thông an toàn.`,
+      floodRiskText: 'Chưa có dấu hiệu ngập',
+      actionAdvice: `Thủy văn tại ${areaName} hiện dưới ngưỡng cảnh báo mô hình; tiếp tục theo dõi bản tin chính thức của cơ quan KTTV.`,
     };
   }
 

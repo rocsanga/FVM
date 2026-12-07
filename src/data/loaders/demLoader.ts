@@ -8,7 +8,7 @@ import { OfflineCacheService } from '../cache/offlineCache';
 import type { DemGridPayload } from '../../types/dem.types';
 
 export class DemLoader {
-  private static readonly DEM_CACHE_KEY = 'fvm_dem_grid_30m';
+  private static readonly DEM_CACHE_KEY = 'fvm_dem_grid_v3';
   private static readonly DEFAULT_URL = '/data/khanhhoa_ninhthuan_dem_grid.json';
 
   /**

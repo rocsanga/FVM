@@ -94,20 +94,16 @@ def sha256_file(path: str) -> str:
 
 
 def load_dem_and_slope():
-    import base64
+    from dem_grid_codec import load_dem_grid_json
 
     print("[1/7] Nap luoi cao do FABDEM/NASADEM va tinh do doc Horn 3x3...")
-    with open(DEM_GRID_PATH, "r", encoding="utf-8") as f:
-        dem = json.load(f)
+    dem, elev_grid, _ = load_dem_grid_json(DEM_GRID_PATH)
 
     bounds = dem["bounds"]
     dims = dem["dimensions"]
     rows, cols = int(dims["rows"]), int(dims["cols"])
     cw, ch = float(dims["cellWidth"]), float(dims["cellHeight"])
     cell_m = float(dem.get("metadata", {}).get("gridResolutionMeters", 247.4))
-
-    raw_bytes = base64.b64decode(dem["elevationsBase64"])
-    elev_grid = np.frombuffer(raw_bytes, dtype=np.int16).reshape((rows, cols)).astype(np.float64)
 
     # Horn 3x3 slope (chi tinh noi bien, bien sao chep gia tri lan can gan nhat)
     z = elev_grid

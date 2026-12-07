@@ -44,6 +44,7 @@ export class DemRepository {
   private landmarks: LandmarkInfo[] = [];
   private elevations: Int16Array | null = null;
   private dsmElevations: Int16Array | null = null;
+  private elevationScale: number = 1;
   private activeMode: DemSourceMode = 'dtm';
   private invCellWidth: number = 0;
   private invCellHeight: number = 0;
@@ -79,13 +80,25 @@ export class DemRepository {
     this.dCols = data.dimensions.cols;
     this.invCellWidth = 1 / data.dimensions.cellWidth;
     this.invCellHeight = 1 / data.dimensions.cellHeight;
+    this.elevationScale = data.metadata.elevationScale ?? 1;
+
+    const encoding = data.metadata.encoding || 'base64_int16_le';
 
     // Giải mã Base64 sang Int16Array: FABDEM Bare-Earth DTM
-    this.elevations = this.decodeBase64ToInt16(data.elevationsBase64);
+    this.elevations = this.decodeGridArray(data.elevationsBase64, this.dRows, this.dCols, encoding);
 
-    // Giải mã NASADEM Surface DSM nếu có
+    // Giải mã NASADEM Surface DSM (ưu tiên trường đầy đủ hoặc tái tạo từ CHM = DSM - DTM)
     if (data.dsmElevationsBase64) {
-      this.dsmElevations = this.decodeBase64ToInt16(data.dsmElevationsBase64);
+      this.dsmElevations = this.decodeGridArray(data.dsmElevationsBase64, this.dRows, this.dCols, encoding);
+    } else if (data.chmElevationsBase64) {
+      const chm = this.decodeGridArray(data.chmElevationsBase64, this.dRows, this.dCols, encoding);
+      const canopyScale = data.metadata.canopyScale ?? 1;
+      const factor = canopyScale / this.elevationScale;
+      const dsm = new Int16Array(this.elevations.length);
+      for (let i = 0; i < this.elevations.length; i++) {
+        dsm[i] = this.elevations[i] + Math.round(chm[i] * factor);
+      }
+      this.dsmElevations = dsm;
     } else {
       this.dsmElevations = null;
     }
@@ -115,7 +128,7 @@ export class DemRepository {
     if (this.isLoaded) return;
     try {
       const data = await OfflineCacheService.getOrFetch<DemGridPayload>(
-        'fvm_dem_grid_30m',
+        'fvm_dem_grid_v3',
         async () => {
           const response = await fetch(url);
           if (!response.ok) {
@@ -133,12 +146,12 @@ export class DemRepository {
   }
 
   /**
-   * Giải mã Base64 sang Int16Array nhị phân
+   * Giải mã Base64 sang byte array nhị phân
    */
-  private decodeBase64ToInt16(b64: string): Int16Array {
+  private decodeBase64ToBytes(b64: string): Uint8Array {
     if (typeof Buffer !== 'undefined') {
       const buf = Buffer.from(b64, 'base64');
-      return new Int16Array(buf.buffer, buf.byteOffset, buf.length / 2);
+      return new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
     }
     const binaryString = atob(b64);
     const len = binaryString.length;
@@ -146,7 +159,82 @@ export class DemRepository {
     for (let i = 0; i < len; i++) {
       bytes[i] = binaryString.charCodeAt(i);
     }
-    return new Int16Array(bytes.buffer);
+    return bytes;
+  }
+
+  /**
+   * Giải mã Base64 sang Int16Array (hỗ trợ cả raw Int16 lẫn nén delta-RLE 2D)
+   */
+  private decodeGridArray(b64: string, rows: number, cols: number, encoding: string): Int16Array {
+    if (encoding === 'base64_delta_rle_v2') {
+      return this.decodeDeltaRleV2(this.decodeBase64ToBytes(b64), rows, cols);
+    }
+    return this.decodeBase64ToInt16(b64);
+  }
+
+  private decodeDeltaRleV2(bytes: Uint8Array, rows: number, cols: number): Int16Array {
+    const total = rows * cols;
+    const out = new Int16Array(total);
+    let ptr = 0;
+    let idx = 0;
+    let r = 0;
+    let c = 0;
+
+    const pushResidual = (res: number) => {
+      let pred = 0;
+      if (r === 0 && c > 0) {
+        pred = out[idx - 1];
+      } else if (c === 0 && r > 0) {
+        pred = out[idx - cols];
+      } else if (r > 0 && c > 0) {
+        pred = (out[idx - 1] + out[idx - cols]) >> 1;
+      }
+      out[idx++] = pred + res;
+      if (++c === cols) {
+        c = 0;
+        r++;
+      }
+    };
+
+    while (idx < total && ptr < bytes.length) {
+      const code = bytes[ptr++];
+      if (code <= 0x78) {
+        const r1 = ((code / 11) | 0) - 5;
+        const r2 = (code % 11) - 5;
+        pushResidual(r1);
+        if (idx < total) pushResidual(r2);
+      } else if (code <= 0xb8) {
+        const run = code - 0x79 + 3;
+        for (let k = 0; k < run && idx < total; k++) {
+          pushResidual(0);
+        }
+      } else if (code <= 0xf8) {
+        pushResidual(code - 0xb9 - 32);
+      } else if (code <= 0xfe) {
+        const b1 = bytes[ptr++];
+        const val = (((code - 0xf9) << 8) | b1) - 768;
+        pushResidual(val);
+      } else {
+        const lo = bytes[ptr++];
+        const hi = bytes[ptr++];
+        let raw = lo | (hi << 8);
+        if (raw >= 32768) raw -= 65536;
+        out[idx++] = raw;
+        if (++c === cols) {
+          c = 0;
+          r++;
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Giải mã Base64 sang Int16Array nhị phân
+   */
+  private decodeBase64ToInt16(b64: string): Int16Array {
+    const bytes = this.decodeBase64ToBytes(b64);
+    return new Int16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2);
   }
 
   /**
@@ -254,7 +342,7 @@ export class DemRepository {
 
     const dtmTop = q00 * (1 - dx) + q10 * dx;
     const dtmBottom = q01 * (1 - dx) + q11 * dx;
-    let dtmElevation = dtmTop * (1 - dy) + dtmBottom * dy;
+    let dtmElevation = (dtmTop * (1 - dy) + dtmBottom * dy) * this.elevationScale;
 
     // Tích hợp GEBCO Topobathy: Khi cao độ <= 0 (vùng mặt biển/cửa sông), tính toán độ sâu đáy biển thực tế
     if (dtmElevation <= 0) {
@@ -272,7 +360,7 @@ export class DemRepository {
 
       const dsmTop = s00 * (1 - dx) + s10 * dx;
       const dsmBottom = s01 * (1 - dx) + s11 * dx;
-      dsmElevation = dsmTop * (1 - dy) + dsmBottom * dy;
+      dsmElevation = (dsmTop * (1 - dy) + dsmBottom * dy) * this.elevationScale;
       if (dsmElevation <= 0) {
         dsmElevation = this.estimateGebcoBathymetry(lon, lat, dsmElevation);
       }

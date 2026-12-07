@@ -40,12 +40,17 @@ export function useMapElevationHUD(
     if (!showElevationHUD) return;
 
     let animId: number;
+    let isWarmup = true;
     const updateFps = () => {
       fpsFrameCount.current++;
       const now = performance.now();
       if (now - fpsLastTime.current >= 1000) {
         const calculatedFps = Math.min(60, Math.max(1, Math.round((fpsFrameCount.current * 1000) / (now - fpsLastTime.current))));
-        setFps((prev) => (Math.abs(prev - calculatedFps) >= 2 ? calculatedFps : prev));
+        if (isWarmup) {
+          isWarmup = false;
+        } else {
+          setFps((prev) => (Math.abs(prev - calculatedFps) >= 2 ? calculatedFps : prev));
+        }
         fpsFrameCount.current = 0;
         fpsLastTime.current = now;
       }

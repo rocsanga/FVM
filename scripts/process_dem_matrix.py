@@ -16,6 +16,9 @@ import base64
 import math
 import numpy as np
 import tifffile
+from PIL import Image, ImageDraw
+
+from dem_grid_codec import encode_delta_rle_v2, decode_delta_rle_v2
 
 # Set UTF-8 encoding for stdout on Windows
 if sys.platform == "win32":
@@ -226,57 +229,104 @@ def main():
     print(f"➡️ Kết luận: Thuật toán mã hóa/giải mã Terrain-RGB đạt chuẩn sai số bước lượng tử < 0.1m!")
 
     print("\n" + "-" * 70)
-    print("⚡ XUẤT LƯỚI CAO ĐỘ NÉN KÉP (DUAL-DEM MATRIX) CHO CLIENT:")
+    print("⚡ XUẤT LƯỚI CAO ĐỘ NÉN KÉP (DUAL-DEM 4× DECIMET + BẢO TOÀN THUNG LŨNG):")
     print("-" * 70)
-    downsample_factor = 8
-    sub_data = data[::downsample_factor, ::downsample_factor]
-    grid_rows, grid_cols = sub_data.shape
+    downsample_factor = 4
+    elevation_scale = 0.1
+    canopy_scale = 1.0
+
+    grid_rows = rows // downsample_factor
+    grid_cols = cols // downsample_factor
     grid_cell_w = pixel_scale * downsample_factor
     grid_cell_h = pixel_scale * downsample_factor
 
+    # Căn tâm khối 4x4 để loại bỏ độ lệch nửa ô khi nội suy song tuyến tính
+    half_block_offset = (downsample_factor - 1) * 0.5
+    grid_west = west + half_block_offset * pixel_scale
+    grid_north = north - half_block_offset * pixel_scale
+    grid_east = grid_west + grid_cols * grid_cell_w
+    grid_south = grid_north - grid_rows * grid_cell_h
+
+    raw_crop = data[: grid_rows * downsample_factor, : grid_cols * downsample_factor].astype(np.float32)
+    block_view = raw_crop.reshape(grid_rows, downsample_factor, grid_cols, downsample_factor)
+    sub_mean = block_view.mean(axis=(1, 3))
+    sub_min = block_view.min(axis=(1, 3))
+
+    # Bảo toàn lòng thung lũng / hành lang sông theo RiverATLAS để không bị trung bình khối làm đầy rãnh thoát nước
+    rivers_path = os.path.join(OUTPUT_DIR, 'hydro', 'riveratlas_khanhhoa_ninhthuan.geojson')
+    if os.path.exists(rivers_path):
+        with open(rivers_path, 'r', encoding='utf-8') as rf:
+            riv_data = json.load(rf)
+        riv_img = Image.new('L', (grid_cols, grid_rows), 0)
+        riv_draw = ImageDraw.Draw(riv_img)
+        for ft in riv_data.get('features', []):
+            geom = ft.get('geometry', {})
+            gtype = geom.get('type')
+            coords = geom.get('coordinates', [])
+            lines = [coords] if gtype == 'LineString' else (coords if gtype == 'MultiLineString' else [])
+            for line in lines:
+                pts = [((pt[0] - grid_west) / grid_cell_w, (grid_north - pt[1]) / grid_cell_h) for pt in line]
+                if len(pts) >= 2:
+                    riv_draw.line(pts, fill=1, width=1)
+        river_mask = np.array(riv_img) > 0
+        sub_dtm_f = np.where(river_mask, np.minimum(sub_mean, sub_min + 0.5), sub_mean)
+        print(f"   - Bảo toàn rãnh sông RiverATLAS: {int(river_mask.sum()):,} ô thung lũng dùng min-conditioning")
+    else:
+        sub_dtm_f = sub_mean
+
+    sub_data_q = np.round(sub_dtm_f / elevation_scale).astype(np.int16)
+
     print(f"   - Hệ số giảm mẫu: 1/{downsample_factor} (Độ phân giải ~{grid_cell_w * 111320:.1f}m/cell)")
+    print(f"   - Bước lượng tử Int16: {elevation_scale} m (sai số làm tròn ±{elevation_scale/2:.2f} m)")
     print(f"   - Kích thước lưới: {grid_cols} cột x {grid_rows} dòng = {grid_cols * grid_rows:,} điểm đo")
 
-    # Ma hoa Base64 Int16 Little-Endian
-    int16_bytes = sub_data.astype(np.int16).tobytes()
-    b64_elevations = base64.b64encode(int16_bytes).decode('ascii')
+    dtm_encoded = encode_delta_rle_v2(sub_data_q)
+    assert np.array_equal(decode_delta_rle_v2(dtm_encoded, grid_rows, grid_cols), sub_data_q), "Lỗi roundtrip DTM!"
+    b64_elevations = base64.b64encode(dtm_encoded).decode('ascii')
 
-    # Ma hoa DSM neu co
-    b64_dsm = None
-    sub_dsm = None
+    # Mã hóa chiều cao tán rừng/công trình CHM = DSM - DTM
+    b64_chm = None
+    sub_dsm_f = None
     mean_canopy = 0.0
     max_canopy = 0
     if dsm_data is not None:
-        sub_dsm = dsm_data[::downsample_factor, ::downsample_factor].astype(np.int16)
-        b64_dsm = base64.b64encode(sub_dsm.tobytes()).decode('ascii')
-        diff_grid = np.clip(sub_dsm.astype(np.float32) - sub_data.astype(np.float32), 0, 150)
-        land_mask = (sub_data > 0)
+        dsm_crop = dsm_data[: grid_rows * downsample_factor, : grid_cols * downsample_factor].astype(np.float32)
+        sub_dsm_f = dsm_crop.reshape(grid_rows, downsample_factor, grid_cols, downsample_factor).mean(axis=(1, 3))
+        diff_grid = np.clip(sub_dsm_f - sub_dtm_f, 0.0, 150.0)
+        chm_q = np.round(diff_grid / canopy_scale).astype(np.int16)
+        chm_encoded = encode_delta_rle_v2(chm_q)
+        assert np.array_equal(decode_delta_rle_v2(chm_encoded, grid_rows, grid_cols), chm_q), "Lỗi roundtrip CHM!"
+        b64_chm = base64.b64encode(chm_encoded).decode('ascii')
+
+        land_mask = sub_dtm_f > 0
         mean_canopy = float(np.mean(diff_grid[land_mask]))
-        max_canopy = int(np.max(diff_grid[land_mask]))
+        max_canopy = int(np.max(chm_q[land_mask]))
         print(f"   - Thảm phủ tán rừng/vật cản: Chiều cao trung bình={mean_canopy:.1f}m, Cực đại={max_canopy}m")
 
-    # Dong goi JSON
+    # Đóng gói JSON
     output_payload = {
         "metadata": {
             "title": "Hệ thống Lưới cao độ Kép DUAL-DEM (FABDEM 30m DTM & NASADEM 30m DSM) Khánh Hòa - Ninh Thuận",
-            "version": "2.0.0",
+            "version": "3.0.0",
             "source": "FABDEM v1.2 (Bristol) & NASADEM 30m (NASA JPL)",
-            "generatedAt": "2026-11-19T13:24:00Z",
+            "generatedAt": "2026-12-07T16:10:00Z",
             "downsampleFactor": downsample_factor,
             "originalResolutionMeters": 30.8,
             "gridResolutionMeters": round(grid_cell_w * 111320, 1),
-            "encoding": "base64_int16_le",
+            "encoding": "base64_delta_rle_v2",
+            "elevationScale": elevation_scale,
+            "canopyScale": canopy_scale,
             "dualDem": {
                 "dtmSource": "FABDEM v1.2 (Bare-Earth Digital Terrain Model 30m)",
                 "dsmSource": "NASADEM 30m (Surface Digital Surface Model 30m)",
-                "description": "Kiến trúc DEM Kép: FABDEM phục vụ mô phỏng ngập lụt, thủy văn dòng chảy; NASADEM phục vụ xác định chiều cao tán rừng, công trình và độ nhám thủy lực."
+                "description": "Kiến trúc DEM Kép 4× (123,7m, bước lượng tử 0,1m, bảo toàn rãnh sông RiverATLAS): FABDEM phục vụ mô phỏng ngập lụt, thủy văn; NASADEM phục vụ chiều cao tán rừng và độ nhám thủy lực."
             }
         },
         "bounds": {
-            "west": round(west, 7),
-            "south": round(south, 7),
-            "east": round(east, 7),
-            "north": round(north, 7)
+            "west": round(grid_west, 7),
+            "south": round(grid_south, 7),
+            "east": round(grid_east, 7),
+            "north": round(grid_north, 7)
         },
         "dimensions": {
             "rows": grid_rows,
@@ -286,12 +336,12 @@ def main():
             "totalPoints": grid_rows * grid_cols
         },
         "stats": {
-            "minElevation": int(np.min(sub_data)),
-            "maxElevation": int(np.max(sub_data)),
-            "meanElevation": round(float(np.mean(sub_data)), 1),
-            "dsmMinElevation": int(np.min(sub_dsm)) if sub_dsm is not None else min_elev,
-            "dsmMaxElevation": int(np.max(sub_dsm)) if sub_dsm is not None else max_elev,
-            "dsmMeanElevation": round(float(np.mean(sub_dsm)), 1) if sub_dsm is not None else mean_elev,
+            "minElevation": round(float(np.min(sub_dtm_f)), 1),
+            "maxElevation": round(float(np.max(sub_dtm_f)), 1),
+            "meanElevation": round(float(np.mean(sub_dtm_f)), 1),
+            "dsmMinElevation": round(float(np.min(sub_dsm_f)), 1) if sub_dsm_f is not None else min_elev,
+            "dsmMaxElevation": round(float(np.max(sub_dsm_f)), 1) if sub_dsm_f is not None else max_elev,
+            "dsmMeanElevation": round(float(np.mean(sub_dsm_f)), 1) if sub_dsm_f is not None else mean_elev,
             "meanCanopyHeight": round(mean_canopy, 1),
             "maxCanopyHeight": max_canopy,
             "originalMin": min_elev,
@@ -302,8 +352,8 @@ def main():
         "elevationsBase64": b64_elevations
     }
 
-    if b64_dsm is not None:
-        output_payload["dsmElevationsBase64"] = b64_dsm
+    if b64_chm is not None:
+        output_payload["chmElevationsBase64"] = b64_chm
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(OUTPUT_JSON, 'w', encoding='utf-8') as f:

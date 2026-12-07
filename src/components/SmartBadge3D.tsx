@@ -36,7 +36,7 @@ export interface SmartBadge3DProps {
 
 function AlertBadge({ status }: { status: string }) {
   const labels: Record<string, { label: string; cls: string }> = {
-    normal: { label: '✓ An Toàn', cls: 'bg-cyan-950/80 text-cyan-300 border-cyan-700' },
+    normal: { label: 'Dưới ngưỡng BĐ1', cls: 'bg-cyan-950/80 text-cyan-300 border-cyan-700' },
     alert1: { label: '⚡ Báo Động 1', cls: 'bg-yellow-950/80 text-yellow-300 border-yellow-700' },
     alert2: { label: '⚠ Báo Động 2', cls: 'bg-orange-950/80 text-orange-300 border-orange-700' },
     alert3: { label: '🚨 Báo Động 3', cls: 'bg-red-950/80 text-red-300 border-red-700 animate-pulse' },

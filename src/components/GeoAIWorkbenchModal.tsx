@@ -252,6 +252,22 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                         </tr>
                       </thead>
                       <tbody>
+                        <tr className="text-slate-400">
+                          <td className="p-2 border border-slate-700">Luật đơn biến Cao độ (-elevation)</td>
+                          <td className="p-2 border border-slate-700 font-mono">—</td>
+                          <td className="p-2 border border-slate-700 font-mono">11,88% (≤4m)</td>
+                          <td className="p-2 border border-slate-700 font-mono">65,31% (≤4m)</td>
+                          <td className="p-2 border border-slate-700 font-mono">0.2010 (≤4m)</td>
+                          <td className="p-2 border border-slate-700 font-mono">0.0972</td>
+                        </tr>
+                        <tr className="text-slate-400">
+                          <td className="p-2 border border-slate-700">Luật đơn biến HAND ước lượng (-hand)</td>
+                          <td className="p-2 border border-slate-700 font-mono">—</td>
+                          <td className="p-2 border border-slate-700 font-mono">2,78% (≤1m)</td>
+                          <td className="p-2 border border-slate-700 font-mono">48,33% (≤1m)</td>
+                          <td className="p-2 border border-slate-700 font-mono">0.0530 (≤1m)</td>
+                          <td className="p-2 border border-slate-700 font-mono">0.0285</td>
+                        </tr>
                         <tr className="text-slate-300">
                           <td className="p-2 border border-slate-700 font-semibold">{baseline.modelName}</td>
                           <td className="p-2 border border-slate-700 font-mono">{baseline.validation.f1.toFixed(4)}</td>
@@ -477,7 +493,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="text-sm font-bold text-white">
-                            Xác Suất Ngập RF: <span className="font-mono text-cyan-300 text-base">{prediction.flood_probability_pct}%</span>
+                            Mức Nguy Cơ Tương Đối RF: <span className="font-mono text-cyan-300 text-base">{prediction.flood_probability_pct}%</span>
                             <span className="text-xs font-mono text-slate-400 ml-1">± {prediction.rf_uncertainty_std_pct}%</span>
                           </h4>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
@@ -487,11 +503,11 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                                 ? 'bg-amber-950 text-amber-300 border border-amber-700'
                                 : 'bg-emerald-950 text-emerald-300 border border-emerald-700'
                           }`}>
-                            {prediction.model_inundation_positive ? 'Phân loại: NGẬP' : 'Phân loại: KHÔNG NGẬP'} (Ngưỡng {prediction.decision_threshold_pct}%)
+                            {prediction.model_inundation_positive ? 'Dấu hiệu ngập (mô hình)' : 'Chưa có dấu hiệu (không đảm bảo an toàn)'} (Ngưỡng {prediction.decision_threshold_pct}%)
                           </span>
                         </div>
                         <span className="text-[11px] text-slate-400">
-                          {prediction.rf_trees_voting_flood}/{prediction.rf_total_trees} cây bỏ phiếu ngập • Tham chiếu gần nhất: {prediction.nearest_poi}
+                          {prediction.rf_trees_voting_flood}/{prediction.rf_total_trees} cây bỏ phiếu • Chỉ số nguy cơ tương đối (chưa hiệu chuẩn xác suất thực tế) • Gần nhất: {prediction.nearest_poi}
                         </span>
                       </div>
                     </div>

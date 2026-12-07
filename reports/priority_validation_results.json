@@ -1,44 +1,44 @@
 {
-  "generated_at": "2026-12-06T12:42:52.224329+00:00",
+  "generated_at": "2026-12-07T09:11:01.512455+00:00",
   "scope_note": "Đối chiếu kỹ thuật nội bộ trên dữ liệu hiện có trong kho mã; chưa có điểm đo trắc địa GNSS/VN2000 độc lập hoặc quan trắc cơ quan thẩm quyền bên ngoài.",
   "elevation_comparison": {
-    "dem_grid_file_bytes": 1941420,
-    "dem_grid_points": 362781,
+    "dem_grid_file_bytes": 2452724,
+    "dem_grid_points": 1446256,
     "web_dtm_247m_vs_fabdem_30m_5000pts": {
       "n": 5000,
-      "mean_bias_m": -0.123,
-      "mae_m": 5.165,
-      "rmse_m": 10.324,
-      "median_abs_m": 0.464,
-      "p95_abs_m": 24.667,
-      "max_abs_m": 83.711
+      "mean_bias_m": -0.382,
+      "mae_m": 3.285,
+      "rmse_m": 6.38,
+      "median_abs_m": 0.32,
+      "p95_abs_m": 15.61,
+      "max_abs_m": 43.839
     },
     "web_dtm_247m_vs_nasadem_30m_5000pts": {
       "n": 5000,
-      "mean_bias_m": -2.858,
-      "mae_m": 5.812,
-      "rmse_m": 11.118,
-      "median_abs_m": 1.189,
-      "p95_abs_m": 26.276,
-      "max_abs_m": 81.711
+      "mean_bias_m": -3.104,
+      "mae_m": 4.43,
+      "rmse_m": 8.064,
+      "median_abs_m": 1.0,
+      "p95_abs_m": 19.711,
+      "max_abs_m": 45.272
     },
     "hydro_raster_92m_vs_fabdem_30m_5000pts": {
       "n": 5000,
-      "mean_bias_m": -1.352,
-      "mae_m": 4.391,
-      "rmse_m": 21.967,
+      "mean_bias_m": -1.294,
+      "mae_m": 4.489,
+      "rmse_m": 22.324,
       "median_abs_m": 0.3,
-      "p95_abs_m": 16.3,
-      "max_abs_m": 564.0
+      "p95_abs_m": 16.8,
+      "max_abs_m": 568.0
     },
     "fabdem_30m_vs_nasadem_30m_5000pts": {
       "n": 5000,
-      "mean_bias_m": -2.735,
-      "mae_m": 4.272,
-      "rmse_m": 7.939,
+      "mean_bias_m": -2.721,
+      "mae_m": 4.3,
+      "rmse_m": 7.972,
       "median_abs_m": 1.0,
-      "p95_abs_m": 19.0,
-      "max_abs_m": 51.0
+      "p95_abs_m": 20.0,
+      "max_abs_m": 43.0
     },
     "station_recorded_elev_vs_fabdem_30m": {
       "n": 32,
@@ -54,28 +54,28 @@
         "name": "TP. Nha Trang",
         "lon": 109.1967,
         "lat": 12.2388,
-        "web_dtm_247m": 3.51,
+        "web_dtm_247m": 4.06,
         "fabdem_30m": 4.0,
         "nasadem_30m": 6.0,
-        "diff_web_vs_fabdem_m": -0.49
+        "diff_web_vs_fabdem_m": 0.06
       },
       {
         "name": "TP. Cam Ranh",
         "lon": 109.1417,
         "lat": 11.9167,
-        "web_dtm_247m": 9.27,
+        "web_dtm_247m": 9.25,
         "fabdem_30m": 9.0,
         "nasadem_30m": 8.0,
-        "diff_web_vs_fabdem_m": 0.27
+        "diff_web_vs_fabdem_m": 0.25
       },
       {
         "name": "TX. Ninh Hòa",
         "lon": 109.1306,
         "lat": 12.5028,
-        "web_dtm_247m": 5.59,
+        "web_dtm_247m": 5.93,
         "fabdem_30m": 6.0,
         "nasadem_30m": 6.0,
-        "diff_web_vs_fabdem_m": -0.41
+        "diff_web_vs_fabdem_m": -0.07
       },
       {
         "name": "Huyện Vạn Ninh",
@@ -90,100 +90,100 @@
         "name": "Huyện Diên Khánh",
         "lon": 109.0944,
         "lat": 12.2611,
-        "web_dtm_247m": 3.87,
+        "web_dtm_247m": 2.51,
         "fabdem_30m": 2.0,
         "nasadem_30m": -8.0,
-        "diff_web_vs_fabdem_m": 1.87
+        "diff_web_vs_fabdem_m": 0.51
       },
       {
         "name": "Huyện Khánh Vĩnh",
         "lon": 108.8917,
         "lat": 12.2861,
-        "web_dtm_247m": 101.87,
+        "web_dtm_247m": 109.61,
         "fabdem_30m": 109.0,
         "nasadem_30m": 113.0,
-        "diff_web_vs_fabdem_m": -7.13
+        "diff_web_vs_fabdem_m": 0.61
       },
       {
         "name": "Huyện Khánh Sơn",
         "lon": 108.9722,
         "lat": 12.0278,
-        "web_dtm_247m": 551.53,
+        "web_dtm_247m": 547.45,
         "fabdem_30m": 544.0,
         "nasadem_30m": 570.0,
-        "diff_web_vs_fabdem_m": 7.53
+        "diff_web_vs_fabdem_m": 3.45
       },
       {
         "name": "Huyện Cam Lâm",
         "lon": 109.1417,
         "lat": 12.0611,
-        "web_dtm_247m": 30.97,
+        "web_dtm_247m": 31.54,
         "fabdem_30m": 31.0,
         "nasadem_30m": 31.0,
-        "diff_web_vs_fabdem_m": -0.03
+        "diff_web_vs_fabdem_m": 0.54
       },
       {
         "name": "TP. Phan Rang - Tháp Chàm",
         "lon": 108.9917,
         "lat": 11.5667,
-        "web_dtm_247m": 6.7,
+        "web_dtm_247m": 6.85,
         "fabdem_30m": 7.0,
         "nasadem_30m": 7.0,
-        "diff_web_vs_fabdem_m": -0.3
+        "diff_web_vs_fabdem_m": -0.15
       },
       {
         "name": "Huyện Ninh Hải",
         "lon": 109.0417,
         "lat": 11.6667,
-        "web_dtm_247m": 6.31,
+        "web_dtm_247m": 6.01,
         "fabdem_30m": 6.0,
         "nasadem_30m": 6.0,
-        "diff_web_vs_fabdem_m": 0.31
+        "diff_web_vs_fabdem_m": 0.01
       },
       {
         "name": "Huyện Ninh Phước",
         "lon": 108.9333,
         "lat": 11.5167,
-        "web_dtm_247m": 17.6,
+        "web_dtm_247m": 17.17,
         "fabdem_30m": 18.0,
         "nasadem_30m": 18.0,
-        "diff_web_vs_fabdem_m": -0.4
+        "diff_web_vs_fabdem_m": -0.83
       },
       {
         "name": "Huyện Thuận Bắc",
         "lon": 109.0167,
         "lat": 11.75,
-        "web_dtm_247m": 228.61,
+        "web_dtm_247m": 242.4,
         "fabdem_30m": 257.0,
         "nasadem_30m": 246.0,
-        "diff_web_vs_fabdem_m": -28.39
+        "diff_web_vs_fabdem_m": -14.6
       },
       {
         "name": "Huyện Thuận Nam",
         "lon": 108.8833,
         "lat": 11.3833,
-        "web_dtm_247m": 11.05,
+        "web_dtm_247m": 10.91,
         "fabdem_30m": 11.0,
         "nasadem_30m": 10.0,
-        "diff_web_vs_fabdem_m": 0.05
+        "diff_web_vs_fabdem_m": -0.09
       },
       {
         "name": "Huyện Ninh Sơn",
         "lon": 108.7833,
         "lat": 11.7167,
-        "web_dtm_247m": 63.37,
+        "web_dtm_247m": 68.9,
         "fabdem_30m": 68.0,
         "nasadem_30m": 71.0,
-        "diff_web_vs_fabdem_m": -4.63
+        "diff_web_vs_fabdem_m": 0.9
       },
       {
         "name": "Huyện Bác Ái",
         "lon": 108.85,
         "lat": 11.8833,
-        "web_dtm_247m": 342.44,
+        "web_dtm_247m": 360.55,
         "fabdem_30m": 377.0,
         "nasadem_30m": 371.0,
-        "diff_web_vs_fabdem_m": -34.56
+        "diff_web_vs_fabdem_m": -16.45
       }
     ],
     "landmark_checks": [
@@ -209,55 +209,55 @@
         "name": "Cực Tây - Đèo Ngoạn Mục (Sông Pha)",
         "lon": 108.64,
         "lat": 11.83,
-        "web_dtm_247m": 964.89,
+        "web_dtm_247m": 967.5,
         "fabdem_30m": 976.0,
         "nasadem_30m": 970.0,
-        "diff_web_vs_fabdem_m": -11.11
+        "diff_web_vs_fabdem_m": -8.5
       },
       {
         "name": "Cực Đông - Mũi Đôi / Bán Đảo Hòn Gốm",
         "lon": 109.458,
         "lat": 12.65,
-        "web_dtm_247m": 26.04,
+        "web_dtm_247m": 39.2,
         "fabdem_30m": 44.0,
         "nasadem_30m": 51.0,
-        "diff_web_vs_fabdem_m": -17.96
+        "diff_web_vs_fabdem_m": -4.8
       },
       {
         "name": "Đỉnh Hòn Bà (Khu BTTN)",
         "lon": 108.9499,
         "lat": 12.1201,
-        "web_dtm_247m": 1428.31,
+        "web_dtm_247m": 1445.61,
         "fabdem_30m": 1456.0,
         "nasadem_30m": 1457.0,
-        "diff_web_vs_fabdem_m": -27.69
+        "diff_web_vs_fabdem_m": -10.39
       },
       {
         "name": "Núi Hòn Giao (Khánh Vĩnh)",
         "lon": 108.7224,
         "lat": 12.2185,
-        "web_dtm_247m": 1943.12,
+        "web_dtm_247m": 1966.99,
         "fabdem_30m": 1966.0,
         "nasadem_30m": 1995.0,
-        "diff_web_vs_fabdem_m": -22.88
+        "diff_web_vs_fabdem_m": 0.99
       },
       {
         "name": "VQG Phước Bình (Núi Cao)",
         "lon": 108.6621,
         "lat": 12.091,
-        "web_dtm_247m": 2215.92,
+        "web_dtm_247m": 2263.21,
         "fabdem_30m": 2277.0,
         "nasadem_30m": 2288.0,
-        "diff_web_vs_fabdem_m": -61.08
+        "diff_web_vs_fabdem_m": -13.79
       },
       {
         "name": "VQG Núi Chúa (Khối Núi Ven Biển)",
         "lon": 109.133,
         "lat": 11.716,
-        "web_dtm_247m": 744.32,
+        "web_dtm_247m": 759.63,
         "fabdem_30m": 779.0,
         "nasadem_30m": 772.0,
-        "diff_web_vs_fabdem_m": -34.68
+        "diff_web_vs_fabdem_m": -19.37
       },
       {
         "name": "Mặt Biển Vịnh Nha Trang",
@@ -285,7 +285,7 @@
         "category": "hydrology",
         "recorded_elev_m": 112,
         "fabdem_30m": 53.0,
-        "web_dtm_247m": 52.76,
+        "web_dtm_247m": 51.21,
         "diff_recorded_vs_fabdem_m": 59.0
       },
       {
@@ -294,7 +294,7 @@
         "category": "hydrology",
         "recorded_elev_m": 8,
         "fabdem_30m": 71.0,
-        "web_dtm_247m": 65.29,
+        "web_dtm_247m": 62.53,
         "diff_recorded_vs_fabdem_m": -63.0
       },
       {
@@ -303,7 +303,7 @@
         "category": "hydrology",
         "recorded_elev_m": 5,
         "fabdem_30m": 387.0,
-        "web_dtm_247m": 389.25,
+        "web_dtm_247m": 386.81,
         "diff_recorded_vs_fabdem_m": -382.0
       },
       {
@@ -312,7 +312,7 @@
         "category": "hydrology",
         "recorded_elev_m": 71,
         "fabdem_30m": 161.0,
-        "web_dtm_247m": 161.9,
+        "web_dtm_247m": 160.97,
         "diff_recorded_vs_fabdem_m": -90.0
       },
       {
@@ -321,7 +321,7 @@
         "category": "hydrology",
         "recorded_elev_m": 48,
         "fabdem_30m": 244.0,
-        "web_dtm_247m": 254.1,
+        "web_dtm_247m": 242.82,
         "diff_recorded_vs_fabdem_m": -196.0
       },
       {
@@ -330,7 +330,7 @@
         "category": "hydrology",
         "recorded_elev_m": 12,
         "fabdem_30m": 66.0,
-        "web_dtm_247m": 66.8,
+        "web_dtm_247m": 66.19,
         "diff_recorded_vs_fabdem_m": -54.0
       },
       {
@@ -339,7 +339,7 @@
         "category": "rain",
         "recorded_elev_m": 1478,
         "fabdem_30m": 1456.0,
-        "web_dtm_247m": 1428.31,
+        "web_dtm_247m": 1445.61,
         "diff_recorded_vs_fabdem_m": 22.0
       },
       {
@@ -348,7 +348,7 @@
         "category": "rain",
         "recorded_elev_m": 98,
         "fabdem_30m": 46.0,
-        "web_dtm_247m": 47.57,
+        "web_dtm_247m": 46.64,
         "diff_recorded_vs_fabdem_m": 52.0
       },
       {
@@ -357,7 +357,7 @@
         "category": "rain",
         "recorded_elev_m": 1842,
         "fabdem_30m": 2277.0,
-        "web_dtm_247m": 2215.92,
+        "web_dtm_247m": 2263.21,
         "diff_recorded_vs_fabdem_m": -435.0
       },
       {
@@ -366,7 +366,7 @@
         "category": "rain",
         "recorded_elev_m": 1039,
         "fabdem_30m": 779.0,
-        "web_dtm_247m": 744.32,
+        "web_dtm_247m": 759.63,
         "diff_recorded_vs_fabdem_m": 260.0
       },
       {
@@ -375,7 +375,7 @@
         "category": "rain",
         "recorded_elev_m": 85,
         "fabdem_30m": 107.0,
-        "web_dtm_247m": 106.43,
+        "web_dtm_247m": 107.0,
         "diff_recorded_vs_fabdem_m": -22.0
       },
       {
@@ -384,7 +384,7 @@
         "category": "rain",
         "recorded_elev_m": 35,
         "fabdem_30m": 87.0,
-        "web_dtm_247m": 88.98,
+        "web_dtm_247m": 87.2,
         "diff_recorded_vs_fabdem_m": -52.0
       },
       {
@@ -402,7 +402,7 @@
         "category": "reservoir",
         "recorded_elev_m": 606,
         "fabdem_30m": 1255.0,
-        "web_dtm_247m": 1226.39,
+        "web_dtm_247m": 1227.88,
         "diff_recorded_vs_fabdem_m": -649.0
       },
       {
@@ -411,7 +411,7 @@
         "category": "reservoir",
         "recorded_elev_m": 178,
         "fabdem_30m": 97.0,
-        "web_dtm_247m": 96.11,
+        "web_dtm_247m": 96.54,
         "diff_recorded_vs_fabdem_m": 81.0
       },
       {
@@ -420,7 +420,7 @@
         "category": "reservoir",
         "recorded_elev_m": 162,
         "fabdem_30m": 187.0,
-        "web_dtm_247m": 187.79,
+        "web_dtm_247m": 188.54,
         "diff_recorded_vs_fabdem_m": -25.0
       },
       {
@@ -429,7 +429,7 @@
         "category": "reservoir",
         "recorded_elev_m": 87,
         "fabdem_30m": 28.0,
-        "web_dtm_247m": 28.0,
+        "web_dtm_247m": 28.01,
         "diff_recorded_vs_fabdem_m": 59.0
       },
       {
@@ -447,7 +447,7 @@
         "category": "reservoir",
         "recorded_elev_m": 980,
         "fabdem_30m": 1068.0,
-        "web_dtm_247m": 1053.21,
+        "web_dtm_247m": 1058.44,
         "diff_recorded_vs_fabdem_m": -88.0
       }
     ]

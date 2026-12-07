@@ -55,7 +55,7 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
       bg: 'bg-cyan-950/80',
       border: 'border-cyan-500/40',
       text: 'text-cyan-300',
-      label: 'An Toàn - Tích Nước Bình Thường',
+      label: 'Dưới ngưỡng xả - Tích nước bình thường (tham khảo)',
     },
     alert1: {
       bg: 'bg-yellow-950/80',

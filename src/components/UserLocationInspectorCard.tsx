@@ -319,8 +319,8 @@ export const UserLocationInspectorCard: React.FC<UserLocationInspectorCardProps>
                                     : 'Tại điểm đứng: Chưa ngập (theo mô phỏng)'}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono text-slate-300">
-                          DEM +{floodSummary.atPoint.demElevationM.toFixed(1)} m
+                        <span className="text-[10px] font-mono text-slate-300" title="Cao độ nội suy từ lưới FABDEM (làm tròn mét, có sai số hạ mẫu và geoid)">
+                          DEM ~{Math.round(floodSummary.atPoint.demElevationM)} m (±)
                         </span>
                       </div>
 

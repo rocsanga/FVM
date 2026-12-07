@@ -144,13 +144,13 @@ export class GeoAIUnifiedService {
 
     let expertAssessment = '';
     if (landslideRiskAlert) {
-      expertAssessment = `Vùng đồi dốc cao (${elevation}m, độ dốc ${slope.toFixed(1)}°). Random Forest đánh giá xác suất ngập lụt bề mặt là ${probability}% (±${rfResult.uncertaintyStdPct}%, ${rfResult.treesVotingFlood}/${rfResult.totalTrees} cây). Quy tắc phụ cảnh báo nguy cơ sạt lở taluy khi mưa ngữ cảnh đạt ${currentRainfall}mm.`;
+      expertAssessment = `Vùng đồi dốc cao (~${Math.round(elevation)}m, độ dốc ${slope.toFixed(1)}°). Mô hình Rừng ngẫu nhiên trả về điểm nguy cơ tương đối là ${probability}% (±${rfResult.uncertaintyStdPct}%, chưa hiệu chuẩn xác suất thực tế; ${rfResult.treesVotingFlood}/${rfResult.totalTrees} cây). Quy tắc phụ cảnh báo nguy cơ sạt lở taluy khi mưa ngữ cảnh đạt ${currentRainfall}mm.`;
     } else if (rfResult.inundationStatus) {
-      expertAssessment = `Random Forest (${rfResult.totalTrees} cây) phân loại DƯƠNG TÍNH NGẬP: xác suất ${probability}% ± ${rfResult.uncertaintyStdPct}% (vượt ngưỡng quyết định ${rfResult.decisionThresholdPct}%, ${rfResult.treesVotingFlood}/${rfResult.totalTrees} cây bỏ phiếu ngập). Cao độ ${elevation}m, HAND ${handRelative}m, cự ly sông ${riverDist}m.`;
+      expertAssessment = `Random Forest (${rfResult.totalTrees} cây) phân loại DƯƠNG TÍNH NGẬP: điểm nguy cơ tương đối ${probability}% ± ${rfResult.uncertaintyStdPct}% (vượt ngưỡng quyết định ${rfResult.decisionThresholdPct}%, chưa hiệu chuẩn xác suất; ${rfResult.treesVotingFlood}/${rfResult.totalTrees} cây bỏ phiếu ngập). Cao độ ~${Math.round(elevation)}m, HAND ~${Math.round(handRelative)}m, cự ly sông ${Math.round(riverDist)}m.`;
     } else if (rfResult.riskLevel === 'moderate') {
-      expertAssessment = `Random Forest (${rfResult.totalTrees} cây) đánh giá mức TRUNG BÌNH (${probability}% ± ${rfResult.uncertaintyStdPct}%, dưới ngưỡng phân loại ${rfResult.decisionThresholdPct}%). Cao độ ${elevation}m, HAND ${handRelative}m, cự ly sông ${riverDist}m.`;
+      expertAssessment = `Random Forest (${rfResult.totalTrees} cây) ghi nhận mức nguy cơ tương đối TRUNG BÌNH (${probability}% ± ${rfResult.uncertaintyStdPct}%, dưới ngưỡng ${rfResult.decisionThresholdPct}%, chưa hiệu chuẩn xác suất). Cao độ ~${Math.round(elevation)}m, HAND ~${Math.round(handRelative)}m, cự ly sông ${Math.round(riverDist)}m.`;
     } else {
-      expertAssessment = `Random Forest (${rfResult.totalTrees} cây) phân loại ÂM TÍNH / AN TOÀN (${probability}% ± ${rfResult.uncertaintyStdPct}%, ${rfResult.treesVotingFlood}/${rfResult.totalTrees} cây bỏ phiếu ngập). Địa hình ${elevation}m, HAND ${handRelative}m, cự ly sông ${riverDist}m.`;
+      expertAssessment = `Chưa có dấu hiệu ngập theo mô hình Random Forest (${rfResult.totalTrees} cây, điểm nguy cơ tương đối ${probability}% ± ${rfResult.uncertaintyStdPct}%, ${rfResult.treesVotingFlood}/${rfResult.totalTrees} cây bỏ phiếu; không đảm bảo an toàn thực tế). Địa hình ~${Math.round(elevation)}m, HAND ~${Math.round(handRelative)}m, cự ly sông ${Math.round(riverDist)}m.`;
     }
 
     const responseTime = Math.max(0.01, Math.round((performance.now() - startTime) * 100) / 100);

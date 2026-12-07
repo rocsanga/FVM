@@ -825,35 +825,35 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         float waterMask = smoothstep(-0.02 - fw, 0.04 + fw, depth_m);
         float posDepth = max(0.0, depth_m);
 
-        // Bảng màu thủy văn tối ưu theo từng chế độ nền (0 = Satellite, 1 = Hypsometric, 2 = Dark Monochrome)
-        vec3 cShallow = vec3(0.28, 0.83, 1.00);
-        vec3 cMedium  = vec3(0.04, 0.65, 0.96);
-        vec3 cDeep    = vec3(0.08, 0.44, 0.92);
-        vec3 cAbyss   = vec3(0.09, 0.27, 0.72);
+        // Bảng màu thủy văn xanh neon đậm nét theo từng chế độ nền (0 = Satellite, 1 = Hypsometric, 2 = Dark Monochrome)
+        vec3 cShallow = vec3(0.00, 0.96, 1.00);
+        vec3 cMedium  = vec3(0.00, 0.78, 1.00);
+        vec3 cDeep    = vec3(0.00, 0.54, 0.98);
+        vec3 cAbyss   = vec3(0.02, 0.34, 0.88);
 
         if (u_styleMode > 0.5 && u_styleMode < 1.5) {
-          // Hypsometric (Ảnh 1): Xanh ngọc -> Lam -> Coban sắc nét trên địa hình cam/vàng
-          cShallow = vec3(0.22, 0.77, 0.96);
-          cMedium  = vec3(0.02, 0.53, 0.82);
-          cDeep    = vec3(0.08, 0.33, 0.78);
-          cAbyss   = vec3(0.09, 0.20, 0.52);
+          // Hypsometric: Xanh neon rực rỡ -> Lam điện sắc nét trên địa hình cam/vàng
+          cShallow = vec3(0.00, 0.95, 1.00);
+          cMedium  = vec3(0.00, 0.72, 0.98);
+          cDeep    = vec3(0.00, 0.48, 0.95);
+          cAbyss   = vec3(0.02, 0.28, 0.82);
         } else if (u_styleMode >= 1.5) {
-          // Đô thị nền tối (Ảnh 2): Vùng tràn cyan phát sáng, lòng sâu xanh navy đậm
-          cShallow = vec3(0.45, 0.92, 1.00);
-          cMedium  = vec3(0.08, 0.72, 0.98);
-          cDeep    = vec3(0.03, 0.44, 0.78);
-          cAbyss   = vec3(0.04, 0.19, 0.48);
+          // Đô thị nền tối: Cyan neon phát sáng mạnh, lòng sâu lam điện đậm
+          cShallow = vec3(0.05, 0.98, 1.00);
+          cMedium  = vec3(0.00, 0.84, 1.00);
+          cDeep    = vec3(0.00, 0.58, 0.96);
+          cAbyss   = vec3(0.02, 0.32, 0.80);
         }
 
         vec3 waterCol = mix(cShallow, cMedium, smoothstep(0.04, 0.55, posDepth));
         waterCol = mix(waterCol, cDeep, smoothstep(0.55, 1.50, posDepth));
         waterCol = mix(waterCol, cAbyss, smoothstep(1.50, 3.20, posDepth));
 
-        // Tăng độ tươi sáng cho mặt nước sông & hồ chứa tự nhiên
+        // Tăng độ đậm & sắc xanh neon phát sáng cho mặt nước sông & hồ chứa
         vec3 naturalChannelTint = (u_styleMode >= 1.5)
-          ? vec3(0.03, 0.28, 0.58)
-          : vec3(0.05, 0.68, 0.98);
-        waterCol = mix(waterCol, naturalChannelTint, seedWeight * 0.28 * (1.0 - smoothstep(1.5, 3.2, posDepth)));
+          ? vec3(0.00, 0.92, 1.00)
+          : vec3(0.00, 0.88, 1.00);
+        waterCol = mix(waterCol, naturalChannelTint, seedWeight * 0.58 * (1.0 - smoothstep(1.8, 3.6, posDepth)));
 
         vec2 worldP = v_mercator * 32000.0;
         float w1 = valueNoise(worldP - flowVec * (u_time * 0.55));
@@ -867,16 +867,16 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         waterCol += vec3(0.18, 0.30, 0.38) * spec * 0.6 * rippleScale + shimmer;
 
         float shoreFoam = smoothstep(0.01, 0.05, depth_m) * (1.0 - smoothstep(0.05, 0.14, depth_m));
-        waterCol = mix(waterCol, vec3(0.80, 0.95, 1.0), shoreFoam * 0.32);
+        waterCol = mix(waterCol, vec3(0.32, 0.98, 1.00), shoreFoam * 0.42);
 
-        float baseAlphaMin = (u_styleMode > 0.5) ? 0.84 : 0.76;
-        float baseAlphaMax = (u_styleMode > 0.5) ? 0.97 : 0.96;
+        float baseAlphaMin = (u_styleMode > 0.5) ? 0.92 : 0.90;
+        float baseAlphaMax = 0.98;
         float waterAlpha = mix(baseAlphaMin, baseAlphaMax, smoothstep(0.03, 1.40, posDepth)) * waterMask;
-        vec3 dampCol = vec3(0.05, 0.30, 0.46);
-        float dampAlpha = dampBand * 0.42;
+        vec3 dampCol = vec3(0.00, 0.52, 0.82);
+        float dampAlpha = dampBand * 0.58;
 
         vec3 finalRgb = mix(dampCol, waterCol, waterMask);
-        float finalAlpha = clamp(max(waterAlpha, dampAlpha), 0.0, 0.96);
+        float finalAlpha = clamp(max(waterAlpha, dampAlpha), 0.0, 0.98);
 
         fragColor = vec4(finalRgb * finalAlpha, finalAlpha);
       }

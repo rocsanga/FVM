@@ -65,14 +65,12 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
           
           <div className="flex items-center gap-1.5 shrink-0">
             {/* FABDEM Bare-Earth DTM */}
-            <div className="flex items-center gap-1 shrink-0" title={badge ? `${badge.label} — FABDEM Bare-Earth DTM` : 'FABDEM Bare-Earth DTM (Độ cao mặt đất trần tự nhiên)'}>
+            <div className="flex items-center gap-1 shrink-0" title={badge ? `${badge.label} — FABDEM Bare-Earth DTM (CC BY-NC-SA 4.0, lưới ~247 m, độ bất định hạ mẫu ±1–9 m)` : 'FABDEM Bare-Earth DTM (CC BY-NC-SA 4.0)'}>
               <span className="text-[10px] text-cyan-400 font-bold uppercase shrink-0">DTM</span>
               <span className="font-mono tabular-nums font-bold text-xs text-cyan-300">
                 {cursorElevation
-                  ? (cursorElevation.dtmElevation !== undefined
-                      ? (cursorElevation.dtmElevation >= 0 ? `+${cursorElevation.dtmElevation.toFixed(1)}` : cursorElevation.dtmElevation.toFixed(1))
-                      : (cursorElevation.elevation >= 0 ? `+${cursorElevation.elevation.toFixed(1)}` : cursorElevation.elevation.toFixed(1))) + 'm'
-                  : '--.-m'}
+                  ? `~${Math.round(cursorElevation.dtmElevation ?? cursorElevation.elevation)}m (±)`
+                  : '--m'}
               </span>
             </div>
 
@@ -83,17 +81,15 @@ export const ElevationHUD: React.FC<ElevationHUDProps> = React.memo(({
               className="flex items-center gap-1 shrink-0"
               title={
                 cursorElevation?.canopyHeight && cursorElevation.canopyHeight > 0.5
-                  ? `NASADEM Surface DSM: ${cursorElevation.dsmElevation !== undefined ? cursorElevation.dsmElevation.toFixed(1) : cursorElevation.elevation.toFixed(1)}m (Tán rừng/vật cản ΔZ: +${cursorElevation.canopyHeight.toFixed(1)}m, n=${cursorElevation.roughnessManningN ?? 0.035})`
-                  : 'NASADEM Surface DSM (Độ cao bề mặt gồm tán cây và công trình)'
+                  ? `NASADEM Surface DSM: ~${Math.round(cursorElevation.dsmElevation ?? cursorElevation.elevation)}m (Tán rừng/vật cản ΔZ: ~+${Math.round(cursorElevation.canopyHeight)}m, n=${cursorElevation.roughnessManningN ?? 0.035})`
+                  : 'NASADEM Surface DSM (Độ cao bề mặt gồm tán cây và công trình, lưới ~247 m)'
               }
             >
               <span className="text-[10px] text-emerald-400 font-bold uppercase shrink-0">DSM</span>
               <span className="font-mono tabular-nums font-semibold text-xs text-emerald-300">
                 {cursorElevation
-                  ? (cursorElevation.dsmElevation !== undefined
-                      ? (cursorElevation.dsmElevation >= 0 ? `+${cursorElevation.dsmElevation.toFixed(1)}` : cursorElevation.dsmElevation.toFixed(1))
-                      : (cursorElevation.elevation >= 0 ? `+${cursorElevation.elevation.toFixed(1)}` : cursorElevation.elevation.toFixed(1))) + 'm'
-                  : '--.-m'}
+                  ? `~${Math.round(cursorElevation.dsmElevation ?? cursorElevation.elevation)}m`
+                  : '--m'}
               </span>
             </div>
 

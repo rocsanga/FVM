@@ -1,0 +1,1492 @@
+{
+  "downsampling_and_grid": {
+    "grid_geometry": {
+      "rows_ns": 1396,
+      "cols_ew": 1036,
+      "total_nodes": 1446256,
+      "cell_deg": 0.001111111,
+      "cell_m_equator_approx": 123.7,
+      "cell_m_at_midlat_ew": 121.0,
+      "cell_m_at_midlat_ns": 122.9,
+      "downsample_method": "block_mean_4x4_river_min (base64_delta_rle_v2)",
+      "int16_scale_m": 0.1,
+      "quantization_max_error_m": 0.05
+    },
+    "points_5000_breakdown": {
+      "land_gt0_count": 2903,
+      "in_province_count": 1889,
+      "land_gt0_all": {
+        "n": 2903,
+        "mae_m": 5.64,
+        "rmse_m": 8.37,
+        "median_m": 3.44
+      },
+      "land_gt0_lowland_slope247_lt2": {
+        "n": 203,
+        "mae_m": 0.32,
+        "rmse_m": 0.61,
+        "median_m": 0.18
+      },
+      "land_gt0_lowland_slope30_lt2": {
+        "n": 199,
+        "mae_m": 0.28,
+        "rmse_m": 0.45,
+        "median_m": 0.17
+      },
+      "in_province_all": {
+        "n": 1889,
+        "mae_m": 5.17,
+        "rmse_m": 7.96,
+        "median_m": 2.74
+      },
+      "in_province_lowland_slope247_lt2": {
+        "n": 211,
+        "mae_m": 0.32,
+        "rmse_m": 0.68,
+        "median_m": 0.16
+      },
+      "in_province_lowland_slope30_lt2": {
+        "n": 208,
+        "mae_m": 0.28,
+        "rmse_m": 0.56,
+        "median_m": 0.16
+      }
+    }
+  },
+  "spatial_baselines_92m": {
+    "cell_area_km2": 0.008359,
+    "global_bathtub": {
+      "elev_le_0.7m": {
+        "pred_area_km2": 28.53,
+        "obs_area_km2": 135.05,
+        "tp_km2": 0.99,
+        "fp_km2": 27.53,
+        "fn_km2": 134.05,
+        "union_km2": 162.58,
+        "iou_pct": 0.61,
+        "precision_pct": 3.49,
+        "recall_pct": 0.74,
+        "f1_pct": 1.22
+      },
+      "elev_le_2.0m": {
+        "pred_area_km2": 161.2,
+        "obs_area_km2": 135.05,
+        "tp_km2": 23.42,
+        "fp_km2": 137.78,
+        "fn_km2": 111.62,
+        "union_km2": 272.82,
+        "iou_pct": 8.58,
+        "precision_pct": 14.53,
+        "recall_pct": 17.34,
+        "f1_pct": 15.81
+      },
+      "elev_le_4.0m": {
+        "pred_area_km2": 314.28,
+        "obs_area_km2": 135.05,
+        "tp_km2": 60.48,
+        "fp_km2": 253.81,
+        "fn_km2": 74.57,
+        "union_km2": 388.85,
+        "iou_pct": 15.55,
+        "precision_pct": 19.24,
+        "recall_pct": 44.78,
+        "f1_pct": 26.92
+      },
+      "elev_le_5.0m": {
+        "pred_area_km2": 400.56,
+        "obs_area_km2": 135.05,
+        "tp_km2": 75.39,
+        "fp_km2": 325.17,
+        "fn_km2": 59.66,
+        "union_km2": 460.21,
+        "iou_pct": 16.38,
+        "precision_pct": 18.82,
+        "recall_pct": 55.82,
+        "f1_pct": 28.15
+      },
+      "elev_le_6.0m": {
+        "pred_area_km2": 482.49,
+        "obs_area_km2": 135.05,
+        "tp_km2": 87.58,
+        "fp_km2": 394.91,
+        "fn_km2": 47.46,
+        "union_km2": 529.95,
+        "iou_pct": 16.53,
+        "precision_pct": 18.15,
+        "recall_pct": 64.86,
+        "f1_pct": 28.37
+      },
+      "elev_le_7.0m": {
+        "pred_area_km2": 561.07,
+        "obs_area_km2": 135.05,
+        "tp_km2": 98.73,
+        "fp_km2": 462.35,
+        "fn_km2": 36.32,
+        "union_km2": 597.39,
+        "iou_pct": 16.53,
+        "precision_pct": 17.6,
+        "recall_pct": 73.11,
+        "f1_pct": 28.36
+      },
+      "elev_le_8.0m": {
+        "pred_area_km2": 628.19,
+        "obs_area_km2": 135.05,
+        "tp_km2": 104.61,
+        "fp_km2": 523.58,
+        "fn_km2": 30.43,
+        "union_km2": 658.63,
+        "iou_pct": 15.88,
+        "precision_pct": 16.65,
+        "recall_pct": 77.46,
+        "f1_pct": 27.41
+      },
+      "elev_le_10.0m": {
+        "pred_area_km2": 747.58,
+        "obs_area_km2": 135.05,
+        "tp_km2": 108.51,
+        "fp_km2": 639.08,
+        "fn_km2": 26.54,
+        "union_km2": 774.12,
+        "iou_pct": 14.02,
+        "precision_pct": 14.51,
+        "recall_pct": 80.35,
+        "f1_pct": 24.59
+      }
+    },
+    "global_hand": {
+      "hand_le_0.5m": {
+        "pred_area_km2": 582.8,
+        "obs_area_km2": 135.05,
+        "tp_km2": 32.08,
+        "fp_km2": 550.71,
+        "fn_km2": 102.96,
+        "union_km2": 685.76,
+        "iou_pct": 4.68,
+        "precision_pct": 5.5,
+        "recall_pct": 23.76,
+        "f1_pct": 8.94
+      },
+      "hand_le_1.0m": {
+        "pred_area_km2": 723.87,
+        "obs_area_km2": 135.05,
+        "tp_km2": 50.33,
+        "fp_km2": 673.54,
+        "fn_km2": 84.72,
+        "union_km2": 808.59,
+        "iou_pct": 6.22,
+        "precision_pct": 6.95,
+        "recall_pct": 37.27,
+        "f1_pct": 11.72
+      },
+      "hand_le_1.5m": {
+        "pred_area_km2": 787.78,
+        "obs_area_km2": 135.05,
+        "tp_km2": 56.62,
+        "fp_km2": 731.16,
+        "fn_km2": 78.42,
+        "union_km2": 866.2,
+        "iou_pct": 6.54,
+        "precision_pct": 7.19,
+        "recall_pct": 41.93,
+        "f1_pct": 12.27
+      },
+      "hand_le_2.0m": {
+        "pred_area_km2": 911.53,
+        "obs_area_km2": 135.05,
+        "tp_km2": 70.86,
+        "fp_km2": 840.68,
+        "fn_km2": 64.19,
+        "union_km2": 975.72,
+        "iou_pct": 7.26,
+        "precision_pct": 7.77,
+        "recall_pct": 52.47,
+        "f1_pct": 13.54
+      },
+      "hand_le_3.0m": {
+        "pred_area_km2": 1080.22,
+        "obs_area_km2": 135.05,
+        "tp_km2": 84.03,
+        "fp_km2": 996.19,
+        "fn_km2": 51.01,
+        "union_km2": 1131.24,
+        "iou_pct": 7.43,
+        "precision_pct": 7.78,
+        "recall_pct": 62.22,
+        "f1_pct": 13.83
+      },
+      "hand_le_5.0m": {
+        "pred_area_km2": 1379.12,
+        "obs_area_km2": 135.05,
+        "tp_km2": 102.9,
+        "fp_km2": 1276.22,
+        "fn_km2": 32.15,
+        "union_km2": 1411.27,
+        "iou_pct": 7.29,
+        "precision_pct": 7.46,
+        "recall_pct": 76.19,
+        "f1_pct": 13.59
+      },
+      "hand_le_10.0m": {
+        "pred_area_km2": 1930.92,
+        "obs_area_km2": 135.05,
+        "tp_km2": 110.35,
+        "fp_km2": 1820.57,
+        "fn_km2": 24.69,
+        "union_km2": 1955.61,
+        "iou_pct": 5.64,
+        "precision_pct": 5.72,
+        "recall_pct": 81.72,
+        "f1_pct": 10.68
+      },
+      "hand_le_20.0m": {
+        "pred_area_km2": 2614.23,
+        "obs_area_km2": 135.05,
+        "tp_km2": 113.18,
+        "fp_km2": 2501.05,
+        "fn_km2": 21.87,
+        "union_km2": 2636.1,
+        "iou_pct": 4.29,
+        "precision_pct": 4.33,
+        "recall_pct": 83.81,
+        "f1_pct": 8.23
+      }
+    },
+    "global_spill": {
+      "spill_le_0.5m": {
+        "pred_area_km2": 333.11,
+        "obs_area_km2": 135.05,
+        "tp_km2": 9.19,
+        "fp_km2": 323.91,
+        "fn_km2": 125.85,
+        "union_km2": 458.96,
+        "iou_pct": 2.0,
+        "precision_pct": 2.76,
+        "recall_pct": 6.81,
+        "f1_pct": 3.93
+      },
+      "spill_le_0.5m_elev_le_15m": {
+        "pred_area_km2": 94.69,
+        "obs_area_km2": 135.05,
+        "tp_km2": 8.81,
+        "fp_km2": 85.88,
+        "fn_km2": 126.24,
+        "union_km2": 220.92,
+        "iou_pct": 3.99,
+        "precision_pct": 9.3,
+        "recall_pct": 6.52,
+        "f1_pct": 7.67
+      },
+      "spill_le_1.5m": {
+        "pred_area_km2": 671.77,
+        "obs_area_km2": 135.05,
+        "tp_km2": 49.56,
+        "fp_km2": 622.21,
+        "fn_km2": 85.49,
+        "union_km2": 757.25,
+        "iou_pct": 6.54,
+        "precision_pct": 7.38,
+        "recall_pct": 36.7,
+        "f1_pct": 12.29
+      },
+      "spill_le_1.5m_elev_le_15m": {
+        "pred_area_km2": 349.89,
+        "obs_area_km2": 135.05,
+        "tp_km2": 49.18,
+        "fp_km2": 300.71,
+        "fn_km2": 85.87,
+        "union_km2": 435.76,
+        "iou_pct": 11.29,
+        "precision_pct": 14.05,
+        "recall_pct": 36.41,
+        "f1_pct": 20.28
+      },
+      "spill_le_2.5m": {
+        "pred_area_km2": 857.38,
+        "obs_area_km2": 135.05,
+        "tp_km2": 71.55,
+        "fp_km2": 785.82,
+        "fn_km2": 63.49,
+        "union_km2": 920.87,
+        "iou_pct": 7.77,
+        "precision_pct": 8.35,
+        "recall_pct": 52.98,
+        "f1_pct": 14.42
+      },
+      "spill_le_2.5m_elev_le_15m": {
+        "pred_area_km2": 474.71,
+        "obs_area_km2": 135.05,
+        "tp_km2": 71.17,
+        "fp_km2": 403.54,
+        "fn_km2": 63.88,
+        "union_km2": 538.59,
+        "iou_pct": 13.21,
+        "precision_pct": 14.99,
+        "recall_pct": 52.7,
+        "f1_pct": 23.34
+      },
+      "spill_le_3.5m": {
+        "pred_area_km2": 1018.93,
+        "obs_area_km2": 135.05,
+        "tp_km2": 84.88,
+        "fp_km2": 934.04,
+        "fn_km2": 50.16,
+        "union_km2": 1069.09,
+        "iou_pct": 7.94,
+        "precision_pct": 8.33,
+        "recall_pct": 62.86,
+        "f1_pct": 14.71
+      },
+      "spill_le_3.5m_elev_le_15m": {
+        "pred_area_km2": 573.09,
+        "obs_area_km2": 135.05,
+        "tp_km2": 84.5,
+        "fp_km2": 488.59,
+        "fn_km2": 50.55,
+        "union_km2": 623.64,
+        "iou_pct": 13.55,
+        "precision_pct": 14.74,
+        "recall_pct": 62.57,
+        "f1_pct": 23.87
+      },
+      "spill_le_5.0m": {
+        "pred_area_km2": 1226.31,
+        "obs_area_km2": 135.05,
+        "tp_km2": 98.57,
+        "fp_km2": 1127.74,
+        "fn_km2": 36.48,
+        "union_km2": 1262.79,
+        "iou_pct": 7.81,
+        "precision_pct": 8.04,
+        "recall_pct": 72.99,
+        "f1_pct": 14.48
+      },
+      "spill_le_5.0m_elev_le_15m": {
+        "pred_area_km2": 681.53,
+        "obs_area_km2": 135.05,
+        "tp_km2": 98.18,
+        "fp_km2": 583.35,
+        "fn_km2": 36.86,
+        "union_km2": 718.39,
+        "iou_pct": 13.67,
+        "precision_pct": 14.41,
+        "recall_pct": 72.7,
+        "f1_pct": 24.05
+      }
+    },
+    "rp50_clipped_fair": {
+      "rp50_unfiltered": {
+        "pred_area_km2": 209.26,
+        "obs_area_km2": 135.05,
+        "tp_km2": 83.02,
+        "fp_km2": 126.24,
+        "fn_km2": 52.03,
+        "union_km2": 261.28,
+        "iou_pct": 31.77,
+        "precision_pct": 39.67,
+        "recall_pct": 61.48,
+        "f1_pct": 48.23
+      },
+      "rp10_unfiltered": {
+        "pred_area_km2": 119.68,
+        "obs_area_km2": 135.05,
+        "tp_km2": 53.1,
+        "fp_km2": 66.58,
+        "fn_km2": 81.94,
+        "union_km2": 201.62,
+        "iou_pct": 26.34,
+        "precision_pct": 44.37,
+        "recall_pct": 39.32,
+        "f1_pct": 41.69
+      },
+      "rp100_unfiltered": {
+        "pred_area_km2": 320.88,
+        "obs_area_km2": 135.05,
+        "tp_km2": 109.89,
+        "fp_km2": 210.99,
+        "fn_km2": 25.16,
+        "union_km2": 346.04,
+        "iou_pct": 31.76,
+        "precision_pct": 34.25,
+        "recall_pct": 81.37,
+        "f1_pct": 48.2
+      },
+      "rp10_hand_le_20m": {
+        "pred_area_km2": 109.28,
+        "obs_area_km2": 135.05,
+        "tp_km2": 52.38,
+        "fp_km2": 56.9,
+        "fn_km2": 82.66,
+        "union_km2": 191.94,
+        "iou_pct": 27.29,
+        "precision_pct": 47.93,
+        "recall_pct": 38.79,
+        "f1_pct": 42.88
+      },
+      "rp100_hand_le_20m": {
+        "pred_area_km2": 285.04,
+        "obs_area_km2": 135.05,
+        "tp_km2": 103.67,
+        "fp_km2": 181.37,
+        "fn_km2": 31.38,
+        "union_km2": 316.42,
+        "iou_pct": 32.76,
+        "precision_pct": 36.37,
+        "recall_pct": 76.76,
+        "f1_pct": 49.36
+      },
+      "rp50_bathtub_le_3.0m": {
+        "pred_area_km2": 34.74,
+        "obs_area_km2": 135.05,
+        "tp_km2": 26.58,
+        "fp_km2": 8.16,
+        "fn_km2": 108.46,
+        "union_km2": 143.2,
+        "iou_pct": 18.56,
+        "precision_pct": 76.52,
+        "recall_pct": 19.68,
+        "f1_pct": 31.31
+      },
+      "rp50_bathtub_le_4.0m": {
+        "pred_area_km2": 52.55,
+        "obs_area_km2": 135.05,
+        "tp_km2": 40.78,
+        "fp_km2": 11.77,
+        "fn_km2": 94.26,
+        "union_km2": 146.81,
+        "iou_pct": 27.78,
+        "precision_pct": 77.6,
+        "recall_pct": 30.2,
+        "f1_pct": 43.48
+      },
+      "rp50_bathtub_le_5.0m": {
+        "pred_area_km2": 69.84,
+        "obs_area_km2": 135.05,
+        "tp_km2": 51.46,
+        "fp_km2": 18.38,
+        "fn_km2": 83.59,
+        "union_km2": 153.43,
+        "iou_pct": 33.54,
+        "precision_pct": 73.68,
+        "recall_pct": 38.1,
+        "f1_pct": 50.23
+      },
+      "rp50_bathtub_le_6.0m": {
+        "pred_area_km2": 86.31,
+        "obs_area_km2": 135.05,
+        "tp_km2": 60.52,
+        "fp_km2": 25.8,
+        "fn_km2": 74.53,
+        "union_km2": 160.84,
+        "iou_pct": 37.63,
+        "precision_pct": 70.11,
+        "recall_pct": 44.81,
+        "f1_pct": 54.68
+      },
+      "rp50_bathtub_le_7.0m": {
+        "pred_area_km2": 104.2,
+        "obs_area_km2": 135.05,
+        "tp_km2": 69.05,
+        "fp_km2": 35.15,
+        "fn_km2": 65.99,
+        "union_km2": 170.19,
+        "iou_pct": 40.57,
+        "precision_pct": 66.27,
+        "recall_pct": 51.13,
+        "f1_pct": 57.72
+      },
+      "rp50_bathtub_le_8.0m": {
+        "pred_area_km2": 118.88,
+        "obs_area_km2": 135.05,
+        "tp_km2": 72.91,
+        "fp_km2": 45.97,
+        "fn_km2": 62.13,
+        "union_km2": 181.01,
+        "iou_pct": 40.28,
+        "precision_pct": 61.33,
+        "recall_pct": 53.99,
+        "f1_pct": 57.43
+      },
+      "rp50_bathtub_le_10.0m": {
+        "pred_area_km2": 141.85,
+        "obs_area_km2": 135.05,
+        "tp_km2": 74.26,
+        "fp_km2": 67.59,
+        "fn_km2": 60.79,
+        "union_km2": 202.64,
+        "iou_pct": 36.65,
+        "precision_pct": 52.35,
+        "recall_pct": 54.99,
+        "f1_pct": 53.64
+      },
+      "rp50_bathtub_le_12.0m": {
+        "pred_area_km2": 156.21,
+        "obs_area_km2": 135.05,
+        "tp_km2": 74.56,
+        "fp_km2": 81.65,
+        "fn_km2": 60.48,
+        "union_km2": 216.7,
+        "iou_pct": 34.41,
+        "precision_pct": 47.73,
+        "recall_pct": 55.21,
+        "f1_pct": 51.2
+      },
+      "rp50_bathtub_le_15.0m": {
+        "pred_area_km2": 164.23,
+        "obs_area_km2": 135.05,
+        "tp_km2": 74.86,
+        "fp_km2": 89.37,
+        "fn_km2": 60.18,
+        "union_km2": 224.42,
+        "iou_pct": 33.36,
+        "precision_pct": 45.58,
+        "recall_pct": 55.43,
+        "f1_pct": 50.03
+      },
+      "rp50_bathtub_le_20.0m": {
+        "pred_area_km2": 167.36,
+        "obs_area_km2": 135.05,
+        "tp_km2": 75.35,
+        "fp_km2": 92.01,
+        "fn_km2": 59.7,
+        "union_km2": 227.06,
+        "iou_pct": 33.18,
+        "precision_pct": 45.02,
+        "recall_pct": 55.79,
+        "f1_pct": 49.83
+      },
+      "rp50_hand_le_2.0m": {
+        "pred_area_km2": 97.87,
+        "obs_area_km2": 135.05,
+        "tp_km2": 46.72,
+        "fp_km2": 51.16,
+        "fn_km2": 88.33,
+        "union_km2": 186.2,
+        "iou_pct": 25.09,
+        "precision_pct": 47.73,
+        "recall_pct": 34.59,
+        "f1_pct": 40.11
+      },
+      "rp50_hand_le_5.0m": {
+        "pred_area_km2": 144.6,
+        "obs_area_km2": 135.05,
+        "tp_km2": 70.62,
+        "fp_km2": 73.98,
+        "fn_km2": 64.42,
+        "union_km2": 209.02,
+        "iou_pct": 33.79,
+        "precision_pct": 48.84,
+        "recall_pct": 52.3,
+        "f1_pct": 50.51
+      },
+      "rp50_hand_le_10.0m": {
+        "pred_area_km2": 166.96,
+        "obs_area_km2": 135.05,
+        "tp_km2": 74.62,
+        "fp_km2": 92.34,
+        "fn_km2": 60.43,
+        "union_km2": 227.39,
+        "iou_pct": 32.82,
+        "precision_pct": 44.69,
+        "recall_pct": 55.26,
+        "f1_pct": 49.42
+      },
+      "rp50_hand_le_15.0m": {
+        "pred_area_km2": 175.45,
+        "obs_area_km2": 135.05,
+        "tp_km2": 75.25,
+        "fp_km2": 100.2,
+        "fn_km2": 59.79,
+        "union_km2": 235.24,
+        "iou_pct": 31.99,
+        "precision_pct": 42.89,
+        "recall_pct": 55.73,
+        "f1_pct": 48.47
+      },
+      "rp50_hand_le_20.0m": {
+        "pred_area_km2": 179.64,
+        "obs_area_km2": 135.05,
+        "tp_km2": 75.66,
+        "fp_km2": 103.98,
+        "fn_km2": 59.38,
+        "union_km2": 239.02,
+        "iou_pct": 31.66,
+        "precision_pct": 42.12,
+        "recall_pct": 56.03,
+        "f1_pct": 48.09
+      },
+      "rp50_hand_le_30.0m": {
+        "pred_area_km2": 186.49,
+        "obs_area_km2": 135.05,
+        "tp_km2": 76.37,
+        "fp_km2": 110.13,
+        "fn_km2": 58.68,
+        "union_km2": 245.17,
+        "iou_pct": 31.15,
+        "precision_pct": 40.95,
+        "recall_pct": 56.55,
+        "f1_pct": 47.5
+      },
+      "rp50_spill_le_1.0m": {
+        "pred_area_km2": 38.95,
+        "obs_area_km2": 135.05,
+        "tp_km2": 17.66,
+        "fp_km2": 21.29,
+        "fn_km2": 117.38,
+        "union_km2": 156.34,
+        "iou_pct": 11.3,
+        "precision_pct": 45.34,
+        "recall_pct": 13.08,
+        "f1_pct": 20.3
+      },
+      "rp50_spill_le_1.5m": {
+        "pred_area_km2": 69.03,
+        "obs_area_km2": 135.05,
+        "tp_km2": 31.89,
+        "fp_km2": 37.14,
+        "fn_km2": 103.16,
+        "union_km2": 172.18,
+        "iou_pct": 18.52,
+        "precision_pct": 46.2,
+        "recall_pct": 23.61,
+        "f1_pct": 31.25
+      },
+      "rp50_spill_le_2.0m": {
+        "pred_area_km2": 80.93,
+        "obs_area_km2": 135.05,
+        "tp_km2": 38.28,
+        "fp_km2": 42.65,
+        "fn_km2": 96.76,
+        "union_km2": 177.69,
+        "iou_pct": 21.54,
+        "precision_pct": 47.3,
+        "recall_pct": 28.35,
+        "f1_pct": 35.45
+      },
+      "rp50_spill_le_2.5m": {
+        "pred_area_km2": 99.45,
+        "obs_area_km2": 135.05,
+        "tp_km2": 47.55,
+        "fp_km2": 51.91,
+        "fn_km2": 87.5,
+        "union_km2": 186.95,
+        "iou_pct": 25.43,
+        "precision_pct": 47.81,
+        "recall_pct": 35.21,
+        "f1_pct": 40.55
+      },
+      "rp50_spill_le_3.0m": {
+        "pred_area_km2": 107.74,
+        "obs_area_km2": 135.05,
+        "tp_km2": 52.28,
+        "fp_km2": 55.45,
+        "fn_km2": 82.76,
+        "union_km2": 190.5,
+        "iou_pct": 27.45,
+        "precision_pct": 48.53,
+        "recall_pct": 38.72,
+        "f1_pct": 43.07
+      },
+      "rp50_spill_le_4.0m": {
+        "pred_area_km2": 124.04,
+        "obs_area_km2": 135.05,
+        "tp_km2": 60.08,
+        "fp_km2": 63.95,
+        "fn_km2": 74.96,
+        "union_km2": 199.0,
+        "iou_pct": 30.19,
+        "precision_pct": 48.44,
+        "recall_pct": 44.49,
+        "f1_pct": 46.38
+      },
+      "rp50_spill_le_5.0m": {
+        "pred_area_km2": 137.98,
+        "obs_area_km2": 135.05,
+        "tp_km2": 67.44,
+        "fp_km2": 70.54,
+        "fn_km2": 67.61,
+        "union_km2": 205.59,
+        "iou_pct": 32.8,
+        "precision_pct": 48.88,
+        "recall_pct": 49.94,
+        "f1_pct": 49.4
+      },
+      "rp50_spill_le_10.0m": {
+        "pred_area_km2": 165.11,
+        "obs_area_km2": 135.05,
+        "tp_km2": 74.58,
+        "fp_km2": 90.53,
+        "fn_km2": 60.47,
+        "union_km2": 225.58,
+        "iou_pct": 33.06,
+        "precision_pct": 45.17,
+        "recall_pct": 55.22,
+        "f1_pct": 49.69
+      }
+    },
+    "per_polygon": [
+      {
+        "sar_id": "s1_gt_song_cai_nha_trang",
+        "zone_name": "Vùng rốn lũ hạ lưu Sông Cái Nha Trang (Vĩnh Phương - Vĩnh Ngọc - Vĩnh Thạnh)",
+        "sar_poly_area_km2": 42.16,
+        "sar_in_window_km2": 59.62,
+        "rp50_unfiltered_vs_poly": {
+          "pred_area_km2": 64.11,
+          "obs_area_km2": 42.16,
+          "tp_km2": 28.7,
+          "fp_km2": 35.42,
+          "fn_km2": 13.47,
+          "union_km2": 77.58,
+          "iou_pct": 36.99,
+          "precision_pct": 44.76,
+          "recall_pct": 68.06,
+          "f1_pct": 54.0
+        },
+        "rp50_unfiltered_vs_win_sar": {
+          "pred_area_km2": 64.11,
+          "obs_area_km2": 59.62,
+          "tp_km2": 43.13,
+          "fp_km2": 20.98,
+          "fn_km2": 16.49,
+          "union_km2": 80.6,
+          "iou_pct": 53.51,
+          "precision_pct": 67.28,
+          "recall_pct": 72.34,
+          "f1_pct": 69.72
+        },
+        "rp50_hand20_vs_win_sar": {
+          "pred_area_km2": 60.8,
+          "obs_area_km2": 59.62,
+          "tp_km2": 40.87,
+          "fp_km2": 19.94,
+          "fn_km2": 18.76,
+          "union_km2": 79.56,
+          "iou_pct": 51.37,
+          "precision_pct": 67.21,
+          "recall_pct": 68.54,
+          "f1_pct": 67.87
+        },
+        "rp50_hand5_vs_win_sar": {
+          "pred_area_km2": 57.08,
+          "obs_area_km2": 59.62,
+          "tp_km2": 38.33,
+          "fp_km2": 18.75,
+          "fn_km2": 21.29,
+          "union_km2": 78.37,
+          "iou_pct": 48.91,
+          "precision_pct": 67.15,
+          "recall_pct": 64.29,
+          "f1_pct": 65.69
+        },
+        "rp50_elev10_vs_win_sar": {
+          "pred_area_km2": 58.95,
+          "obs_area_km2": 59.62,
+          "tp_km2": 40.05,
+          "fp_km2": 18.9,
+          "fn_km2": 19.58,
+          "union_km2": 78.52,
+          "iou_pct": 51.0,
+          "precision_pct": 67.94,
+          "recall_pct": 67.17,
+          "f1_pct": 67.55
+        },
+        "bathtub7_vs_win_sar": {
+          "pred_area_km2": 94.18,
+          "obs_area_km2": 59.62,
+          "tp_km2": 42.56,
+          "fp_km2": 51.62,
+          "fn_km2": 17.06,
+          "union_km2": 111.24,
+          "iou_pct": 38.26,
+          "precision_pct": 45.19,
+          "recall_pct": 71.39,
+          "f1_pct": 55.35
+        }
+      },
+      {
+        "sar_id": "s1_gt_dien_khanh",
+        "zone_name": "Cánh đồng trũng Diên An - Diên Điền - Diên Phú",
+        "sar_poly_area_km2": 20.53,
+        "sar_in_window_km2": 40.2,
+        "rp50_unfiltered_vs_poly": {
+          "pred_area_km2": 56.75,
+          "obs_area_km2": 20.53,
+          "tp_km2": 15.04,
+          "fp_km2": 41.71,
+          "fn_km2": 5.49,
+          "union_km2": 62.24,
+          "iou_pct": 24.16,
+          "precision_pct": 26.5,
+          "recall_pct": 73.25,
+          "f1_pct": 38.92
+        },
+        "rp50_unfiltered_vs_win_sar": {
+          "pred_area_km2": 56.75,
+          "obs_area_km2": 40.2,
+          "tp_km2": 30.93,
+          "fp_km2": 25.82,
+          "fn_km2": 9.27,
+          "union_km2": 66.02,
+          "iou_pct": 46.85,
+          "precision_pct": 54.5,
+          "recall_pct": 76.94,
+          "f1_pct": 63.8
+        },
+        "rp50_hand20_vs_win_sar": {
+          "pred_area_km2": 52.08,
+          "obs_area_km2": 40.2,
+          "tp_km2": 29.72,
+          "fp_km2": 22.36,
+          "fn_km2": 10.48,
+          "union_km2": 62.56,
+          "iou_pct": 47.5,
+          "precision_pct": 57.06,
+          "recall_pct": 73.92,
+          "f1_pct": 64.41
+        },
+        "rp50_hand5_vs_win_sar": {
+          "pred_area_km2": 48.62,
+          "obs_area_km2": 40.2,
+          "tp_km2": 28.38,
+          "fp_km2": 20.25,
+          "fn_km2": 11.82,
+          "union_km2": 60.44,
+          "iou_pct": 46.95,
+          "precision_pct": 58.36,
+          "recall_pct": 70.6,
+          "f1_pct": 63.9
+        },
+        "rp50_elev10_vs_win_sar": {
+          "pred_area_km2": 49.85,
+          "obs_area_km2": 40.2,
+          "tp_km2": 29.28,
+          "fp_km2": 20.57,
+          "fn_km2": 10.92,
+          "union_km2": 60.77,
+          "iou_pct": 48.18,
+          "precision_pct": 58.74,
+          "recall_pct": 72.84,
+          "f1_pct": 65.03
+        },
+        "bathtub7_vs_win_sar": {
+          "pred_area_km2": 55.74,
+          "obs_area_km2": 40.2,
+          "tp_km2": 28.04,
+          "fp_km2": 27.69,
+          "fn_km2": 12.15,
+          "union_km2": 67.89,
+          "iou_pct": 41.31,
+          "precision_pct": 50.31,
+          "recall_pct": 69.77,
+          "f1_pct": 58.46
+        }
+      },
+      {
+        "sar_id": "s1_gt_ninh_hoa_ha_du",
+        "zone_name": "Vùng hạ lưu Sông Dinh (Ninh Phụng - Ninh Đa - Hòa Thắng)",
+        "sar_poly_area_km2": 37.34,
+        "sar_in_window_km2": 37.34,
+        "rp50_unfiltered_vs_poly": {
+          "pred_area_km2": 46.22,
+          "obs_area_km2": 37.34,
+          "tp_km2": 19.47,
+          "fp_km2": 26.75,
+          "fn_km2": 17.87,
+          "union_km2": 64.09,
+          "iou_pct": 30.38,
+          "precision_pct": 42.12,
+          "recall_pct": 52.14,
+          "f1_pct": 46.6
+        },
+        "rp50_unfiltered_vs_win_sar": {
+          "pred_area_km2": 46.22,
+          "obs_area_km2": 37.34,
+          "tp_km2": 19.47,
+          "fp_km2": 26.75,
+          "fn_km2": 17.87,
+          "union_km2": 64.09,
+          "iou_pct": 30.38,
+          "precision_pct": 42.12,
+          "recall_pct": 52.14,
+          "f1_pct": 46.6
+        },
+        "rp50_hand20_vs_win_sar": {
+          "pred_area_km2": 43.93,
+          "obs_area_km2": 37.34,
+          "tp_km2": 18.74,
+          "fp_km2": 25.19,
+          "fn_km2": 18.6,
+          "union_km2": 62.52,
+          "iou_pct": 29.97,
+          "precision_pct": 42.66,
+          "recall_pct": 50.19,
+          "f1_pct": 46.12
+        },
+        "rp50_hand5_vs_win_sar": {
+          "pred_area_km2": 38.22,
+          "obs_area_km2": 37.34,
+          "tp_km2": 17.4,
+          "fp_km2": 20.81,
+          "fn_km2": 19.94,
+          "union_km2": 58.15,
+          "iou_pct": 29.93,
+          "precision_pct": 45.54,
+          "recall_pct": 46.61,
+          "f1_pct": 46.07
+        },
+        "rp50_elev10_vs_win_sar": {
+          "pred_area_km2": 38.33,
+          "obs_area_km2": 37.34,
+          "tp_km2": 18.16,
+          "fp_km2": 20.17,
+          "fn_km2": 19.18,
+          "union_km2": 57.51,
+          "iou_pct": 31.57,
+          "precision_pct": 47.37,
+          "recall_pct": 48.62,
+          "f1_pct": 47.99
+        },
+        "bathtub7_vs_win_sar": {
+          "pred_area_km2": 101.06,
+          "obs_area_km2": 37.34,
+          "tp_km2": 32.21,
+          "fp_km2": 68.85,
+          "fn_km2": 5.13,
+          "union_km2": 106.19,
+          "iou_pct": 30.33,
+          "precision_pct": 31.87,
+          "recall_pct": 86.25,
+          "f1_pct": 46.54
+        }
+      },
+      {
+        "sar_id": "s1_gt_phan_rang_dam_nai",
+        "zone_name": "Vùng trũng Đầm Nại - Cầu Đạo Long - Sông Lu",
+        "sar_poly_area_km2": 35.81,
+        "sar_in_window_km2": 26.05,
+        "rp50_unfiltered_vs_poly": {
+          "pred_area_km2": 61.76,
+          "obs_area_km2": 35.81,
+          "tp_km2": 16.04,
+          "fp_km2": 45.72,
+          "fn_km2": 19.77,
+          "union_km2": 81.53,
+          "iou_pct": 19.67,
+          "precision_pct": 25.97,
+          "recall_pct": 44.79,
+          "f1_pct": 32.88
+        },
+        "rp50_unfiltered_vs_win_sar": {
+          "pred_area_km2": 61.76,
+          "obs_area_km2": 26.05,
+          "tp_km2": 16.04,
+          "fp_km2": 45.72,
+          "fn_km2": 10.01,
+          "union_km2": 71.77,
+          "iou_pct": 22.35,
+          "precision_pct": 25.97,
+          "recall_pct": 61.59,
+          "f1_pct": 36.53
+        },
+        "rp50_hand20_vs_win_sar": {
+          "pred_area_km2": 61.61,
+          "obs_area_km2": 26.05,
+          "tp_km2": 16.04,
+          "fp_km2": 45.57,
+          "fn_km2": 10.01,
+          "union_km2": 71.62,
+          "iou_pct": 22.4,
+          "precision_pct": 26.03,
+          "recall_pct": 61.59,
+          "f1_pct": 36.6
+        },
+        "rp50_hand5_vs_win_sar": {
+          "pred_area_km2": 45.25,
+          "obs_area_km2": 26.05,
+          "tp_km2": 14.87,
+          "fp_km2": 30.38,
+          "fn_km2": 11.18,
+          "union_km2": 56.42,
+          "iou_pct": 26.36,
+          "precision_pct": 32.87,
+          "recall_pct": 57.09,
+          "f1_pct": 41.72
+        },
+        "rp50_elev10_vs_win_sar": {
+          "pred_area_km2": 42.89,
+          "obs_area_km2": 26.05,
+          "tp_km2": 16.04,
+          "fp_km2": 26.85,
+          "fn_km2": 10.01,
+          "union_km2": 52.89,
+          "iou_pct": 30.33,
+          "precision_pct": 37.4,
+          "recall_pct": 61.59,
+          "f1_pct": 46.54
+        },
+        "bathtub7_vs_win_sar": {
+          "pred_area_km2": 148.98,
+          "obs_area_km2": 26.05,
+          "tp_km2": 23.88,
+          "fp_km2": 125.1,
+          "fn_km2": 2.16,
+          "union_km2": 151.14,
+          "iou_pct": 15.8,
+          "precision_pct": 16.03,
+          "recall_pct": 91.69,
+          "f1_pct": 27.29
+        }
+      }
+    ],
+    "domain_sensitivity": {
+      "province_land_km2": 7973.86,
+      "sar_bbox_km2": 2885.5,
+      "rp50_union_km2": 209.26,
+      "bathtub_7m_province": {
+        "pred_area_km2": 561.07,
+        "obs_area_km2": 135.05,
+        "tp_km2": 98.73,
+        "fp_km2": 462.35,
+        "fn_km2": 36.32,
+        "union_km2": 597.39,
+        "iou_pct": 16.53,
+        "precision_pct": 17.6,
+        "recall_pct": 73.11,
+        "f1_pct": 28.36
+      },
+      "bathtub_7m_sar_bbox": {
+        "pred_area_km2": 412.27,
+        "obs_area_km2": 123.94,
+        "tp_km2": 98.73,
+        "fp_km2": 313.54,
+        "fn_km2": 25.21,
+        "union_km2": 437.48,
+        "iou_pct": 22.57,
+        "precision_pct": 23.95,
+        "recall_pct": 79.66,
+        "f1_pct": 36.82
+      },
+      "rp50_province": {
+        "pred_area_km2": 209.26,
+        "obs_area_km2": 135.05,
+        "tp_km2": 83.02,
+        "fp_km2": 126.24,
+        "fn_km2": 52.03,
+        "union_km2": 261.28,
+        "iou_pct": 31.77,
+        "precision_pct": 39.67,
+        "recall_pct": 61.48,
+        "f1_pct": 48.23
+      },
+      "rp50_sar_bbox": {
+        "pred_area_km2": 140.41,
+        "obs_area_km2": 123.94,
+        "tp_km2": 78.66,
+        "fp_km2": 61.76,
+        "fn_km2": 45.28,
+        "union_km2": 185.69,
+        "iou_pct": 42.36,
+        "precision_pct": 56.02,
+        "recall_pct": 63.47,
+        "f1_pct": 59.51
+      }
+    }
+  },
+  "ml_fair_and_loro": {
+    "univariate_scores": {
+      "val": {
+        "n": 33239,
+        "pos": 619,
+        "pos_rate_pct": 1.86,
+        "neg_elevation_pr_auc": 0.1603,
+        "neg_elevation_roc_auc": 0.9328,
+        "neg_hand_pr_auc": 0.0721,
+        "neg_hand_roc_auc": 0.863,
+        "neg_river_dist_pr_auc": 0.1256,
+        "neg_slope_pr_auc": 0.1701
+      },
+      "test": {
+        "n": 61037,
+        "pos": 418,
+        "pos_rate_pct": 0.68,
+        "neg_elevation_pr_auc": 0.0972,
+        "neg_elevation_roc_auc": 0.9624,
+        "neg_hand_pr_auc": 0.0285,
+        "neg_hand_roc_auc": 0.8795,
+        "neg_river_dist_pr_auc": 0.0197,
+        "neg_slope_pr_auc": 0.065
+      }
+    },
+    "loro_cv_folds": [
+      {
+        "held_out_zone": "central_song_cai",
+        "test_total": 39991,
+        "test_pos": 993,
+        "test_pos_rate_pct": 2.48,
+        "elev_rule": {
+          "tuned_threshold_m": 5.0,
+          "precision": 0.2452,
+          "recall": 0.4794,
+          "f1": 0.3245,
+          "pr_auc": 0.2204
+        },
+        "hand_proxy": {
+          "pr_auc": 0.1503
+        },
+        "logistic_regression": {
+          "tuned_threshold": 0.2,
+          "precision": 0.2772,
+          "recall": 0.2387,
+          "f1": 0.2565,
+          "pr_auc": 0.2339
+        },
+        "random_forest_tuned": {
+          "tuned_threshold": 0.35,
+          "precision": 0.6231,
+          "recall": 0.2931,
+          "f1": 0.3986,
+          "pr_auc": 0.4048,
+          "roc_auc": 0.9078
+        },
+        "random_forest_th055": {
+          "f1": 0.2153,
+          "precision": 0.7799,
+          "recall": 0.1249
+        }
+      },
+      {
+        "held_out_zone": "north_song_dinh",
+        "test_total": 33239,
+        "test_pos": 619,
+        "test_pos_rate_pct": 1.86,
+        "elev_rule": {
+          "tuned_threshold_m": 7.0,
+          "precision": 0.1533,
+          "recall": 0.8691,
+          "f1": 0.2606,
+          "pr_auc": 0.1603
+        },
+        "hand_proxy": {
+          "pr_auc": 0.0721
+        },
+        "logistic_regression": {
+          "tuned_threshold": 0.1,
+          "precision": 0.2645,
+          "recall": 0.8708,
+          "f1": 0.4057,
+          "pr_auc": 0.3205
+        },
+        "random_forest_tuned": {
+          "tuned_threshold": 0.3,
+          "precision": 0.4179,
+          "recall": 0.6042,
+          "f1": 0.4941,
+          "pr_auc": 0.4655,
+          "roc_auc": 0.9669
+        },
+        "random_forest_th055": {
+          "f1": 0.3766,
+          "precision": 0.6231,
+          "recall": 0.2698
+        }
+      },
+      {
+        "held_out_zone": "south_phan_rang",
+        "test_total": 61037,
+        "test_pos": 418,
+        "test_pos_rate_pct": 0.68,
+        "elev_rule": {
+          "tuned_threshold_m": 7.0,
+          "precision": 0.1018,
+          "recall": 0.945,
+          "f1": 0.1838,
+          "pr_auc": 0.0972
+        },
+        "hand_proxy": {
+          "pr_auc": 0.0285
+        },
+        "logistic_regression": {
+          "tuned_threshold": 0.15,
+          "precision": 0.1219,
+          "recall": 0.4976,
+          "f1": 0.1958,
+          "pr_auc": 0.1185
+        },
+        "random_forest_tuned": {
+          "tuned_threshold": 0.35,
+          "precision": 0.1564,
+          "recall": 0.4569,
+          "f1": 0.2331,
+          "pr_auc": 0.1461,
+          "roc_auc": 0.9773
+        },
+        "random_forest_th055": {
+          "f1": 0.1726,
+          "precision": 0.1572,
+          "recall": 0.1914
+        }
+      }
+    ],
+    "spatial_block_bootstrap_south": {
+      "block_size_deg": 0.03,
+      "num_blocks": 384,
+      "valid_resamples": 999,
+      "rf_f1_mean": 0.2082,
+      "rf_f1_ci95": [
+        0.0577,
+        0.353
+      ],
+      "rf_pr_auc_mean": 0.132,
+      "rf_pr_auc_ci95": [
+        0.0353,
+        0.2686
+      ]
+    }
+  },
+  "ml_1d_synthetic_summary": {
+    "+1h": {
+      "stations": 12,
+      "nse_mean": 0.831,
+      "nse_min": 0.818,
+      "nse_max": 0.848,
+      "rmse_mean_m": 0.482,
+      "mae_mean_m": 0.188
+    },
+    "+3h": {
+      "stations": 12,
+      "nse_mean": 0.558,
+      "nse_min": 0.524,
+      "nse_max": 0.588,
+      "rmse_mean_m": 0.78,
+      "mae_mean_m": 0.452
+    },
+    "+6h": {
+      "stations": 12,
+      "nse_mean": 0.281,
+      "nse_min": 0.221,
+      "nse_max": 0.33,
+      "rmse_mean_m": 0.995,
+      "mae_mean_m": 0.668
+    },
+    "+12h": {
+      "stations": 12,
+      "nse_mean": 0.016,
+      "nse_min": -0.039,
+      "nse_max": 0.062,
+      "rmse_mean_m": 1.164,
+      "mae_mean_m": 0.839
+    },
+    "+24h": {
+      "stations": 12,
+      "nse_mean": -0.11,
+      "nse_min": -0.15,
+      "nse_max": -0.04,
+      "rmse_mean_m": 1.237,
+      "mae_mean_m": 0.904
+    },
+    "+36h": {
+      "stations": 12,
+      "nse_mean": -0.112,
+      "nse_min": -0.166,
+      "nse_max": -0.064,
+      "rmse_mean_m": 1.238,
+      "mae_mean_m": 0.903
+    },
+    "+48h": {
+      "stations": 12,
+      "nse_mean": -0.124,
+      "nse_min": -0.172,
+      "nse_max": -0.09,
+      "rmse_mean_m": 1.234,
+      "mae_mean_m": 0.904
+    },
+    "+72h": {
+      "stations": 12,
+      "nse_mean": -0.125,
+      "nse_min": -0.173,
+      "nse_max": -0.056,
+      "rmse_mean_m": 1.23,
+      "mae_mean_m": 0.905
+    }
+  },
+  "station_outlier_audit": {
+    "total_outliers_gt_15m": 19,
+    "counts_by_category": {
+      "hydrology": 6,
+      "rain": 6,
+      "reservoir": 7
+    },
+    "outliers": [
+      {
+        "id": "KH-TV-01",
+        "name": "Trạm Đồng Trăng",
+        "category": "hydrology",
+        "recorded_elev_m": 112,
+        "fabdem_30m": 53.0,
+        "web_dtm_247m": 51.21,
+        "diff_recorded_vs_fabdem_m": 59.0
+      },
+      {
+        "id": "KH-TV-03",
+        "name": "Trạm Diên Khánh",
+        "category": "hydrology",
+        "recorded_elev_m": 8,
+        "fabdem_30m": 71.0,
+        "web_dtm_247m": 62.53,
+        "diff_recorded_vs_fabdem_m": -63.0
+      },
+      {
+        "id": "NT-TV-01",
+        "name": "Trạm Phan Rang",
+        "category": "hydrology",
+        "recorded_elev_m": 5,
+        "fabdem_30m": 387.0,
+        "web_dtm_247m": 386.81,
+        "diff_recorded_vs_fabdem_m": -382.0
+      },
+      {
+        "id": "NT-TV-02",
+        "name": "Trạm Tân Mỹ",
+        "category": "hydrology",
+        "recorded_elev_m": 71,
+        "fabdem_30m": 161.0,
+        "web_dtm_247m": 160.97,
+        "diff_recorded_vs_fabdem_m": -90.0
+      },
+      {
+        "id": "NT-TV-03",
+        "name": "Trạm Phước Hà",
+        "category": "hydrology",
+        "recorded_elev_m": 48,
+        "fabdem_30m": 244.0,
+        "web_dtm_247m": 242.82,
+        "diff_recorded_vs_fabdem_m": -196.0
+      },
+      {
+        "id": "NT-TV-05",
+        "name": "Trạm Quán Thẻ",
+        "category": "hydrology",
+        "recorded_elev_m": 12,
+        "fabdem_30m": 66.0,
+        "web_dtm_247m": 66.19,
+        "diff_recorded_vs_fabdem_m": -54.0
+      },
+      {
+        "id": "KH-MUA-01",
+        "name": "Trạm Đo Mưa Hòn Bà",
+        "category": "rain",
+        "recorded_elev_m": 1478,
+        "fabdem_30m": 1456.0,
+        "web_dtm_247m": 1445.61,
+        "diff_recorded_vs_fabdem_m": 22.0
+      },
+      {
+        "id": "KH-MUA-02",
+        "name": "Trạm Đo Mưa Khánh Vĩnh",
+        "category": "rain",
+        "recorded_elev_m": 98,
+        "fabdem_30m": 46.0,
+        "web_dtm_247m": 46.64,
+        "diff_recorded_vs_fabdem_m": 52.0
+      },
+      {
+        "id": "NT-MUA-01",
+        "name": "Trạm Đo Mưa Phước Bình",
+        "category": "rain",
+        "recorded_elev_m": 1842,
+        "fabdem_30m": 2277.0,
+        "web_dtm_247m": 2263.21,
+        "diff_recorded_vs_fabdem_m": -435.0
+      },
+      {
+        "id": "NT-MUA-02",
+        "name": "Trạm Đo Mưa Núi Chúa",
+        "category": "rain",
+        "recorded_elev_m": 1039,
+        "fabdem_30m": 779.0,
+        "web_dtm_247m": 759.63,
+        "diff_recorded_vs_fabdem_m": 260.0
+      },
+      {
+        "id": "NT-MUA-05",
+        "name": "Trạm Đo Mưa Ninh Sơn",
+        "category": "rain",
+        "recorded_elev_m": 85,
+        "fabdem_30m": 107.0,
+        "web_dtm_247m": 107.0,
+        "diff_recorded_vs_fabdem_m": -22.0
+      },
+      {
+        "id": "NT-MUA-06",
+        "name": "Trạm Đo Mưa Thuận Nam",
+        "category": "rain",
+        "recorded_elev_m": 35,
+        "fabdem_30m": 87.0,
+        "web_dtm_247m": 87.2,
+        "diff_recorded_vs_fabdem_m": -52.0
+      },
+      {
+        "id": "KH-HO-04",
+        "name": "Hồ Cam Ranh",
+        "category": "reservoir",
+        "recorded_elev_m": 18,
+        "fabdem_30m": 36.0,
+        "web_dtm_247m": 36.0,
+        "diff_recorded_vs_fabdem_m": -18.0
+      },
+      {
+        "id": "KH-TD-01",
+        "name": "Thủy Điện Ea Krông Rou",
+        "category": "reservoir",
+        "recorded_elev_m": 606,
+        "fabdem_30m": 1255.0,
+        "web_dtm_247m": 1227.88,
+        "diff_recorded_vs_fabdem_m": -649.0
+      },
+      {
+        "id": "NT-HO-01",
+        "name": "Hồ Sông Than",
+        "category": "reservoir",
+        "recorded_elev_m": 178,
+        "fabdem_30m": 97.0,
+        "web_dtm_247m": 96.54,
+        "diff_recorded_vs_fabdem_m": 81.0
+      },
+      {
+        "id": "NT-HO-02",
+        "name": "Hồ Sông Sắt",
+        "category": "reservoir",
+        "recorded_elev_m": 162,
+        "fabdem_30m": 187.0,
+        "web_dtm_247m": 188.54,
+        "diff_recorded_vs_fabdem_m": -25.0
+      },
+      {
+        "id": "NT-HO-03",
+        "name": "Hồ Sông Trâu",
+        "category": "reservoir",
+        "recorded_elev_m": 87,
+        "fabdem_30m": 28.0,
+        "web_dtm_247m": 28.01,
+        "diff_recorded_vs_fabdem_m": 59.0
+      },
+      {
+        "id": "NT-HO-04",
+        "name": "Hồ Tân Giang",
+        "category": "reservoir",
+        "recorded_elev_m": 52,
+        "fabdem_30m": 118.0,
+        "web_dtm_247m": 118.0,
+        "diff_recorded_vs_fabdem_m": -66.0
+      },
+      {
+        "id": "NT-TD-01",
+        "name": "Thủy Điện Đa Nhim",
+        "category": "reservoir",
+        "recorded_elev_m": 980,
+        "fabdem_30m": 1068.0,
+        "web_dtm_247m": 1058.44,
+        "diff_recorded_vs_fabdem_m": -88.0
+      }
+    ]
+  }
+}
