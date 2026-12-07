@@ -40,6 +40,7 @@ FABDEM_PATH = os.path.join(ROOT_DIR, "data", "fabdem_30m_dtm.tif")
 NASADEM_PATH = os.path.join(ROOT_DIR, "data", "nasadem_30m_dsm.tif")
 RIVERS_PATH = os.path.join(ROOT_DIR, "public", "data", "hydro", "riveratlas_khanhhoa_ninhthuan.geojson")
 LAKES_PATH = os.path.join(ROOT_DIR, "public", "data", "hydro", "khanhhoa_ninhthuan_water_surface_poly.geojson")
+CATALOG_PATH = os.path.join(ROOT_DIR, "public", "data", "hydro", "river_studio_custom_catalog.json")
 OUT_DIR = os.path.join(ROOT_DIR, "public", "data", "hydro")
 OUT_BIN_GZ = os.path.join(OUT_DIR, "fvm_hydro_raster_90m.bin.gz")
 OUT_META = os.path.join(OUT_DIR, "fvm_hydro_raster_meta.json")
@@ -113,7 +114,51 @@ def main():
     edge_labels.discard(0)
     ocean_mask = np.isin(labeled, list(edge_labels))
 
-    # 2. Raster hóa mạng sông RiverATLAS
+    # 2. Đọc danh mục tùy biến & tẩy xóa từ River Studio (nếu có)
+    deleted_ids = set()
+    deleted_names = set()
+    custom_rivers = []
+    custom_lakes = []
+    if os.path.exists(CATALOG_PATH):
+        with open(CATALOG_PATH, "r", encoding="utf-8") as cf:
+            catalog = json.load(cf)
+        for item in catalog.get("deleted", []):
+            if item.get("id") is not None:
+                deleted_ids.add(str(item.get("id")))
+            if item.get("name"):
+                deleted_names.add(str(item.get("name")))
+        custom_rivers = catalog.get("rivers", [])
+        custom_lakes = catalog.get("lakes", [])
+        print(f"🧹 Catalog River Studio: {len(custom_rivers)} sông, {len(custom_lakes)} hồ tùy biến, {len(catalog.get('deleted', []))} đối tượng đã tẩy xóa")
+
+    def is_deleted_river(props):
+        hy_id = props.get("hyriv_id")
+        str_id = props.get("id")
+        name = props.get("name")
+        if hy_id is not None and str(hy_id) in deleted_ids:
+            return True
+        if str_id is not None and str(str_id) in deleted_ids:
+            return True
+        if name and str(name) in deleted_names:
+            return True
+        return False
+
+    def is_deleted_lake(props):
+        str_id = props.get("id")
+        lake_id = props.get("lake_id")
+        code = props.get("reservoir_code")
+        name = props.get("name")
+        if str_id is not None and str(str_id) in deleted_ids:
+            return True
+        if lake_id is not None and (str(lake_id) in deleted_ids or f"custom_lake_{lake_id}" in deleted_ids):
+            return True
+        if code is not None and str(code) in deleted_ids:
+            return True
+        if name and str(name) in deleted_names:
+            return True
+        return False
+
+    # 2b. Raster hóa mạng sông RiverATLAS (lọc bỏ sông đã tẩy xóa + gộp sông tùy biến)
     with open(RIVERS_PATH, "r", encoding="utf-8") as f:
         rivers_data = json.load(f)
 
@@ -122,15 +167,26 @@ def main():
     river_strahler_img = Image.new("L", (cols, rows), 0)
     strahler_draw = ImageDraw.Draw(river_strahler_img)
 
+    base_rivers = [
+        feat
+        for feat in rivers_data.get("features", [])
+        if not is_deleted_river(feat.get("properties", {}))
+        and int(feat.get("properties", {}).get("strahler", 1) or 1) != 5
+        and "nắn vệ tinh" not in str(feat.get("properties", {}).get("name", ""))
+    ]
+    active_custom_rivers = [
+        feat for feat in custom_rivers if not is_deleted_river(feat.get("properties", {}))
+    ]
     riv_features = sorted(
-        rivers_data.get("features", []),
+        base_rivers + active_custom_rivers,
         key=lambda feat: int(feat.get("properties", {}).get("strahler", 1) or 1),
     )
 
     for feat in riv_features:
         props = feat.get("properties", {})
         strahler = int(props.get("strahler", 1) or 1)
-        if strahler == 5 or "nắn vệ tinh" in str(props.get("name", "")):
+        is_custom = bool(props.get("is_custom_edited"))
+        if (strahler == 5 and not is_custom) or "nắn vệ tinh" in str(props.get("name", "")):
             continue
         geom = feat.get("geometry", {})
         if geom.get("type") != "LineString":
@@ -146,9 +202,17 @@ def main():
     river_mask = np.array(river_img, dtype=np.uint8) > 0
     river_strahler = np.array(river_strahler_img, dtype=np.uint8)
 
-    # 3. Raster hóa các hồ chứa & đầm phá
+    # 3. Raster hóa các hồ chứa & đầm phá (lọc bỏ hồ đã tẩy xóa + gộp hồ tùy biến)
     with open(LAKES_PATH, "r", encoding="utf-8") as f:
         lakes_data = json.load(f)
+
+    filtered_base_lakes = [
+        feat for feat in lakes_data.get("features", []) if not is_deleted_lake(feat.get("properties", {}))
+    ]
+    active_custom_lakes = [
+        feat for feat in custom_lakes if not is_deleted_lake(feat.get("properties", {}))
+    ]
+    all_lake_features = filtered_base_lakes + active_custom_lakes
 
     lake_mask = np.zeros((rows, cols), dtype=bool)
     estuary_mask = np.zeros((rows, cols), dtype=bool)
@@ -161,7 +225,7 @@ def main():
         if len(pts) >= 3:
             draw_obj.polygon(pts, fill=fill_val)
 
-    for feat in lakes_data.get("features", []):
+    for feat in all_lake_features:
         props = feat.get("properties", {})
         geom = feat.get("geometry", {})
         gtype = geom.get("type")
@@ -191,7 +255,7 @@ def main():
             ocean_mask |= pmask
             continue
         surf_prop = props.get("mean_surface_ele_m")
-        depth_prop = props.get("depth_m")
+        depth_prop = props.get("depth_m") if props.get("depth_m") is not None else props.get("avg_depth_m")
         bank_prop = props.get("bank_crest_m")
 
         interior_dem = dem_f[pmask]

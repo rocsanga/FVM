@@ -17,14 +17,14 @@
     "totalPoints": 2570041
   },
   "stats": {
-    "riverSeedCells": 42411,
-    "lakeSeedCells": 23575,
-    "oceanCells": 1054825,
-    "connectedFloodplainCells": 289563,
-    "pluvialPondingCells": 38317,
+    "riverSeedCells": 43719,
+    "lakeSeedCells": 13984,
+    "oceanCells": 1058362,
+    "connectedFloodplainCells": 289546,
+    "pluvialPondingCells": 39616,
     "maxSpillRiseMeters": 16.0,
     "binaryRawBytes": 25700422,
-    "binaryGzipBytes": 3722620
+    "binaryGzipBytes": 3734714
   },
   "stations": [
     {

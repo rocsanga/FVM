@@ -258,7 +258,7 @@ export class HydroFloodSpreadEngine {
 
     // Môi trường Trình duyệt WebGL (Dùng Cache IndexedDB + DecompressionStream)
     const meta = await OfflineCacheService.getOrFetch<HydroRasterMeta>(
-      'fvm_hydro_raster_meta_v2',
+      'fvm_hydro_raster_meta_v3',
       async () => {
         const res = await fetch('/data/hydro/fvm_hydro_raster_meta.json');
         if (!res.ok) throw new Error(`HTTP ${res.status} loading hydro raster meta`);
@@ -268,7 +268,7 @@ export class HydroFloodSpreadEngine {
     );
 
     const rawArrayBuffer = await OfflineCacheService.getOrFetch<ArrayBuffer>(
-      'fvm_hydro_raster_bin_v2',
+      'fvm_hydro_raster_bin_v3',
       async () => {
         const res = await fetch('/data/hydro/fvm_hydro_raster_90m.bin.gz');
         if (!res.ok) throw new Error(`HTTP ${res.status} loading hydro raster bin`);
@@ -293,8 +293,8 @@ export class HydroFloodSpreadEngine {
       this.initializeFromBinaryBuffer(rawArrayBuffer, meta);
     } catch (err) {
       // Nếu cache cũ bị lỗi định dạng thì xóa cache và tải lại 1 lần
-      await OfflineCacheService.delete('fvm_hydro_raster_bin_v2').catch(() => {});
-      await OfflineCacheService.delete('fvm_hydro_raster_meta_v2').catch(() => {});
+      await OfflineCacheService.delete('fvm_hydro_raster_bin_v3').catch(() => {});
+      await OfflineCacheService.delete('fvm_hydro_raster_meta_v3').catch(() => {});
       throw err;
     }
   }
@@ -1247,6 +1247,117 @@ export class HydroFloodSpreadEngine {
         sectors,
       },
     };
+  }
+
+  /**
+   * Gỡ bỏ các ô hạt giống sông/hồ đã bị người dùng tẩy xóa trong River Studio khỏi raster WebGL 3D
+   */
+  public clearDeletedHydroFeatures(
+    deletedRivers: Array<{ geometry?: { type?: string; coordinates?: any } }>,
+    deletedLakes: Array<{ geometry?: { type?: string; coordinates?: any } }>
+  ): boolean {
+    if (
+      !this.loaded ||
+      !this.demDm ||
+      !this.spillRiseDm ||
+      !this.valleyBaseWseDm ||
+      !this.flagsStation ||
+      !this.arrivalQ ||
+      !this.meta
+    ) {
+      return false;
+    }
+    if (deletedRivers.length === 0 && deletedLakes.length === 0) return false;
+
+    const cw = this.meta.dimensions.cellWidth;
+    const ch = this.meta.dimensions.cellHeight;
+    let changed = false;
+
+    const clearCell = (idx: number) => {
+      const stIdx = this.flagsStation![idx] & 0x0f;
+      this.flagsStation![idx] = stIdx & 0x0f;
+      this.spillRiseDm![idx] = UNREACHABLE_DM;
+      this.valleyBaseWseDm![idx] = UNREACHABLE_DM;
+      this.arrivalQ![idx] = 255;
+      changed = true;
+    };
+
+    // 1. Gỡ các đoạn sông đã xóa (chỉ xóa ô seedType === 1)
+    for (const riv of deletedRivers) {
+      const coords = riv.geometry?.type === 'LineString' ? riv.geometry.coordinates || [] : [];
+      for (let i = 0; i < coords.length - 1; i++) {
+        const [x0, y0] = coords[i];
+        const [x1, y1] = coords[i + 1];
+        const steps = Math.max(2, Math.ceil(Math.hypot((x1 - x0) / cw, (y1 - y0) / ch) * 2));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const lon = x0 + (x1 - x0) * t;
+          const lat = y0 + (y1 - y0) * t;
+          const cCenter = Math.floor((lon - this.west) / cw);
+          const rCenter = Math.floor((this.north - lat) / ch);
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              const r = rCenter + dr;
+              const c = cCenter + dc;
+              if (r >= 0 && r < this.rows && c >= 0 && c < this.cols) {
+                const idx = r * this.cols + c;
+                if (((this.flagsStation[idx] >> 4) & 0x03) === 1) {
+                  clearCell(idx);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Gỡ các đa giác hồ/đầm đã xóa (chỉ xóa ô seedType === 2)
+    const clearPolygonRing = (ring: Array<[number, number, number?]>) => {
+      if (!ring || ring.length < 3) return;
+      let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+      for (const pt of ring) {
+        if (pt[0] < minLon) minLon = pt[0];
+        if (pt[0] > maxLon) maxLon = pt[0];
+        if (pt[1] < minLat) minLat = pt[1];
+        if (pt[1] > maxLat) maxLat = pt[1];
+      }
+      const r0 = Math.max(0, Math.floor((this.north - maxLat) / ch));
+      const r1 = Math.min(this.rows - 1, Math.ceil((this.north - minLat) / ch));
+      const c0 = Math.max(0, Math.floor((minLon - this.west) / cw));
+      const c1 = Math.min(this.cols - 1, Math.ceil((maxLon - this.west) / cw));
+
+      for (let r = r0; r <= r1; r++) {
+        const lat = this.north - (r + 0.5) * ch;
+        for (let c = c0; c <= c1; c++) {
+          const lon = this.west + (c + 0.5) * cw;
+          if (this.pointInPolygon(lon, lat, ring)) {
+            const idx = r * this.cols + c;
+            if (((this.flagsStation![idx] >> 4) & 0x03) === 2) {
+              clearCell(idx);
+            }
+          }
+        }
+      }
+    };
+
+    for (const lake of deletedLakes) {
+      const geom = lake.geometry;
+      if (!geom) continue;
+      if (geom.type === 'Polygon' && Array.isArray(geom.coordinates?.[0])) {
+        clearPolygonRing(geom.coordinates[0]);
+      } else if (geom.type === 'MultiPolygon' && Array.isArray(geom.coordinates)) {
+        for (const poly of geom.coordinates) {
+          if (Array.isArray(poly?.[0])) {
+            clearPolygonRing(poly[0]);
+          }
+        }
+      }
+    }
+
+    if (changed) {
+      this.rebuildActiveIndexAndStaticTexture();
+    }
+    return changed;
   }
 
   /**

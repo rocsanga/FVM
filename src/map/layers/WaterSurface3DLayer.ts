@@ -878,24 +878,24 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         float waterMask = smoothstep(-0.02 - fw, 0.04 + fw, depth_m);
         float posDepth = max(0.0, depth_m);
 
-        // Bảng màu thủy văn xanh neon đậm nét theo từng chế độ nền (0 = Satellite, 1 = Hypsometric, 2 = Dark Monochrome)
+        // Bảng màu thủy văn xanh neon hài hòa theo từng chế độ nền (0 = Satellite, 1 = Hypsometric, 2 = Dark Monochrome)
         vec3 cShallow = vec3(0.00, 0.96, 1.00);
-        vec3 cMedium  = vec3(0.00, 0.78, 1.00);
-        vec3 cDeep    = vec3(0.00, 0.54, 0.98);
-        vec3 cAbyss   = vec3(0.02, 0.34, 0.88);
+        vec3 cMedium  = vec3(0.00, 0.80, 1.00);
+        vec3 cDeep    = vec3(0.00, 0.62, 0.98);
+        vec3 cAbyss   = vec3(0.00, 0.48, 0.94);
 
         if (u_styleMode > 0.5 && u_styleMode < 1.5) {
-          // Hypsometric: Xanh neon rực rỡ -> Lam điện sắc nét trên địa hình cam/vàng
+          // Hypsometric: Xanh neon rực rỡ -> Lam sáng sắc nét trên địa hình cam/vàng
           cShallow = vec3(0.00, 0.95, 1.00);
-          cMedium  = vec3(0.00, 0.72, 0.98);
-          cDeep    = vec3(0.00, 0.48, 0.95);
-          cAbyss   = vec3(0.02, 0.28, 0.82);
+          cMedium  = vec3(0.00, 0.76, 0.98);
+          cDeep    = vec3(0.00, 0.56, 0.96);
+          cAbyss   = vec3(0.00, 0.42, 0.90);
         } else if (u_styleMode >= 1.5) {
-          // Đô thị nền tối: Cyan neon phát sáng mạnh, lòng sâu lam điện đậm
+          // Đô thị nền tối: Cyan neon phát sáng mạnh, vùng ngập sâu lam sáng rõ nét
           cShallow = vec3(0.05, 0.98, 1.00);
           cMedium  = vec3(0.00, 0.84, 1.00);
-          cDeep    = vec3(0.00, 0.58, 0.96);
-          cAbyss   = vec3(0.02, 0.32, 0.80);
+          cDeep    = vec3(0.00, 0.64, 0.98);
+          cAbyss   = vec3(0.00, 0.48, 0.92);
         }
 
         vec3 waterCol = mix(cShallow, cMedium, smoothstep(0.04, 0.55, posDepth));
@@ -910,11 +910,11 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         pluvialCol = mix(pluvialCol, pDeep, smoothstep(0.65, 1.80, posDepth));
         waterCol = mix(waterCol, pluvialCol, isPluvial);
 
-        // Tăng độ đậm & sắc xanh neon phát sáng cho mặt nước sông & hồ chứa
+        // Giữ sắc xanh cyan đồng nhất cho sông & hồ chứa ở mọi độ sâu, tránh mảng xanh đậm nặng nề
         vec3 naturalChannelTint = (u_styleMode >= 1.5)
           ? vec3(0.00, 0.92, 1.00)
-          : vec3(0.00, 0.88, 1.00);
-        waterCol = mix(waterCol, naturalChannelTint, seedWeight * 0.58 * (1.0 - smoothstep(1.8, 3.6, posDepth)));
+          : vec3(0.00, 0.86, 1.00);
+        waterCol = mix(waterCol, naturalChannelTint, seedWeight * 0.65);
 
         vec2 worldP = v_mercator * 32000.0;
         float w1 = valueNoise(worldP - flowVec * (u_time * 0.55));
