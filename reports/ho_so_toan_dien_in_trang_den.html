@@ -36,8 +36,8 @@
 
   body {
     font-family: "Times New Roman", Times, serif;
-    font-size: 10pt;
-    line-height: 1.32;
+    font-size: 9.7pt;
+    line-height: 1.29;
     margin: 0;
     padding: 0;
     color: #000;
@@ -394,8 +394,8 @@
     </tr>
     <tr>
       <td><b>Khí tượng &amp; Lịch sử</b></td>
-      <td>Open-Meteo API, Damrey 2017, Sentinel-1 SAR</td>
-      <td>Thời tiết trực tiếp 11 khu vực; chuỗi replay bão Damrey 48 giờ; 4 đa giác SAR (diện tích ròng thống kê 96,85 km², diện tích bao đơn giản hóa 134,03 km²).</td>
+      <td>Open-Meteo API, Lũ 2017/2018/2025, Sentinel-1 SAR</td>
+      <td>Thời tiết trực tiếp 11 khu vực; tái hiện 3 trận lũ lịch sử 72 giờ (Damrey 2017, Toraji 2018, Kỷ lục 11/2025); 4 đa giác SAR (diện tích ròng thống kê 96,85 km², diện tích bao đơn giản hóa 134,03 km²).</td>
       <td>API live + lịch sử</td>
     </tr>
     <tr>
@@ -416,7 +416,8 @@
     Hỗ trợ dựng trắc diện 50 điểm dọc 4 hành lang thoát lũ (108 km) hoặc tuyến tùy vẽ, phát hiện túi trũng ngập và xuất CSV/JSON.
   </li>
   <li><b>Dòng chảy mặt SCS-CN &amp; Thủy lực hở Manning 1D:</b> Với lượng mưa <i>P</i> (mm) và chỉ số đường cong <i>CN</i>, tiềm năng giữ nước tối đa <i>S</i> = 25400/<i>CN</i> &minus; 254; dòng chảy trực tiếp <i>Q</i> = (<i>P</i> &minus; 0,2<i>S</i>)² / (<i>P</i> + 0,8<i>S</i>) khi <i>P</i> &gt; 0,2<i>S</i> (ngược lại <i>Q</i> = 0). Tại 5 mặt cắt lòng sông, lưu lượng tính theo Manning 1D: <i>Q</i> = (1/<i>n</i>) &middot; <i>A</i> &middot; <i>R</i><sup>2/3</sup> &middot; <i>S</i><sub>0</sub><sup>1/2</sup> với bán kính thủy lực <i>R</i> = <i>A</i> / <i>P<sub>w</sub></i>.</li>
-  <li><b>Nội suy mặt nước HAND 2D &amp; Priority-Flood 2-Pass:</b> Bộ nội suy HAND 2D tính cao trình mặt nước (WSE) dọc 4 hành lang sông rồi trừ cao độ DEM kèm mặt nạ lọc <code>HAND &le; 20 m</code> để triệt tiêu ngập ảo trên sườn núi. Động cơ <code>HydroFloodSpreadEngine</code> quét liên thông 2 lượt trên lưới ~92,8 m nhằm loại trừ 100% hố trũng cô lập.</li>
+  <li><b>Nội suy mặt nước HAND 2D &amp; Priority-Flood 2-Pass:</b> Bộ nội suy HAND 2D tính cao trình mặt nước (WSE) dọc 4 hành lang sông rồi trừ cao độ DEM kèm mặt nạ lọc <code>HAND &le; 20 m</code> để triệt tiêu ngập ảo trên sườn núi. Động cơ <code>HydroFloodSpreadEngine</code> quét liên thông 2 lượt trên lưới ~92,8 m (<code>289.546</code> ô đồng bằng nối thông + <code>39.616</code> ô tụ mưa trũng kín <code>pluvialCapDm</code>) nhằm loại trừ hố trũng cô lập vô căn cứ và phân tách rõ tràn sông với mưa đọng nội đô.</li>
+  <li><b>Tái hiện Lũ Lịch Sử 3D (2017 &bull; 2018 &bull; 2025) &amp; Tối ưu Điện thoại (&lt; 640 px):</b> Bảng <code>HistoricalFloodReplayPanel</code> cho phép tua <code>0h &rarr; 72h</code> (<code>0,5&times;/1&times;/2&times;</code>) cho Damrey 2017 (thiên tràn sông, Đồng Trăng 12,18 m), Toraji 2018 (mưa đọng đô thị Nha Trang 235 mm/3h) và Lũ 11/2025 (kết hợp cực đoan, Đồng Trăng 13,14 m), kèm nút tách màu trũng mưa đọng (hồng-đỏ) và bay camera tới điểm ngập trọng điểm. Trên điện thoại (&lt; 640 px), giao diện rút gọn thanh điều hướng, thu gọn bảng <code>Open-Meteo</code> thành nút nhanh và áp dụng cơ chế đơn nhiệm (<code>clearOtherMobileFeatures</code>) tránh chồng lấp bản đồ.</li>
   <li><b>Giao thức <code>khanhhoa-dem://</code> &amp; Chiếu sáng 6 pha:</b> Giữ nguyên 100% độ cao 3D bên trong tỉnh Khánh Hòa mới và thay toàn bộ mảnh ngoài ranh giới bằng Flat DEM Tile 0,0 m (853 byte, nạp trong 0,0001 ms), đồng thời tắt sương mù mặt đất để làm nổi bật sa bàn 3D.</li>
   <li><b>Cảnh báo cuốn trôi, Định vị GPS &amp; FVM River Editor Studio:</b> Đánh giá nguy cơ cuốn trôi <i>v &times; h</i> tại 20 POI xung yếu, tìm điểm trú ẩn gần nhất theo Haversine; quét ngập 8 hướng bán kính 1–3 km khi người dùng cấp quyền GPS tường minh (<code>Opt-in</code>); xưởng số hóa sông suối hỗ trợ bắt đáy thung lũng DEM trong bán kính 45 m, làm mượt Catmull-Rom bảo toàn cao độ <i>Z</i>, tẩy xóa/khôi phục và xuất/nhập GeoJSON nạp nóng vào WebGL.</li>
 </ol>
@@ -651,7 +652,7 @@
 </table>
 
 <h1>6. Kết quả Kiểm thử Tự động (21 Phân hệ) &amp; Kiểm định Ưu tiên</h1>
-<p>Thực thi ngày 06/12/2026 trên Windows 11, CPU Intel Core Ultra 7 155U, RAM 31,3 GB, Node.js v24.22.1: <code>npm.cmd run lint</code> đạt <b>0 lỗi</b>; <code>npm.cmd run build</code> thành công trong <b>5,96 giây với 0 cảnh báo</b> (gói chính <code>index.js</code> 413,84 kB / <b>118,55 kB gzip</b>; <code>GeoAIWorkbenchModal</code> tải lười 82,31 kB gzip; <code>vendor-maplibre</code> 284,34 kB gzip); <code>npm.cmd run test:all</code> đạt <b>21/21 phân hệ PASSED (597/597 assertions)</b> trong 3,01 giây.</p>
+<p>Thực thi ngày 06/12/2026 trên Windows 11, CPU Intel Core Ultra 7 155U, RAM 31,3 GB, Node.js v24.22.1: <code>npm.cmd run lint</code> đạt <b>0 lỗi</b>; <code>npm.cmd run build</code> thành công trong <b>5,96 giây với 0 cảnh báo</b> (gói chính <code>index.js</code> 413,84 kB / <b>118,55 kB gzip</b>; <code>GeoAIWorkbenchModal</code> tải lười 82,31 kB gzip; <code>vendor-maplibre</code> 284,34 kB gzip); <code>npm.cmd run test:all</code> đạt <b>21/21 phân hệ PASSED (621 assertions)</b> trong 2,84 giây.</p>
 
 <table class="compact-table">
   <thead>
@@ -678,7 +679,7 @@
     <tr><td class="ctr">14</td><td>An toàn Kiểu &amp; Phân tầng 3-Tier</td><td class="ctr"><b>PASSED</b></td><td>Kiểm chứng cấu trúc 3 tầng, đủ 5 tệp Contracts <code>src/types/</code> và các dịch vụ lõi.</td></tr>
     <tr><td class="ctr">15</td><td>Dự báo Lũ Đa giai đoạn (+1..+24h)</td><td class="ctr"><b>PASSED</b></td><td>5 mốc dự báo, lưới mưa QPF, SCS-CN, đối chiếu kịch bản với lớp Sentinel-1 SAR.</td></tr>
     <tr><td class="ctr">16</td><td>Hazard Hotspots &amp; GEBCO 2026</td><td class="ctr"><b>PASSED</b></td><td>5 vịnh biển (944 điểm đo sâu); 20 POI xung yếu; cuốn trôi <i>v&times;h</i>; đánh giá trong 0,34 ms.</td></tr>
-    <tr><td class="ctr">17</td><td>Dữ liệu Thực tế &amp; Replay Damrey</td><td class="ctr"><b>PASSED</b></td><td>Open-Meteo Live API, Sentinel-1 SAR 2017, chuỗi replay 48 giờ bão Damrey 2017.</td></tr>
+    <tr><td class="ctr">17</td><td>Dữ liệu Thực tế &amp; Replay Lũ Lịch sử</td><td class="ctr"><b>PASSED</b></td><td>Open-Meteo Live API, Sentinel-1 SAR 2017, chuỗi replay 72 giờ (Damrey 2017, Toraji 2018, Lũ 11/2025).</td></tr>
     <tr><td class="ctr">18</td><td>Bản đồ 3D WebGL &amp; Store</td><td class="ctr"><b>PASSED</b></td><td><code>useSyncExternalStore</code> + <code>AppErrorBoundary</code>, 9 controllers, <code>WaterSurface3DLayer</code>, 3 nền.</td></tr>
     <tr><td class="ctr">19</td><td>FVM River Editor Studio</td><td class="ctr"><b>PASSED</b></td><td>Bắt đáy thung lũng DEM 45 m, Catmull-Rom, Undo/Redo/Split, tẩy xóa &amp; nạp nóng WebGL.</td></tr>
     <tr><td class="ctr">20</td><td>AI 1D 12 Trạm, HAND 2D &amp; 4D Grid</td><td class="ctr"><b>PASSED</b></td><td>AI 1D 0,13 ms/12 trạm; HAND &le; 20 m (0,011 ms); tua 4D 0,009 ms; Priority-Flood 92 m; quét 8 hướng 0,51 ms.</td></tr>
@@ -732,7 +733,7 @@
     </tr>
     <tr>
       <td style="white-space:nowrap;"><code>npm.cmd run test:all</code></td>
-      <td>Chạy toàn bộ 21 phân hệ kiểm thử tự động (597 assertions, 100% PASSED).</td>
+      <td>Chạy toàn bộ 21 phân hệ kiểm thử tự động (621 assertions, 100% PASSED).</td>
     </tr>
     <tr>
       <td style="white-space:nowrap;"><code>python scripts/run_priority_validation.py</code></td>

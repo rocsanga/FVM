@@ -22,9 +22,9 @@ Toàn bộ dữ liệu quy chiếu về hệ tọa độ ngang `WGS84` trong khu
     [`Open-Meteo` trực tuyến; 3 nền bản đồ (`Esri Imagery/Clarity`, `Google Satellite`, `EOX Sentinel-2`) + nền tối GPU; 4 đa giác bão Damrey từ `Sentinel-1A` [9]; nhãn tham chiếu `GloFAS` trên SitRep.],
     [Thời tiết thật; 4 đa giác `SAR` khái quát hóa; nền bản đồ theo điều khoản từng nhà cung cấp; `GloFAS` mới gắn nhãn tham chiếu tĩnh.],
 
-    [Mặt cắt, kịch bản & chuỗi 1D],
-    [5 mặt cắt `Manning` 1D; 3 cấp kịch bản minh họa nhỏ/vừa/lớn (`RP10/50/100`), diễn biến 24 giờ; chuỗi 1D 12 nút trạm.],
-    [Tham số ước lượng, đa giác tổng hợp quanh 7 rốn lũ và chuỗi sinh từ mưa.],
+    [Mặt cắt, kịch bản, lũ lịch sử & chuỗi 1D],
+    [5 mặt cắt `Manning` 1D; 3 cấp kịch bản (`RP10/50/100`), 3 trận lũ lịch sử (`Damrey 2017`, `Toraji 2018`, `11/2025`, nội suy `72 giờ`); chuỗi 1D 12 nút trạm & lớp trũng kín (`39.616` ô).],
+    [Tham số ước lượng; lũ lịch sử lấy mốc đỉnh trạm công bố kết hợp nội suy pha dâng – rút; đa giác `RP` tổng hợp quanh 7 rốn lũ.],
   ),
   caption: [Nguồn dữ liệu, giấy phép và mức độ thực nghiệm trong FVM 3D.],
 )
@@ -62,7 +62,8 @@ Ví dụ với kịch bản mưa lớn ngắn hạn $P = 190$ mm (khoảng 54% t
 )
 
 *3. Chỉ số `HAND`, tràn bờ liên thông và kịch bản minh họa:*
-- *Lưới thủy lực 92,8 m:* Từ mạng sông hồ `RiverATLAS`/`LakeATLAS`, thuật toán Priority-Flood [11] chạy hai lượt: lượt 1 tính độ cao tương đối `HAND` [3], lượt 2 mô phỏng nước tràn liên thông 8 hướng qua bờ thấp nhất có xét ma sát. Vận tốc $v$ (kiểm tra ngưỡng cuốn trôi $v times h >= "0,64"$ m#super[2]/s [12]) ước lượng theo `Manning` từ độ dốc địa hình và độ nhám tán phủ (`NASADEM − FABDEM`).
+- *Lưới thủy lực 92,8 m:* Từ mạng sông hồ `RiverATLAS`/`LakeATLAS`, thuật toán Priority-Flood [11] chạy hai lượt: lượt 1 tính độ cao tương đối `HAND` [3], lượt 2 mô phỏng nước tràn liên thông 8 hướng (`289.546` ô đồng bằng nối thông) qua bờ thấp nhất có xét ma sát, kết hợp trường dung tích tụ mưa trũng kín (`39.616` ô). Vận tốc $v$ (kiểm tra ngưỡng cuốn trôi $v times h >= "0,64"$ m#super[2]/s [12]) ước lượng theo `Manning` từ độ dốc địa hình và độ nhám tán phủ (`NASADEM − FABDEM`).
+- *Tái hiện lũ lịch sử 3D (`0h → 72h`):* Mô phỏng quá trình 3 pha (*dâng chậm – đạt đỉnh – co rút*) cho 3 trận lũ tiêu biểu: `Damrey 2017` (thiên tràn sông, Đồng Trăng `12,18 m`, đỉnh `+32h`), `Toraji 2018` (thiên mưa đọng trũng kín đô thị Nha Trang `235 mm/3h`, đỉnh `+22h`) và `11/2025` (kết hợp cực đoan, Đồng Trăng `13,14 m`, Ninh Hòa `6,73 m`, đỉnh `+30h`). Các giờ trung gian được nội suy từ mốc đỉnh trạm công bố để trực quan hóa.
 - *Kịch bản minh họa (`RP10/50/100`):* Gồm 7 vùng rốn lũ hạ lưu (Vĩnh Phương, Vĩnh Ngọc, Diên Điền, Ninh Hòa, Phước Sơn, An Hải, Sông Pha) phóng theo hệ số bán kính `0,85 / 1,15 / 1,45` cho 3 mức Nhỏ/Vừa/Lớn. Đây là đa giác minh họa (không phải mô phỏng 2D hay phân tích tần suất lặp), dùng làm mặt nạ đánh giá các bộ lọc ngập.
 
 *4. Học máy không gian (`Rừng ngẫu nhiên` 60 cây):*

@@ -201,6 +201,13 @@ Sổ nhật ký ghi lại quá trình thực hiện đề tài từ ngày 01/10/
   [Tiếp tục giữ nguyên tắc trung thực: không tự tạo số liệu mực nước thực đo hay quy trình xả tràn hồ chứa khi chưa có nguồn quan trắc chính thức từ cơ quan chuyên môn.],
 )
 
+#entry(
+  "07/12/2026 (Tái hiện lũ lịch sử 3D & tối ưu giao diện điện thoại)",
+  [Bổ sung phân hệ *Tái hiện lũ lịch sử 3D* (`HistoricalFloodReplayPanel`, `historicalReplayEngine.ts`) cho 3 trận lũ `Damrey 2017`, `Toraji 2018` và `Lũ kỷ lục 11/2025` trên lưới thủy lực `92,8 m` v2 (`39.616` ô tụ mưa trũng kín kết hợp `289.546` ô tràn sông liên thông, hỗ trợ tua `0h→72h` tốc độ `0,5×/1×/2×`, tách màu tràn sông – trũng kín mưa đọng và bay camera tới từng vùng ngập). Đồng thời tối ưu giao diện điện thoại (`< 640 px`) trong `TerrainMapEngine.tsx`, `OpenMeteoLiveHUD.tsx`, `RightToolstripDock.tsx`, `MapLiveTelemetryHUD.tsx` và `SmartSearchBar.tsx`.],
+  [Trên màn hình hẹp `< 640 px`, thanh điều hướng rút gọn còn *Bản Đồ / Giám Sát / Studio*, bảng `Open-Meteo` mặc định thu gọn thành nút chỉ số nhanh và cơ chế đơn nhiệm (`clearOtherMobileFeatures`) tự ẩn các bảng/HUD khác khi chọn một công cụ để giữ bản đồ 3D thông thoáng; bộ kiểm thử tự động đạt `21/21` phân hệ (`621` khẳng định, `0` lỗi TypeScript).],
+  [Chưa đo đạc tốc độ khung hình (`FPS`) và tải mạng `4G` thực tế bằng `Chrome Performance / Lighthouse` trên điện thoại phần cứng thật; giữ nguyên ghi nhận là hạng mục cần đo ở bước tiếp theo.],
+)
+
 = XÁC NHẬN HOÀN THÀNH SỔ NHẬT KÝ
 
 #v(0.5em)

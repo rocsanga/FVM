@@ -549,13 +549,13 @@
         rows: (1.33fr, 0.71fr, 0.96fr),
         row-gutter: 13pt,
 
-        // THẺ 6: GIAO DIỆN WEBGIS 3D (5 ẢNH THỰC TẾ) + LINK TRẢI NGHIỆM
+        // THẺ 6: GIAO DIỆN WEBGIS 3D (MÁY TÍNH, LŨ LỊCH SỬ & ĐIỆN THOẠI) + LINK TRẢI NGHIỆM
         khtk-card("6. Sản phẩm WebGIS 3D & Link trải nghiệm")[
           #grid(
             rows: (auto, auto, 1fr, auto, auto),
-            row-gutter: 10pt,
+            row-gutter: 8pt,
 
-            // Hàng 1: (a) & (b) cùng tỉ lệ 1.60
+            // Hàng 1: (a) Toàn cảnh 3D & (b) Tái hiện lũ lịch sử 3D (cùng tỉ lệ 1.60)
             grid(
               columns: (1fr, 1fr),
               column-gutter: 10pt,
@@ -563,15 +563,15 @@
                 #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                   #image("assets/ui_map3d_overview.jpg", width: 100%)
                 ]
-                #v(3pt)
-                #align(center)[#text(size: 18.5pt, weight: "bold", fill: panel-dark)[(a) Toàn cảnh 3D 65 ĐVHC (60 FPS)]]
+                #v(2pt)
+                #align(center)[#text(size: 18pt, weight: "bold", fill: panel-dark)[(a) Toàn cảnh 3D 65 ĐVHC (60 FPS)]]
               ],
               [
                 #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
-                  #image("assets/ui_map3d_nhatrang.jpg", width: 100%)
+                  #image("assets/ui_historical_flood_replay.jpg", width: 100%)
                 ]
-                #v(3pt)
-                #align(center)[#text(size: 18.5pt, weight: "bold", fill: panel-dark)[(b) Nha Trang – Diên Khánh 3D]]
+                #v(2pt)
+                #align(center)[#text(size: 18pt, weight: "bold", fill: panel-dark)[(b) Tái hiện lũ lịch sử 3D (2017•18•25)]]
               ],
             ),
 
@@ -583,67 +583,85 @@
                 #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                   #image("assets/ui_monitoring_dashboard.jpg", width: 100%)
                 ]
-                #v(3pt)
-                #align(center)[#text(size: 18.5pt, weight: "bold", fill: panel-dark)[(c) Bảng Giám Sát 43 điểm]]
+                #v(2pt)
+                #align(center)[#text(size: 18pt, weight: "bold", fill: panel-dark)[(c) Bảng Giám Sát 43 điểm]]
               ],
               [
                 #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                   #image("assets/ui_hydro_stations_grid.jpg", width: 100%)
                 ]
-                #v(3pt)
-                #align(center)[#text(size: 18.5pt, weight: "bold", fill: panel-dark)[(d) 9 trạm (Mô phỏng giả lập)]]
+                #v(2pt)
+                #align(center)[#text(size: 18pt, weight: "bold", fill: panel-dark)[(d) 9 trạm (Mô phỏng giả lập)]]
               ],
             ),
 
-            // Hàng 3: (e) River Studio 3D bên trái + Khung link WebGIS 3D phóng to bên phải
+            // Hàng 3: (e) River Studio 3D + (f) Giao diện điện thoại (2 màn hình) + Link WebGIS 3D
             align(horizon)[
               #grid(
-                columns: (1.28fr, 1.22fr),
-                column-gutter: 12pt,
+                columns: (1.28fr, 0.90fr, 1.15fr),
+                column-gutter: 10pt,
                 align: horizon,
                 [
                   #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                     #image("assets/ui_river_studio.jpg", width: 100%)
                   ]
-                  #v(3pt)
-                  #align(center)[#text(size: 18.5pt, weight: "bold", fill: panel-dark)[(e) River Studio 3D (DEM 30 m)]]
+                  #v(2pt)
+                  #align(center)[#text(size: 17.5pt, weight: "bold", fill: panel-dark)[(e) River Studio 3D (DEM 30 m)]]
+                ],
+                [
+                  #grid(
+                    columns: (1fr, 1fr),
+                    column-gutter: 4pt,
+                    [
+                      #block(width: 100%, stroke: 1.4pt + rgb("#93C5FD"), radius: 6pt, clip: true)[
+                        #image("assets/ui_mobile_overview.jpg", width: 100%)
+                      ]
+                    ],
+                    [
+                      #block(width: 100%, stroke: 1.4pt + rgb("#93C5FD"), radius: 6pt, clip: true)[
+                        #image("assets/ui_mobile_nhatrang_flood.jpg", width: 100%)
+                      ]
+                    ],
+                  )
+                  #v(2pt)
+                  #align(center)[#text(size: 17.5pt, weight: "bold", fill: panel-dark)[(f) Điện thoại (`< 640 px`)]]
                 ],
                 block(
                   width: 100%,
                   fill: soft-blue,
-                  stroke: 3.8pt + panel-blue,
-                  radius: 12pt,
-                  inset: (x: 12pt, y: 26pt),
+                  stroke: 3.4pt + panel-blue,
+                  radius: 11pt,
+                  inset: (x: 10pt, y: 18pt),
                 )[
                   #align(center)[
                     #block(
                       fill: pill-navy,
-                      radius: 16pt,
-                      inset: (x: 20pt, y: 8pt),
+                      radius: 14pt,
+                      inset: (x: 14pt, y: 6pt),
                     )[
-                      #text(size: 22pt, weight: "bold", fill: gold, tracking: 0.4pt)[
+                      #text(size: 19pt, weight: "bold", fill: gold, tracking: 0.3pt)[
                         TRẢI NGHIỆM WEBGIS 3D
                       ]
                     ]
-                    #v(16pt)
+                    #v(12pt)
                     #block(
                       width: 100%,
                       fill: white,
-                      stroke: 2.8pt + card-border,
-                      radius: 10pt,
-                      inset: (x: 8pt, y: 18pt),
+                      stroke: 2.4pt + card-border,
+                      radius: 9pt,
+                      inset: (x: 6pt, y: 14pt),
                     )[
                       #align(center)[
                         #link("https://fvm-nu.vercel.app/")[
-                          #text(size: 31pt, weight: "bold", fill: panel-blue)[
+                          #text(size: 24.5pt, weight: "bold", fill: panel-blue)[
                             https://fvm-nu.vercel.app/
                           ]
                         ]
                       ]
                     ]
-                    #v(14pt)
-                    #text(size: 20pt, weight: "bold", fill: panel-dark)[
-                      Truy cập trực tiếp trên trình duyệt
+                    #v(10pt)
+                    #text(size: 18pt, weight: "bold", fill: panel-dark)[
+                      Mở trực tiếp trên PC & Điện thoại
                     ]
                   ]
                 ],
@@ -651,8 +669,8 @@
             ],
 
             align(center)[
-              #text(size: 19pt, style: "italic", fill: rgb("#475569"))[
-                Hình 6: Giao diện FVM 3D (`60 FPS`): Bản đồ 3D (a–b), Giám sát & 9 trạm (c–d), River Studio (e).
+              #text(size: 18.5pt, style: "italic", fill: rgb("#475569"))[
+                Hình 6: Giao diện FVM 3D (`60 FPS`): Toàn cảnh 3D (a), Tái hiện lũ lịch sử 72h (b), Giám sát & 9 trạm (c–d), River Studio (e), Điện thoại (f).
               ]
             ],
 
@@ -662,11 +680,11 @@
               fill: soft-blue,
               stroke: (left: 5pt + panel-blue, rest: 1.2pt + rgb("#BFDBFE")),
               radius: 8pt,
-              inset: (x: 14pt, y: 10pt),
+              inset: (x: 13pt, y: 9pt),
             )[
-              #text(size: 23.5pt)[
-                - *Tính năng cốt lõi:* Địa hình 3D phóng đại #stat[1–3×], cắt biên phẳng ngoài tỉnh, Bảng Giám Sát #stat[32] trạm & #stat[10] hồ (Open-Meteo), River Studio 3D và minh họa vùng ngập.
-                - *Kiểm thử (06/12/2026):* Đạt #stat[21/21] nhóm chức năng, #stat[0] lỗi TypeScript; FPS trình duyệt thực tế và điểm SUS chưa đo ngoài thực địa.
+              #text(size: 22.5pt)[
+                - *Tính năng cốt lõi:* Địa hình 3D #stat[1–3×], cắt biên phẳng, Giám sát #stat[32] trạm & #stat[10] hồ, River Studio 3D, *Tái hiện lũ lịch sử 3D* (`2017•2018•2025`, tràn sông + mưa đọng trũng kín #stat[72h]) và *tối ưu điện thoại* (`< 640 px`, đơn nhiệm tránh che bản đồ).
+                - *Kiểm thử (07/12/2026):* Đạt #stat[21/21] nhóm chức năng (#stat[621] khẳng định), #stat[0] lỗi TypeScript; FPS trình duyệt thực tế và điểm SUS chưa đo ngoài thực địa.
               ]
             ],
           )

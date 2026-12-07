@@ -95,8 +95,8 @@
   block(fill: accent-bg, stroke: 0.6pt + rgb("#BFDBFE"), radius: 4pt, inset: 6pt)[
     *Tầng Dữ liệu & Giao thức cắt biên (`WGS84`)*
     - *Lưới web 123,7 m (`4×`, bước `0,1 m`):* 1.396 hàng × 1.036 cột (`1.446.256` nút), tổng hợp khối + giữ rãnh sông `RiverATLAS`, nén vi sai `Int16` `0,1 m` đạt *2,34 MB* (< 3 MB).
-    - *Lưới thủy lực 92,8 m:* Tiền xử lý *Priority-Flood 2 lượt* (chỉ số `HAND` thoát nước & tràn liên thông 8 hướng).
-    - *Cắt biên `khanhhoa-dem://`:* Giữ khối 3D trong tỉnh, làm phẳng vùng ngoài bằng ô đệm 0 m gọn nhẹ.
+    - *Lưới thủy lực 92,8 m:* Tiền xử lý *Priority-Flood 2 lượt* (chỉ số `HAND`, tràn liên thông `289.546` ô & tụ mưa trũng kín `39.616` ô).
+    - *Tái hiện lũ & Điện thoại:* Tua 3 trận lũ `2017•2018•2025` (`72h`, tách màu tràn sông – mưa đọng); giao diện `< 640 px` đơn nhiệm chống che bản đồ.
   ],
   block(fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 6pt)[
     *Động cơ Thủy văn, Học máy & An toàn*
@@ -122,7 +122,7 @@
     ),
     [Kiểm tra kiểu & Kiểm thử hồi quy phần mềm],
     [21 phân hệ],
-    [TypeScript 0 lỗi; Build thành công; *21/21 phân hệ PASSED* (605 khẳng định)],
+    [TypeScript 0 lỗi; Build thành công; *21/21 phân hệ PASSED* (621 khẳng định)],
     text(fill: ok-green, weight: "bold")[ĐẠT],
 
     [Dung lượng & Sai số hạ mẫu lưới `123,7 m` vs `FABDEM` 30 m],
