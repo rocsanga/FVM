@@ -156,14 +156,22 @@ const PRESET_SEARCH_DATA: SearchItem[] = [
 
 interface SmartSearchBarProps {
   onSelectLocation: (coords: [number, number], zoom?: number, pitch?: number) => void;
+  onOpenChange?: (isOpen: boolean) => void;
 }
 
-export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({ onSelectLocation }) => {
+export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
+  onSelectLocation,
+  onOpenChange,
+}) => {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [results, setResults] = useState<SearchItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
 
   // Phím tắt Ctrl + K hoặc / để focus tìm kiếm nhanh
   useEffect(() => {

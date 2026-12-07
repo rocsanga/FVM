@@ -24,6 +24,7 @@ export interface MapLiveTelemetryHUDProps {
   onToggleFullscreen: () => void;
   exaggeration: number;
   onSyncExaggeration?: (val: number) => void;
+  hideOnMobile?: boolean;
 }
 
 export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.memo(({
@@ -35,6 +36,7 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
   isFullscreen,
   onToggleFullscreen,
   exaggeration,
+  hideOnMobile = false,
 }) => {
   const {
     is3DMode,
@@ -84,32 +86,34 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
         <span className="text-[11px] font-bold text-emerald-400 tabular-nums">{fps} FPS</span>
       </div>
 
-      {/* Cụm Điều Khiển Camera Tác Chiến (La Bàn, Zoom, 2D/3D) */}
-      <CameraCluster
-        currentBearing={currentBearing}
-        currentPitch={currentPitch}
-        currentZoom={currentZoom}
-        is3DMode={is3DMode}
-        onResetNorth={resetNorth}
-        onToggle2D3D={toggle2D3D}
-        onPitchChange={(p) => map?.easeTo({ pitch: p, duration: 400 })}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={onToggleFullscreen}
-      />
+      {/* Cụm Điều Khiển Camera Tác Chiến (La Bàn, Zoom, 2D/3D) & Thanh HUD Cao Độ */}
+      <div className={hideOnMobile ? 'hidden sm:block' : undefined}>
+        <CameraCluster
+          currentBearing={currentBearing}
+          currentPitch={currentPitch}
+          currentZoom={currentZoom}
+          is3DMode={is3DMode}
+          onResetNorth={resetNorth}
+          onToggle2D3D={toggle2D3D}
+          onPitchChange={(p) => map?.easeTo({ pitch: p, duration: 400 })}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={onToggleFullscreen}
+        />
 
-      {/* Thanh HUD Cao Độ DEM & Tọa Độ */}
-      <ElevationHUD
-        cursorCoords={cursorCoords}
-        cursorElevation={cursorElevation}
-        fps={fps}
-        currentZoom={currentZoom}
-        currentPitch={currentPitch}
-        showHUD={showElevationHUD}
-        onToggleHUD={onToggleElevationHUD}
-        compact={compactTimeline}
-      />
+        {/* Thanh HUD Cao Độ DEM & Tọa Độ */}
+        <ElevationHUD
+          cursorCoords={cursorCoords}
+          cursorElevation={cursorElevation}
+          fps={fps}
+          currentZoom={currentZoom}
+          currentPitch={currentPitch}
+          showHUD={showElevationHUD}
+          onToggleHUD={onToggleElevationHUD}
+          compact={compactTimeline}
+        />
+      </div>
     </>
   );
 });

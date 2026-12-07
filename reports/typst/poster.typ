@@ -535,7 +535,7 @@
   ],
 
   // ==========================================================================
-  // 3. CỘT PHẢI (40 cm × 120 cm) — SẢN PHẨM WEBGIS + QR, HẠN CHẾ & KẾT LUẬN
+  // 3. CỘT PHẢI (40 cm × 120 cm) — SẢN PHẨM WEBGIS + LINK TRẢI NGHIỆM, HẠN CHẾ & KẾT LUẬN
   // ==========================================================================
   block(width: 40cm, height: 120cm, inset: 0.65cm)[
     #nebula-panel(
@@ -549,8 +549,8 @@
         rows: (1.33fr, 0.71fr, 0.96fr),
         row-gutter: 13pt,
 
-        // THẺ 6: GIAO DIỆN WEBGIS 3D (5 ẢNH THỰC TẾ) + MÃ QR
-        khtk-card("6. Sản phẩm WebGIS 3D & Mã QR trải nghiệm")[
+        // THẺ 6: GIAO DIỆN WEBGIS 3D (5 ẢNH THỰC TẾ) + LINK TRẢI NGHIỆM
+        khtk-card("6. Sản phẩm WebGIS 3D & Link trải nghiệm")[
           #grid(
             rows: (auto, auto, 1fr, auto, auto),
             row-gutter: 10pt,
@@ -595,10 +595,10 @@
               ],
             ),
 
-            // Hàng 3: (e) River Studio 3D lớn bên trái + QR Code nổi bật bên phải
+            // Hàng 3: (e) River Studio 3D bên trái + Khung link WebGIS 3D phóng to bên phải
             align(horizon)[
               #grid(
-                columns: (1.58fr, 1fr),
+                columns: (1.28fr, 1.22fr),
                 column-gutter: 12pt,
                 align: horizon,
                 [
@@ -611,15 +611,39 @@
                 block(
                   width: 100%,
                   fill: soft-blue,
-                  stroke: 2.2pt + panel-blue,
-                  radius: 10pt,
-                  inset: (x: 10pt, y: 12pt),
+                  stroke: 3.8pt + panel-blue,
+                  radius: 12pt,
+                  inset: (x: 12pt, y: 26pt),
                 )[
                   #align(center)[
-                    #image("assets/qr_demo.png", width: 8.0cm, height: 8.0cm)
-                    #v(5pt)
+                    #block(
+                      fill: pill-navy,
+                      radius: 16pt,
+                      inset: (x: 20pt, y: 8pt),
+                    )[
+                      #text(size: 22pt, weight: "bold", fill: gold, tracking: 0.4pt)[
+                        TRẢI NGHIỆM WEBGIS 3D
+                      ]
+                    ]
+                    #v(16pt)
+                    #block(
+                      width: 100%,
+                      fill: white,
+                      stroke: 2.8pt + card-border,
+                      radius: 10pt,
+                      inset: (x: 8pt, y: 18pt),
+                    )[
+                      #align(center)[
+                        #link("https://fvm-nu.vercel.app/")[
+                          #text(size: 31pt, weight: "bold", fill: panel-blue)[
+                            https://fvm-nu.vercel.app/
+                          ]
+                        ]
+                      ]
+                    ]
+                    #v(14pt)
                     #text(size: 20pt, weight: "bold", fill: panel-dark)[
-                      Quét mở demo & mã nguồn
+                      Truy cập trực tiếp trên trình duyệt
                     ]
                   ]
                 ],

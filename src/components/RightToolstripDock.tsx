@@ -54,6 +54,8 @@ interface RightToolstripDockProps {
   autoRotateSatellite?: boolean;
   onToggleAutoRotateSatellite?: () => void;
   nextSatelliteSwitchAt?: number;
+  showBasemapSubmenu?: boolean;
+  onToggleBasemapSubmenu?: (show: boolean) => void;
 }
 
 export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(({
@@ -67,9 +69,22 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
   onChangeSatelliteProvider,
   autoRotateSatellite = true,
   onToggleAutoRotateSatellite,
-  nextSatelliteSwitchAt
+  nextSatelliteSwitchAt,
+  showBasemapSubmenu: controlledBasemapSubmenu,
+  onToggleBasemapSubmenu,
 }) => {
-  const [showBasemapSubmenu, setShowBasemapSubmenu] = React.useState(false);
+  const [internalBasemapSubmenu, setInternalBasemapSubmenu] = React.useState(false);
+  const showBasemapSubmenu =
+    controlledBasemapSubmenu !== undefined ? controlledBasemapSubmenu : internalBasemapSubmenu;
+  const setShowBasemapSubmenu = React.useCallback(
+    (next: boolean) => {
+      if (controlledBasemapSubmenu === undefined) {
+        setInternalBasemapSubmenu(next);
+      }
+      onToggleBasemapSubmenu?.(next);
+    },
+    [controlledBasemapSubmenu, onToggleBasemapSubmenu]
+  );
 
   const tools = [
     {

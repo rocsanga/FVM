@@ -23,6 +23,8 @@ import {
   Filter,
   Layers,
   ExternalLink,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   WeatherApiLoader,
@@ -37,20 +39,38 @@ export interface OpenMeteoLiveHUDProps {
   onFlyToRegion?: (coords?: [number, number], zoom?: number, pitch?: number, bearing?: number) => void;
   onSelectArea?: (areaId: string) => void;
   onFloodRiskDetected?: (hasRisk: boolean) => void;
+  isHidden?: boolean;
+  onToggleHidden?: (hidden: boolean) => void;
+  hideTriggerButton?: boolean;
 }
 
 export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
   onFlyToRegion,
   onSelectArea,
   onFloodRiskDetected,
+  isHidden: controlledHidden,
+  onToggleHidden,
+  hideTriggerButton = false,
 }) => {
   const [regions, setRegions] = useState<DistrictRegionalWeatherFlood[]>([]);
   const [selectedRegionId, setSelectedRegionId] = useState<string>('nha_trang');
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [internalHidden, setInternalHidden] = useState<boolean>(false);
   const [hudViewMode, setHudViewMode] = useState<'detail' | 'matrix'>('detail');
   const [matrixFilter, setMatrixFilter] = useState<'all' | 'kh' | 'nt' | 'raining' | 'alert'>('all');
+
+  const isHidden = controlledHidden !== undefined ? controlledHidden : internalHidden;
+  const setHidden = useCallback(
+    (next: boolean) => {
+      if (controlledHidden === undefined) {
+        setInternalHidden(next);
+      }
+      onToggleHidden?.(next);
+    },
+    [controlledHidden, onToggleHidden]
+  );
 
   // Nạp toàn bộ dữ liệu khí tượng & lũ cho 11 khu vực
   const loadAllRegionalWeather = useCallback(async (forceRefresh = false) => {
@@ -146,12 +166,48 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
     return { rainingCount, alertCount };
   }, [regions]);
 
+  if (isHidden) {
+    if (hideTriggerButton) {
+      return null;
+    }
+    return (
+      <div className="absolute top-[56px] sm:top-16 left-2.5 sm:left-4 z-20 pointer-events-auto select-none">
+        <button
+          onClick={() => setHidden(false)}
+          className="glass-panel h-8 px-2.5 rounded-xl border border-white/12 hover:border-cyan-500/40 bg-slate-950/88 backdrop-blur-md text-[11px] font-semibold text-slate-200 hover:text-cyan-300 shadow-lg flex items-center gap-1.5 transition"
+          title="Hiện bảng Vùng & Khí tượng Open-Meteo"
+        >
+          {activeRegion?.isRaining ? (
+            <CloudRain className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          ) : (
+            <CloudSun className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          )}
+          <span className="truncate max-w-[140px]">
+            {activeRegion
+              ? `${activeRegion.shortName} • ${activeRegion.temperature_c.toFixed(1)}°C`
+              : 'Vùng Open-Meteo'}
+          </span>
+          <Eye className="w-3 h-3 text-slate-400 shrink-0" />
+        </button>
+      </div>
+    );
+  }
+
   if (loading && regions.length === 0) {
     return (
       <div className="absolute top-[56px] sm:top-16 left-2.5 right-14 sm:right-auto sm:left-4 z-30 pointer-events-auto max-w-md">
-        <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center gap-2 text-xs text-cyan-300 shadow-xl bg-slate-950/80 backdrop-blur-md">
-          <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400 shrink-0" />
-          <span className="truncate">Đang kết nối Open-Meteo 11 khu vực...</span>
+        <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center justify-between gap-2 text-xs text-cyan-300 shadow-xl bg-slate-950/80 backdrop-blur-md">
+          <div className="flex items-center gap-2 min-w-0">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400 shrink-0" />
+            <span className="truncate">Đang kết nối Open-Meteo 11 khu vực...</span>
+          </div>
+          <button
+            onClick={() => setHidden(true)}
+            className="p-1 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white transition shrink-0"
+            title="Ẩn bảng vùng Open-Meteo"
+          >
+            <EyeOff className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     );
@@ -246,6 +302,17 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                 ) : (
                   <ChevronDown className="w-3.5 h-3.5" />
                 )}
+              </button>
+
+              <button
+                onClick={() => {
+                  setIsExpanded(false);
+                  setHidden(true);
+                }}
+                className="p-1.5 rounded-xl border border-slate-800 hover:bg-rose-950/60 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 transition"
+                title="Ẩn bảng vùng & API Open-Meteo"
+              >
+                <EyeOff className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

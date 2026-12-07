@@ -177,6 +177,36 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const hillshadeSettingsRef = useRef(hillshadeSettings);
   hillshadeSettingsRef.current = hillshadeSettings;
 
+  // Trạng thái nhận diện điện thoại & cơ chế ẩn toàn bộ tính năng khác khi chọn 1 tính năng trên điện thoại
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 639px)').matches
+      : false
+  );
+  const isMobileRef = useRef<boolean>(isMobile);
+  isMobileRef.current = isMobile;
+  const [isOpenMeteoHidden, setIsOpenMeteoHidden] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 639px)').matches
+      : false
+  );
+  const [showBasemapSubmenu, setShowBasemapSubmenu] = useState<boolean>(false);
+  const [isSearchOpenMobile, setIsSearchOpenMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(max-width: 639px)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      setIsMobile(e.matches);
+      if (!e.matches) {
+        setIsSearchOpenMobile(false);
+      }
+    };
+    setIsMobile(mql.matches);
+    mql.addEventListener('change', handleChange);
+    return () => mql.removeEventListener('change', handleChange);
+  }, []);
+
   // Trạng thái Right Toolstrip Dock & Hover Card
   const [activeTool, setActiveTool] = useState<ActiveToolType>(null);
   const [hoverAlertData, setHoverAlertData] = useState<HoverAlertData | null>(null);
@@ -401,8 +431,48 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const whatIfScenarioRef = useRef<FloodScenarioParams>(whatIfScenario);
   whatIfScenarioRef.current = whatIfScenario;
 
+  const clearOtherMobileFeatures = useCallback(
+    (
+      keep:
+        | 'openmeteo'
+        | 'tool'
+        | 'basemap'
+        | 'search'
+        | 'point_inspect'
+        | 'user_location'
+        | 'smart_badge'
+        | 'modal',
+      nextTool?: ActiveToolType
+    ) => {
+      if (!isMobileRef.current) return;
+      if (keep !== 'openmeteo') setIsOpenMeteoHidden(true);
+      if (keep !== 'tool') {
+        setActiveTool(null);
+        setTimelinePlaying(false);
+        setIsTimelineMinimized(false);
+      }
+      if (keep !== 'basemap') setShowBasemapSubmenu(false);
+      if (keep !== 'point_inspect') closeInspectedPointRef.current();
+      if (keep !== 'user_location') setIsUserInspectorOpen(false);
+      if (keep !== 'smart_badge') setSelectedFeature(null);
+      if (!(keep === 'tool' && nextTool === 'strahler_rivers')) {
+        setSelectedStrahlerRiver(null);
+      }
+      if (keep !== 'modal') {
+        setShowFloodForecastModal(false);
+        setShowGeoAIModal(false);
+        setShowPhysicalScenarioModal(false);
+        setShowWhatIfModal(false);
+        setShowCrossSectionModal(false);
+        setInternalReservoirModal(null);
+      }
+    },
+    [setIsUserInspectorOpen]
+  );
+
   const inspectMapPoint = useCallback(
     (lon: number, lat: number, hints?: PointInspectionHints) => {
+      clearOtherMobileFeatures('point_inspect');
       const reqId = ++inspectReqSeqRef.current;
       const weatherReqId = ++inspectWeatherSeqRef.current;
       inspectedPointHintsRef.current = hints;
@@ -572,9 +642,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
   // Các callback xử lý tương tác được cố định tham chiếu (useCallback) để tránh re-render thừa
   const handleSelectFeature = useCallback((f: HydrologyFeature) => {
+    clearOtherMobileFeatures('smart_badge');
     setInspectedPointData(null);
     setSelectedFeature(f);
-  }, []);
+  }, [clearOtherMobileFeatures]);
 
   const handleSelectLandmark = useCallback((coords: [number, number], zoom?: number, pitch?: number) => {
     flyTo(coords, zoom || 12.5, pitch || 58, 0);
@@ -589,9 +660,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
 
   const handleSelectRiver = useCallback((river: StrahlerRiverProperties) => {
     if (!ENABLE_HYDRO_6_LAYERS_FEATURE || activeTool === 'river_editor') return;
+    clearOtherMobileFeatures('tool', 'strahler_rivers');
     setSelectedStrahlerRiver(river);
     setActiveTool('strahler_rivers');
-  }, [activeTool]);
+  }, [activeTool, clearOtherMobileFeatures]);
 
   const handleSelectLake = useCallback((lake: any) => {
     if (activeTool === 'river_editor') return;
@@ -602,15 +674,17 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       (r: any) => r.id === lake.id || r.name.toLowerCase().includes(cleanName)
     );
     if (found) {
+      clearOtherMobileFeatures('modal');
       if (onOpenReservoirDetail) onOpenReservoirDetail(found);
       else setInternalReservoirModal(found);
     }
-  }, [activeTool, onOpenReservoirDetail]);
+  }, [activeTool, clearOtherMobileFeatures, onOpenReservoirDetail]);
 
   const handleSelectStation = useCallback((stId: string) => {
+    clearOtherMobileFeatures('modal');
     setSelectedBathymetryStationId(stId);
     setShowCrossSectionModal(true);
-  }, []);
+  }, [clearOtherMobileFeatures]);
 
   // Tạo Style hợp nhất cho MapLibre GL (tham chiếu bất biến để không hủy map khi đổi nền / kéo Hillshade)
   const createMapStyle = useCallback(
@@ -883,23 +957,84 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
   }, []);
 
+  const hasMobileAnyModal =
+    showFloodForecastModal ||
+    showGeoAIModal ||
+    showPhysicalScenarioModal ||
+    showWhatIfModal ||
+    showCrossSectionModal ||
+    Boolean(internalReservoirModal);
+
+  const hasMobileNonOpenMeteoFeature =
+    isMobile &&
+    (activeTool !== null ||
+      Boolean(selectedStrahlerRiver) ||
+      showBasemapSubmenu ||
+      Boolean(inspectedPointData) ||
+      isUserInspectorOpen ||
+      Boolean(selectedFeature) ||
+      isSearchOpenMobile ||
+      hasMobileAnyModal);
+
+  const hasMobileFocusedFeature =
+    hasMobileNonOpenMeteoFeature || (isMobile && !isOpenMeteoHidden);
+
+  const handleSearchOpenChange = useCallback(
+    (open: boolean) => {
+      if (!isMobileRef.current) return;
+      setIsSearchOpenMobile(open);
+      if (open) {
+        clearOtherMobileFeatures('search');
+      }
+    },
+    [clearOtherMobileFeatures]
+  );
+
+  const handleToggleOpenMeteoHidden = useCallback(
+    (hidden: boolean) => {
+      if (!hidden) {
+        clearOtherMobileFeatures('openmeteo');
+      }
+      setIsOpenMeteoHidden(hidden);
+    },
+    [clearOtherMobileFeatures]
+  );
+
+  const handleToggleBasemapSubmenu = useCallback(
+    (show: boolean) => {
+      if (show) {
+        clearOtherMobileFeatures('basemap');
+      }
+      setShowBasemapSubmenu(show);
+    },
+    [clearOtherMobileFeatures]
+  );
+
   return (
     <div className="relative w-full h-full overflow-hidden select-none bg-slate-950">
       {/* Container WebGL Canvas */}
       <div ref={mapContainerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Thanh Tìm Kiếm Thông Minh & Hotspot Chips */}
-      <div className="absolute top-3 sm:top-4 left-2.5 right-14 sm:left-4 sm:right-24 z-20 flex items-center gap-2 pointer-events-none">
+      <div
+        className={`absolute top-3 sm:top-4 left-2.5 right-14 sm:left-4 sm:right-24 z-20 items-center gap-2 pointer-events-none ${
+          hasMobileFocusedFeature && !isSearchOpenMobile ? 'hidden sm:flex' : 'flex'
+        }`}
+      >
         <div className="pointer-events-auto w-full sm:w-auto">
           <SmartSearchBar
             onSelectLocation={(coords, zoom, pitch) => flyTo(coords, zoom || 13.5, pitch || 60, 0)}
+            onOpenChange={handleSearchOpenChange}
           />
         </div>
 
         <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5 pointer-events-auto">
           {ENABLE_USER_LOCATION_FEATURE && userLocationConsent === 'accepted' && (
             <button
-              onClick={locateAndFlyToUser}
+              onClick={() => {
+                clearOtherMobileFeatures('user_location');
+                locateAndFlyToUser();
+              }}
               className={`px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-semibold transition shadow-sm whitespace-nowrap border ${
                 isUserInspectorOpen
                   ? 'bg-sky-600/80 text-white border-sky-400/60'
@@ -933,16 +1068,21 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <RightToolstripDock
         activeTool={activeTool}
         onToggleTool={(tool) => {
+          setShowBasemapSubmenu(false);
           if (tool === 'forecast') {
+            clearOtherMobileFeatures('modal');
             setShowFloodForecastModal(true);
-            setActiveTool('timeline');
+            if (!isMobileRef.current) setActiveTool('timeline');
           } else if (tool === 'geoai') {
+            clearOtherMobileFeatures('modal');
             setShowGeoAIModal(true);
             setActiveTool(null);
           } else if (tool === 'physics_scenario') {
+            clearOtherMobileFeatures('modal');
             setShowPhysicalScenarioModal(true);
             setActiveTool(null);
           } else if (tool === 'sitrep') {
+            clearOtherMobileFeatures('tool', 'sitrep');
             try {
               if (mapRef.current) {
                 mapRef.current.once('render', () => {
@@ -958,18 +1098,27 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             setActiveTool('sitrep');
           } else if (tool === 'whatif') {
             if (ENABLE_FLOOD_SIMULATION_FEATURE) {
+              clearOtherMobileFeatures('modal');
               setShowWhatIfModal(true);
             }
           } else if (tool === 'hazard') {
             const next = activeTool === 'hazard' ? null : 'hazard';
+            if (next) clearOtherMobileFeatures('tool', 'hazard');
             setActiveTool(next);
             if (next === 'hazard') setShowFloodHazardLayer(true);
           } else {
-            setActiveTool(activeTool === tool ? null : tool);
+            const next = activeTool === tool ? null : tool;
+            if (next) clearOtherMobileFeatures('tool', next);
+            setActiveTool(next);
           }
         }}
         showHUD={showElevationHUD}
-        onToggleHUD={() => setShowElevationHUD(!showElevationHUD)}
+        onToggleHUD={() => {
+          if (isMobileRef.current) {
+            clearOtherMobileFeatures('tool');
+          }
+          setShowElevationHUD((prev) => !prev);
+        }}
         basemapType={basemapMode}
         onChangeBasemap={switchBasemap}
         satelliteProvider={satelliteProvider}
@@ -977,6 +1126,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         autoRotateSatellite={autoRotateSatellite}
         onToggleAutoRotateSatellite={toggleAutoRotateSatellite}
         nextSatelliteSwitchAt={lastSatelliteChangedAt + BASEMAP_ROTATION_INTERVAL_MS}
+        showBasemapSubmenu={showBasemapSubmenu}
+        onToggleBasemapSubmenu={handleToggleBasemapSubmenu}
       />
 
       {/* Slide-in Panels cho Toolstrip */}
@@ -1236,6 +1387,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         exaggeration={exaggeration}
+        hideOnMobile={hasMobileFocusedFeature}
       />
 
       {/* Hộp thoại cho phép người dùng chọn bật/tắt định vị khi mở trang (tạm ẩn khi chưa phát triển kịp) */}
@@ -1301,6 +1453,9 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         onFloodRiskDetected={(hasRisk) => {
           setWhatIfScenario((prev) => ({ ...prev, hasFlood: hasRisk }));
         }}
+        isHidden={isOpenMeteoHidden}
+        onToggleHidden={handleToggleOpenMeteoHidden}
+        hideTriggerButton={hasMobileNonOpenMeteoFeature}
       />
 
       {/* Lớp Chỉ Báo Địa Danh Trọng Điểm */}
@@ -1382,10 +1537,11 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       />
 
       {/* Cơ Chế Kích Hoạt Nhanh Dòng Thời Gian Lũ Góc Dưới Bên Trái */}
-      {activeTool !== 'timeline' && (
+      {activeTool !== 'timeline' && !hasMobileFocusedFeature && (
         <div className="absolute bottom-3 left-2.5 sm:left-4 z-20 pointer-events-auto select-none animate-in fade-in slide-in-from-bottom-1 duration-200">
           <button
             onClick={() => {
+              clearOtherMobileFeatures('tool', 'timeline');
               setIsTimelineMinimized(false);
               setActiveTool('timeline');
             }}
