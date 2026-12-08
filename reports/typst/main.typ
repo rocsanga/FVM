@@ -114,6 +114,14 @@
       TẠI KHÁNH HÒA
     ]
 
+    #v(0.75em)
+    #block(width: 84%)[
+      #set par(justify: true, leading: 0.48em)
+      #text(size: 14pt, fill: rgb("#1E293B"))[
+        Nội dung cơ bản: Xây dựng bản đồ 3D trực tuyến tích hợp dữ liệu địa hình vệ tinh, mạng lưới sông hồ, lượng mưa thời gian thực và mô phỏng vùng trũng ngập lụt phục vụ học tập, tìm hiểu thiên tai tại tỉnh Khánh Hòa.
+      ]
+    ]
+
     #v(0.8fr)
     #block(width: 84%)[
       #align(left)[

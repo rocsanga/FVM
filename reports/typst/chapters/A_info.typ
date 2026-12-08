@@ -7,24 +7,23 @@
 ]
 #v(0.12em)
 
-Tỉnh Khánh Hòa mới rộng trên 8.500 km#super[2] với 65 đơn vị hành chính (ĐVHC), có địa hình dốc mạnh từ vùng núi phía Tây cao trên 2.060 m xuống đồng bằng ven biển hẹp, khiến lũ trên các sông ngắn dâng nhanh khi mưa bão. Dự án FVM 3D xây dựng nguyên mẫu bản đồ địa hình – thủy văn 3D trực tuyến, hỗ trợ quan sát cấu trúc núi – sông – hồ và minh họa kịch bản ngập lụt ngay trên trình duyệt web (ứng dụng: #link("https://fvm-nu.vercel.app/")[https://fvm-nu.vercel.app/]; mã nguồn: #link("https://github.com/rocsanga/FVM")[https://github.com/rocsanga/FVM]).
+Tỉnh Khánh Hòa mới rộng trên 8.500 km#super[2], có địa hình dốc mạnh từ vùng núi phía Tây cao trên 2.060 m xuống đồng bằng ven biển hẹp, khiến lũ trên các sông ngắn dâng nhanh khi mưa bão. Dự án FVM 3D xây dựng nguyên mẫu bản đồ địa hình – thủy văn 3D trực tuyến, hỗ trợ quan sát cấu trúc núi – sông – hồ và minh họa kịch bản ngập lụt ngay trên trình duyệt web (ứng dụng: #link("https://fvm-nu.vercel.app/")[https://fvm-nu.vercel.app/]; mã nguồn: #link("https://github.com/rocsanga/FVM")[https://github.com/rocsanga/FVM]).
 
 #v(0.18em)
 #sec-title[1. Tính mới:]
-- Tích hợp đa lớp trên nền web: Kết hợp địa hình kép mặt đất trần FABDEM v1.2 và có tán phủ NASADEM, làm phẳng ngoài ranh giới tỉnh; dùng lưới thủy lực #vi(m.dem_grid.hydro_raster_m) m tính chỉ số HAND kèm thuật toán Priority-Flood 2 lượt để loại ngập ảo ở thung lũng kín.
-- Minh bạch khoa học: Tách bạch trên giao diện phần dữ liệu vệ tinh/nguồn mở với phần mô phỏng giả lập; chủ động công bố kết quả âm tính của Rừng ngẫu nhiên và dự báo 1D có NSE âm từ mốc +24h.
+- Tích hợp đa lớp trên nền web: Kết hợp địa hình kép mặt đất trần FABDEM v1.2 và bề mặt có tán phủ NASADEM, dùng lưới thủy lực tính chỉ số HAND kèm thuật toán Priority-Flood để loại bỏ vùng ngập ảo ở các thung lũng kín.
+- Mô phỏng theo mưa và xem lại lũ cũ: Kết nối lượng mưa trực tuyến để ước tính diễn biến nước dâng ngắn hạn tại tỉnh Khánh Hòa, đồng thời cho phép tua xem lại quá trình dâng và rút nước của các trận lũ lịch sử.
 
 #v(0.16em)
 #sec-title[2. Tính khoa học:]
-- Kiểm chứng định lượng đa tầng: Đối chiếu 5.000 điểm với FABDEM 30 m cho MAE đồng bằng #m.dem_grid.lowland_mae_vi m, ven dòng chảy (HAND ≤ 5 m) #m.dem_grid.near_stream_mae_vi m và toàn đất liền #m.dem_grid.all_land_mae_vi m, giảm #m.dem_grid.improvement_range_pct_vi so với lưới 247,4 m. Kiểm toán #m.monitoring_network.total_points trạm và hồ, gắn cờ #m.monitoring_network.outliers_gt_15m/#m.monitoring_network.total_points điểm lệch trên 15 m là "vị trí tham khảo"; đạt 21/21 phân hệ kiểm thử (621 khẳng định), tra DEM Node.js #vi(m.node_benchmark.dem_lookup_per_call_us) µs/lượt.
-- Đối chiếu công bằng và kết quả âm tính: So với 4 đa giác Sentinel-1 bão Damrey 2017 đã loại biển, các lọc tự động toàn tỉnh đạt IoU ≤ #m.sar_iou.global_bathtub_max_iou_vi%. #m.standardization.h2_conclusion Trên tập kiểm tra vùng Nam, Rừng ngẫu nhiên đạt F1 = #vi(m.ml.rf_f1) và PR-AUC = #vi(m.ml.rf_pr_auc), không vượt ngưỡng cao độ đơn giản (F1 = #vi(m.ml.elev_le_4m_f1)–#vi(m.ml.elev_le_5m_f1)), nên bác bỏ giả thuyết H3.
-
+- Kiểm chứng định lượng đa tầng: Đối chiếu lưới địa hình hạ mẫu #m.dem_grid.resolution_m_vi m với dữ liệu gốc FABDEM 30 m để tính sai số tuyệt đối trung bình (MAE) ở đồng bằng (#m.dem_grid.lowland_mae_vi m), ven dòng chảy HAND ≤ 5 m (#m.dem_grid.near_stream_mae_vi m) và toàn đất liền; kết hợp dữ liệu mưa Open-Meteo cùng kiểm tra độ cao trạm, hồ chứa để ước tính vùng ngập.
+- Đối chiếu ảnh vệ tinh: So sánh vùng ngập mô phỏng với vết lũ từ ảnh radar xuyên mây Sentinel-1 bão Damrey 2017 (đã loại trừ mặt biển) để đánh giá khách quan giới hạn của từng bộ lọc địa hình và mô hình học máy.
 #v(0.16em)
 #sec-title[3. Tính thực tiễn:]
-- Dễ tiếp cận, không cần cài đặt: Khắc phục rào cản công cụ chuyên ngành như HEC-RAS, QGIS và hạn chế của bản đồ 2D. Người dùng tra cứu cao độ, xem mặt cắt 3D, theo dõi 10 hồ chứa (#vi(m.monitoring_network.reservoirs_total_capacity_million_m3) triệu m#super[3]), tái hiện 72h lũ lịch sử và lượng mưa Open-Meteo trên trình duyệt.
-- Tối ưu hiệu năng thực chứng: Nhờ Web Worker, LOD mặt nước và 3 mức chất lượng, FPS trên Chrome tăng từ #vi(m.browser_perf.before_after_scenarios.overview_rotate_pan.before_avgFps) lên #vi(m.browser_perf.before_after_scenarios.overview_rotate_pan.after_avgFps) FPS (toàn cảnh) và từ #vi(m.browser_perf.before_after_scenarios.historical_flood_replay_damrey.before_avgFps) lên #vi(m.browser_perf.before_after_scenarios.historical_flood_replay_damrey.after_avgFps) FPS (tái hiện Damrey). Chuỗi vật lý SCS-CN, Muskingum và Manning 1D khóa hạn ở +6 giờ.
+- Dễ tiếp cận, không cần cài đặt: Giảm bớt rào cản của phần mềm chuyên ngành như HEC-RAS, QGIS và hạn chế khó hình dung độ dốc của bản đồ 2D. Người dùng có thể tra cứu độ cao, xem mặt cắt 3D, theo dõi lượng mưa Open-Meteo và xem lại 72 giờ lũ lịch sử ngay trên trình duyệt.
+- Tối ưu hiệu năng: Nhờ chạy nền bằng Web Worker, giảm chi tiết mặt nước khi kéo bản đồ (LOD) và chia 3 mức chất lượng, tốc độ hiển thị trên Chrome tăng từ #vi(m.browser_perf.before_after_scenarios.overview_rotate_pan.before_avgFps) lên #vi(m.browser_perf.before_after_scenarios.overview_rotate_pan.after_avgFps) FPS (toàn cảnh) và từ #vi(m.browser_perf.before_after_scenarios.historical_flood_replay_damrey.before_avgFps) lên #vi(m.browser_perf.before_after_scenarios.historical_flood_replay_damrey.after_avgFps) FPS (tái hiện lũ Damrey).
 
 #v(0.16em)
-#sec-title[4. Tính cộng đồng và giới hạn sử dụng:]
-- Giá trị giáo dục – nhận thức: Hỗ trợ học sinh, giáo viên STEM, người dân và cán bộ cơ sở quan sát quan hệ mưa – hồ – sông – vùng trũng tại 65 ĐVHC.
-- Trách nhiệm thông tin và giới hạn: Sản phẩm là nguyên mẫu học tập, bỏ nhãn khẳng định "An toàn"; hiện thiếu mặt nạ Sentinel-1 10 m thô, chưa quy đổi mốc Hòn Dấu (VN2000), chưa đo điện thoại rời hay khảo sát SUS trên học sinh thật, và không thay thế bản tin hay lệnh sơ tán của cơ quan Khí tượng Thủy văn.
+#sec-title[4. Tính cộng đồng:]
+- Giá trị giáo dục và nhận thức: Hỗ trợ học sinh, giáo viên và người dân địa phương quan sát trực quan mối liên hệ giữa mưa lớn, hồ chứa, sông ngắn và các vùng trũng hạ lưu.
+- Giới hạn và an toàn sử dụng: Sản phẩm là nguyên mẫu phục vụ học tập, hiện thiếu mặt nạ Sentinel-1 10 m thô, chưa quy đổi mốc Hòn Dấu (VN2000), chưa đo trên điện thoại rời hay khảo sát SUS trên học sinh thật, và không dùng thay thế bản tin dự báo hay lệnh sơ tán của cơ quan chức năng.
