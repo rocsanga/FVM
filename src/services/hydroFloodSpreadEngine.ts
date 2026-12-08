@@ -163,6 +163,19 @@ export class HydroFloodSpreadEngine {
   private staticTexRGBA: Uint8Array | null = null;
   private dynamicTexRGBA: Uint8Array | null = null;
 
+  // Bộ đệm khung giờ đã tính trước (0h..72h) để tua Timeline/Lũ lịch sử đạt O(1) memcpy
+  private frameCache = new Map<
+    string,
+    {
+      dynamicRGBA: Uint8Array;
+      blockWetCounts: Uint16Array | null;
+      stats: FloodFieldUpdateStats;
+    }
+  >();
+  private precomputeAbortToken = 0;
+  private lastFrameFromCache = false;
+  private readonly scratchCell = { wseDm: 0, signedDepthDm: 0, depthDm: 0, wetByte: 0, styleByte: 0 };
+
   // Khung bao cập nhật GPU gần nhất & đếm ô ướt theo block 16x16 để GPU bỏ qua vùng khô
   private lastDirtyRect: DirtyRect | null = null;
   private prevWetState: Uint8Array | null = null;
@@ -256,7 +269,37 @@ export class HydroFloodSpreadEngine {
       return;
     }
 
-    // Môi trường Trình duyệt WebGL (Dùng Cache IndexedDB + DecompressionStream)
+    // Môi trường Trình duyệt WebGL: ưu tiên giải nén + dựng activeIndices trong Web Worker (0-copy Transferable)
+    if (typeof Worker !== 'undefined') {
+      try {
+        const metaUrl = new URL('/data/hydro/fvm_hydro_raster_meta.json', window.location.origin).toString();
+        const binUrl = new URL('/data/hydro/fvm_hydro_raster_90m.bin.gz', window.location.origin).toString();
+        const payload = await new Promise<any>((resolve, reject) => {
+          const worker = new Worker(new URL('../workers/hydroDecode.worker.ts', import.meta.url), {
+            type: 'module',
+          });
+          const reqId = 1;
+          worker.onmessage = (ev: MessageEvent<any>) => {
+            if (ev.data?.id !== reqId) return;
+            worker.terminate();
+            if (ev.data.ok) resolve(ev.data);
+            else reject(new Error(ev.data?.error || 'Hydro worker decode failed'));
+          };
+          worker.onerror = (err) => {
+            worker.terminate();
+            reject(err);
+          };
+          worker.postMessage({ id: reqId, metaUrl, binUrl });
+        });
+
+        this.initializeFromWorkerBuffers(payload);
+        return;
+      } catch (workerErr) {
+        console.warn('[HydroFloodSpreadEngine] Worker fallback sang main thread:', workerErr);
+      }
+    }
+
+    // Fallback: Dùng Cache IndexedDB + DecompressionStream trên main thread
     const meta = await OfflineCacheService.getOrFetch<HydroRasterMeta>(
       'fvm_hydro_raster_meta_v3',
       async () => {
@@ -388,6 +431,189 @@ export class HydroFloodSpreadEngine {
 
     // Tính ngay trạng thái nền T0 (0h)
     this.updateFloodField(0, {});
+  }
+
+  /**
+   * Khởi tạo trực tiếp từ các buffer đã giải nén & đóng gói trong Web Worker (0-copy)
+   */
+  public initializeFromWorkerBuffers(payload: {
+    meta: HydroRasterMeta;
+    demBuffer: ArrayBuffer;
+    spillBuffer: ArrayBuffer;
+    valleyBuffer: ArrayBuffer;
+    flagsBuffer: ArrayBuffer;
+    arrivalBuffer: ArrayBuffer;
+    flowDirBuffer: ArrayBuffer;
+    pluvialBuffer: ArrayBuffer;
+    activeIndicesBuffer: ArrayBuffer;
+    staticRGBABuffer: ArrayBuffer;
+  }): void {
+    const meta = payload.meta;
+    this.meta = meta;
+    this.rows = meta.dimensions.rows;
+    this.cols = meta.dimensions.cols;
+    this.totalCells = this.rows * this.cols;
+    this.west = meta.bounds.west;
+    this.north = meta.bounds.north;
+    this.east = meta.bounds.east;
+    this.south = meta.bounds.south;
+    this.invCellWidth = 1.0 / meta.dimensions.cellWidth;
+    this.invCellHeight = 1.0 / meta.dimensions.cellHeight;
+    this.cellAreaHa = (meta.dimensions.cellMeters * meta.dimensions.cellMeters) / 10000.0;
+
+    this.demDm = new Int16Array(payload.demBuffer);
+    this.spillRiseDm = new Int16Array(payload.spillBuffer);
+    this.valleyBaseWseDm = new Int16Array(payload.valleyBuffer);
+    this.flagsStation = new Uint8Array(payload.flagsBuffer);
+    this.arrivalQ = new Uint8Array(payload.arrivalBuffer);
+    this.flowDir = new Uint8Array(payload.flowDirBuffer);
+    this.pluvialCapDm = new Uint8Array(payload.pluvialBuffer);
+    this.activeIndices = new Uint32Array(payload.activeIndicesBuffer);
+    this.staticTexRGBA = new Uint8Array(payload.staticRGBABuffer);
+
+    const n = this.totalCells;
+    const dynamicRGBA = new Uint8Array(n * 4);
+    const dryDepthPacked = PACK_OFFSET_DM - 4;
+    const dryLo = dryDepthPacked & 0xff;
+    const dryHi = (dryDepthPacked >> 8) & 0xff;
+    for (let i = 0; i < n; i++) {
+      const b = i * 4;
+      dynamicRGBA[b] = dryLo;
+      dynamicRGBA[b + 1] = dryHi;
+    }
+
+    this.dynamicTexRGBA = dynamicRGBA;
+    this.currentWseDm = new Int16Array(n);
+    this.currentDepthDm = new Uint16Array(n);
+    this.prevWetState = new Uint8Array(n);
+    this.blockRows = Math.ceil(this.rows / HYDRO_BLOCK_SIZE);
+    this.blockCols = Math.ceil(this.cols / HYDRO_BLOCK_SIZE);
+    this.blockWetCounts = new Uint16Array(this.blockRows * this.blockCols);
+    this.wetBlocksVersion++;
+    this.lastSignature = '';
+    this.frameCache.clear();
+    this.loaded = true;
+    this.updateFloodField(0, {});
+  }
+
+  /**
+   * Tính trước (precompute) các khung giờ nguyên 0h..72h theo từng nhịp rảnh để tua lũ mượt mà
+   */
+  public precomputeHistoricalFrames(eventId: string, distinguishPluvialColor = false): void {
+    if (!this.loaded || typeof window === 'undefined') return;
+    const token = ++this.precomputeAbortToken;
+    const scenarioBase: FloodScenarioParams = {
+      rainfallMultiplier: 1.0,
+      reservoirAdjustments: {},
+      externalBias_m: 0.0,
+      hasFlood: true,
+      pluvialPonding: true,
+      historicalEventId: eventId,
+      distinguishPluvialColor,
+    };
+
+    // Chỉ tính trước 6 mốc giờ chính [6, 12, 24, 36, 48, 60] với độ trễ khởi động 1,5 giây để không gây giật khi vừa chọn trận lũ
+    const hoursToBuild = [6, 12, 24, 36, 48, 60].filter((h) => !this.frameCache.has(this.buildFieldSignature(h, scenarioBase)));
+    if (hoursToBuild.length === 0) return;
+
+    let cursor = 0;
+    const step = () => {
+      if (token !== this.precomputeAbortToken || cursor >= hoursToBuild.length) return;
+      const h = hoursToBuild[cursor++];
+      const sig = this.buildFieldSignature(h, scenarioBase);
+      if (!this.frameCache.has(sig)) {
+        this.computeSnapshotIntoCache(sig, h, scenarioBase);
+      }
+      if (cursor < hoursToBuild.length) {
+        if (typeof (window as any).requestIdleCallback === 'function') {
+          (window as any).requestIdleCallback(step, { timeout: 600 });
+        } else {
+          window.setTimeout(step, 160);
+        }
+      }
+    };
+    window.setTimeout(step, 1500);
+  }
+
+  private buildFieldSignature(timelineHour: number, scenario: FloodScenarioParams = {}): string {
+    return `${timelineHour.toFixed(2)}|${(scenario.rainfallMultiplier ?? 1).toFixed(2)}|${JSON.stringify(scenario.reservoirAdjustments ?? {})}|${(scenario.externalBias_m ?? 0).toFixed(2)}|${scenario.floodScenario ?? 'all'}|${scenario.hasFlood === false ? '0' : '1'}|${scenario.pluvialPonding ? 'P1' : 'P0'}|${scenario.historicalEventId ?? ''}|${scenario.distinguishPluvialColor ? 'D1' : 'D0'}`;
+  }
+
+  private computeSnapshotIntoCache(sig: string, timelineHour: number, scenario: FloodScenarioParams): void {
+    if (!this.activeIndices || !this.flagsStation || !this.blockWetCounts || !this.dynamicTexRGBA) return;
+    const snapRGBA = new Uint8Array(this.dynamicTexRGBA.length);
+    const dryDepthPacked = PACK_OFFSET_DM - 4;
+    const dryLo = dryDepthPacked & 0xff;
+    const dryHi = (dryDepthPacked >> 8) & 0xff;
+    for (let i = 0; i < this.totalCells; i++) {
+      const b = i * 4;
+      snapRGBA[b] = dryLo;
+      snapRGBA[b + 1] = dryHi;
+    }
+    const snapWet = new Uint16Array(this.blockWetCounts.length);
+    const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
+    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+    const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
+    const distinguishPluvial = Boolean(scenario.distinguishPluvialColor);
+
+    const active = this.activeIndices;
+    const cols = this.cols;
+    const bCols = this.blockCols;
+    let floodedLandCells = 0;
+    let maxDepthDm = 0;
+    let sumRise = 0;
+    for (let s = 0; s < 12; s++) sumRise += stationRises[s];
+
+    const out = this.scratchCell;
+    for (let k = 0; k < active.length; k++) {
+      const idx = active[k];
+      const seedType = (this.flagsStation[idx] >> 4) & 0x03;
+      this.computeCellFloodStateInto(
+        idx,
+        timelineHour,
+        isStatic,
+        stationRises,
+        seaSurgeM,
+        pluvialFactor,
+        distinguishPluvial,
+        out
+      );
+      const { signedDepthDm, depthDm, wetByte, styleByte } = out;
+      if (seedType === 0 && depthDm > 0) {
+        floodedLandCells++;
+        if (depthDm > maxDepthDm) maxDepthDm = depthDm;
+      }
+      if (wetByte > 0) {
+        const r = (idx / cols) | 0;
+        const c = idx - r * cols;
+        snapWet[((r / HYDRO_BLOCK_SIZE) | 0) * bCols + ((c / HYDRO_BLOCK_SIZE) | 0)]++;
+      }
+      const packedSignedDepth = Math.max(0, Math.min(65535, signedDepthDm + PACK_OFFSET_DM));
+      const b = idx * 4;
+      snapRGBA[b] = packedSignedDepth & 0xff;
+      snapRGBA[b + 1] = (packedSignedDepth >> 8) & 0xff;
+      snapRGBA[b + 2] = wetByte;
+      snapRGBA[b + 3] = styleByte;
+    }
+
+    if (this.frameCache.size >= 40) {
+      const firstKey = this.frameCache.keys().next().value;
+      if (firstKey) this.frameCache.delete(firstKey);
+    }
+    this.frameCache.set(sig, {
+      dynamicRGBA: snapRGBA,
+      blockWetCounts: snapWet,
+      stats: {
+        timelineHour,
+        floodedLandCells,
+        floodedAreaHa: Math.round(floodedLandCells * this.cellAreaHa),
+        maxDepth_m: Math.round(maxDepthDm) / 10,
+        meanRise_m: Math.round((sumRise / 12) * 100) / 100,
+        computeDurationMs: 0.1,
+        dirtyRect: null,
+      },
+    });
   }
 
   private rebuildActiveIndexAndStaticTexture(): void {
@@ -600,6 +826,21 @@ export class HydroFloodSpreadEngine {
     wetByte: number;
     styleByte: number;
   } {
+    const out = { wseDm: 0, signedDepthDm: 0, depthDm: 0, wetByte: 0, styleByte: 0 };
+    this.computeCellFloodStateInto(idx, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, distinguishPluvial, out);
+    return out;
+  }
+
+  private computeCellFloodStateInto(
+    idx: number,
+    timelineHour: number,
+    isStatic: boolean,
+    stationRises: Float32Array,
+    seaSurgeM: number,
+    pluvialFactor: number,
+    distinguishPluvial: boolean,
+    out: { wseDm: number; signedDepthDm: number; depthDm: number; wetByte: number; styleByte: number }
+  ): void {
     const flags = this.flagsStation![idx];
     const stIdx = flags & 0x0f;
     const seedType = (flags >> 4) & 0x03;
@@ -624,7 +865,12 @@ export class HydroFloodSpreadEngine {
       signedDepthDm = depthDm;
       wetByte = seedType === 1 ? 200 : 210;
       styleByte = Math.min(120, Math.round(depthDm * 4));
-      return { wseDm, signedDepthDm, depthDm, wetByte, styleByte };
+      out.wseDm = wseDm;
+      out.signedDepthDm = signedDepthDm;
+      out.depthDm = depthDm;
+      out.wetByte = wetByte;
+      out.styleByte = styleByte;
+      return;
     }
 
     if (!isStatic && seedType === 0) {
@@ -694,7 +940,11 @@ export class HydroFloodSpreadEngine {
       }
     }
 
-    return { wseDm, signedDepthDm, depthDm, wetByte, styleByte };
+    out.wseDm = wseDm;
+    out.signedDepthDm = signedDepthDm;
+    out.depthDm = depthDm;
+    out.wetByte = wetByte;
+    out.styleByte = styleByte;
   }
 
   /**
@@ -759,10 +1009,11 @@ export class HydroFloodSpreadEngine {
     for (let s = 0; s < 12; s++) sumRise += stationRises[s] ?? 0;
 
     if (!isStatic) {
+      const cell = this.scratchCell;
       for (let k = 0; k < nActive; k++) {
         const idx = active[k];
         if (((this.flagsStation[idx] >> 4) & 0x03) !== 0) continue;
-        const cell = this.computeCellFloodState(idx, timelineHour, false, stationRises, seaSurgeM, pluvialFactor);
+        this.computeCellFloodStateInto(idx, timelineHour, false, stationRises, seaSurgeM, pluvialFactor, false, cell);
         if (cell.depthDm > 0) {
           floodedLandCells++;
           if (cell.depthDm > maxDepthDm) maxDepthDm = cell.depthDm;
@@ -805,11 +1056,28 @@ export class HydroFloodSpreadEngine {
       return null;
     }
 
-    const sig = `${timelineHour.toFixed(2)}|${(scenario.rainfallMultiplier ?? 1).toFixed(2)}|${JSON.stringify(scenario.reservoirAdjustments ?? {})}|${(scenario.externalBias_m ?? 0).toFixed(2)}|${scenario.floodScenario ?? 'all'}|${scenario.hasFlood === false ? '0' : '1'}|${scenario.pluvialPonding ? 'P1' : 'P0'}|${scenario.historicalEventId ?? ''}|${scenario.distinguishPluvialColor ? 'D1' : 'D0'}`;
+    const sig = this.buildFieldSignature(timelineHour, scenario);
     if (sig === this.lastSignature && this.lastStats) {
       return { ...this.lastStats, dirtyRect: null };
     }
     this.lastSignature = sig;
+
+    const cachedFrame = this.frameCache.get(sig);
+    if (cachedFrame) {
+      this.dynamicTexRGBA.set(cachedFrame.dynamicRGBA);
+      if (cachedFrame.blockWetCounts && this.blockWetCounts) {
+        this.blockWetCounts.set(cachedFrame.blockWetCounts);
+        this.wetBlocksVersion++;
+      }
+      const fullDirty: DirtyRect = { minRow: 0, maxRow: this.rows - 1, minCol: 0, maxCol: this.cols - 1 };
+      this.lastDirtyRect = fullDirty;
+      const statsCopy: FloodFieldUpdateStats = { ...cachedFrame.stats, dirtyRect: fullDirty };
+      this.lastStats = statsCopy;
+      this.lastFrameFromCache = true;
+      return statsCopy;
+    }
+    const forceWriteAll = this.lastFrameFromCache;
+    this.lastFrameFromCache = false;
 
     const t0 = performance.now();
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
@@ -837,18 +1105,21 @@ export class HydroFloodSpreadEngine {
     const blockWetCounts = this.blockWetCounts;
     const bCols = this.blockCols;
 
+    const cell = this.scratchCell;
     for (let k = 0; k < nActive; k++) {
       const idx = active[k];
       const seedType = (this.flagsStation[idx] >> 4) & 0x03;
-      const { wseDm, signedDepthDm, depthDm, wetByte, styleByte } = this.computeCellFloodState(
+      this.computeCellFloodStateInto(
         idx,
         timelineHour,
         isStatic,
         stationRises,
         seaSurgeM,
         pluvialFactor,
-        distinguishPluvial
+        distinguishPluvial,
+        cell
       );
+      const { wseDm, signedDepthDm, depthDm, wetByte, styleByte } = cell;
 
       if (seedType === 0 && depthDm > 0) {
         floodedLandCells++;
@@ -858,7 +1129,7 @@ export class HydroFloodSpreadEngine {
       // Kiểm tra thay đổi để thu gọn vùng DirtyRect cho GPU
       const prevWse = this.currentWseDm[idx];
       const prevWet = this.prevWetState[idx];
-      if (prevWse !== wseDm || prevWet !== wetByte) {
+      if (forceWriteAll || prevWse !== wseDm || prevWet !== wetByte) {
         this.currentWseDm[idx] = wseDm;
         this.currentDepthDm[idx] = depthDm;
         this.prevWetState[idx] = wetByte;
@@ -1188,7 +1459,8 @@ export class HydroFloodSpreadEngine {
         // để giữ T0/72h ở trạng thái 0% ngập lụt (nước còn nằm trong lòng sông/hồ)
         if (seedCode !== 0 || isStatic) continue;
 
-        const { depthDm } = this.computeCellFloodState(idx, timelineHour, false, stationRises, seaSurgeM, pluvialFactor);
+        this.computeCellFloodStateInto(idx, timelineHour, false, stationRises, seaSurgeM, pluvialFactor, false, this.scratchCell);
+        const depthDm = this.scratchCell.depthDm;
         const depthM = depthDm * 0.1;
         if (depthDm > 0 && depthM > 0.05) {
           const distM = Math.sqrt(distSq);

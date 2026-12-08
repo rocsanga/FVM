@@ -43,7 +43,7 @@ const CRITICAL_POIS: CriticalPOIItem[] = [
   // Y tế
   { id: 'poi_med_01', name: 'Trạm Y Tế Xã Vĩnh Phương', category: 'hospital', hazard_status: 'Nguy cơ ngập thiết bị - Cần di dời', district: 'TP. Nha Trang', coords: [109.148, 12.286], elevation_m: 4.1, max_depth_m: 1.2 },
   { id: 'poi_med_02', name: 'Trạm Y Tế Xã Diên An', category: 'hospital', hazard_status: 'Cô lập đường vào trạm xá', district: 'Diên Khánh', coords: [109.110, 12.249], elevation_m: 6.2, max_depth_m: 0.9 },
-  { id: 'poi_med_03', name: 'Bệnh Viện Đa Khoa KV Ninh Sơn', category: 'hospital', hazard_status: 'An toàn - Trực cấp cứu lũ lụt 24/7', district: 'Ninh Sơn', coords: [108.820, 11.750], elevation_m: 38.0, max_depth_m: 0.0 },
+  { id: 'poi_med_03', name: 'Bệnh Viện Đa Khoa KV Ninh Sơn', category: 'hospital', hazard_status: 'Vị trí cao ráo (tham khảo) - Trực cấp cứu lũ lụt', district: 'Ninh Sơn', coords: [108.820, 11.750], elevation_m: 38.0, max_depth_m: 0.0 },
   { id: 'poi_med_04', name: 'Trạm Y Tế Phường Đạo Long', category: 'hospital', hazard_status: 'Ngập sân và phòng khám ngoại trú', district: 'TP. Phan Rang', coords: [108.990, 11.568], elevation_m: 3.5, max_depth_m: 0.85 },
 
   // Trường học
@@ -286,7 +286,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
               <span className="text-slate-200 font-medium">{selectedRoute.origin}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800">
-              <span className="text-slate-400">Điểm đến an toàn:</span>
+              <span className="text-slate-400">Điểm đến tham khảo:</span>
               <span className="text-emerald-300 font-semibold">{selectedRoute.destination}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800">
@@ -402,7 +402,7 @@ export const FloodRiskControls: React.FC<FloodRiskControlsProps> = ({
                   <span className="font-bold text-rose-400 font-mono text-xs">5 Tuyến</span>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                  <span className="text-slate-400 block">Sức chứa an toàn</span>
+                  <span className="text-slate-400 block">Sức chứa tham khảo</span>
                   <span className="font-bold text-emerald-300 font-mono text-xs">27.300</span>
                 </div>
               </div>

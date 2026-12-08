@@ -33,7 +33,9 @@
       "rainfall_24h_mm": 48,
       "sensor_status": "online",
       "description": "Trạm thủy văn thượng lưu sông Cái Nha Trang, kiểm soát lưu lượng đổ về Xã Diên Khánh và Phường Nha Trang",
-      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (ghi nhận 112m vs FABDEM 53m): tọa độ tham khảo gần sườn thung lũng thay vì tim sông/vị trí đo chính thức"
     },
     {
       "id": "KH-TV-02",
@@ -93,7 +95,9 @@
       "rainfall_24h_mm": 126.8,
       "sensor_status": "online",
       "description": "Vùng trũng xung yếu Xã Diên Khánh, tiếp nhận dòng chảy từ Xã Khánh Vĩnh trước khi ra biển",
-      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (ghi nhận 8m vs FABDEM 71m): tọa độ tham khảo nằm trên gò cao ven Diên Khánh"
     },
     {
       "id": "KH-TV-04",
@@ -136,7 +140,7 @@
       "region": "Ninh Thuan",
       "coordinates": [
         108.975,
-        11.9767
+        11.5767
       ],
       "elevation_m": 5,
       "water_level_m": 3.67,
@@ -153,7 +157,9 @@
       "rainfall_24h_mm": 31.4,
       "sensor_status": "online",
       "description": "Trạm hạ lưu bảo vệ trung tâm đô thị Phường Phan Rang và Xã Ninh Hải",
-      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Đã sửa lỗi gõ vĩ độ 11.9767 -> 11.5767 đưa trạm về hạ lưu Sông Cái Phan Rang (FABDEM 6m vs ghi nhận 5m); chưa có GNSS thực địa"
     },
     {
       "id": "NT-TV-02",
@@ -183,7 +189,9 @@
       "rainfall_24h_mm": 198.4,
       "sensor_status": "online",
       "description": "Trạm trọng yếu trung lưu sông Cái Phan Rang, hứng nước từ Đa Nhim và Sông Than",
-      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (ghi nhận 71m vs FABDEM 161m): tọa độ tham khảo dịch về sườn đồi trung lưu"
     },
     {
       "id": "NT-TV-03",
@@ -213,7 +221,9 @@
       "rainfall_24h_mm": 22.7,
       "sensor_status": "online",
       "description": "Kiểm soát lưu lượng sông Lu phía Tây Nam tỉnh Khánh Hòa, hạ lưu hồ Sông Than",
-      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (ghi nhận 48m vs FABDEM 244m): tọa độ tham khảo rơi vào sườn dốc núi thượng lưu"
     },
     {
       "id": "NT-TV-04",
@@ -273,7 +283,9 @@
       "rainfall_24h_mm": 9.8,
       "sensor_status": "online",
       "description": "Trạm ven biển phía Nam, kiểm soát thoát lũ vùng cánh đồng muối Quán Thẻ và Xã Cà Ná",
-      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)"
+      "source": "Tham khảo mạng lưới trạm thủy văn Đài KTTV Nam Trung Bộ (mực nước/lưu lượng khởi tạo phục vụ mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (ghi nhận 12m vs FABDEM 66m): tọa độ tham khảo đặt phía sườn cao vùng Quán Thẻ"
     }
   ],
   "source": "Danh mục trạm tham khảo Đài KTTV Khu vực Nam Trung Bộ (đồng bộ tọa độ với dịch vụ AI 1D; mực nước nền dùng cho mô phỏng)"

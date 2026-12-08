@@ -13,6 +13,10 @@ import { ElevationHUD } from './ElevationHUD';
 import { CameraCluster } from './CameraCluster';
 import { useMapElevationHUD } from '../../map/hooks/useMapElevationHUD';
 import { useMapNavigation } from '../../map/hooks/useMapNavigation';
+import {
+  GRAPHICS_QUALITY_PRESETS,
+  type GraphicsQualityTier,
+} from '../../config/graphicsQuality';
 
 export interface MapLiveTelemetryHUDProps {
   map: MapLibreMap | null;
@@ -25,6 +29,8 @@ export interface MapLiveTelemetryHUDProps {
   exaggeration: number;
   onSyncExaggeration?: (val: number) => void;
   hideOnMobile?: boolean;
+  graphicsQuality?: GraphicsQualityTier;
+  onChangeGraphicsQuality?: (tier: GraphicsQualityTier) => void;
 }
 
 export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.memo(({
@@ -37,6 +43,8 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
   onToggleFullscreen,
   exaggeration,
   hideOnMobile = false,
+  graphicsQuality = 'high',
+  onChangeGraphicsQuality,
 }) => {
   const {
     is3DMode,
@@ -85,10 +93,30 @@ export const MapLiveTelemetryHUD: React.FC<MapLiveTelemetryHUDProps> = React.mem
 
   return (
     <>
-      {/* Badge FPS góc trên phải */}
-      <div className="absolute top-4 right-4 z-20 hidden sm:flex items-center gap-1.5 glass-panel px-3 py-1.5 rounded-xl border-white/10 text-xs font-mono text-slate-300 shadow-md select-none pointer-events-auto">
-        <Gauge className="w-3.5 h-3.5 text-emerald-400" />
-        <span className="text-[11px] font-bold text-emerald-400 tabular-nums">{fps} FPS</span>
+      {/* Badge FPS & Bộ chọn chất lượng đồ họa (Cao / Vừa / Thấp) */}
+      <div className="absolute top-4 right-4 z-20 hidden sm:flex items-center gap-2 glass-panel px-2.5 py-1.5 rounded-xl border-white/10 text-xs font-mono text-slate-300 shadow-md select-none pointer-events-auto">
+        <div className="flex items-center gap-1.5">
+          <Gauge className="w-3.5 h-3.5 text-emerald-400" />
+          <span className="text-[11px] font-bold text-emerald-400 tabular-nums">{fps} FPS</span>
+        </div>
+        {onChangeGraphicsQuality && (
+          <div className="flex items-center gap-0.5 pl-2 border-l border-white/15 font-sans">
+            {(['high', 'medium', 'low'] as const).map((tier) => (
+              <button
+                key={tier}
+                onClick={() => onChangeGraphicsQuality(tier)}
+                title={GRAPHICS_QUALITY_PRESETS[tier].description}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold transition ${
+                  graphicsQuality === tier
+                    ? 'bg-cyan-600 text-white shadow'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/70'
+                }`}
+              >
+                {GRAPHICS_QUALITY_PRESETS[tier].label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Cụm Điều Khiển Camera Tác Chiến (La Bàn, Zoom, 2D/3D) & Thanh HUD Cao Độ */}

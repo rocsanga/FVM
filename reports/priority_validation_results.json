@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:11:01.512455+00:00",
+  "generated_at": "2026-12-08T05:36:52.882582+00:00",
   "scope_note": "Đối chiếu kỹ thuật nội bộ trên dữ liệu hiện có trong kho mã; chưa có điểm đo trắc địa GNSS/VN2000 độc lập hoặc quan trắc cơ quan thẩm quyền bên ngoài.",
   "elevation_comparison": {
     "dem_grid_file_bytes": 2452724,
@@ -24,12 +24,12 @@
     },
     "hydro_raster_92m_vs_fabdem_30m_5000pts": {
       "n": 5000,
-      "mean_bias_m": -1.294,
-      "mae_m": 4.489,
-      "rmse_m": 22.324,
+      "mean_bias_m": -0.2,
+      "mae_m": 3.419,
+      "rmse_m": 7.213,
       "median_abs_m": 0.3,
-      "p95_abs_m": 16.8,
-      "max_abs_m": 568.0
+      "p95_abs_m": 16.4,
+      "max_abs_m": 94.2
     },
     "fabdem_30m_vs_nasadem_30m_5000pts": {
       "n": 5000,
@@ -42,11 +42,11 @@
     },
     "station_recorded_elev_vs_fabdem_30m": {
       "n": 32,
-      "mean_bias_m": -49.75,
-      "mae_m": 85.375,
-      "rmse_m": 168.705,
-      "median_abs_m": 23.5,
-      "p95_abs_m": 405.85,
+      "mean_bias_m": -37.844,
+      "mae_m": 73.469,
+      "rmse_m": 154.6,
+      "median_abs_m": 22.0,
+      "p95_abs_m": 338.75,
       "max_abs_m": 649.0
     },
     "district_checks": [
@@ -296,15 +296,6 @@
         "fabdem_30m": 71.0,
         "web_dtm_247m": 62.53,
         "diff_recorded_vs_fabdem_m": -63.0
-      },
-      {
-        "id": "NT-TV-01",
-        "name": "Trạm Phan Rang",
-        "category": "hydrology",
-        "recorded_elev_m": 5,
-        "fabdem_30m": 387.0,
-        "web_dtm_247m": 386.81,
-        "diff_recorded_vs_fabdem_m": -382.0
       },
       {
         "id": "NT-TV-02",
@@ -726,40 +717,40 @@
         "missed_detection_rate_pct": 100.0
       },
       "rise_+1.5m": {
-        "pred_area_km2": 385.17,
+        "pred_area_km2": 368.77,
         "obs_area_km2": 135.05,
-        "intersection_km2": 41.15,
-        "union_km2": 479.06,
-        "iou_pct": 8.59,
-        "precision_pct": 10.68,
-        "recall_pct": 30.47,
-        "f1_pct": 15.82,
-        "false_alarm_rate_pct": 89.32,
-        "missed_detection_rate_pct": 69.53
+        "intersection_km2": 35.56,
+        "union_km2": 468.25,
+        "iou_pct": 7.59,
+        "precision_pct": 9.64,
+        "recall_pct": 26.33,
+        "f1_pct": 14.12,
+        "false_alarm_rate_pct": 90.36,
+        "missed_detection_rate_pct": 73.67
       },
       "rise_+2.5m": {
-        "pred_area_km2": 601.68,
+        "pred_area_km2": 583.57,
         "obs_area_km2": 135.05,
-        "intersection_km2": 63.33,
-        "union_km2": 673.4,
-        "iou_pct": 9.4,
-        "precision_pct": 10.52,
-        "recall_pct": 46.89,
-        "f1_pct": 17.19,
-        "false_alarm_rate_pct": 89.48,
-        "missed_detection_rate_pct": 53.11
+        "intersection_km2": 55.45,
+        "union_km2": 663.17,
+        "iou_pct": 8.36,
+        "precision_pct": 9.5,
+        "recall_pct": 41.06,
+        "f1_pct": 15.43,
+        "false_alarm_rate_pct": 90.5,
+        "missed_detection_rate_pct": 58.94
       },
       "rise_+4.2m": {
-        "pred_area_km2": 922.24,
+        "pred_area_km2": 908.59,
         "obs_area_km2": 135.05,
-        "intersection_km2": 82.98,
-        "union_km2": 974.31,
-        "iou_pct": 8.52,
-        "precision_pct": 9.0,
-        "recall_pct": 61.44,
-        "f1_pct": 15.7,
-        "false_alarm_rate_pct": 91.0,
-        "missed_detection_rate_pct": 38.56
+        "intersection_km2": 80.0,
+        "union_km2": 963.63,
+        "iou_pct": 8.3,
+        "precision_pct": 8.81,
+        "recall_pct": 59.24,
+        "f1_pct": 15.33,
+        "false_alarm_rate_pct": 91.19,
+        "missed_detection_rate_pct": 40.76
       }
     },
     "damrey_2017_peak_vs_station_catalog": [

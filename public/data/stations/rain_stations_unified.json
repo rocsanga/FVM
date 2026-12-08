@@ -24,7 +24,9 @@
       "alert_status": "alert2",
       "sensor_status": "online",
       "description": "Đỉnh Hòn Bà - túi mưa lớn nhất miền Trung, lượng mưa năm có thể đạt 3.800mm",
-      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (1478m vs FABDEM 1456m): đỉnh dốc Hòn Bà bị làm trơn trên lưới 30m"
     },
     {
       "id": "KH-MUA-02",
@@ -45,7 +47,9 @@
       "alert_status": "alert3",
       "sensor_status": "online",
       "description": "Khu vực chuyển tiếp đèo Khánh Lê, mưa to kéo dài tạo lũ quét về hạ lưu",
-      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (98m vs FABDEM 46m): tọa độ tham khảo đặt tại trung tâm thung lũng Khánh Vĩnh"
     },
     {
       "id": "KH-MUA-03",
@@ -150,7 +154,9 @@
       "alert_status": "alert3",
       "sensor_status": "online",
       "description": "Khu vực VQG Phước Bình giáp Đắk Lắk, điểm mưa cực đại đợt mưa này với 312.8mm/24h",
-      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (1842m vs FABDEM 2277m): vùng núi dốc cao Phước Bình, chênh vị trí đặt máy trên sườn núi"
     },
     {
       "id": "NT-MUA-02",
@@ -171,7 +177,9 @@
       "alert_status": "normal",
       "sensor_status": "online",
       "description": "Vườn quốc gia Núi Chúa - vùng sinh thái bán khô hạn ven biển đặc hữu",
-      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (1039m vs FABDEM 779m): đỉnh Núi Chúa địa hình dốc đứng"
     },
     {
       "id": "NT-MUA-03",
@@ -234,7 +242,9 @@
       "alert_status": "alert2",
       "sensor_status": "online",
       "description": "Chân đèo Ngoạn Mục, tiếp nhận nước xả thủy điện Đa Nhim",
-      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (85m vs FABDEM 107m): chênh tọa độ tham khảo khu vực Ninh Sơn"
     },
     {
       "id": "NT-MUA-06",
@@ -255,7 +265,9 @@
       "alert_status": "normal",
       "sensor_status": "online",
       "description": "Vùng đồi cát và nông nghiệp khô hạn cực Nam tỉnh",
-      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live"
+      "source": "Danh mục trạm đo mưa tham khảo KTTV Nam Trung Bộ / Open-Meteo Live",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (35m vs FABDEM 87m): chênh tọa độ tham khảo khu vực Thuận Nam"
     },
     {
       "id": "NT-MUA-07",

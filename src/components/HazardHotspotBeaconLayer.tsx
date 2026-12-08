@@ -175,7 +175,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
 
           const shelterHeader = document.createElement('div');
           shelterHeader.style.cssText = 'color: #34d399; font-weight: 700; margin-bottom: 2px;';
-          shelterHeader.textContent = '🛡️ Nơi sơ tán an toàn gần nhất:';
+          shelterHeader.textContent = '🛡️ Điểm sơ tán tham khảo gần nhất:';
 
           const shelterName = document.createElement('div');
           shelterName.style.cssText = 'color: #f8fafc; font-weight: 600;';

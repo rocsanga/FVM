@@ -12,7 +12,7 @@ export const EXAGGERATION_PRESETS = [
     level: 1.0,
     label: 'x1.0',
     title: 'Tỷ Lệ Thực 1:1',
-    description: 'Quan sát tỷ lệ hình học thực địa toàn bộ vùng liên tỉnh sau sáp nhập.'
+    description: 'Quan sát tỷ lệ hình học thực tế toàn bộ vùng liên tỉnh sau sáp nhập.'
   },
   {
     level: 1.5,

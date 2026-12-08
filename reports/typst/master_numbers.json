@@ -1,0 +1,421 @@
+{
+  "generated_at": "2026-12-08T05:45:43.966399+00:00",
+  "standardization": {
+    "hypothesis_labels": {
+      "kt1": "KT1",
+      "h2": "H2",
+      "h3": "H3"
+    },
+    "h2_conclusion": "Khoanh vùng rốn lũ là yếu tố chính nâng IoU từ ≤ 16,6% lên 31,8%. Lọc HAND chỉ cải thiện nhẹ (khoảng +1,5 điểm) và chưa vượt ngưỡng cao độ cục bộ (40,3%) khi so trong cùng mặt nạ.",
+    "iot_label_rule": "Mô phỏng giả lập",
+    "poi_provenance_label": "Tổng hợp nguồn mở (20 điểm hạ tầng xung yếu tham khảo)"
+  },
+  "study_area": {
+    "province_land_km2": 7970.93,
+    "sar_bbox_km2": 2866.61,
+    "admin_units": 65,
+    "districts_checked": 15,
+    "landmarks_checked": 10
+  },
+  "monitoring_network": {
+    "total_points": 32,
+    "hydrology_stations": 9,
+    "rain_stations": 13,
+    "reservoirs": 10,
+    "reservoirs_total_capacity_million_m3": 558.91,
+    "routing_nodes_1d": 12,
+    "synthetic_extra_nodes_1d": 3,
+    "open_meteo_regions": 11,
+    "poi_reference_count": 20,
+    "shelters_count": 11,
+    "outliers_gt_15m_before_nt_tv_01_fix": 19,
+    "outliers_gt_15m": 18,
+    "outliers_by_category": {
+      "hydrology": 5,
+      "rain": 6,
+      "reservoir": 7
+    },
+    "outliers_pct": 56.2
+  },
+  "dem_grid": {
+    "file_bytes": 2452724,
+    "file_mb": 2.34,
+    "file_mb_vi": "2,34",
+    "raw_geotiff_mib": 37.5,
+    "size_reduction_pct": 94,
+    "rows_ns": 1396,
+    "cols_ew": 1036,
+    "total_nodes": 1446256,
+    "resolution_m": 123.7,
+    "resolution_m_vi": "123,7",
+    "old_resolution_m": 247.4,
+    "int16_scale_m": 0.1,
+    "hydro_raster_m": 92.8,
+    "hydro_raster_cols": 1381,
+    "hydro_raster_rows": 1861,
+    "hydro_floodplain_cells": 289518,
+    "hydro_pluvial_cells": 39609,
+    "sample_total": 5000,
+    "sample_land_gt0": 2903,
+    "sample_in_province": 1889,
+    "sample_ocean": 2097,
+    "lowland_n": 199,
+    "lowland_mae_m": 0.28,
+    "lowland_mae_vi": "0,28",
+    "lowland_rmse_m": 0.45,
+    "lowland_median_m": 0.17,
+    "lowland_old_mae_m": 0.49,
+    "near_stream_n": 418,
+    "near_stream_mae_m": 2.21,
+    "near_stream_mae_vi": "2,21",
+    "near_stream_rmse_m": 5.35,
+    "near_stream_old_mae_m": 3.13,
+    "all_land_mae_m": 5.64,
+    "all_land_mae_vi": "5,64",
+    "all_land_rmse_m": 8.37,
+    "all_land_median_m": 3.44,
+    "all_land_old_mae_m": 8.87,
+    "in_province_mae_m": 5.17,
+    "steep_slope_n": 538,
+    "steep_slope_mae_m": 9.86,
+    "improvement_lowland_pct": 43,
+    "improvement_near_stream_pct": 29,
+    "improvement_all_land_pct": 36,
+    "improvement_range_pct_vi": "29%–43%"
+  },
+  "sar_iou": {
+    "sar_10m_km2": 96.85,
+    "sar_poly_km2": 134.03,
+    "sar_grid92_km2": 135.05,
+    "global_bathtub_max_key": "elev_le_6.0m",
+    "global_bathtub_max_iou": 16.64,
+    "global_bathtub_max_iou_vi": "16,64",
+    "global_bathtub_7m_iou": 16.63,
+    "global_bathtub_7m_area": 558.13,
+    "global_bathtub_7m_p": 17.71,
+    "global_bathtub_7m_r": 73.19,
+    "global_hand_3m_iou": 7.48,
+    "global_hand_3m_area": 1030.65,
+    "global_hand_3m_p": 7.87,
+    "global_hand_3m_r": 60.06,
+    "global_spill_35_iou": 8.06,
+    "global_spill_35_area": 965.48,
+    "global_spill_35_p": 8.51,
+    "global_spill_35_r": 60.81,
+    "global_spill_5_15_iou": 13.69,
+    "global_spill_5_15_area": 675.38,
+    "global_spill_5_15_p": 14.45,
+    "global_spill_5_15_r": 72.27,
+    "rp10_unfiltered_iou": 26.34,
+    "rp10_unfiltered_area": 119.68,
+    "rp10_unfiltered_p": 44.37,
+    "rp10_unfiltered_r": 39.32,
+    "rp100_unfiltered_iou": 31.76,
+    "rp100_unfiltered_area": 320.88,
+    "rp100_unfiltered_p": 34.25,
+    "rp100_unfiltered_r": 81.37,
+    "rp50_unfiltered_iou": 31.77,
+    "rp50_unfiltered_iou_vi": "31,77",
+    "rp50_unfiltered_area": 209.26,
+    "rp50_unfiltered_p": 39.67,
+    "rp50_unfiltered_r": 61.48,
+    "rp50_hand20_iou": 31.42,
+    "rp50_hand20_area": 180.57,
+    "rp50_hand20_p": 41.79,
+    "rp50_hand20_r": 55.88,
+    "rp50_hand5_iou": 33.25,
+    "rp50_hand5_iou_vi": "33,25",
+    "rp50_hand5_area": 146.79,
+    "rp50_hand5_p": 47.91,
+    "rp50_hand5_r": 52.08,
+    "rp50_spill5_iou": 32.2,
+    "rp50_spill5_area": 140.65,
+    "rp50_spill5_p": 47.74,
+    "rp50_spill5_r": 49.72,
+    "rp50_bathtub7_iou": 40.33,
+    "rp50_bathtub7_iou_vi": "40,33",
+    "rp50_bathtub7_area": 105.3,
+    "rp50_bathtub7_p": 65.6,
+    "rp50_bathtub7_r": 51.15,
+    "rp50_sar_bbox_iou": 42.09,
+    "rp50_sar_bbox_p": 55.6,
+    "per_polygon": {
+      "s1_gt_song_cai_nha_trang": {
+        "rp50_iou": 53.4,
+        "rp50_hand20_iou": 50.98,
+        "rp50_hand5_iou": 48.13,
+        "bathtub7_iou": 38.37
+      },
+      "s1_gt_dien_khanh": {
+        "rp50_iou": 46.85,
+        "rp50_hand20_iou": 47.17,
+        "rp50_hand5_iou": 46.29,
+        "bathtub7_iou": 41.31
+      },
+      "s1_gt_ninh_hoa_ha_du": {
+        "rp50_iou": 30.38,
+        "rp50_hand20_iou": 29.97,
+        "rp50_hand5_iou": 29.81,
+        "bathtub7_iou": 30.45
+      },
+      "s1_gt_phan_rang_dam_nai": {
+        "rp50_iou": 22.04,
+        "rp50_hand20_iou": 22.07,
+        "rp50_hand5_iou": 25.77,
+        "bathtub7_iou": 15.7
+      }
+    }
+  },
+  "ml": {
+    "grid_cells_total": 134267,
+    "south_n": 61037,
+    "south_pos": 418,
+    "south_pos_pct": 0.68,
+    "hand_star_f1": 0.053,
+    "hand_star_pr_auc": 0.029,
+    "elev_le_4m_f1": 0.201,
+    "elev_le_4m_pr_auc": 0.097,
+    "elev_le_5m_f1": 0.222,
+    "logreg_f1": 0.184,
+    "logreg_pr_auc": 0.124,
+    "rf_f1": 0.224,
+    "rf_pr_auc": 0.133,
+    "rf_boot_f1_mean": 0.208,
+    "rf_boot_f1_ci95": [
+      0.058,
+      0.353
+    ],
+    "rf_boot_pr_auc_mean": 0.132,
+    "rf_boot_pr_auc_ci95": [
+      0.035,
+      0.269
+    ],
+    "loro_central_rf_f1": 0.399,
+    "loro_central_rf_pr_auc": 0.405,
+    "loro_central_elev_f1": 0.325,
+    "loro_north_rf_f1": 0.494,
+    "loro_north_rf_pr_auc": 0.466,
+    "loro_north_elev_f1": 0.261,
+    "ml_1d": {
+      "+1h": {
+        "stations": 12,
+        "nse_mean": 0.831,
+        "nse_min": 0.818,
+        "nse_max": 0.848,
+        "rmse_mean_m": 0.482,
+        "mae_mean_m": 0.188
+      },
+      "+3h": {
+        "stations": 12,
+        "nse_mean": 0.558,
+        "nse_min": 0.524,
+        "nse_max": 0.588,
+        "rmse_mean_m": 0.78,
+        "mae_mean_m": 0.452
+      },
+      "+6h": {
+        "stations": 12,
+        "nse_mean": 0.281,
+        "nse_min": 0.221,
+        "nse_max": 0.33,
+        "rmse_mean_m": 0.995,
+        "mae_mean_m": 0.668
+      },
+      "+12h": {
+        "stations": 12,
+        "nse_mean": 0.016,
+        "nse_min": -0.039,
+        "nse_max": 0.062,
+        "rmse_mean_m": 1.164,
+        "mae_mean_m": 0.839
+      },
+      "+24h": {
+        "stations": 12,
+        "nse_mean": -0.11,
+        "nse_min": -0.15,
+        "nse_max": -0.04,
+        "rmse_mean_m": 1.237,
+        "mae_mean_m": 0.904
+      },
+      "+36h": {
+        "stations": 12,
+        "nse_mean": -0.112,
+        "nse_min": -0.166,
+        "nse_max": -0.064,
+        "rmse_mean_m": 1.238,
+        "mae_mean_m": 0.903
+      },
+      "+48h": {
+        "stations": 12,
+        "nse_mean": -0.124,
+        "nse_min": -0.172,
+        "nse_max": -0.09,
+        "rmse_mean_m": 1.234,
+        "mae_mean_m": 0.904
+      },
+      "+72h": {
+        "stations": 12,
+        "nse_mean": -0.125,
+        "nse_min": -0.173,
+        "nse_max": -0.056,
+        "rmse_mean_m": 1.23,
+        "mae_mean_m": 0.905
+      }
+    }
+  },
+  "node_benchmark": {
+    "cpu_model": "Intel(R) Core(TM) Ultra 7 155U",
+    "node_version": "v24.22.1",
+    "dem_lookup_per_call_us": 0.53,
+    "dem_pure_batch_us": 0.25,
+    "geoai_tree_batch_us": 0.64,
+    "hydro_field_update_ms": 11.65,
+    "point_inspector_ms": 0.181
+  },
+  "browser_perf": {
+    "measured_at": "2026-12-08T05:41:30Z",
+    "environment": "Chrome Desktop 1280x800 (Intel Core Ultra 7 155U, 31.3 GB RAM, WebGL ANGLE) + Mobile Emulation 390x844 DPR 2 with 4x CPU throttle + Simulated 4G (9 Mbps down / 1.5 Mbps up / 170 ms RTT) against local vite preview (http://127.0.0.1:4173/)",
+    "before_after_scenarios": {
+      "overview_rotate_pan": {
+        "before_avgFps": 23.1,
+        "after_avgFps": 42.9,
+        "before_p5LowFps": 10.0,
+        "after_p5LowFps": 19.9,
+        "before_longTasksMs": 2416,
+        "after_longTasksMs": 755
+      },
+      "nha_trang_zoom_rotate_pan": {
+        "before_avgFps": 18.4,
+        "after_avgFps": 30.9,
+        "before_p5LowFps": 4.0,
+        "after_p5LowFps": 8.6,
+        "before_longTasksMs": 8083,
+        "after_longTasksMs": 4488
+      },
+      "historical_flood_replay_damrey": {
+        "before_avgFps": 16.7,
+        "after_avgFps": 36.0,
+        "before_p5LowFps": 3.7,
+        "after_p5LowFps": 10.0,
+        "before_longTasksMs": 9698,
+        "after_longTasksMs": 2926
+      },
+      "river_studio": {
+        "before_avgFps": 59.7,
+        "after_avgFps": 60.0,
+        "before_p5LowFps": 59.5,
+        "after_p5LowFps": 59.5,
+        "before_longTasksMs": 0,
+        "after_longTasksMs": 0
+      },
+      "mobile_390x844_4x_cpu_touch": {
+        "before_avgFps": 4.6,
+        "after_avgFps": 11.5,
+        "before_p5LowFps": 1.9,
+        "after_p5LowFps": 6.0
+      }
+    },
+    "per_layer_ablation_nha_trang": {
+      "before": {
+        "all_default_layers_on": {
+          "avgFps": 10.9,
+          "p5LowFps": 4.3,
+          "longTaskCount": 52,
+          "longTaskTotalMs": 7844
+        },
+        "symbols_and_stems_off": {
+          "avgFps": 14.8,
+          "p5LowFps": 4.6,
+          "longTaskCount": 40,
+          "longTaskTotalMs": 6520
+        },
+        "hydro_water_and_rivers_off": {
+          "avgFps": 17.1,
+          "p5LowFps": 5.5,
+          "longTaskCount": 33,
+          "longTaskTotalMs": 4264
+        },
+        "hydro_and_hillshade_off": {
+          "avgFps": 13.9,
+          "p5LowFps": 4.6,
+          "longTaskCount": 45,
+          "longTaskTotalMs": 6858
+        },
+        "dark_urban_basemap": {
+          "avgFps": 15.2,
+          "p5LowFps": 5.4,
+          "longTaskCount": 43,
+          "longTaskTotalMs": 6468
+        }
+      },
+      "after": {
+        "all_default_layers_on": {
+          "avgFps": 31.7,
+          "p5LowFps": 8.5,
+          "longTaskCount": 24,
+          "longTaskTotalMs": 3090
+        },
+        "symbols_and_stems_off": {
+          "avgFps": 19.5,
+          "p5LowFps": 5.5,
+          "longTaskCount": 34,
+          "longTaskTotalMs": 5591
+        },
+        "hydro_rivers_water_off": {
+          "avgFps": 19.3,
+          "p5LowFps": 5.0,
+          "longTaskCount": 40,
+          "longTaskTotalMs": 5276
+        },
+        "hydro_and_hillshade_off": {
+          "avgFps": 18.6,
+          "p5LowFps": 6.0,
+          "longTaskCount": 41,
+          "longTaskTotalMs": 5521
+        },
+        "dark_urban_basemap": {
+          "avgFps": 18.7,
+          "p5LowFps": 6.0,
+          "longTaskCount": 38,
+          "longTaskTotalMs": 5476
+        }
+      }
+    },
+    "memory_tab_switch_4_cycles": {
+      "before_startMB": 205.05,
+      "before_endMB": 205.06,
+      "before_deltaMB": 0.01,
+      "after_startMB": 163.27,
+      "after_endMB": 103.92,
+      "after_deltaMB": -59.35
+    },
+    "cdp_cumulative_metrics": {
+      "before_ScriptDuration_delta_s": 18.34,
+      "after_ScriptDuration_delta_s": 11.04,
+      "before_TaskDuration_delta_s": 48.23,
+      "after_TaskDuration_delta_s": 27.5
+    },
+    "network_4g_emulated": {
+      "cold": {
+        "fcpMs": 1156,
+        "lcpMs": 1156,
+        "domContentLoadedMs": 965,
+        "appInteractiveMs": 1944,
+        "localTransferKB": 528.4,
+        "localRequests": 13,
+        "externalTransferKB": 436.0,
+        "externalRequests": 56
+      },
+      "warm": {
+        "fcpMs": 508,
+        "lcpMs": 508,
+        "domContentLoadedMs": 464,
+        "appInteractiveMs": 732,
+        "localTransferKB": 355.0,
+        "localRequests": 20,
+        "externalTransferKB": 767.2,
+        "externalRequests": 54
+      }
+    }
+  }
+}

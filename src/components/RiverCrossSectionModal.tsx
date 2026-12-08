@@ -441,7 +441,7 @@ export const RiverCrossSectionModal: React.FC<RiverCrossSectionModalProps> = ({
                 </span>
               ) : (
                 <span className="text-emerald-300 font-semibold">
-                  Lòng dẫn sông thoát lũ an toàn, tĩnh không thông thuyền còn lại đạt{' '}
+                  Lòng dẫn sông thoát lũ dưới ngưỡng tràn kịch bản, tĩnh không thông thuyền còn lại đạt{' '}
                   {(currentStation.bridge_clearance_m - currentWaterLevel).toFixed(1)} m.
                 </span>
               )}

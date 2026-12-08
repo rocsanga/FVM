@@ -12,7 +12,7 @@ import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import type { HydrologyFeature, HydrologyFeatureCollection } from '../../types/hydrology.types';
 
 export const ALERT_COLORS: Record<string, string> = {
-  normal: '#22d3ee',   // Cyan  - An toàn
+  normal: '#22d3ee',   // Cyan  - Dưới ngưỡng BĐ1 (Mô phỏng giả lập)
   alert1: '#facc15',   // Vàng  - Báo động 1
   alert2: '#f97316',   // Cam   - Báo động 2
   alert3: '#ef4444',   // Đỏ    - Báo động 3 khẩn cấp
@@ -26,7 +26,7 @@ export const ALERT_GLOW_COLORS: Record<string, string> = {
 };
 
 export const ALERT_LABELS: Record<string, string> = {
-  normal: 'An Toàn',
+  normal: 'Dưới BĐ1 (Mô phỏng giả lập)',
   alert1: 'Báo Động 1',
   alert2: 'Báo Động 2',
   alert3: 'Báo Động 3 ⚠',
@@ -236,12 +236,12 @@ export class Symbol3DController {
       },
     });
 
-    // Lớp 4: Nhãn tên và thông số đo
+    // Lớp 4: Nhãn tên và thông số đo (ẩn khi zoom xa, chỉ hiện khi zoom gần >= 12.2)
     map.addLayer({
       id: SYMBOL_LAYER_IDS.LABEL,
       type: 'symbol',
       source: SYMBOL_LAYER_IDS.SOURCE,
-      minzoom: 11.5,
+      minzoom: 12.2,
       layout: {
         visibility: visible ? 'visible' : 'none',
         'text-field': [
@@ -256,7 +256,7 @@ export class Symbol3DController {
             ['concat', ['to-string', ['coalesce', ['get', 'power_output_mw'], 28]], ' MW • ', ['to-string', ['coalesce', ['get', 'capacity_current_pct'], ['get', 'capacity_pct'], 0]], '%'],
             ['==', ['get', 'type'], 'rain_station'],
             ['concat', ['to-string', ['coalesce', ['get', 'rainfall_24h'], ['get', 'rainfall_1h_mm'], 0]], ' mm'],
-            ['concat', ['to-string', ['coalesce', ['get', 'water_level_m'], ['get', 'water_level'], 0]], ' m'],
+            ['concat', ['to-string', ['coalesce', ['get', 'water_level_m'], ['get', 'water_level'], 0]], ' m (giả lập)'],
           ],
         ],
         'text-size': [
@@ -299,7 +299,28 @@ export class Symbol3DController {
       map.on('mouseleave', layerId, resetCursor);
     });
 
+    // LOD khi di chuyển bản đồ: tạm ẩn nhãn chữ dày đặc trong lúc xoay/kéo
+    let prevLabelVis: any = null;
+    const onMoveStart = () => {
+      if (map.getLayer(SYMBOL_LAYER_IDS.LABEL)) {
+        prevLabelVis = map.getLayoutProperty(SYMBOL_LAYER_IDS.LABEL, 'visibility') ?? 'visible';
+        if (prevLabelVis === 'visible') {
+          map.setLayoutProperty(SYMBOL_LAYER_IDS.LABEL, 'visibility', 'none');
+        }
+      }
+    };
+    const onMoveEnd = () => {
+      if (prevLabelVis === 'visible' && map.getLayer(SYMBOL_LAYER_IDS.LABEL)) {
+        map.setLayoutProperty(SYMBOL_LAYER_IDS.LABEL, 'visibility', 'visible');
+      }
+      prevLabelVis = null;
+    };
+    map.on('movestart', onMoveStart);
+    map.on('moveend', onMoveEnd);
+
     this.registeredEvents.set(map, () => {
+      map.off('movestart', onMoveStart);
+      map.off('moveend', onMoveEnd);
       [SYMBOL_LAYER_IDS.CIRCLE, SYMBOL_LAYER_IDS.ICON_TEXT].forEach((layerId) => {
         map.off('click', layerId, handleFeatureClick);
         map.off('mouseenter', layerId, setCursor);

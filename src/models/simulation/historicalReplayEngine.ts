@@ -274,7 +274,7 @@ export class HistoricalReplayEngine {
         },
         {
           hour: 72,
-          description: 'Lũ rút hoàn toàn về mức an toàn dưới Báo động 1.',
+          description: 'Lũ rút hoàn toàn về mức nền dưới Báo động 1 (mô phỏng).',
           stationLevels: {
             'KH-TV-01': 5.40, 'KH-TV-02': 2.80, 'KH-TV-03': 2.90, 'KH-TV-04': 7.20,
             'NT-TV-01': 30.10, 'NT-TV-02': 1.60, 'NT-TV-03': 5.90, 'KH-TV-05': 1.20, 'KH-TV-06': 20.50

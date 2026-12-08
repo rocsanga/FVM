@@ -109,16 +109,16 @@ export function useMapElevationHUD(
           return;
         }
 
-        // Chỉ cập nhật tối đa ~20Hz (50ms) và khi dịch chuyển >= ~30m để di chuột mượt 60 FPS
+        // Chỉ cập nhật tối đa ~8Hz (120ms) và khi dịch chuyển >= ~55m để di chuột mượt mà
         const now = performance.now();
-        if (now - lastHudUpdateMsRef.current < 48) {
+        if (now - lastHudUpdateMsRef.current < 120) {
           return;
         }
         if (
           wasInsideRegionRef.current &&
           lastCoordsRef.current &&
-          Math.abs(lastCoordsRef.current.lon - coords.lon) < 0.0003 &&
-          Math.abs(lastCoordsRef.current.lat - coords.lat) < 0.0003
+          Math.abs(lastCoordsRef.current.lon - coords.lon) < 0.0005 &&
+          Math.abs(lastCoordsRef.current.lat - coords.lat) < 0.0005
         ) {
           return;
         }

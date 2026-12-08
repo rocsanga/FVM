@@ -2,7 +2,7 @@ import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 
 export const SIMULATION_SAFETY_NOTICE =
-  'Lưu ý: Kết quả mô phỏng chỉ phục vụ nghiên cứu, giáo dục và tham khảo trực quan; không thay thế bản tin cảnh báo chính thức và không dùng làm kết luận an toàn cho cộng đồng hay quyết định sơ tán thực tế.';
+  'Lưu ý: Kết quả mô phỏng chỉ phục vụ nghiên cứu, giáo dục và tham khảo trực quan; không thay thế bản tin thiên tai của cơ quan chức năng và không dùng làm kết luận an toàn cho cộng đồng hay quyết định sơ tán thực tế.';
 
 export interface SimulationSafetyDisclaimerProps {
   variant?: 'compact' | 'banner';

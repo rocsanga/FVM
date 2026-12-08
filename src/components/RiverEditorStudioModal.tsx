@@ -1693,7 +1693,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
                     <span className="text-white font-bold">{vertices.length}</span>
                   </div>
                   <div className="flex justify-between text-slate-400">
-                    <span>Chiều dài thực địa:</span>
+                    <span>Chiều dài ước tính:</span>
                     <span className="text-amber-400 font-bold">{properties.length_km} km</span>
                   </div>
                   <div className="flex justify-between text-slate-400">

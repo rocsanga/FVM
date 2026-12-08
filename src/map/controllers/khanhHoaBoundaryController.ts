@@ -12,6 +12,7 @@
 
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import khanhHoaSimplifiedData from '../../data/khanhhoa_boundary_simplified.json';
+import { SpatialDataLoader } from '../../data/loaders/spatialDataLoader';
 
 // Bounding box toàn vùng liên tỉnh Khánh Hòa & Ninh Thuận (15 ĐVHC cấp huyện)
 export const KHANHHOA_BBOX = {
@@ -613,32 +614,75 @@ export const KHANHHOA_BOUNDARY_LAYERS = {
 
 /**
  * Thiết lập các lớp ranh giới Tỉnh Khánh Hòa mới và 65 ĐVHC cấp xã/phường trên Sa Bàn 3D
+ * Hỗ trợ Cache IndexedDB & nạp lười GeoJSON 65 ĐVHC khi zoom gần.
  */
 export function setupKhanhHoaBoundaryLayers(map: MapLibreMap): void {
   if (!map || !map.isStyleLoaded()) return;
 
-  // 1. Nguồn Ranh Giới Toàn Tỉnh Khánh Hòa mới (sau sáp nhập)
+  const emptyFc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+  // 1. Nguồn Ranh Giới Toàn Tỉnh Khánh Hòa mới (nạp từ cache IndexedDB nếu có)
   if (!map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_PROVINCE)) {
     map.addSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_PROVINCE, {
       type: 'geojson',
-      data: '/data/khanhhoa_boundary.geojson',
+      data: emptyFc,
     });
+    SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
+      '/data/khanhhoa_boundary.geojson',
+      'fvm_khanhhoa_boundary_v1',
+      7 * 24 * 60 * 60 * 1000
+    )
+      .then((data) => {
+        const src = map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_PROVINCE) as any;
+        if (src && typeof src.setData === 'function') src.setData(data);
+      })
+      .catch(() => {});
   }
 
-  // 2. Nguồn 65 Đơn Vị Hành Chính Cấp Xã / Phường / Đặc Khu Hiện Hành
+  // 2. Nguồn 65 Đơn Vị Hành Chính Cấp Xã / Phường / Đặc Khu (NẠP LƯỜI khi zoom >= 9.5)
   if (!map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_DISTRICTS)) {
     map.addSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_DISTRICTS, {
       type: 'geojson',
-      data: '/data/khanhhoa_districts.geojson',
+      data: emptyFc,
     });
+    let districtsLoaded = false;
+    const ensureDistricts = () => {
+      if (districtsLoaded || map.getZoom() < 9.5) return;
+      districtsLoaded = true;
+      map.off('zoomend', ensureDistricts);
+      SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
+        '/data/khanhhoa_districts.geojson',
+        'fvm_khanhhoa_districts_v1',
+        7 * 24 * 60 * 60 * 1000
+      )
+        .then((data) => {
+          const src = map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_DISTRICTS) as any;
+          if (src && typeof src.setData === 'function') src.setData(data);
+        })
+        .catch(() => {
+          districtsLoaded = false;
+        });
+    };
+    map.on('zoomend', ensureDistricts);
+    ensureDistricts();
   }
 
-  // 3. Nguồn Mặt Nạ Vùng Ngoài (Inverted Mask khoét lỗ toàn tỉnh)
+  // 3. Nguồn Mặt Nạ Vùng Ngoài (Inverted Mask - nạp từ cache IndexedDB)
   if (!map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_MASK)) {
     map.addSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_MASK, {
       type: 'geojson',
-      data: '/data/khanhhoa_outside_mask.geojson',
+      data: emptyFc,
     });
+    SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
+      '/data/khanhhoa_outside_mask.geojson',
+      'fvm_khanhhoa_outside_mask_v1',
+      7 * 24 * 60 * 60 * 1000
+    )
+      .then((data) => {
+        const src = map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_MASK) as any;
+        if (src && typeof src.setData === 'function') src.setData(data);
+      })
+      .catch(() => {});
   }
 
   // 4. Lớp Mặt Nạ Làm Dịu Vùng Ngoài (Dimming Outer Areas)

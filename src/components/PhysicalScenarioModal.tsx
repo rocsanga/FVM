@@ -58,7 +58,7 @@ const STATION_COORDS: Record<string, [number, number]> = {
   'KH-TV-05': [109.0874, 12.1850],
   'KH-TV-06': [109.1006, 12.6517],
   'KH-TV-07': [109.2150, 12.6950],
-  'NT-TV-01': [108.9750, 11.9767],
+  'NT-TV-01': [108.9750, 11.5767],
   'NT-TV-02': [108.8400, 11.8633],
   'NT-TV-03': [108.7067, 11.6317],
   'NT-TV-04': [109.0283, 11.5450],
@@ -540,7 +540,7 @@ export const PhysicalScenarioModal: React.FC<PhysicalScenarioModalProps> = ({
                   <div className="flex items-center gap-2">
                     <Droplets className="w-4 h-4 text-amber-400" />
                     <h3 className="text-sm font-bold text-white">
-                      Kiểm tra ngưỡng an toàn thủy lực (v × h ≥ 0,64 m²/s) — {customEvac.contextLabel}
+                      Kiểm tra ngưỡng ổn định thủy lực kịch bản (v × h ≥ 0,64 m²/s) — {customEvac.contextLabel}
                     </h3>
                   </div>
                   <DataStatusBadge status="simulated" customLabel="Minh họa theo kịch bản" />

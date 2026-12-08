@@ -1,0 +1,65 @@
+{
+  "measured_at": "2026-12-08T05:18:00Z",
+  "environment": "Chrome Desktop 1280x800 (Intel Core Ultra 7 155U, 31.3 GB RAM, WebGL ANGLE) + Mobile Emulation 390x844 DPR 2 with 4x CPU throttle against local vite preview (http://127.0.0.1:4173)",
+  "scenarios_baseline": {
+    "overview_rotate_pan": {
+      "avgFps": 23.1,
+      "p5LowFps": 10.0,
+      "avgFrameMs": 43.24,
+      "p95FrameMs": 99.8,
+      "longTaskCount": 21,
+      "longTaskTotalMs": 2416,
+      "heapUsedMB": 171.6
+    },
+    "nha_trang_zoom_rotate_pan": {
+      "avgFps": 18.4,
+      "p5LowFps": 4.0,
+      "avgFrameMs": 54.42,
+      "p95FrameMs": 250.0,
+      "longTaskCount": 51,
+      "longTaskTotalMs": 8083,
+      "heapUsedMB": 169.86
+    },
+    "historical_flood_replay_damrey": {
+      "avgFps": 16.7,
+      "p5LowFps": 3.7,
+      "avgFrameMs": 59.89,
+      "p95FrameMs": 266.7,
+      "longTaskCount": 50,
+      "longTaskTotalMs": 9698,
+      "heapUsedMB": 162.04
+    },
+    "river_studio": {
+      "avgFps": 59.7,
+      "p5LowFps": 59.5,
+      "avgFrameMs": 16.76,
+      "p95FrameMs": 16.8,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "heapUsedMB": 225.62,
+      "note": "River Studio uses 2D top-down satellite view without 3D terrain"
+    }
+  },
+  "per_layer_ablation_nha_trang": {
+    "all_default_layers_on": { "avgFps": 10.9, "p5LowFps": 4.3, "longTaskCount": 52, "longTaskTotalMs": 7844 },
+    "symbols_and_stems_off": { "avgFps": 14.8, "p5LowFps": 4.6, "longTaskCount": 40, "longTaskTotalMs": 6520 },
+    "hydro_water_and_rivers_off": { "avgFps": 17.1, "p5LowFps": 5.5, "longTaskCount": 33, "longTaskTotalMs": 4264 },
+    "hydro_and_hillshade_off": { "avgFps": 13.9, "p5LowFps": 4.6, "longTaskCount": 45, "longTaskTotalMs": 6858 },
+    "dark_urban_basemap": { "avgFps": 15.2, "p5LowFps": 5.4, "longTaskCount": 43, "longTaskTotalMs": 6468 }
+  },
+  "memory_tab_switch_4_cycles": {
+    "startMB": 205.05,
+    "after4TabSwitchesMB": 205.06,
+    "deltaMB": 0.01
+  },
+  "mobile_emulation_390x844_4x_cpu_touch_pan": {
+    "avgFps": 4.6,
+    "p5LowFps": 1.9
+  },
+  "cdp_cumulative_metrics": {
+    "ScriptDuration_delta_s": 18.34,
+    "LayoutDuration_delta_s": 0.19,
+    "RecalcStyleDuration_delta_s": 0.91,
+    "TaskDuration_delta_s": 48.23
+  }
+}

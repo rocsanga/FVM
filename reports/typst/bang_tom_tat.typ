@@ -1,172 +1,281 @@
-// Bảng tóm tắt dự án KHKT — Đúng 1 trang A4 chuẩn hồ sơ & bàn trưng bày
-// Đồng bộ 100% với Báo cáo chính main.typ (07/12/2026)
+// Bảng tóm tắt dự án KHKT — Đúng 1 trang A4 trực quan, dễ hiểu cho mọi đối tượng
+#let m = json("master_numbers.json")
+#let vi(x) = str(x).replace(".", ",")
+#let bp = m.browser_perf.before_after_scenarios
 
 #set document(
-  title: "Bảng tóm tắt dự án nghiên cứu khoa học kỹ thuật — FVM 3D",
+  title: "Bảng tóm tắt dự án — FVM 3D Khánh Hòa",
   author: "Võ Nguyễn Hoàng Anh",
 )
 
 #set page(
   paper: "a4",
-  margin: (top: 1.0cm, bottom: 0.95cm, left: 1.75cm, right: 1.65cm),
+  margin: (top: 0.90cm, bottom: 0.80cm, left: 1.25cm, right: 1.25cm),
 )
 
 #set text(
-  font: ("Times New Roman", "Libertinus Serif"),
-  size: 9.8pt,
-  fill: rgb("#111827"),
+  font: ("Segoe UI", "Arial", "Times New Roman"),
+  size: 9.4pt,
+  fill: rgb("#1E293B"),
   lang: "vi",
 )
 
-#set par(justify: true, leading: 0.36em, spacing: 0.32em)
-#set list(spacing: 0.16em, body-indent: 0.38em)
-#set table(inset: (x: 4pt, y: 2.5pt), stroke: 0.5pt + rgb("#94A3B8"))
-#show table: set par(justify: false)
+#set par(justify: false, leading: 0.46em, spacing: 0.34em)
+#set list(spacing: 0.25em, body-indent: 0.42em, marker: text(fill: rgb("#0284C7"), weight: "bold")[•])
 
 #let navy = rgb("#0B2545")
-#let deep-blue = rgb("#134074")
+#let deep-blue = rgb("#0369A1")
 #let ok-green = rgb("#15803D")
+#let ok-bg = rgb("#F0FDF4")
+#let ok-border = rgb("#86EFAC")
 #let warn-amber = rgb("#B45309")
+#let warn-bg = rgb("#FFFBEB")
+#let warn-border = rgb("#FCD34D")
 #let soft-bg = rgb("#F8FAFC")
 #let accent-bg = rgb("#EFF6FF")
+#let border-blue = rgb("#BFDBFE")
 
-#let sec-title(text-str) = {
-  v(0.28em)
+#let sec-title(num, title-str) = {
+  v(0.40em)
   block(
     width: 100%,
-    below: 0.25em,
-    stroke: (bottom: 1.2pt + deep-blue),
-    inset: (bottom: 2.0pt),
+    below: 0.35em,
+    stroke: (bottom: 1.3pt + deep-blue),
+    inset: (bottom: 2.2pt),
   )[
-    #text(size: 11.2pt, weight: "bold", fill: navy)[#upper(text-str)]
+    #text(size: 10.5pt, weight: "bold", fill: navy)[
+      #text(fill: deep-blue)[#num.] #upper(title-str)
+    ]
   ]
 }
 
-// ĐẦU TRANG
+#let kpi-chip(num-str, label-str) = block(
+  width: 100%,
+  fill: accent-bg,
+  stroke: 0.7pt + border-blue,
+  radius: 5pt,
+  inset: (x: 5pt, y: 5.5pt),
+)[
+  #align(center)[
+    #text(size: 10.8pt, weight: "bold", fill: deep-blue)[#num-str] \
+    #text(size: 8.0pt, fill: rgb("#334155"))[#label-str]
+  ]
+]
+
+// ── ĐẦU TRANG ────────────────────────────────────────────────────────────────
 #block(
   width: 100%,
   fill: navy,
-  radius: 5pt,
+  radius: 6pt,
   inset: (x: 12pt, y: 8pt),
 )[
   #align(center)[
-    #text(size: 9.6pt, weight: "bold", fill: rgb("#7DD3FC"), tracking: 0.8pt)[
-      CUỘC THI NGHIÊN CỨU KHOA HỌC KỸ THUẬT • BẢNG TÓM TẮT DỰ ÁN (PROJECT ABSTRACT)
+    #text(size: 8.1pt, weight: "bold", fill: rgb("#7DD3FC"), tracking: 0.7pt)[
+      CUỘC THI KHOA HỌC KỸ THUẬT • BẢN TÓM TẮT DỰ ÁN
     ]
-    #v(2.5pt)
-    #text(size: 12.8pt, weight: "bold", fill: white)[
-      FVM 3D – BẢN ĐỒ SÔNG NGÒI, ĐỊA HÌNH 3D VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT TẠI KHÁNH HÒA
+    #v(2pt)
+    #text(size: 12.6pt, weight: "bold", fill: white)[
+      FVM 3D – BẢN ĐỒ ĐỊA HÌNH 3D & MINH HỌA VÙNG NGẬP TẠI KHÁNH HÒA
+    ]
+    #v(2pt)
+    #text(size: 8.9pt, fill: rgb("#E0F2FE"))[
+      Giúp người dân và học sinh quan sát rõ núi sông, vùng dễ ngập ngay trên điện thoại và máy tính
     ]
   ]
 ]
 
-#v(0.25em)
+#v(0.22em)
 
-// KHUNG THÔNG TIN DỰ ÁN
+// ── THÔNG TIN CHUNG ──────────────────────────────────────────────────────────
 #block(
   width: 100%,
   fill: soft-bg,
-  stroke: 0.7pt + rgb("#CBD5E1"),
+  stroke: 0.6pt + rgb("#CBD5E1"),
   radius: 4pt,
-  inset: (x: 9pt, y: 5pt),
+  inset: (x: 9pt, y: 4.5pt),
 )[
-  #set par(justify: false)
-  #grid(
-    columns: (1.15fr, 1fr),
-    column-gutter: 12pt,
-    row-gutter: 3pt,
-    [*Lĩnh vực dự thi:* Khoa học Trái đất và Môi trường], [*Người thực hiện:* Võ Nguyễn Hoàng Anh],
-    [*Khu vực nghiên cứu:* Khánh Hòa – Ninh Thuận (65 ĐVHC mới)], [*Người hướng dẫn:* Nguyễn Thị Hồng Gấm],
-    [*Nền tảng kỹ thuật:* WebGIS 3D (React 19, TypeScript, MapLibre v5.2)], [*Phiên bản hoàn thiện:* Bản kiểm định 07/12/2026],
-  )
+  #text(size: 8.7pt)[
+    #grid(
+      columns: (1fr, 1fr, 1.05fr),
+      align: (left, center, right),
+      [*Thực hiện:* Võ Nguyễn Hoàng Anh],
+      [*Hướng dẫn:* Nguyễn Thị Hồng Gấm],
+      [*Lĩnh vực:* Khoa học Trái đất & Môi trường],
+    )
+  ]
 ]
 
-// 1. TÓM TẮT CỐT LÕI
-#sec-title("1. Tóm tắt cốt lõi (Abstract)")
-
-*FVM 3D* là nguyên mẫu bản đồ 3D tương tác chạy trực tiếp trên trình duyệt cho tỉnh Khánh Hòa mới (hợp nhất Khánh Hòa – Ninh Thuận, diện tích > 8.500 km#super[2], 65 ĐVHC cấp cơ sở). Để khắc phục hạn chế thiếu trực quan độ dốc của bản đồ 2D phổ thông và rào cản phức tạp của phần mềm thủy lực chuyên ngành, hệ thống kết hợp địa hình vệ tinh kép *FABDEM v1.2* (bỏ cây/công trình, `CC BY-NC-SA 4.0`) và *NASADEM* (bề mặt), lưới đo sâu ven bờ *GEBCO 2026*, mạng sông *RiverATLAS*, 32 điểm giám sát (9 trạm chính + 13 trạm mưa + 10 hồ chứa 558,91 triệu m#super[3] cùng 3 nút mô phỏng bổ sung) và thời tiết trực tuyến *Open-Meteo* (`ECMWF/GFS/ICON`). Nghiên cứu đánh giá sai số hạ mẫu, so sánh công bằng các phương pháp phân vùng ngập (`dâng phẳng`, `HAND`, `tràn liên thông`) với 4 đa giác bão Damrey 2017 từ ảnh radar *Sentinel-1* trên lưới 92,8 m, và kiểm định học máy *Rừng ngẫu nhiên* theo không gian Bắc – Trung – Nam.
-
-// 2. KIẾN TRÚC VÀ PHƯƠNG PHÁP
-#sec-title("2. Kiến trúc 3 tầng và phương pháp triển khai")
+// ── 1. VÌ SAO CẦN DỰ ÁN NÀY? ─────────────────────────────────────────────────
+#sec-title("1", "Vì sao cần dự án này?")
 
 #grid(
-  columns: (1fr, 1fr),
-  column-gutter: 9pt,
-  block(fill: accent-bg, stroke: 0.6pt + rgb("#BFDBFE"), radius: 4pt, inset: 6pt)[
-    *Tầng Dữ liệu & Giao thức cắt biên (`WGS84`)*
-    - *Lưới web 123,7 m (`4×`, bước `0,1 m`):* 1.396 hàng × 1.036 cột (`1.446.256` nút), tổng hợp khối + giữ rãnh sông `RiverATLAS`, nén vi sai `Int16` `0,1 m` đạt *2,34 MB* (< 3 MB).
-    - *Lưới thủy lực 92,8 m:* Tiền xử lý *Priority-Flood 2 lượt* (chỉ số `HAND`, tràn liên thông `289.546` ô & tụ mưa trũng kín `39.616` ô).
-    - *Tái hiện lũ & Điện thoại:* Tua 3 trận lũ `2017•2018•2025` (`72h`, tách màu tràn sông – mưa đọng); giao diện `< 640 px` đơn nhiệm chống che bản đồ.
+  columns: (1.38fr, 1.02fr),
+  column-gutter: 10pt,
+  align: horizon,
+  [
+    - *Thực tế:* Khánh Hòa mới (hơn 8.500 km²) dốc mạnh từ núi cao xuống biển, nên khi mưa bão, nước sông dâng rất nhanh.
+    - *Vấn đề cũ:* Bản đồ phẳng (2D) khó thấy độ dốc; phần mềm thủy lực chuyên ngành đòi hỏi đào tạo chuyên môn sâu.
+    - *Giải pháp:* Nguyên mẫu bản đồ nổi 3D mở ngay trên trình duyệt web & điện thoại, tích hợp địa hình nhẹ (#m.dem_grid.file_mb_vi MB) để minh họa vùng dễ ngập.
   ],
-  block(fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 6pt)[
-    *Động cơ Thủy văn, Học máy & An toàn*
-    - *Chuỗi vật lý (`+1..+6h`):* `SCS-CN` ($I_a = 0,2S$) → `Muskingum` ($K, X$) → `Manning 1D` → `HAND 92,8 m`; khóa hạn sau `+6h`.
-    - *GeoAI (lưới 247,4 m):* Rừng ngẫu nhiên 60 cây trên 134.267 ô đất liền; hiển thị *mức nguy cơ tương đối* (không hiệu chuẩn xác suất).
-    - *An toàn:* Không hiển thị nhãn "An toàn", `GPS` xử lý 100% cục bộ, làm tròn cao độ theo mét (`±`).
+  grid(
+    columns: (1fr, 1fr),
+    column-gutter: 6pt,
+    row-gutter: 5.5pt,
+    kpi-chip("> 8.500 km²", "65 xã, phường toàn tỉnh"),
+    kpi-chip("32 điểm", "9 trạm sông*, 13 mưa, 10 hồ"),
+    kpi-chip("3 trận lũ", "Tái hiện 2017 • 2018 • 2025"),
+    kpi-chip("WebGL 3D", "Chạy trực tiếp trên Web & ĐT"),
+  ),
+)
+
+// ── 2. ĐIỂM MỚI DỄ HIỂU: CÁCH TÍNH NGẬP THỰC TẾ ──────────────────────────────
+#sec-title("2", "Điểm mới cốt lõi: Tránh tô ngập nhầm trên vùng núi cao")
+
+#grid(
+  columns: (0.95fr, 1.25fr),
+  column-gutter: 10pt,
+  align: horizon,
+  [
+    #block(
+      width: 100%,
+      fill: warn-bg,
+      stroke: (left: 3pt + warn-amber, rest: 0.6pt + warn-border),
+      radius: 4pt,
+      inset: (x: 8pt, y: 5.5pt),
+    )[
+      *Cách cũ ("Nước dâng ngang"):* \
+      Cứ thấy vùng nào thấp hơn mực nước đặt trước là tô ngập, dẫn đến *báo ngập nhầm* cả những thung lũng kín trên núi cao dù nước sông không chảy tới được.
+    ]
+    #v(4.5pt)
+    #block(
+      width: 100%,
+      fill: ok-bg,
+      stroke: (left: 3pt + ok-green, rest: 0.6pt + ok-border),
+      radius: 4pt,
+      inset: (x: 8pt, y: 5.5pt),
+    )[
+      *Cách tiếp cận của FVM 3D:* \
+      Chỉ minh họa ngập khi *nước tràn liên thông từ lòng sông tới được* và dựa vào *độ cao so với mặt sông gần nhất (HAND)*. Nhờ đó cắt bỏ ngập ảo trên đồi núi.
+    ]
+  ],
+  [
+    #block(
+      width: 100%,
+      stroke: 0.7pt + rgb("#CBD5E1"),
+      radius: 5pt,
+      clip: true,
+    )[
+      #image("assets/problem_bathtub_vs_hand.png", width: 100%)
+    ]
+    #v(2pt)
+    #align(center)[
+      #text(size: 7.8pt, style: "italic", fill: rgb("#475569"))[
+        Minh họa mặt cắt từ núi xuống biển: Cách cũ tô ngập nhầm thung lũng kín (trên); cách mới chỉ tính vùng nước sông chảy tới được (dưới).
+      ]
+    ]
   ],
 )
 
-// 3. KẾT QUẢ KIỂM ĐỊNH TRUNG THỰC
-#sec-title("3. Kết quả kiểm thử phần mềm và kiểm định định lượng (07/12/2026)")
+// ── 3. SẢN PHẨM THỰC TẾ & TÍNH NĂNG CHÍNH ───────────────────────────────────
+#sec-title("3", "Sản phẩm nguyên mẫu & Các tính năng chính")
 
-#text(size: 8.9pt)[
-  #table(
-    columns: (1.55fr, 0.72fr, 1.48fr, 0.55fr),
-    align: (left, center, left, center),
-    fill: (_, y) => if y == 0 { deep-blue } else if calc.odd(y) { soft-bg } else { white },
-    table.header(
-      text(fill: white, weight: "bold")[Hạng mục kiểm thử / kiểm định],
-      text(fill: white, weight: "bold")[Mốc / Phạm vi],
-      text(fill: white, weight: "bold")[Kết quả đo đạc thực tế],
-      text(fill: white, weight: "bold")[Trạng thái],
-    ),
-    [Kiểm tra kiểu & Kiểm thử hồi quy phần mềm],
-    [21 phân hệ],
-    [TypeScript 0 lỗi; Build thành công; *21/21 phân hệ PASSED* (621 khẳng định)],
-    text(fill: ok-green, weight: "bold")[ĐẠT],
+#grid(
+  columns: (1.42fr, 1.42fr, 0.56fr, 0.72fr),
+  column-gutter: 7pt,
+  align: top,
+  [
+    #block(width: 100%, height: 3.35cm, stroke: 0.7pt + rgb("#93C5FD"), radius: 4pt, clip: true)[
+      #image("assets/ui_map3d_nhatrang.jpg", width: 100%, height: 100%, fit: "cover")
+    ]
+    #v(2pt)
+    #align(center)[#text(size: 7.9pt, weight: "bold", fill: navy)[(a) Bản đồ nổi 3D núi – sông – hồ]]
+  ],
+  [
+    #block(width: 100%, height: 3.35cm, stroke: 0.7pt + rgb("#93C5FD"), radius: 4pt, clip: true)[
+      #image("assets/ui_historical_flood_replay.jpg", width: 100%, height: 100%, fit: "cover")
+    ]
+    #v(2pt)
+    #align(center)[#text(size: 7.9pt, weight: "bold", fill: navy)[(b) Tái hiện ngập 3D theo từng giờ]]
+  ],
+  [
+    #align(center)[
+      #block(height: 3.35cm, stroke: 0.7pt + rgb("#93C5FD"), radius: 4pt, clip: true)[
+        #image("assets/ui_mobile_nhatrang_flood.jpg", height: 100%, fit: "contain")
+      ]
+    ]
+    #v(2pt)
+    #align(center)[#text(size: 7.9pt, weight: "bold", fill: navy)[(c) Bản di động]]
+  ],
+  [
+    #block(
+      width: 100%,
+      height: 3.35cm,
+      fill: accent-bg,
+      stroke: 1pt + deep-blue,
+      radius: 5pt,
+      inset: 4pt,
+    )[
+      #align(center + horizon)[
+        #image("assets/qr_demo.png", width: 1.9cm)
+        #v(2.5pt)
+        #text(size: 7.6pt, weight: "bold", fill: navy)[Quét để mở thử] \
+        #link("https://fvm-nu.vercel.app/")[
+          #text(size: 7.2pt, weight: "bold", fill: deep-blue)[fvm-nu.vercel.app]
+        ]
+      ]
+    ]
+    #v(2pt)
+    #align(center)[#text(size: 7.9pt, weight: "bold", fill: navy)[(d) Mở trực tiếp]]
+  ],
+)
 
-    [Dung lượng & Sai số hạ mẫu lưới `123,7 m` vs `FABDEM` 30 m],
-    [< 3 MB / 2.903 điểm],
-    [*2,34 MB*; đồng bằng (`n=199`): *MAE 0,28 m*; ven dẫn nước (`n=418`): *2,21 m*; toàn đất liền: *5,64 m*],
-    text(fill: ok-green, weight: "bold")[ĐỊNH LƯỢNG],
+#v(0.24em)
 
-    [So sánh toàn tỉnh vs `Sentinel-1` (lưới 92,8 m)],
-    [Đất liền tỉnh],
-    [Dâng phẳng ≤7 m: *IoU 16,53%*; chỉ `HAND ≤3 m`: *7,43%*; tràn đều ≤15 m: *13,67%*],
-    text(fill: warn-amber, weight: "bold")[THẤP],
+#grid(
+  columns: (1fr, 1fr, 1fr),
+  column-gutter: 8pt,
+  block(width: 100%, fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 5.5pt)[
+    *1. Xoay & phóng to địa hình 3D:* \
+    Nhìn rõ núi, đồng bằng, vịnh biển và mạng sông của #m.study_area.admin_units ĐVHC; bấm vào điểm bất kỳ để tra độ cao (#m.dem_grid.resolution_m_vi m).
+  ],
+  block(width: 100%, fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 5.5pt)[
+    *2. Theo dõi mưa, sông & hồ chứa:* \
+    Cập nhật mưa Open-Meteo trực tuyến, theo dõi 9 trạm sông (*mô phỏng giả lập*), 13 trạm mưa, 10 hồ và mô phỏng kịch bản 6 giờ *(chưa kiểm định bằng số đo thực tế)*.
+  ],
+  block(width: 100%, fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 5.5pt)[
+    *3. Tua lại 3 trận lũ lịch sử:* \
+    Xem lại diễn biến 72 giờ của lũ 2017, 2018, 2025; tách màu vùng *nước sông tràn* và *mưa đọng trũng kín*.
+  ],
+)
 
-    [Đối chiếu công bằng trên cùng 7 vùng `RP50`],
-    [7 rốn lũ (209 km#super[2])],
-    [`RP50` không lọc: *31,77%*; + `HAND ≤5 m`: *33,79%*; + Dâng phẳng ≤7 m: *40,57%*],
-    text(fill: ok-green, weight: "bold")[MINH BẠCH],
+// ── 4. KẾT QUẢ KIỂM TRA & LƯU Ý SỬ DỤNG ─────────────────────────────────────
+#sec-title("4", "Kết quả kiểm định trung thực & Lưu ý sử dụng")
 
-    [GeoAI Rừng ngẫu nhiên 60 cây (Test Nam & LORO-CV)],
-    [61.037 ô Nam],
-    [*H3 không ủng hộ ở Nam:* F1 *0,224*, PR-AUC *0,133* vs cao độ ≤4–5 m (F1 *0,201–0,222*)],
-    text(fill: warn-amber, weight: "bold")[KẾT QUẢ ÂM],
-
-    [Hiệu năng trình duyệt & Khảo sát người dùng thật],
-    [Chrome/4G & SUS],
-    [Mới đo CPU Node.js; *chưa đo FPS trình duyệt thực tế* và *chưa khảo sát 20–30 học sinh*],
-    text(fill: warn-amber, weight: "bold")[CHỜ ĐO],
-  )
-]
-
-// 4. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
-#sec-title("4. Kết luận khoa học và lộ trình hoàn thiện")
-
-- *Kết luận trung thực:* Trên toàn tỉnh, các luật địa hình tự động đơn thuần chỉ đạt `IoU ≤ 16,5%`; tri thức khoanh vùng rốn lũ nâng `IoU` lên `31,8%`, còn bộ lọc `HAND` tinh chỉnh nhẹ ở rìa vùng cao (`+2` điểm trong cùng miền). Mô hình `Rừng ngẫu nhiên` không vượt luật ngưỡng cao độ đơn giản tại tập kiểm tra Nam (`F1 = 0,224`, khoảng tin cậy khối `0,058–0,353`).
-- *Lộ trình tiếp theo:* Bổ sung mặt nạ `Sentinel-1` 10 m thô, mốc `Hòn Dấu/VN2000` cho 32 điểm, số liệu thực đo nhiều năm để hiệu chỉnh `SCS-CN/Muskingum/Manning`, đo hiệu năng `Chrome Performance / Lighthouse` trên điện thoại và mạng `4G`, đồng thời triển khai khảo sát đối chứng `2D` so với `3D` trên `20–30` học sinh (kèm điểm `SUS` và phiếu đồng ý của phụ huynh).
-
-#v(0.2em)
-#block(
-  width: 100%,
-  fill: accent-bg,
-  stroke: (left: 3pt + deep-blue, rest: 0.6pt + rgb("#93C5FD")),
-  radius: 4pt,
-  inset: (x: 8pt, y: 4.5pt),
-)[
-  #text(size: 9.6pt, fill: navy)[
-    *Lưu ý phạm vi sử dụng:* FVM 3D là nguyên mẫu học tập – nghiên cứu trực quan hóa địa hình và thủy văn (giấy phép dữ liệu nền `FABDEM CC BY-NC-SA 4.0`), *không thay thế bản tin dự báo và lệnh sơ tán chính thức của cơ quan Khí tượng Thủy văn*.
-  ]
-]
+#grid(
+  columns: (1.14fr, 1fr),
+  column-gutter: 9pt,
+  block(
+    width: 100%,
+    height: 4.35cm,
+    fill: ok-bg,
+    stroke: 0.7pt + ok-border,
+    radius: 5pt,
+    inset: (x: 8pt, y: 6.5pt),
+  )[
+    *Những kết quả định lượng đã kiểm chứng:*
+    - *Địa hình nhẹ, sát ở đồng bằng:* Tệp địa hình web chỉ #m.dem_grid.file_mb_vi MB; sai số hạ mẫu đồng bằng thấp đạt *#m.dem_grid.lowland_mae_vi m* so với FABDEM 30 m (giảm #m.dem_grid.improvement_range_pct_vi so với lưới cũ); Chrome đạt #vi(bp.overview_rotate_pan.after_avgFps) FPS toàn cảnh & #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS tái hiện lũ.
+    - *Đối chiếu bão Damrey (2017):* Trên toàn tỉnh, các cách tự động chỉ đạt IoU ≤ #m.sar_iou.global_bathtub_max_iou_vi%. #m.standardization.h2_conclusion
+  ],
+  block(
+    width: 100%,
+    height: 4.35cm,
+    fill: warn-bg,
+    stroke: 0.7pt + warn-border,
+    radius: 5pt,
+    inset: (x: 8pt, y: 6.5pt),
+  )[
+    *Minh bạch hạn chế & Lưu ý khi sử dụng:*
+    - *Công bố thẳng kết quả chưa đạt:* Đề tài tự công bố cả kết quả chưa đạt (học máy Rừng ngẫu nhiên đạt F1 = #vi(m.ml.rf_f1) ở vùng Nam, dự báo 1D có NSE âm từ +24h nên đã tắt), còn #m.monitoring_network.outliers_gt_15m/32 điểm gắn cờ *vị trí tham khảo* và chưa đo trên điện thoại thật/khảo sát SUS học sinh.
+    - *Phạm vi sử dụng:* Đây là *công cụ học tập và minh họa kịch bản tham khảo*, *không thay thế* bản tin hay lệnh sơ tán của cơ quan Khí tượng Thủy văn.
+  ],
+)

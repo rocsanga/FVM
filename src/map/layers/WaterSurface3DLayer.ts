@@ -45,6 +45,7 @@ interface CachedUniforms {
   u_time: WebGLUniformLocation | null;
   u_sunDir: WebGLUniformLocation | null;
   u_styleMode: WebGLUniformLocation | null;
+  u_fastPath: WebGLUniformLocation | null;
 }
 
 export class WaterSurface3DLayer implements CustomLayerInterface {
@@ -87,6 +88,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
 
   private visible = true;
   private styleMode: 0 | 1 | 2 = 0; // 0 = satellite, 1 = hypsometric, 2 = dark_urban
+  private qualityLow = false;
   private timelineHour = 0;
   private scenario: FloodScenarioParams = {};
   private startTimeMs = performance.now();
@@ -118,6 +120,12 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     const nextMode: 0 | 1 | 2 = mode === 'hypsometric' ? 1 : mode === 'dark_urban' ? 2 : 0;
     if (this.styleMode === nextMode) return;
     this.styleMode = nextMode;
+    this.map?.triggerRepaint();
+  }
+
+  public setQualityLow(low: boolean): void {
+    if (this.qualityLow === low) return;
+    this.qualityLow = low;
     this.map?.triggerRepaint();
   }
 
@@ -178,13 +186,13 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       if (this.calibDebounceId !== null) {
         window.clearTimeout(this.calibDebounceId);
       }
-      // Chỉ kích hoạt lại hiệu chuẩn DEM sau khi camera dừng hẳn 180ms để tránh khựng giữa nhịp zoom
+      // Chỉ kích hoạt lại hiệu chuẩn DEM sau khi camera dừng hẳn 220ms để tránh khựng giữa nhịp zoom
       this.calibDebounceId = window.setTimeout(() => {
         this.calibDebounceId = null;
         this.calibPassPending = true;
         this.calibScanCursor = 0;
         this.map?.triggerRepaint();
-      }, 180);
+      }, 220);
       this.map?.triggerRepaint();
     };
     const onSourceData = (e: any) => {
@@ -195,7 +203,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
             this.calibPassPending = true;
             this.calibScanCursor = 0;
             this.map?.triggerRepaint();
-          }, 220);
+          }, 260);
         }
       }
     };
@@ -204,24 +212,47 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     map.on('moveend', onMoveEnd);
     map.on('sourcedata', onSourceData);
 
+    let loadTriggered = false;
+    let fallbackTimer: number | null = null;
+    const startHydroLoad = () => {
+      if (loadTriggered) return;
+      loadTriggered = true;
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      hydroFloodSpreadEngine
+        .ensureLoaded()
+        .then(() => {
+          hydroFloodSpreadEngine.updateFloodField(this.timelineHour, this.scenario);
+          this.buildActiveMeshGeometry();
+          this.texturesUploaded = false;
+          this.needsDynamicUpload = true;
+          this.map?.triggerRepaint();
+        })
+        .catch((err) => {
+          console.warn('[WaterSurface3DLayer] Không thể nạp raster thủy lực:', err);
+        });
+    };
+
+    // Nạp lười raster thủy lực sau khi bản đồ vẽ xong khung hình đầu tiên (hoặc tối đa 700ms)
+    if (hydroFloodSpreadEngine.isLoaded()) {
+      startHydroLoad();
+    } else {
+      map.once('idle', startHydroLoad);
+      fallbackTimer = window.setTimeout(startHydroLoad, 700);
+    }
+
     this.eventCleanup = () => {
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      map.off('idle', startHydroLoad);
       map.off('movestart', onMoveStart);
       map.off('moveend', onMoveEnd);
       map.off('sourcedata', onSourceData);
     };
-
-    hydroFloodSpreadEngine
-      .ensureLoaded()
-      .then(() => {
-        hydroFloodSpreadEngine.updateFloodField(this.timelineHour, this.scenario);
-        this.buildActiveMeshGeometry();
-        this.texturesUploaded = false;
-        this.needsDynamicUpload = true;
-        this.map?.triggerRepaint();
-      })
-      .catch((err) => {
-        console.warn('[WaterSurface3DLayer] Không thể nạp raster thủy lực:', err);
-      });
   }
 
   public onRemove(_map: MapLibreMap, gl: WebGLRenderingContext | WebGL2RenderingContext): void {
@@ -760,6 +791,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       uniform float u_time;
       uniform vec2 u_sunDir;
       uniform float u_styleMode;
+      uniform float u_fastPath;
 
       in vec2 v_uv;
       in vec2 v_mercator;
@@ -851,7 +883,16 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
           discard;
         }
 
-        float depth_m = sampleSmoothDepth(v_uv);
+        float depth_m;
+        if (u_fastPath > 0.5) {
+          float d00 = decode16(texelFetch(u_dynamicTex, tc00, 0));
+          float d10 = decode16(texelFetch(u_dynamicTex, tc10, 0));
+          float d01 = decode16(texelFetch(u_dynamicTex, tc01, 0));
+          float d11 = decode16(texelFetch(u_dynamicTex, tc11, 0));
+          depth_m = mix(mix(d00, d10, fTc.x), mix(d01, d11, fTc.x), fTc.y);
+        } else {
+          depth_m = sampleSmoothDepth(v_uv);
+        }
         if (depth_m < -0.10) {
           discard;
         }
@@ -921,19 +962,21 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
           : vec3(0.00, 0.86, 1.00);
         waterCol = mix(waterCol, naturalChannelTint, seedWeight * 0.65);
 
-        vec2 worldP = v_mercator * 32000.0;
-        float w1 = valueNoise(worldP - flowVec * (u_time * 0.55));
-        float w2 = valueNoise(worldP * 1.7 + vec2(-flowVec.y, flowVec.x) * (u_time * 0.32));
-        float ripple = (w1 * 0.6 + w2 * 0.4) - 0.5;
+        if (u_fastPath < 0.5) {
+          vec2 worldP = v_mercator * 32000.0;
+          float w1 = valueNoise(worldP - flowVec * (u_time * 0.55));
+          float w2 = valueNoise(worldP * 1.7 + vec2(-flowVec.y, flowVec.x) * (u_time * 0.32));
+          float ripple = (w1 * 0.6 + w2 * 0.4) - 0.5;
 
-        vec2 waveGrad = vec2(w1 - 0.5, w2 - 0.5);
-        float spec = pow(max(0.0, dot(normalize(vec2(0.45, 0.55) + waveGrad * 0.45), normalize(u_sunDir))), 10.0);
-        float rippleScale = (u_styleMode > 0.5 && u_styleMode < 1.5) ? 0.45 : 1.0;
-        float shimmer = ripple * 0.08 * rippleScale * smoothstep(0.04, 0.45, posDepth);
-        waterCol += vec3(0.18, 0.30, 0.38) * spec * 0.6 * rippleScale + shimmer;
+          vec2 waveGrad = vec2(w1 - 0.5, w2 - 0.5);
+          float spec = pow(max(0.0, dot(normalize(vec2(0.45, 0.55) + waveGrad * 0.45), normalize(u_sunDir))), 10.0);
+          float rippleScale = (u_styleMode > 0.5 && u_styleMode < 1.5) ? 0.45 : 1.0;
+          float shimmer = ripple * 0.08 * rippleScale * smoothstep(0.04, 0.45, posDepth);
+          waterCol += vec3(0.18, 0.30, 0.38) * spec * 0.6 * rippleScale + shimmer;
 
-        float shoreFoam = smoothstep(0.01, 0.05, depth_m) * (1.0 - smoothstep(0.05, 0.14, depth_m));
-        waterCol = mix(waterCol, vec3(0.32, 0.98, 1.00), shoreFoam * 0.42);
+          float shoreFoam = smoothstep(0.01, 0.05, depth_m) * (1.0 - smoothstep(0.05, 0.14, depth_m));
+          waterCol = mix(waterCol, vec3(0.32, 0.98, 1.00), shoreFoam * 0.42);
+        }
 
         float baseAlphaMin = (u_styleMode > 0.5) ? 0.92 : 0.90;
         float baseAlphaMax = 0.98;
@@ -983,6 +1026,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       u_time: gl.getUniformLocation(program, 'u_time'),
       u_sunDir: gl.getUniformLocation(program, 'u_sunDir'),
       u_styleMode: gl.getUniformLocation(program, 'u_styleMode'),
+      u_fastPath: gl.getUniformLocation(program, 'u_fastPath'),
     });
     return program;
   }
@@ -1087,6 +1131,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     }
     if (uniforms.u_sunDir) gl.uniform2f(uniforms.u_sunDir, this.cachedSunDir[0], this.cachedSunDir[1]);
     if (uniforms.u_styleMode) gl.uniform1f(uniforms.u_styleMode, this.styleMode);
+    if (uniforms.u_fastPath) gl.uniform1f(uniforms.u_fastPath, this.isInteracting || this.qualityLow ? 1.0 : 0.0);
 
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -1103,17 +1148,17 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.depthMask(true);
 
-    // Khi người dùng không kéo camera: tiết lưu gợn sóng nhẹ (400ms toàn cảnh T0, 220ms cận cảnh T0, 120ms khi mô phỏng lũ)
-    if ((typeof document === 'undefined' || !document.hidden) && !this.isInteracting) {
+    // Ở trạng thái tĩnh T0 không có lũ: 0 repaint khi đứng yên để tiết kiệm 100% GPU/pin;
+    // chỉ tạo gợn sóng nhẹ (250ms) khi đang hiển thị kịch bản lũ động.
+    const isStaticT0 = this.timelineHour <= 0 || this.timelineHour >= 72 || this.scenario.hasFlood === false;
+    if (!isStaticT0 && (typeof document === 'undefined' || !document.hidden) && !this.isInteracting && !this.qualityLow) {
       if (this.idleTimerId === null && typeof window !== 'undefined') {
-        const isStaticT0 = this.timelineHour <= 0 || this.timelineHour >= 72 || this.scenario.hasFlood === false;
-        const delayMs = isStaticT0 ? (zoom < 10.5 ? 400 : 220) : 120;
         this.idleTimerId = window.setTimeout(() => {
           this.idleTimerId = null;
           if (this.visible && !this.isInteracting) {
             this.map?.triggerRepaint();
           }
-        }, delayMs);
+        }, 250);
       }
     }
   }

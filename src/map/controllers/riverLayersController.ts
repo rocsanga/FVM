@@ -15,6 +15,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { StrahlerRiverProperties, LakeProperties, FloodDepthProperties, StrahlerFilterType } from '../../types/hydrology.types';
 import { WaterSurface3DLayer, WATER_SURFACE_3D_LAYER_ID } from '../layers/WaterSurface3DLayer';
 import { RiverExportManager } from '../../models/riverEditor/riverExportManager';
+import { SpatialDataLoader } from '../../data/loaders/spatialDataLoader';
 import type { FloodScenarioParams } from '../../services/hydroFloodSpreadEngine';
 import type { BasemapMode } from './basemapController';
 
@@ -87,6 +88,38 @@ export interface RiverLayerOptions {
 export class RiverLayersController {
   private static registeredEvents = new WeakMap<MapLibreMap, () => void>();
   private static waterSurfaceLayers = new WeakMap<MapLibreMap, WaterSurface3DLayer>();
+  private static minorRiversLoaded = new WeakSet<MapLibreMap>();
+  private static minorRiversLoading = new WeakSet<MapLibreMap>();
+  private static majorRiversCache = new WeakMap<MapLibreMap, any>();
+
+  private static async ensureMinorRiversLoaded(map: MapLibreMap): Promise<void> {
+    if (!map || !map.style || this.minorRiversLoaded.has(map) || this.minorRiversLoading.has(map)) return;
+    this.minorRiversLoading.add(map);
+    try {
+      const minorData = await SpatialDataLoader.loadGeoJson<any>(
+        '/data/hydro/riveratlas_minor_s1_2.geojson',
+        'fvm_riveratlas_minor_v1'
+      );
+      const majorData = this.majorRiversCache.get(map);
+      const src = map.getSource(RIVER_SOURCES.RIVERS) as any;
+      if (src && typeof src.setData === 'function' && minorData && Array.isArray(minorData.features)) {
+        const baseFeats = Array.isArray(majorData?.features) ? majorData.features : [];
+        const merged = {
+          type: 'FeatureCollection',
+          features: [...baseFeats, ...minorData.features].filter(
+            (f: any) => f.properties?.strahler !== 5 && !f.properties?.name?.includes('nắn vệ tinh')
+          ),
+        };
+        src.setData(merged);
+        this.minorRiversLoaded.add(map);
+        await RiverExportManager.getInstance().applyToRuntimeMap(map).catch(() => {});
+      }
+    } catch (err) {
+      console.warn('[RiverLayersController] Lỗi nạp lười sông cấp nhỏ:', err);
+    } finally {
+      this.minorRiversLoading.delete(map);
+    }
+  }
 
   /**
    * Khởi tạo và đăng ký toàn bộ Sources & Layers Thủy Văn trên WebGL Map
@@ -110,28 +143,25 @@ export class RiverLayersController {
       onSelectStation,
     } = options;
 
-    // Nạp dữ liệu GeoJSON từ main thread trước để tránh lỗi Web Worker
+    // Nạp lười theo cấp Strahler: ban đầu chỉ nạp sông chính Strahler >= 3 (185 KB) qua IndexedDB cache,
+    // sông cấp 1-2 (755 KB) chỉ nạp khi zoom >= 10.6 hoặc người dùng chọn bộ lọc cấp nhỏ.
     let waterPolyData: any = null;
     let riversData: any = null;
-    let dynamicFloodData: any = null;
     try {
-      const [waterRes, riversRes, floodRes] = await Promise.all([
-        fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson'),
-        fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson'),
-        fetch('/data/flood_forecast_stages.json'),
+      const [waterLoaded, majorRiversLoaded] = await Promise.all([
+        SpatialDataLoader.loadGeoJson<any>('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson', 'fvm_water_poly_v1'),
+        SpatialDataLoader.loadGeoJson<any>('/data/hydro/riveratlas_major_s3plus.geojson', 'fvm_riveratlas_major_v1'),
       ]);
-      if (waterRes.ok) waterPolyData = await waterRes.json();
-      if (riversRes.ok) {
-        riversData = await riversRes.json();
-        if (riversData && Array.isArray(riversData.features)) {
-          riversData.features = riversData.features.filter(
-            (f: any) => f.properties?.strahler !== 5 && !f.properties?.name?.includes('nắn vệ tinh')
-          );
-        }
+      waterPolyData = waterLoaded;
+      riversData = majorRiversLoaded;
+      if (riversData && Array.isArray(riversData.features)) {
+        riversData.features = riversData.features.filter(
+          (f: any) => f.properties?.strahler !== 5 && !f.properties?.name?.includes('nắn vệ tinh')
+        );
+        this.majorRiversCache.set(map, riversData);
       }
-      if (floodRes.ok) dynamicFloodData = await floodRes.json();
     } catch (err) {
-      console.warn('Lỗi nạp trực tiếp GeoJSON thủy văn:', err);
+      console.warn('Lỗi nạp GeoJSON thủy văn (major):', err);
     }
 
     // 1. Source & Layers: L4 Mặt Nước & Hồ Chứa LakeATLAS
@@ -424,15 +454,13 @@ export class RiverLayersController {
       });
     }
 
-    // 4b. Source & Layers: L6 Động (Source giữ tương thích ngược; hiển thị được nâng cấp lên WaterSurface3DLayer)
+    // 4b. Source & Layers: L6 Động (chỉ khởi tạo source rỗng nhẹ, không nạp json thô khi không dùng)
     const dynamicFloodSource = map.getSource(RIVER_SOURCES.DYNAMIC_FLOOD) as any;
     if (!dynamicFloodSource) {
       map.addSource(RIVER_SOURCES.DYNAMIC_FLOOD, {
         type: 'geojson',
-        data: dynamicFloodData || '/data/flood_forecast_stages.json',
+        data: { type: 'FeatureCollection', features: [] },
       });
-    } else if (dynamicFloodData && typeof dynamicFloodSource.setData === 'function') {
-      dynamicFloodSource.setData(dynamicFloodData);
     }
 
     if (!map.getLayer(RIVER_LAYERS.DYNAMIC_FLOOD_FILL)) {
@@ -657,7 +685,46 @@ export class RiverLayersController {
       this.updateRiverTimeline(map, options.timelineHour);
     }
 
+    // Nạp lười sông cấp nhỏ khi zoom >= 10.6 & LOD ẩn nhãn nặng khi đang kéo camera
+    let prevRiverLabelVis: any = null;
+    let prevWaterLabelVis: any = null;
+    const handleZoomForMinorRivers = () => {
+      if (map.getZoom() >= 10.6 && !this.minorRiversLoaded.has(map)) {
+        this.ensureMinorRiversLoaded(map);
+      }
+    };
+    const handleLodMoveStart = () => {
+      if (map.getLayer(RIVER_LAYERS.RIVER_LABEL)) {
+        prevRiverLabelVis = map.getLayoutProperty(RIVER_LAYERS.RIVER_LABEL, 'visibility') ?? 'visible';
+        if (prevRiverLabelVis === 'visible') map.setLayoutProperty(RIVER_LAYERS.RIVER_LABEL, 'visibility', 'none');
+      }
+      if (map.getLayer(RIVER_LAYERS.WATER_POLY_LABEL)) {
+        prevWaterLabelVis = map.getLayoutProperty(RIVER_LAYERS.WATER_POLY_LABEL, 'visibility') ?? 'visible';
+        if (prevWaterLabelVis === 'visible') map.setLayoutProperty(RIVER_LAYERS.WATER_POLY_LABEL, 'visibility', 'none');
+      }
+    };
+    const handleLodMoveEnd = () => {
+      if (prevRiverLabelVis === 'visible' && map.getLayer(RIVER_LAYERS.RIVER_LABEL)) {
+        map.setLayoutProperty(RIVER_LAYERS.RIVER_LABEL, 'visibility', 'visible');
+      }
+      if (prevWaterLabelVis === 'visible' && map.getLayer(RIVER_LAYERS.WATER_POLY_LABEL)) {
+        map.setLayoutProperty(RIVER_LAYERS.WATER_POLY_LABEL, 'visibility', 'visible');
+      }
+      prevRiverLabelVis = null;
+      prevWaterLabelVis = null;
+    };
+
+    map.on('zoomend', handleZoomForMinorRivers);
+    map.on('movestart', handleLodMoveStart);
+    map.on('moveend', handleLodMoveEnd);
+    if (map.getZoom() >= 10.6) {
+      this.ensureMinorRiversLoaded(map);
+    }
+
     this.registeredEvents.set(map, () => {
+      map.off('zoomend', handleZoomForMinorRivers);
+      map.off('movestart', handleLodMoveStart);
+      map.off('moveend', handleLodMoveEnd);
       map.off('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
       map.off('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
       map.off('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);
@@ -778,6 +845,12 @@ export class RiverLayersController {
   public static applyStrahlerFilter(map: MapLibreMap, filter: StrahlerFilterType): void {
     if (!map || !map.style) return;
 
+    if ((filter === 'minor' || filter === 1 || filter === 2 || filter === 'all') && !this.minorRiversLoaded.has(map)) {
+      if (filter === 'minor' || filter === 1 || filter === 2 || map.getZoom() >= 10.6) {
+        this.ensureMinorRiversLoaded(map);
+      }
+    }
+
     let riverFilter: any = null;
     if (filter === 'major') {
       riverFilter = ['>=', ['get', 'strahler'], 4];
@@ -866,6 +939,13 @@ export class RiverLayersController {
     const waterLayer = this.waterSurfaceLayers.get(map);
     if (waterLayer) {
       waterLayer.setStyleMode(basemapMode);
+    }
+  }
+
+  public static setWaterQualityLow(map: MapLibreMap, low: boolean): void {
+    const waterLayer = this.waterSurfaceLayers.get(map);
+    if (waterLayer) {
+      waterLayer.setQualityLow(low);
     }
   }
 

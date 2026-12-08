@@ -92,7 +92,7 @@ export class HazardHotspotDetector {
     // 3. Logic kích hoạt Dấu chấm đỏ (Trigger Logic)
     let alert_level: HazardAlertLevel = 'SAFE_GREEN';
     let is_red_alert = false;
-    let trigger_reason = 'Khu vực an toàn, cao độ khô ráo';
+    let trigger_reason = 'Vùng cao không ngập theo kịch bản (tham khảo)';
 
     if (current_depth_m >= this.CRITICAL_DEPTH_THRESHOLD_M) {
       alert_level = 'CRITICAL_RED';
@@ -117,7 +117,7 @@ export class HazardHotspotDetector {
     // 4. Tìm điểm trú ẩn an toàn cao nhất gần nhất
     let nearest_safe_haven: NearestSafeHavenInfo = {
       id: 'default_high_ground',
-      name: 'Vùng Đồi Cao An Toàn Gần Nhất',
+      name: 'Vùng Đồi Cao Tham Khảo Gần Nhất',
       shelter_type: 'Trụ sở chính quyền / Nhà cao tầng',
       distance_km: 2.5,
       safe_elevation_m: 35.0,
@@ -139,7 +139,7 @@ export class HazardHotspotDetector {
             minDst = dst;
             nearest_safe_haven = {
               id: shProps.id || 'shelter',
-              name: shProps.name || 'Điểm Trú Ẩn An Toàn',
+              name: shProps.name || 'Điểm Trú Ẩn Tham Khảo',
               shelter_type: shProps.shelter_type || 'Trường học kiên cố / Giảng đường',
               distance_km: dst,
               safe_elevation_m: safeElev,

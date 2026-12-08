@@ -53,29 +53,43 @@ export function useMapNavigation(
   const [exaggeration, setExaggerationState] = useState<number>(1.5);
 
   const cameraRafRef = useRef<number | null>(null);
+  const lastCameraSyncMsRef = useRef<number>(0);
 
-  // Lắng nghe cập nhật camera với RAF throttle
+  // Lắng nghe cập nhật camera với RAF + 120ms throttle (flush ngay khi moveend)
   useEffect(() => {
     if (!map || !isMapLoaded) return;
+
+    const flushCameraState = () => {
+      const newPitch = Math.round(map.getPitch());
+      const newBearing = Math.round(map.getBearing());
+      const newZoom = parseFloat(map.getZoom().toFixed(1));
+      setCurrentPitch((prev) => (prev !== newPitch ? newPitch : prev));
+      setCurrentBearing((prev) => (prev !== newBearing ? newBearing : prev));
+      setCurrentZoom((prev) => (prev !== newZoom ? newZoom : prev));
+    };
 
     const syncCamera = () => {
       if (cameraRafRef.current !== null) return;
       cameraRafRef.current = requestAnimationFrame(() => {
         cameraRafRef.current = null;
         if (!map) return;
-        const newPitch = Math.round(map.getPitch());
-        const newBearing = Math.round(map.getBearing());
-        const newZoom = parseFloat(map.getZoom().toFixed(1));
-        setCurrentPitch((prev) => (prev !== newPitch ? newPitch : prev));
-        setCurrentBearing((prev) => (prev !== newBearing ? newBearing : prev));
-        setCurrentZoom((prev) => (prev !== newZoom ? newZoom : prev));
+        const now = performance.now();
+        if (now - lastCameraSyncMsRef.current < 120) return;
+        lastCameraSyncMsRef.current = now;
+        flushCameraState();
       });
+    };
+
+    const onMoveEnd = () => {
+      lastCameraSyncMsRef.current = performance.now();
+      flushCameraState();
     };
 
     map.on('move', syncCamera);
     map.on('pitch', syncCamera);
     map.on('rotate', syncCamera);
     map.on('zoom', syncCamera);
+    map.on('moveend', onMoveEnd);
 
     return () => {
       if (cameraRafRef.current !== null) {
@@ -86,6 +100,7 @@ export function useMapNavigation(
       map.off('pitch', syncCamera);
       map.off('rotate', syncCamera);
       map.off('zoom', syncCamera);
+      map.off('moveend', onMoveEnd);
     };
   }, [map, isMapLoaded]);
 

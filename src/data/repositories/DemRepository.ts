@@ -107,6 +107,129 @@ export class DemRepository {
   }
 
   /**
+   * Khởi tạo trực tiếp từ các ArrayBuffer đã giải mã trong Web Worker (0-copy)
+   */
+  public initializeFromDecodedBuffers(
+    meta: Omit<DemGridPayload, 'elevationsBase64' | 'dsmElevationsBase64' | 'chmElevationsBase64'> & {
+      elevationsBase64?: string;
+    },
+    dtmBuffer: ArrayBuffer,
+    dsmBuffer: ArrayBuffer | null
+  ): void {
+    this.bounds = meta.bounds;
+    this.dimensions = meta.dimensions;
+    this.stats = meta.stats;
+    this.districts = meta.districts;
+    this.landmarks = meta.landmarks;
+
+    this.bWest = meta.bounds.west;
+    this.bNorth = meta.bounds.north;
+    this.bEast = meta.bounds.east;
+    this.bSouth = meta.bounds.south;
+    this.dRows = meta.dimensions.rows;
+    this.dCols = meta.dimensions.cols;
+    this.invCellWidth = 1 / meta.dimensions.cellWidth;
+    this.invCellHeight = 1 / meta.dimensions.cellHeight;
+    this.elevationScale = meta.metadata.elevationScale ?? 1;
+
+    this.elevations = new Int16Array(dtmBuffer);
+    this.dsmElevations = dsmBuffer ? new Int16Array(dsmBuffer) : null;
+    this.isLoaded = true;
+  }
+
+  /**
+   * Nạp & giải mã lưới DEM bằng Web Worker + Transferable ArrayBuffer (có cache IndexedDB)
+   */
+  public async loadGridViaWorker(url = '/data/khanhhoa_ninhthuan_dem_grid.json'): Promise<DemGridPayload> {
+    const decodedCacheKey = 'fvm_dem_decoded_v4';
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = await OfflineCacheService.get<{
+          metaOnly: any;
+          dtmBuffer: ArrayBuffer;
+          dsmBuffer: ArrayBuffer | null;
+        }>(decodedCacheKey);
+        if (cached?.metaOnly && cached?.dtmBuffer instanceof ArrayBuffer) {
+          this.initializeFromDecodedBuffers(cached.metaOnly, cached.dtmBuffer, cached.dsmBuffer);
+          return cached.metaOnly as DemGridPayload;
+        }
+      } catch {
+        // fallback to worker fetch
+      }
+    }
+
+    if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
+      try {
+        const resolvedUrl = new URL(url, window.location.origin).toString();
+        const result = await new Promise<{
+          metaOnly: any;
+          dtmBuffer: ArrayBuffer;
+          dsmBuffer: ArrayBuffer | null;
+        }>((resolve, reject) => {
+          const worker = new Worker(new URL('../../workers/demDecode.worker.ts', import.meta.url), {
+            type: 'module',
+          });
+          const reqId = 1;
+          worker.onmessage = (ev: MessageEvent<any>) => {
+            if (ev.data?.id !== reqId) return;
+            worker.terminate();
+            if (ev.data.ok) {
+              resolve({
+                metaOnly: ev.data.metaOnly,
+                dtmBuffer: ev.data.dtmBuffer,
+                dsmBuffer: ev.data.dsmBuffer,
+              });
+            } else {
+              reject(new Error(ev.data?.error || 'DEM worker error'));
+            }
+          };
+          worker.onerror = (err) => {
+            worker.terminate();
+            reject(err);
+          };
+          worker.postMessage({ id: reqId, url: resolvedUrl });
+        });
+
+        this.initializeFromDecodedBuffers(result.metaOnly, result.dtmBuffer, result.dsmBuffer);
+        // Lưu bản đã giải mã vào IndexedDB (sao chép nhẹ để buffer hiện tại vẫn giữ nguyên quyền sở hữu)
+        OfflineCacheService.set(
+          decodedCacheKey,
+          {
+            metaOnly: result.metaOnly,
+            dtmBuffer: result.dtmBuffer.slice(0),
+            dsmBuffer: result.dsmBuffer ? result.dsmBuffer.slice(0) : null,
+          },
+          7 * 24 * 60 * 60 * 1000
+        ).catch(() => {});
+        return result.metaOnly as DemGridPayload;
+      } catch (workerErr) {
+        console.warn('[DemRepository] Fallback sang main-thread loader:', workerErr);
+      }
+    }
+
+    await this.loadGrid(url);
+    return {
+      metadata: {
+        title: 'DEM',
+        version: '4.0.0',
+        source: 'FABDEM',
+        generatedAt: new Date().toISOString(),
+        downsampleFactor: 4,
+        originalResolutionMeters: 30,
+        gridResolutionMeters: 123.7,
+        encoding: 'base64_delta_rle_v2',
+        elevationScale: this.elevationScale,
+      },
+      bounds: this.bounds!,
+      dimensions: this.dimensions!,
+      stats: this.stats!,
+      districts: this.districts,
+      landmarks: this.landmarks,
+      elevationsBase64: '',
+    };
+  }
+
+  /**
    * Thiết lập chế độ nguồn DEM đang hiển thị ('dtm' = FABDEM trần, 'dsm' = NASADEM bề mặt, 'canopy' = Chiều cao tán rừng/vật cản)
    */
   public setDemMode(mode: DemSourceMode): void {

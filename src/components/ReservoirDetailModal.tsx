@@ -170,7 +170,7 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
           {/* Card 2: Mực nước hồ */}
           <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
             <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
-              Mực Nước Hồ (H)
+              Mực Nước Hồ (Mô phỏng giả lập)
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-2xl font-black text-white font-mono">
@@ -186,7 +186,7 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
           {/* Card 3: Lưu lượng về / xả */}
           <div className="glass-panel p-4 rounded-2xl border-white/5 space-y-1">
             <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
-              Lưu Lượng Dòng Chảy
+              Lưu Lượng Dòng Chảy (Giả lập)
             </span>
             <div className="flex items-center gap-3">
               <div>
@@ -416,8 +416,8 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
                   {r.capacity_current_pct >= 90
                     ? 'Dung tích hồ vượt 90%. Yêu cầu xả duy trì đón lũ, thông báo trước 4 giờ cho Ban Chỉ huy PCTT hạ du thị xã / huyện trước khi tăng lưu lượng xả qua tràn.'
                     : r.capacity_current_pct >= 80
-                    ? 'Mực nước tiệm cận MNDBT. Duy trì theo dõi lượng mưa thượng lưu, sẵn sàng mở cửa xả sâu điều tiết phòng lũ an toàn công trình.'
-                    : 'Dung tích trong ngưỡng an toàn mùa kiệt. Ưu tiên tích nước phát điện và phục vụ sản xuất vụ Đông Xuân, kết hợp cấp nước sinh hoạt.'}
+                    ? 'Mực nước tiệm cận MNDBT. Duy trì theo dõi lượng mưa thượng lưu, sẵn sàng mở cửa xả sâu điều tiết phòng lũ ổn định công trình.'
+                    : 'Dung tích trong ngưỡng vận hành mùa kiệt (mô phỏng giả lập). Ưu tiên tích nước phát điện và phục vụ sản xuất vụ Đông Xuân, kết hợp cấp nước sinh hoạt.'}
                 </p>
               </div>
 

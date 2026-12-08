@@ -161,7 +161,7 @@ export class AIFloodInferenceService {
     'NT-TV-01': {
       name: 'Trạm Phan Rang',
       river: 'Sông Cái Phan Rang (hạ lưu)',
-      coordinates: [108.9750, 11.9767],
+      coordinates: [108.9750, 11.5767],
       elevation_m: 5.0,
       alertLevels: { level1: 5.0, level2: 6.5, level3: 8.0 },
       baseWaterLevel: 3.67,

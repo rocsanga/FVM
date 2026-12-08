@@ -189,16 +189,16 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                 <h2 className="text-sm sm:text-base font-bold text-white tracking-wide">
                   Bảng Giám Sát Thủy Văn Liên Tỉnh Thời Gian Thực
                 </h2>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  100% Số Liệu Thực Tế
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  Mưa Open-Meteo Live • Sông/Hồ Mô phỏng giả lập
                 </span>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
                   Open-Meteo API (0 Key)
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Quan trắc trực tiếp 9 trạm thủy văn chính, 10 hồ đập lớn và 13 trạm đo mưa liên vùng
+                Tổng hợp mưa Open-Meteo (13 điểm) cùng thông số khởi tạo &amp; mô phỏng giả lập cho 9 trạm thủy văn và 10 hồ đập
               </p>
             </div>
           </div>
@@ -233,7 +233,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
               {summary?.isLiveStreaming ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Dòng Viễn Trắc Live</span>
+                  <span>Dòng Mô Phỏng Đang Chạy</span>
                 </>
               ) : (
                 <>
@@ -346,7 +346,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
               <span className="text-xs text-yellow-300 font-semibold">BĐ1</span>
             </div>
             <p className="text-[11px] text-cyan-400">
-              {summary.alertCounts.normal} điểm ở mức an toàn
+              {summary.alertCounts.normal} điểm dưới ngưỡng BĐ1 (Mô phỏng giả lập)
             </p>
           </div>
 
@@ -618,7 +618,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                       {reg.relatedStationName}
                       {reg.riverWaterLevel_m !== undefined && (
                         <span className="font-mono text-cyan-300 ml-1">
-                          ({reg.riverWaterLevel_m.toFixed(2)}m)
+                          ({reg.riverWaterLevel_m.toFixed(2)}m • Mô phỏng giả lập)
                         </span>
                       )}
                     </span>
@@ -691,7 +691,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                     {/* Mực nước lớn & thanh đo */}
                     <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-slate-400">Mực nước tham chiếu:</span>
+                        <span className="text-xs text-slate-400">Mực nước (Mô phỏng giả lập):</span>
                         <div className="flex items-baseline gap-1 font-mono">
                           <span className="text-xl font-black text-white">
                             {st.water_level_m.toFixed(2)}
@@ -738,7 +738,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                     {/* Lưu lượng dòng chảy & Lượng mưa */}
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
-                        <span className="text-[10px] text-slate-500 block">Lưu Lượng Dòng Chảy</span>
+                        <span className="text-[10px] text-slate-500 block">Lưu Lượng Dòng Chảy (Mô phỏng giả lập)</span>
                         <span className="font-mono font-bold text-slate-200">
                           {st.flow_rate_m3s} m³/s
                         </span>
@@ -784,7 +784,7 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                 Hệ Thống 10 Hồ Thủy Lợi & Thủy Điện Trọng Điểm ({filteredReservoirs.length} công trình)
               </h3>
             </div>
-            <span className="text-xs text-slate-400">Kiểm soát an toàn hồ đập & điều tiết lũ hạ du</span>
+            <span className="text-xs text-slate-400">Theo dõi dung tích &amp; mô phỏng điều tiết lũ hạ du (chưa kết nối SCADA thực tế)</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -857,13 +857,13 @@ export const HydrologyDashboard: React.FC<HydrologyDashboardProps> = ({
                     {/* Lưu lượng về / Xả tràn */}
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
-                        <span className="text-[10px] text-slate-500 block">Lưu Lượng Về (Q về)</span>
+                        <span className="text-[10px] text-slate-500 block">Lưu Lượng Về (Giả lập)</span>
                         <span className="font-mono font-bold text-emerald-400">
                           {res.inflow_m3s} m³/s
                         </span>
                       </div>
                       <div className="p-2 rounded-lg bg-slate-900/60 border border-slate-800/60">
-                        <span className="text-[10px] text-slate-500 block">Xả Qua Tràn (Q xả)</span>
+                        <span className="text-[10px] text-slate-500 block">Xả Qua Tràn (Giả lập)</span>
                         <span className="font-mono font-bold text-orange-400">
                           {res.outflow_m3s} m³/s
                         </span>

@@ -79,7 +79,7 @@ export class HandFloodInterpolator {
       basin: 'Sông Cái Phan Rang',
       totalLengthKm: 55.0,
       stations: [
-        { stationId: 'NT-TV-01', name: 'Phan Rang (Hạ lưu)', coordinates: [108.9750, 11.9767], chainageKm: 5.2, riverBedElevation_m: 0.5 },
+        { stationId: 'NT-TV-01', name: 'Phan Rang (Hạ lưu)', coordinates: [108.9750, 11.5767], chainageKm: 5.2, riverBedElevation_m: 0.5 },
         { stationId: 'NT-TV-02', name: 'Tân Mỹ (Trung lưu)', coordinates: [108.8400, 11.8633], chainageKm: 26.0, riverBedElevation_m: 58.0 },
       ],
     },

@@ -96,7 +96,7 @@ export class AITemporalFloodEngine {
     { id: 'poi_06', name: 'Bệnh viện Đa khoa Khu vực Ninh Hòa', category: 'hospital', coordinates: [109.1167, 12.4883], elevation_m: 8.5, district: 'Thị xã Ninh Hòa', region: 'Khanh Hoa' },
     { id: 'poi_07', name: 'Trạm Y tế Xã Ninh Sim', category: 'hospital', coordinates: [109.0234, 12.5512], elevation_m: 14.2, district: 'Thị xã Ninh Hòa', region: 'Khanh Hoa' },
     { id: 'poi_08', name: 'Cầu Chợ Mới Ninh Hà', category: 'bridge', coordinates: [109.1350, 12.4720], elevation_m: 3.2, district: 'Thị xã Ninh Hòa', region: 'Khanh Hoa' },
-    { id: 'poi_09', name: 'Bệnh viện Đa khoa Tỉnh Ninh Thuận', category: 'hospital', coordinates: [108.9750, 11.9767], elevation_m: 6.0, district: 'TP. Phan Rang - Tháp Chàm', region: 'Ninh Thuan' },
+    { id: 'poi_09', name: 'Bệnh viện Đa khoa Tỉnh Ninh Thuận', category: 'hospital', coordinates: [108.9750, 11.5767], elevation_m: 6.0, district: 'TP. Phan Rang - Tháp Chàm', region: 'Ninh Thuan' },
     { id: 'poi_10', name: 'Trường THPT An Phước (Ninh Phước)', category: 'school', coordinates: [108.9245, 11.5210], elevation_m: 8.0, district: 'Huyện Ninh Phước', region: 'Ninh Thuan' },
     { id: 'poi_11', name: 'Trường Tiểu học Quán Thẻ (Thuận Nam)', category: 'school', coordinates: [108.9167, 11.4500], elevation_m: 5.5, district: 'Huyện Thuận Nam', region: 'Ninh Thuan' },
     { id: 'poi_12', name: 'Cầu Hiền Lương Vạn Giã', category: 'bridge', coordinates: [109.2150, 12.6950], elevation_m: 3.5, district: 'Huyện Vạn Ninh', region: 'Khanh Hoa' },
@@ -215,7 +215,7 @@ export class AITemporalFloodEngine {
           statusVn = 'Thời tiết 24h qua ổn định, mực nước sông duy trì trong lòng dẫn tự nhiên.';
           color = '#64748b';
         } else if (h === 0) {
-          statusVn = `Thời điểm hiện tại (${fmtDate(0)}) - Khí tượng thực tế ổn định, mực nước cơ sở an toàn.`;
+          statusVn = `Thời điểm hiện tại (${fmtDate(0)}) - Khí tượng ổn định, mực nước cơ sở tham khảo.`;
           color = '#38bdf8';
         } else {
           statusVn = `Dự báo thực tế (${fmtDate(1)} - ${fmtDate(2)}) không có nguy cơ lũ. Mực nước duy trì bình thường.`;

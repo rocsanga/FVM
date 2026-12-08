@@ -9,6 +9,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { HydrologyFeature, ALERT_COLORS } from './ElevatedSymbolsLayer';
+import { DataStatusBadge } from './DataStatusBadge';
 import {
   X,
   Droplets,
@@ -170,7 +171,7 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
           l1={p.alert_level_1_m as number}
           l2={p.alert_level_2_m as number}
           l3={p.alert_level_3_m as number}
-          label="Mực Nước Thực Tế"
+          label="Mực Nước (Mô phỏng giả lập)"
         />
       )}
 
@@ -179,7 +180,7 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
         <div className="bg-slate-900/60 rounded-xl p-2.5 border border-slate-800">
           <div className="flex items-center gap-1.5 mb-1">
             <Activity className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-[10px] text-slate-400">Lưu Lượng</span>
+            <span className="text-[10px] text-slate-400">Lưu Lượng (Mô phỏng giả lập)</span>
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-base font-black text-white font-mono">
@@ -223,7 +224,7 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
       {/* Cao trình mực nước */}
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-slate-900/60 rounded-xl p-2.5 border border-slate-800">
-          <div className="text-[10px] text-slate-400 mb-0.5">Cao Trình Thực Tế</div>
+          <div className="text-[10px] text-slate-400 mb-0.5">Cao Trình (Mô phỏng giả lập)</div>
           <div className="flex items-baseline gap-1">
             <span className="text-base font-black text-white font-mono">
               {p.water_level_m?.toFixed(1) ?? '---'}
@@ -425,11 +426,20 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
         </div>
 
         {/* Alert badge */}
-        <div className="mt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <AlertBadge status={p.alert_status} />
-          <span className="ml-2 text-[10px] text-slate-500">
+          <DataStatusBadge status={p.type === 'rain_station' ? 'model_forecast' : 'simulated'} />
+          <span className="text-[10px] text-slate-500">
             Cao độ trạm: <span className="text-slate-300 font-mono">{p.elevation_m}m</span>
           </span>
+          {p.coordinate_status === 'vi_tri_tham_khao' && (
+            <span
+              title={typeof p.coordinate_audit_cause === 'string' ? p.coordinate_audit_cause : 'Tọa độ ước lượng chưa hiệu chỉnh GNSS thực địa'}
+              className="inline-flex items-center px-1.5 py-0.5 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px] font-medium"
+            >
+              Vị trí tham khảo
+            </span>
+          )}
         </div>
       </div>
 

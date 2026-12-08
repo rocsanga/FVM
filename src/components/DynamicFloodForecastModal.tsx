@@ -115,7 +115,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
             { id: 'timeline', label: 'Diễn Tiến 96h (-24h..+72h)', icon: Clock },
             { id: 'rainfall', label: 'Lượng Mưa & Hồ Chứa SCS-CN', icon: CloudRain },
             { id: 'infra', label: 'Hạ Tầng Nguy Cấp & Chia Cắt', icon: AlertTriangle, badge: riskData.schools.length + riskData.severed_roads.length },
-            { id: 'shelters', label: 'Tìm Nơi An Toàn Gần Nhất', icon: ShieldCheck },
+            { id: 'shelters', label: 'Tìm Điểm Sơ Tán Tham Khảo', icon: ShieldCheck },
             { id: 'satellite', label: 'Đối Chiếu Vệ Tinh Sentinel-1 SAR', icon: Satellite },
             { id: 'sitrep', label: 'Báo Cáo Tác Chiến SitRep', icon: FileText },
           ].map((t) => {
@@ -379,7 +379,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
               <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-900/60 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs uppercase">
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Thuật Toán Tìm Nơi Trú Ẩn An Toàn Gần Nhất (A* Evacuation Router)</span>
+                  <span>Thuật Toán Tìm Điểm Trú Ẩn Tham Khảo Gần Nhất (A* Evacuation Router)</span>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -415,7 +415,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2">
                     <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                      <span className="text-slate-400">Cao trình an toàn:</span>
+                      <span className="text-slate-400">Cao trình tham khảo:</span>
                       <div className="font-bold text-emerald-400">{nearestResult.shelter.safe_elevation_m}m AMSL</div>
                     </div>
                     <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
@@ -547,7 +547,7 @@ ${SIMULATION_SAFETY_NOTICE}`;
 
         {/* Modal Footer */}
         <div className="flex items-center justify-between px-6 py-3 border-t border-sky-900/60 bg-sky-950/40 text-xs text-slate-400">
-          <div>Hệ thống chạy với tần số quét 60 FPS • Lưới DEM 30m / 12.5m</div>
+          <div>Lưới DEM 123,7 m • Lưới thủy lực HAND 92,8 m • Mô phỏng tham khảo</div>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 font-bold text-white transition"

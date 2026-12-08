@@ -14,7 +14,6 @@ import { SimulationSafetyDisclaimer } from './components/SimulationSafetyDisclai
 import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
 import { TerrainMapEngine } from './components/TerrainMapEngine';
 import { TelemetryStreamService, ReservoirTelemetry } from './data/repositories/HydrologyRepository';
-import { hydroFloodSpreadEngine } from './services/hydroFloodSpreadEngine';
 
 // Lazy loading các module phụ để tối ưu bundle ban đầu
 const HydrologyDashboard = lazy(() =>
@@ -44,25 +43,14 @@ export default function App() {
   useEffect(() => {
     async function loadData() {
       try {
-        const response = await fetch('/data/khanhhoa_ninhthuan_dem_grid.json');
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: Không thể tải lưới dữ liệu DEM`);
-        }
-        const data: DemGridPayload = await response.json();
-        setDemData(data);
-
-        // Initialize Elevation Service
+        // Giải mã lưới DEM 123,7m (2,34 MB) trong Web Worker + Cache IndexedDB (0-copy Transferable)
         const service = ElevationService.getInstance();
-        service.initializeFromData(data);
+        const data = await service.loadGridViaWorker('/data/khanhhoa_ninhthuan_dem_grid.json');
+        setDemData(data);
 
         // Initialize Telemetry Stream Service
         const telemetryService = TelemetryStreamService.getInstance();
         await telemetryService.initialize();
-
-        // Preload Hydrological Connectivity Raster (~92m Priority-Flood) in background
-        hydroFloodSpreadEngine.ensureLoaded().catch((hydroErr) => {
-          console.warn('[App] Không thể nạp trước raster kết nối thủy văn:', hydroErr);
-        });
 
         setLoading(false);
       } catch (err: unknown) {

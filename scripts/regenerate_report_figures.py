@@ -162,9 +162,9 @@ def make_method_workflow():
     draw_box(2.0, 25.0, 27.0, 18.5,
              "Địa hình kép & Thủy hệ",
              ["• FABDEM 30 m + NASADEM 30 m",
-              "  → Lưới web 247,4 m (1,94 MB Int16)",
+              "  → Lưới web 123,7 m (2,34 MB Int16 0,1 m)",
               "• RiverATLAS + LakeATLAS + GEBCO",
-              "  → Lưới thủy lực 92,8 m (1,9 MB gz)"],
+              "  → Lưới thủy lực 92,8 m (3,56 MB gz)"],
              "#134074", "#eff6ff", "#93c5fd", step=3.0)
 
     draw_box(2.0, 4.2, 27.0, 18.0,
@@ -185,7 +185,7 @@ def make_method_workflow():
              "#0369a1", "#f0f9ff", "#7dd3fc", step=3.0)
 
     draw_box(36.5, 4.2, 27.0, 18.0,
-             "Nội suy & Học máy (247,4 m)",
+             "Nội suy & Học máy (nền đối chứng)",
              ["• Nội suy song tuyến tính cao độ",
               "• Đặc trưng: cao độ, dốc Horn, sông, HAND*",
               "• Rừng ngẫu nhiên 60 cây (scikit-learn)",
@@ -200,7 +200,7 @@ def make_method_workflow():
               "• 3 nền bản đồ & mặt cắt địa hình",
               "• Kịch bản +1..+6h (khóa sau +6h)",
               "• Điểm nguy cơ tương đối & GPS cục bộ",
-              "• Nhãn nguồn dữ liệu & cảnh báo an toàn"],
+              "• Nhãn nguồn dữ liệu & giới hạn sử dụng"],
              "#0f766e", "#f0fdfa", "#5eead4", step=3.9)
 
     # Arrows
@@ -283,7 +283,251 @@ def make_river_bathymetry():
     print(f"Saved {out_path}")
 
 
+def make_iou_comparison_chart():
+    with open(os.path.join(ROOT_DIR, "reports", "master_numbers.json"), "r", encoding="utf-8") as f:
+        m = json.load(f)
+    s = m["sar_iou"]
+
+    items = [
+        ("Toàn tỉnh: HAND ≤ 3,0 m", s["global_hand_3m_iou"], "#94a3b8", "Toàn tỉnh"),
+        ("Toàn tỉnh: Tràn liên thông (+3,5 m)", s["global_spill_35_iou"], "#94a3b8", "Toàn tỉnh"),
+        ("Toàn tỉnh: Tràn (+5 m, ≤ 15 m)", s["global_spill_5_15_iou"], "#64748b", "Toàn tỉnh"),
+        ("Toàn tỉnh: Dâng phẳng cực đại (≤ 6 m)", s["global_bathtub_max_iou"], "#dc2626", "Toàn tỉnh"),
+        ("7 vùng RP10 (nhỏ, chưa lọc)", s["rp10_unfiltered_iou"], "#3b82f6", "7 vùng"),
+        ("7 vùng RP50 (chưa lọc HAND)", s["rp50_unfiltered_iou"], "#2563eb", "7 vùng"),
+        ("7 vùng RP50 + HAND ≤ 20 m", s["rp50_hand20_iou"], "#0284c7", "7 vùng"),
+        ("7 vùng RP50 + Tràn liên thông ≤ 5 m", s["rp50_spill5_iou"], "#0d9488", "7 vùng"),
+        ("7 vùng RP50 + HAND ≤ 5 m", s["rp50_hand5_iou"], "#0f766e", "7 vùng"),
+        ("7 vùng RP50 + Dâng phẳng ≤ 7 m", s["rp50_bathtub7_iou"], "#d97706", "7 vùng"),
+    ]
+
+    labels = [x[0] for x in items]
+    vals = [x[1] for x in items]
+    colors = [x[2] for x in items]
+
+    fig, ax = plt.subplots(figsize=(10.5, 5.2), dpi=240)
+    y = np.arange(len(items))
+    bars = ax.barh(y, vals, color=colors, edgecolor="#0f172a", linewidth=0.7, height=0.66)
+    ax.axvline(s["global_bathtub_max_iou"], color="#dc2626", linestyle="--", linewidth=1.2, alpha=0.8)
+    ax.axhline(3.5, color="#334155", linestyle=":", linewidth=1.3)
+
+    for bar, val in zip(bars, vals):
+        ax.text(val + 0.6, bar.get_y() + bar.get_height() / 2, f"{val:.2f}%".replace(".", ","),
+                va="center", ha="left", fontsize=9.8, fontweight="bold", color="#0f172a")
+
+    ax.text(54.5, 1.5, "Miền đánh giá:\nToàn đất liền tỉnh\n(7.971 km², loại biển)", fontsize=8.8, fontweight="bold",
+            color="#475569", ha="right", va="center", bbox=dict(facecolor="#f8fafc", edgecolor="#cbd5e1", boxstyle="round,pad=0.35"))
+    ax.text(54.5, 5.8, "Miền đánh giá:\nTrong mặt nạ 7 vùng rốn lũ\n(209,3 km² RP50)", fontsize=8.8, fontweight="bold",
+            color="#0369a1", ha="right", va="center", bbox=dict(facecolor="#eff6ff", edgecolor="#93c5fd", boxstyle="round,pad=0.35"))
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=9.8, fontweight="bold")
+    ax.set_xlim(0, 56)
+    ax.set_xlabel("Chỉ số giao trên hợp IoU (%) so với 4 đa giác Sentinel-1A SAR (lưới 92,8 m, đã loại biển)", fontsize=10, fontweight="bold")
+    ax.set_title("So sánh công bằng theo miền đánh giá: Toàn tỉnh vs Mặt nạ 7 vùng rốn lũ", fontsize=11.5, fontweight="bold", pad=10, color="#0b2545")
+    ax.grid(axis="x", linestyle=":", linewidth=0.6, alpha=0.6)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    out_path = os.path.join(ASSETS_DIR, "iou_comparison_chart.png")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {out_path}")
+
+
+def make_sar_overlay_validation():
+    import gzip
+    from PIL import Image, ImageDraw
+    with open(os.path.join(ROOT_DIR, "reports", "master_numbers.json"), "r", encoding="utf-8") as f:
+        m = json.load(f)
+    s = m["sar_iou"]
+
+    with open(os.path.join(PUBLIC_DATA, "hydro", "fvm_hydro_raster_meta.json"), "r", encoding="utf-8") as f:
+        hmeta = json.load(f)
+    with gzip.open(os.path.join(PUBLIC_DATA, "hydro", "fvm_hydro_raster_90m.bin.gz"), "rb") as f:
+        raw = f.read()
+
+    rows, cols = hmeta["dimensions"]["rows"], hmeta["dimensions"]["cols"]
+    n = rows * cols
+    dem_dm = np.frombuffer(raw, dtype="<i2", count=n, offset=16).reshape(rows, cols)
+    flags = np.frombuffer(raw, dtype=np.uint8, count=n, offset=16 + 7 * n).reshape(rows, cols)
+    not_ocean = ((flags >> 4) & 0x03) != 3
+
+    hb = hmeta["bounds"]
+    cw, ch = hmeta["dimensions"]["cellWidth"], hmeta["dimensions"]["cellHeight"]
+
+    def rast(feats):
+        img = Image.new("L", (cols, rows), 0)
+        draw = ImageDraw.Draw(img)
+        for ft in feats:
+            geom = ft["geometry"]
+            coords = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+            for poly in coords:
+                pts = [((p[0] - hb["west"]) / cw, (hb["north"] - p[1]) / ch) for p in poly[0]]
+                if len(pts) >= 3:
+                    draw.polygon(pts, fill=1)
+        return np.asarray(img, dtype=bool)
+
+    with open(os.path.join(PUBLIC_DATA, "flood", "sentinel1_flood_groundtruth_2017.geojson"), "r", encoding="utf-8") as f:
+        sar_gt = json.load(f)
+    with open(os.path.join(PUBLIC_DATA, "hydro", "khanhhoa_ninhthuan_flood_depth_hecras.geojson"), "r", encoding="utf-8") as f:
+        hecras = json.load(f)
+
+    sar_mask = rast(sar_gt["features"]) & not_ocean
+    rp50_mask = rast([ft for ft in hecras["features"] if ft["properties"].get("scenario") == "RP50"]) & not_ocean
+
+    cls = np.zeros((rows, cols, 4), dtype=np.uint8)
+    tp = rp50_mask & sar_mask
+    fp = rp50_mask & (~sar_mask)
+    fn = (~rp50_mask) & sar_mask
+    cls[tp] = [22, 163, 74, 215]     # green TP
+    cls[fp] = [245, 158, 11, 200]    # amber FP
+    cls[fn] = [220, 38, 38, 175]     # red FN
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.2), dpi=240)
+    windows = [
+        ("Vùng Hạ lưu Sông Cái NT & Sông Dinh\n(Nha Trang – Diên Khánh – Ninh Hòa)", [108.98, 109.25, 12.19, 12.56]),
+        ("Vùng Hạ lưu Sông Cái Phan Rang\n(Phan Rang – Đầm Nại – Sông Lu)", [108.88, 109.12, 11.46, 11.68]),
+    ]
+    elev_bg = np.clip(dem_dm.astype(np.float32) * 0.1, 0, 300)
+
+    for ax, (title, (x0, x1, y0, y1)) in zip(axes, windows):
+        ax.imshow(elev_bg, extent=[hb["west"], hb["east"], hb["south"], hb["north"]], origin="upper", cmap="Greys", alpha=0.35, vmin=0, vmax=250)
+        ax.imshow(cls, extent=[hb["west"], hb["east"], hb["south"], hb["north"]], origin="upper")
+        for ft in sar_gt["features"]:
+            geom = ft["geometry"]
+            coords = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+            for poly in coords:
+                ring = poly[0]
+                ax.plot([p[0] for p in ring], [p[1] for p in ring], color="#7f1d1d", linewidth=1.6)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
+        ax.set_title(title, fontsize=10.5, fontweight="bold")
+        ax.set_xlabel("Kinh độ (°Đ)", fontsize=9.5, fontweight="bold")
+        ax.set_ylabel("Vĩ độ (°B)", fontsize=9.5, fontweight="bold")
+        ax.grid(True, linestyle=":", linewidth=0.5, alpha=0.5)
+
+    handles = [
+        patches.Patch(color="#16a34a", label="Trùng khớp RP50 ∩ SAR"),
+        patches.Patch(color="#f59e0b", label="Mô phỏng dư ngoài SAR"),
+        patches.Patch(color="#dc2626", label="Bỏ sót so với đa giác SAR"),
+        plt.Line2D([0], [0], color="#7f1d1d", lw=1.8, label="Biên 4 đa giác Sentinel-1A SAR"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=9.2, frameon=True, bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle(
+        f"Đối chiếu RP50 (chưa lọc HAND: IoU = {s['rp50_unfiltered_iou_vi']}%; Chuẩn = {str(s['rp50_unfiltered_p']).replace('.', ',')}%; Phủ = {str(s['rp50_unfiltered_r']).replace('.', ',')}%) trên lưới 92,8 m đã loại biển\n"
+        f"Trong 7 vùng RP50: + HAND ≤ 20 m = {str(s['rp50_hand20_iou']).replace('.', ',')}% | + HAND ≤ 5 m = {s['rp50_hand5_iou_vi']}% | + Dâng phẳng ≤ 7 m = {s['rp50_bathtub7_iou_vi']}%",
+        fontsize=10.8, fontweight="bold", y=0.99, color="#0b2545"
+    )
+    fig.tight_layout(rect=[0, 0.06, 1, 0.90])
+    out_path = os.path.join(ASSETS_DIR, "sar_overlay_validation.png")
+    fig.savefig(out_path, dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {out_path}")
+
+
+def make_bathtub_vs_hand_real_map():
+    import gzip
+    from PIL import Image, ImageDraw
+    with open(os.path.join(ROOT_DIR, "reports", "master_numbers.json"), "r", encoding="utf-8") as f:
+        m = json.load(f)
+    s = m["sar_iou"]
+
+    with open(os.path.join(PUBLIC_DATA, "hydro", "fvm_hydro_raster_meta.json"), "r", encoding="utf-8") as f:
+        hmeta = json.load(f)
+    with gzip.open(os.path.join(PUBLIC_DATA, "hydro", "fvm_hydro_raster_90m.bin.gz"), "rb") as f:
+        raw = f.read()
+
+    rows, cols = hmeta["dimensions"]["rows"], hmeta["dimensions"]["cols"]
+    n = rows * cols
+    dem_dm = np.frombuffer(raw, dtype="<i2", count=n, offset=16).reshape(rows, cols)
+    wse_dm = np.frombuffer(raw, dtype="<i2", count=n, offset=16 + 2 * n).reshape(rows, cols)
+    spill_dm = np.frombuffer(raw, dtype="<i2", count=n, offset=16 + 4 * n).reshape(rows, cols)
+    flags = np.frombuffer(raw, dtype=np.uint8, count=n, offset=16 + 7 * n).reshape(rows, cols)
+    not_ocean = ((flags >> 4) & 0x03) != 3
+
+    hb = hmeta["bounds"]
+    cw, ch = hmeta["dimensions"]["cellWidth"], hmeta["dimensions"]["cellHeight"]
+    elev_m = dem_dm.astype(np.float32) * 0.1
+    hand_m = np.maximum(0.0, (dem_dm.astype(np.float32) - wse_dm.astype(np.float32)) * 0.1)
+
+    with open(os.path.join(PUBLIC_DATA, "flood", "sentinel1_flood_groundtruth_2017.geojson"), "r", encoding="utf-8") as f:
+        sar_gt = json.load(f)
+    with open(os.path.join(PUBLIC_DATA, "hydro", "khanhhoa_ninhthuan_flood_depth_hecras.geojson"), "r", encoding="utf-8") as f:
+        hecras = json.load(f)
+    with open(os.path.join(PUBLIC_DATA, "critical_infrastructure_poi.json"), "r", encoding="utf-8") as f:
+        poi_data = json.load(f)
+
+    img = Image.new("L", (cols, rows), 0)
+    draw = ImageDraw.Draw(img)
+    for ft in hecras["features"]:
+        if ft["properties"].get("scenario") != "RP50":
+            continue
+        geom = ft["geometry"]
+        coords = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+        for poly in coords:
+            pts = [((p[0] - hb["west"]) / cw, (hb["north"] - p[1]) / ch) for p in poly[0]]
+            if len(pts) >= 3:
+                draw.polygon(pts, fill=1)
+    rp50_mask = np.asarray(img, dtype=bool) & not_ocean
+
+    bt5 = not_ocean & (elev_m <= 5.0)
+    isolated_bt = bt5 & (spill_dm >= 32767)
+    rp50_h20 = rp50_mask & (hand_m <= 20.0) & (spill_dm < 32767)
+
+    rgba_bt = np.zeros((rows, cols, 4), dtype=np.uint8)
+    rgba_bt[bt5] = [248, 113, 113, 185]
+    rgba_bt[isolated_bt] = [185, 28, 28, 225]
+
+    rgba_h = np.zeros((rows, cols, 4), dtype=np.uint8)
+    rgba_h[rp50_h20] = [14, 165, 233, 195]
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 5.2), dpi=240)
+    x0, x1, y0, y1 = 108.96, 109.23, 12.18, 12.33
+    titles = [
+        f"A. Dâng phẳng toàn tỉnh (≤ 5,0 m • IoU = 16,52%)\nTô ngập cả vùng trũng kín cô lập không nối sông",
+        f"B. Khoanh 7 vùng RP50 + HAND ≤ 20 m + Liên thông\nTrong 7 vùng đạt IoU = {str(s['rp50_hand20_iou']).replace('.', ',')}% (≤ 5 m: {s['rp50_hand5_iou_vi']}%)",
+    ]
+    for idx, (ax, ov, ttl) in enumerate(zip(axes, [rgba_bt, rgba_h], titles)):
+        ax.imshow(np.clip(elev_m, 0, 350), extent=[hb["west"], hb["east"], hb["south"], hb["north"]], origin="upper", cmap="YlGn_r", alpha=0.42, vmin=0, vmax=300)
+        ax.imshow(ov, extent=[hb["west"], hb["east"], hb["south"], hb["north"]], origin="upper")
+        for ft in sar_gt["features"]:
+            geom = ft["geometry"]
+            coords = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+            for poly in coords:
+                ring = poly[0]
+                ax.plot([p[0] for p in ring], [p[1] for p in ring], color="#0f172a", linestyle="--", linewidth=1.6)
+        if idx == 1:
+            pxs = [f["geometry"]["coordinates"][0] for f in poi_data["features"]]
+            pys = [f["geometry"]["coordinates"][1] for f in poi_data["features"]]
+            ax.scatter(pxs, pys, s=36, c="#facc15", edgecolors="#0f172a", linewidths=0.9, zorder=6)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
+        ax.set_title(ttl, fontsize=10.2, fontweight="bold")
+        ax.set_xlabel("Kinh độ (°Đ)", fontsize=9.5, fontweight="bold")
+        ax.set_ylabel("Vĩ độ (°B)", fontsize=9.5, fontweight="bold")
+        ax.grid(True, linestyle=":", linewidth=0.5, alpha=0.5)
+
+    handles = [
+        patches.Patch(color="#f87171", label="Dâng phẳng ≤ 5 m (toàn tỉnh)"),
+        patches.Patch(color="#b91c1c", label="Trũng kín không liên thông sông"),
+        patches.Patch(color="#0ea5e9", label="7 vùng RP50 + HAND ≤ 20 m + liên thông"),
+        plt.Line2D([0], [0], color="#0f172a", linestyle="--", lw=1.6, label="Biên Sentinel-1A SAR (Damrey 2017)"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor="#facc15", markeredgecolor="#0f172a", markersize=7, label="Điểm xung yếu tham khảo (nguồn mở)"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=8.8, frameon=True, bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=[0, 0.08, 1, 0.99])
+    out_path = os.path.join(ASSETS_DIR, "bathtub_vs_hand_real_map.png")
+    fig.savefig(out_path, dpi=240, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {out_path}")
+
+
 if __name__ == "__main__":
     make_study_area_map()
     make_method_workflow()
     make_river_bathymetry()
+    make_iou_comparison_chart()
+    make_sar_overlay_validation()
+    make_bathtub_vs_hand_real_map()

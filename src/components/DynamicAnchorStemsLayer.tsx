@@ -99,7 +99,7 @@ function createStemElement(
   let badgeText = '';
   if (p.type === 'hydrology_station') {
     const trend = p.trend === 'up' ? ' ↑' : p.trend === 'down' ? ' ↓' : ' →';
-    badgeText = `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend}`;
+    badgeText = `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend} (Giả lập)`;
   } else if (p.type === 'reservoir' || p.type === 'hydropower') {
     badgeText = `${p.capacity_current_pct?.toFixed(1) ?? '?'}%`;
     if (p.spillway_open) badgeText += ' 🚨XẢ';
@@ -217,7 +217,7 @@ function updateBadgeText(marker: maplibregl.Marker, feature: HydrologyFeature): 
   let badgeText = '';
   if (p.type === 'hydrology_station') {
     const trend = p.trend === 'up' ? ' ↑' : p.trend === 'down' ? ' ↓' : ' →';
-    badgeText = `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend}`;
+    badgeText = `H: ${p.water_level_m?.toFixed(2) ?? '?'}m${trend} (Giả lập)`;
   } else if (p.type === 'reservoir' || p.type === 'hydropower') {
     badgeText = `${p.capacity_current_pct?.toFixed(1) ?? '?'}%`;
     if (p.spillway_open) badgeText += ' 🚨XẢ';

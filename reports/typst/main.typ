@@ -43,21 +43,21 @@
 
 #set heading(numbering: "1.1.")
 #show heading.where(level: 1): it => {
-  block(above: 0.55em, below: 0.25em, sticky: true)[
+  block(above: 0.72em, below: 0.34em, sticky: true)[
     #set text(size: 14pt, weight: "bold", fill: navy)
     #it
-    #v(-0.45em)
+    #v(-0.42em)
     #line(length: 100%, stroke: 0.8pt + deep-blue)
   ]
 }
 #show heading.where(level: 2): it => {
-  block(above: 0.44em, below: 0.20em, sticky: true)[
+  block(above: 0.58em, below: 0.26em, sticky: true)[
     #set text(size: 14pt, weight: "bold", fill: deep-blue)
     #it
   ]
 }
 #show heading.where(level: 3): it => {
-  block(above: 0.38em, below: 0.18em, sticky: true)[
+  block(above: 0.45em, below: 0.20em, sticky: true)[
     #set text(size: 14pt, weight: "bold", style: "italic", fill: rgb("#1E293B"))
     #it
   ]
@@ -139,3 +139,4 @@
 #include "chapters/B_descriptions.typ"
 #include "chapters/C_conclusion.typ"
 #include "chapters/D_references.typ"
+#include "chapters/E_appendix.typ"

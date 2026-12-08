@@ -72,6 +72,7 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
     });
 
     return () => {
+      RiverLayersController.cleanupRiverLayers(map);
       map.remove();
       mapRef.current = null;
       setMapReady(false);

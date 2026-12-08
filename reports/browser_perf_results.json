@@ -1,0 +1,96 @@
+{
+  "measured_at": "2026-12-08T05:41:30Z",
+  "environment": "Chrome Desktop 1280x800 (Intel Core Ultra 7 155U, 31.3 GB RAM, WebGL ANGLE) + Mobile Emulation 390x844 DPR 2 with 4x CPU throttle + Simulated 4G (9 Mbps down / 1.5 Mbps up / 170 ms RTT) against local vite preview (http://127.0.0.1:4173/)",
+  "before_after_scenarios": {
+    "overview_rotate_pan": {
+      "before_avgFps": 23.1,
+      "after_avgFps": 42.9,
+      "before_p5LowFps": 10.0,
+      "after_p5LowFps": 19.9,
+      "before_longTasksMs": 2416,
+      "after_longTasksMs": 755
+    },
+    "nha_trang_zoom_rotate_pan": {
+      "before_avgFps": 18.4,
+      "after_avgFps": 30.9,
+      "before_p5LowFps": 4.0,
+      "after_p5LowFps": 8.6,
+      "before_longTasksMs": 8083,
+      "after_longTasksMs": 4488
+    },
+    "historical_flood_replay_damrey": {
+      "before_avgFps": 16.7,
+      "after_avgFps": 36.0,
+      "before_p5LowFps": 3.7,
+      "after_p5LowFps": 10.0,
+      "before_longTasksMs": 9698,
+      "after_longTasksMs": 2926
+    },
+    "river_studio": {
+      "before_avgFps": 59.7,
+      "after_avgFps": 60.0,
+      "before_p5LowFps": 59.5,
+      "after_p5LowFps": 59.5,
+      "before_longTasksMs": 0,
+      "after_longTasksMs": 0
+    },
+    "mobile_390x844_4x_cpu_touch": {
+      "before_avgFps": 4.6,
+      "after_avgFps": 11.5,
+      "before_p5LowFps": 1.9,
+      "after_p5LowFps": 6.0
+    }
+  },
+  "per_layer_ablation_nha_trang": {
+    "before": {
+      "all_default_layers_on": { "avgFps": 10.9, "p5LowFps": 4.3, "longTaskCount": 52, "longTaskTotalMs": 7844 },
+      "symbols_and_stems_off": { "avgFps": 14.8, "p5LowFps": 4.6, "longTaskCount": 40, "longTaskTotalMs": 6520 },
+      "hydro_water_and_rivers_off": { "avgFps": 17.1, "p5LowFps": 5.5, "longTaskCount": 33, "longTaskTotalMs": 4264 },
+      "hydro_and_hillshade_off": { "avgFps": 13.9, "p5LowFps": 4.6, "longTaskCount": 45, "longTaskTotalMs": 6858 },
+      "dark_urban_basemap": { "avgFps": 15.2, "p5LowFps": 5.4, "longTaskCount": 43, "longTaskTotalMs": 6468 }
+    },
+    "after": {
+      "all_default_layers_on": { "avgFps": 31.7, "p5LowFps": 8.5, "longTaskCount": 24, "longTaskTotalMs": 3090 },
+      "symbols_and_stems_off": { "avgFps": 19.5, "p5LowFps": 5.5, "longTaskCount": 34, "longTaskTotalMs": 5591 },
+      "hydro_rivers_water_off": { "avgFps": 19.3, "p5LowFps": 5.0, "longTaskCount": 40, "longTaskTotalMs": 5276 },
+      "hydro_and_hillshade_off": { "avgFps": 18.6, "p5LowFps": 6.0, "longTaskCount": 41, "longTaskTotalMs": 5521 },
+      "dark_urban_basemap": { "avgFps": 18.7, "p5LowFps": 6.0, "longTaskCount": 38, "longTaskTotalMs": 5476 }
+    }
+  },
+  "memory_tab_switch_4_cycles": {
+    "before_startMB": 205.05,
+    "before_endMB": 205.06,
+    "before_deltaMB": 0.01,
+    "after_startMB": 163.27,
+    "after_endMB": 103.92,
+    "after_deltaMB": -59.35
+  },
+  "cdp_cumulative_metrics": {
+    "before_ScriptDuration_delta_s": 18.34,
+    "after_ScriptDuration_delta_s": 11.04,
+    "before_TaskDuration_delta_s": 48.23,
+    "after_TaskDuration_delta_s": 27.50
+  },
+  "network_4g_emulated": {
+    "cold": {
+      "fcpMs": 1156,
+      "lcpMs": 1156,
+      "domContentLoadedMs": 965,
+      "appInteractiveMs": 1944,
+      "localTransferKB": 528.4,
+      "localRequests": 13,
+      "externalTransferKB": 436.0,
+      "externalRequests": 56
+    },
+    "warm": {
+      "fcpMs": 508,
+      "lcpMs": 508,
+      "domContentLoadedMs": 464,
+      "appInteractiveMs": 732,
+      "localTransferKB": 355.0,
+      "localRequests": 20,
+      "externalTransferKB": 767.2,
+      "externalRequests": 54
+    }
+  }
+}

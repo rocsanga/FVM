@@ -175,7 +175,9 @@
       "discharge_design_m3s": 290,
       "full_supply_level_m": 27.3,
       "dead_storage_level_m": 12,
-      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (18m vs FABDEM 36m): phân biệt giữa cao trình đáy/MNDBT thiết kế và mặt đất thân đập"
     },
     {
       "id": "KH-TD-01",
@@ -221,7 +223,9 @@
       "dead_storage_level_m": 590,
       "head_m": 507,
       "catchment_area_km2": 74.5,
-      "source": "Tham khảo thông số thiết kế Công ty CP Thủy điện miền Trung (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty CP Thủy điện miền Trung (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (606m vs FABDEM 1255m): tọa độ tham khảo lệch lên sườn núi thượng lưu hồ Ea Krông Rou"
     },
     {
       "id": "NT-HO-01",
@@ -264,7 +268,9 @@
       "discharge_design_m3s": 1250,
       "full_supply_level_m": 199.8,
       "dead_storage_level_m": 165,
-      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (178m vs FABDEM 97m): tọa độ tham khảo nằm tại hạ lưu lòng hồ Sông Than"
     },
     {
       "id": "NT-HO-02",
@@ -307,7 +313,9 @@
       "discharge_design_m3s": 980,
       "full_supply_level_m": 153,
       "dead_storage_level_m": 125,
-      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (162m vs FABDEM 187m): chênh lệch giữa điểm đặt ghim vai đập và mực nước hồ Sông Sắt"
     },
     {
       "id": "NT-HO-03",
@@ -350,7 +358,9 @@
       "discharge_design_m3s": 450,
       "full_supply_level_m": 83,
       "dead_storage_level_m": 58,
-      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (87m vs FABDEM 28m): khác biệt giữa cao trình thiết kế hồ Sông Trâu và điểm ghim"
     },
     {
       "id": "NT-HO-04",
@@ -393,7 +403,9 @@
       "discharge_design_m3s": 210,
       "full_supply_level_m": 52.5,
       "dead_storage_level_m": 35,
-      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty TNHH MTV Khai thác CTTL Khánh Hòa (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (52m vs FABDEM 118m): tọa độ tham khảo lệch về sườn đồi quanh hồ Tân Giang"
     },
     {
       "id": "NT-TD-01",
@@ -437,7 +449,9 @@
       "discharge_design_m3s": 850,
       "full_supply_level_m": 1042.8,
       "dead_storage_level_m": 1018,
-      "source": "Tham khảo thông số thiết kế Công ty CP Thủy điện Đa Nhim - Hàm Thuận - Đa Mi (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)"
+      "source": "Tham khảo thông số thiết kế Công ty CP Thủy điện Đa Nhim - Hàm Thuận - Đa Mi (mực nước/lưu lượng khởi tạo dùng cho mô phỏng)",
+      "coordinate_status": "vi_tri_tham_khao",
+      "coordinate_audit_cause": "Lệch cao độ >15m (980m vs FABDEM 1068m): chênh giữa cao trình hồ chứa Đa Nhim và điểm sườn đập"
     }
   ],
   "source": "Tổng hợp tham khảo hồ sơ kỹ thuật Chi cục Thủy lợi Khánh Hòa - Ninh Thuận & Kịch bản mô phỏng FVM 3D (không thay thế số liệu vận hành trực tiếp)"

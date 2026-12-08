@@ -17,14 +17,14 @@
     "totalPoints": 2570041
   },
   "stats": {
-    "riverSeedCells": 43719,
+    "riverSeedCells": 43747,
     "lakeSeedCells": 13984,
     "oceanCells": 1058362,
-    "connectedFloodplainCells": 289546,
-    "pluvialPondingCells": 39616,
+    "connectedFloodplainCells": 289518,
+    "pluvialPondingCells": 39609,
     "maxSpillRiseMeters": 16.0,
     "binaryRawBytes": 25700422,
-    "binaryGzipBytes": 3734714
+    "binaryGzipBytes": 3734064
   },
   "stations": [
     {
@@ -73,7 +73,7 @@
       "index": 7,
       "id": "NT-TV-01",
       "lon": 108.975,
-      "lat": 11.9767
+      "lat": 11.5767
     },
     {
       "index": 8,
