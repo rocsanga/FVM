@@ -157,7 +157,7 @@
   set table(
     stroke: 0.5pt + luma(200),
     inset: (x: 10pt, y: 6pt),
-    align: left,
+    align: left + horizon,
   )
 
   // ── Trích dẫn khối ────────────────────────────────────────────────────

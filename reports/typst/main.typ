@@ -17,7 +17,7 @@
   header: context {
     if counter(page).get().first() > 1 {
       align(right)[
-        #set text(size: 10pt, style: "italic", fill: luma(110))
+        #set text(size: 14pt, style: "italic", fill: luma(110))
 
       ]
       v(-0.55em)
@@ -29,7 +29,7 @@
       line(length: 100%, stroke: 0.4pt + luma(200))
       v(-0.4em)
       align(center)[
-        #set text(size: 11pt, fill: luma(80))
+        #set text(size: 14pt, fill: luma(80))
         #counter(page).display()
       ]
     }
@@ -63,14 +63,16 @@
   ]
 }
 
-#show raw: set text(size: 11pt)
+#show raw: set text(font: ("Consolas", "Courier New"), size: 14pt)
+#show link: it => if type(it.dest) == str { text(fill: accent-blue, underline(it)) } else { it }
 #set table(
   inset: (x: 3.0pt, y: 1.8pt),
   stroke: 0.5pt + border-gray,
+  align: horizon,
   fill: (_, y) => if y == 0 { deep-blue } else if calc.odd(y) { soft-bg } else { white },
 )
 #show table: set par(justify: false, leading: 0.34em)
-#show table: set text(size: 12pt)
+#show table: set text(size: 14pt)
 #show table.cell.where(y: 0): set text(fill: white, weight: "bold")
 
 #set figure(gap: 0.26em)
@@ -78,7 +80,7 @@
 #show figure.where(kind: table): set figure(supplement: [Bảng])
 #show figure.where(kind: table): set figure.caption(position: top)
 #show figure.where(kind: image): set figure(supplement: [Hình])
-#show figure.caption: set text(size: 13pt, style: "italic", fill: rgb("#334155"))
+#show figure.caption: set text(size: 14pt, style: "italic", fill: rgb("#334155"))
 
 // ============================================================================
 // TRANG BÌA (COVER PAGE) — Đối chiếu quy định ẩn danh của cuộc thi trước khi nộp
@@ -96,7 +98,7 @@
 )[
   #align(center)[
     #v(1.4em)
-    #text(size: 12pt, weight: "bold", fill: deep-blue)[CUỘC THI KHOA HỌC KỸ THUẬT CẤP TỈNH]
+    #text(size: 12pt, weight: "bold", fill: deep-blue)[CUỘC THI KHOA HỌC KỸ THUẬT]
     #v(0.25em)
     #text(size: 15pt, weight: "bold", fill: navy)[BÁO CÁO KẾT QUẢ NGHIÊN CỨU]
 
@@ -131,7 +133,7 @@
 #include "chapters/A_info.typ"
 #pagebreak()
 #align(center)[
-  #text(size: 14.5pt, weight: "bold", fill: navy)[MỤC LỤC]
+  #text(size: 14pt, weight: "bold", fill: navy)[MỤC LỤC]
 ]
 #v(0.25em)
 #outline(title: none, depth: 2, indent: 1.4em)

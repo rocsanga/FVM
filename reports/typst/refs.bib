@@ -1,24 +1,289 @@
-@misc{fvm,
-  title = {FVM 3D: Hệ thống bản đồ thủy văn và địa hình},
-  author = {{Dự án FVM}},
+% Cơ sở dữ liệu tài liệu tham khảo cho bộ báo cáo FVM 3D
+% Quy ước:
+% - Tuyệt đối không tự bịa URL, DOI, số trang hay tên đồng tác giả chưa có căn cứ.
+% - Mọi mục chưa đủ căn cứ đối chiếu hoặc thiếu trang/DOI trong kho dự án được ghi rõ ở % VERIFICATION và trường note.
+
+@misc{qd05_2020,
+  % VERIFICATION: Xác minh một phần — Mã văn bản QĐ 05/2020 và ngưỡng Đồng Trăng có trong src/services/physicalFloodSimulationService.ts; chưa lưu bản toàn văn PDF/URL trong kho.
+  title = {Quyết định số 05/2020/QĐ-TTg quy định mực nước tương ứng với các cấp báo động lũ trên các sông thuộc phạm vi cả nước},
+  author = {{Thủ tướng Chính phủ}},
+  address = {Hà Nội},
+  year = {2020},
+  note = {[Xác minh một phần qua mã văn bản và ngưỡng Đồng Trăng trong mã nguồn; chưa có bản toàn văn/URL đối chiếu trong kho]}
+}
+
+@misc{ifrc2017,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — historical_flood_events.json dẫn nguồn Đài KTTV Nam Trung Bộ/báo chí, không có tệp hoặc URL của IFRC/ReliefWeb.
+  title = {Vietnam: Typhoon Damrey — Emergency Plan of Action & Situation Reports},
+  author = {{IFRC & VNRC}},
+  publisher = {ReliefWeb},
+  year = {2017},
+  month = {11},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho]}
+}
+
+@article{nobre2011,
+  % VERIFICATION: Xác minh trong kho — Khớp reports/KE_HOACH_CHI_TIET_HOAN_THIEN_DU_AN.md:796 (404(1-2), 13-29); thiếu danh sách đồng tác giả/DOI trong kho.
+  title = {Height Above the Nearest Drainage (HAND)},
+  author = {{A. D. Nobre et al.}},
+  journal = {J. Hydrol.},
+  volume = {404},
+  number = {1-2},
+  pages = {13--29},
+  year = {2011},
+  note = {[Xác minh trong kho qua hồ sơ kế hoạch; thiếu danh sách đồng tác giả/DOI]}
+}
+
+@article{macchione2019,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Chỉ xuất hiện trong D_references.typ và B123.typ; không có tài liệu đối chiếu khác trong kho.
+  title = {Moving to 3-D flood hazard maps for enhancing risk communication},
+  author = {Macchione, F. and Costabile, P. and Costanzo, C. and De Santis, R.},
+  journal = {Environ. Model. Softw.},
+  volume = {111},
+  pages = {510--522},
+  year = {2019},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu DOI]}
+}
+
+@article{hawker2022,
+  % VERIFICATION: Xác minh một phần — Hawker et al., 2022 và FABDEM v1.2 (CC BY-NC-SA 4.0) xác nhận trong readme.md và scripts/ingest_fabdem.py; chi tiết tập 17(2), 024016 chỉ ghi trong hồ sơ báo cáo.
+  title = {A 30 m global map of elevation with forests and buildings removed (FABDEM)},
+  author = {{L. Hawker et al.}},
+  journal = {Environ. Res. Lett.},
+  volume = {17},
+  number = {2},
+  year = {2022},
+  note = {Mã bài 024016, giấy phép CC BY-NC-SA 4.0 [Xác minh một phần; số tập/bài và DOI chưa đối chiếu tệp gốc trong kho]}
+}
+
+@misc{nasa2020,
+  % VERIFICATION: Xác minh đầy đủ — Khớp reports/KE_HOACH_CHI_TIET_HOAN_THIEN_DU_AN.md:795 (DOI: 10.5067/MEaSUREs/NASADEM/NASADEM_NC.001; lưu ý nhãn V001/NC.001).
+  title = {NASADEM Merged DEM Global 1 arc second V001},
+  author = {{NASA JPL}},
+  publisher = {NASA LP DAAC},
+  year = {2020},
+  doi = {10.5067/MEaSUREs/NASADEM/NASADEM_NC.001}
+}
+
+@misc{gebco2026,
+  % VERIFICATION: Xác minh một phần — gebco_coastal_bathymetry_zones.json xác nhận IHO-IOC GEBCO 2026 Grid (15 arc-sec); tên miền gebco.net chỉ ghi trong hồ sơ báo cáo.
+  title = {GEBCO 2026 Gridded Bathymetry Data},
+  author = {{GEBCO Compilation Group}},
+  publisher = {gebco.net},
   year = {2026},
-  note = {Mã nguồn và tài liệu dự án}
+  note = {[Xác minh một phần; tên miền gebco.net chỉ ghi trong hồ sơ, chưa đối chiếu URL trực tiếp]}
+}
+
+@article{linke2019,
+  % VERIFICATION: Xác minh một phần — Linke et al., 2019 và HydroATLAS v1.0 xác nhận trong readme.md và lakeatlas_*.geojson; số báo Sci. Data 6, 283 chỉ ghi trong hồ sơ báo cáo.
+  title = {Global hydro-environmental sub-basin and river reach characteristics at high spatial resolution (HydroATLAS / RiverATLAS)},
+  author = {{S. Linke et al.}},
+  journal = {Sci. Data},
+  volume = {6},
+  year = {2019},
+  note = {Mã bài 283 [Xác minh một phần; số báo và DOI chưa đối chiếu tệp gốc trong kho]}
+}
+
+@misc{esa2017,
+  % VERIFICATION: Xác minh một phần — sentinel1_flood_groundtruth_2017.geojson xác nhận Sentinel-1A C-band SAR, 2017-11-05T10:48:32Z, ESA Copernicus Open Access Hub; ngày ảnh nền 12/10/2017 và chế độ IW GRD lấy từ hồ sơ báo cáo, không còn tệp raster gốc 10 m trong kho.
+  title = {Copernicus Sentinel-1A SAR IW GRD (VV+VH, 10 m)},
+  author = {{ESA}},
+  year = {2017},
+  note = {Bão Damrey 05/11/2017 và ảnh nền 12/10/2017 [Xác minh một phần; không còn tệp raster gốc 10 m trong kho]}
+}
+
+@misc{usda1986,
+  % VERIFICATION: Xác minh một phần — Công thức SCS-CN (Ia = 0,2 S) cài đặt trong src/services/physicalFloodSimulationService.ts; thông tin ấn bản TR-55, 1986 chỉ ghi trong hồ sơ báo cáo.
+  title = {Urban Hydrology for Small Watersheds (TR-55)},
+  author = {{USDA Soil Conservation Service}},
+  year = {1986},
+  note = {[Xác minh một phần qua công thức SCS-CN trong mã nguồn; chi tiết ấn bản TR-55 chưa đối chiếu tệp gốc trong kho]}
+}
+
+@article{barnes2014,
+  % VERIFICATION: Xác minh một phần — Thuật toán Priority-Flood cài đặt trong scripts/build_hydro_connectivity_raster.py và src/services/hydroFloodSpreadEngine.ts; chi tiết bài báo chỉ ghi trong hồ sơ báo cáo.
+  title = {Priority-Flood: An optimal depression-filling and watershed-labeling algorithm},
+  author = {Barnes, R. and Lehman, C. and Mulla, D.},
+  journal = {Comput. Geosci.},
+  volume = {62},
+  pages = {117--127},
+  year = {2014},
+  note = {[Xác minh một phần qua cài đặt thuật toán trong kho; chi tiết bài báo/DOI chưa đối chiếu]}
+}
+
+@article{abt1989,
+  % VERIFICATION: Xác minh một phần — Ngưỡng v×h ≥ 0,64 m2/s dùng trong hệ thống; chi tiết bài báo JAWRA 1989 chỉ ghi trong hồ sơ báo cáo.
+  title = {Human stability in a high flood hazard zone},
+  author = {{S. R. Abt et al.}},
+  journal = {J. Am. Water Resour. Assoc.},
+  volume = {25},
+  number = {4},
+  pages = {881--890},
+  year = {1989},
+  note = {[Xác minh một phần qua ngưỡng cuốn trôi trong mã nguồn; chi tiết bài báo/DOI chưa đối chiếu]}
+}
+
+@article{breiman2001,
+  % VERIFICATION: Xác minh đầy đủ — Khớp chính xác tại scripts/train_geoai_model.py:721 và reports/KE_HOACH_CHI_TIET_HOAN_THIEN_DU_AN.md:799.
+  title = {Random Forests},
+  author = {Breiman, L.},
+  journal = {Machine Learning},
+  volume = {45},
+  number = {1},
+  pages = {5--32},
+  year = {2001}
+}
+
+@article{ngo2020,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ & THIẾU TRANG — Chỉ có trong D_references.typ và B123.typ; thiếu số trang và DOI; chưa có tệp đối chiếu trong kho.
+  title = {Applying Random Forest approach in forecasting flash flood susceptibility area in Lao Cai region},
+  author = {{T. P. T. Ngo et al.}},
+  journal = {J. Min. Earth Sci.},
+  volume = {61},
+  number = {3},
+  year = {2020},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu trang/DOI]}
+}
+
+@article{nguyen2022,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Chỉ có trong D_references.typ và B123.typ; chưa có tệp đối chiếu trong kho.
+  title = {A novel hybrid approach to flood susceptibility assessment based on machine learning and land use change: a river watershed in Vietnam},
+  author = {{H. D. Nguyen et al.}},
+  journal = {Hydrol. Sci. J.},
+  volume = {67},
+  number = {7},
+  pages = {1065--1083},
+  year = {2022},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu DOI]}
+}
+
+@article{pham2021,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ & THIẾU MÃ BÀI — Chỉ có trong D_references.typ và B123.typ; thiếu mã bài/số trang và DOI; chưa có tệp đối chiếu trong kho.
+  title = {Can deep learning algorithms outperform conventional machine learning for flood susceptibility mapping?},
+  author = {{B. T. Pham et al.}},
+  journal = {J. Hydrol.},
+  volume = {595},
+  year = {2021},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu mã bài/số trang và DOI]}
+}
+
+@article{teng2017,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Chỉ có trong D_references.typ, B123.typ và poster.typ; chưa có tệp đối chiếu trong kho.
+  title = {Flood inundation modelling: A review of methods, recent advances and uncertainty analysis},
+  author = {{J. Teng et al.}},
+  journal = {Environ. Model. Softw.},
+  volume = {90},
+  pages = {201--216},
+  year = {2017},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu DOI]}
+}
+
+@article{twele2016,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Chỉ có trong D_references.typ và B123.typ; chưa có tệp đối chiếu trong kho.
+  title = {Sentinel-1-based flood mapping: a fully automated processing chain},
+  author = {{A. Twele et al.}},
+  journal = {Int. J. Remote Sens.},
+  volume = {37},
+  number = {13},
+  pages = {2990--3004},
+  year = {2016},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu DOI]}
+}
+
+@article{zheng2018,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Chỉ có trong D_references.typ và B123.typ; chưa có tệp đối chiếu trong kho.
+  title = {River channel geometry and rating curve estimation using Height above the Nearest Drainage},
+  author = {{X. Zheng et al.}},
+  journal = {J. Am. Water Resour. Assoc.},
+  volume = {54},
+  number = {4},
+  pages = {785--806},
+  year = {2018},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu DOI]}
+}
+
+@article{cunge1969,
+  % VERIFICATION: Xác minh một phần — Công thức Muskingum cài đặt trong src/services/physicalFloodSimulationService.ts; chi tiết bài báo 1969 chỉ ghi trong hồ sơ báo cáo.
+  title = {On the subject of a flood propagation computation method (Muskingum method)},
+  author = {Cunge, J. A.},
+  journal = {J. Hydraul. Res.},
+  volume = {7},
+  number = {2},
+  pages = {205--230},
+  year = {1969},
+  note = {[Xác minh một phần qua cài đặt Muskingum trong mã nguồn; chi tiết bài báo/DOI chưa đối chiếu]}
+}
+
+@article{otsu1979,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Ngưỡng Otsu chỉ nhắc trong văn bản B4.typ và D_references.typ; không có mã xử lý ảnh gốc trong kho để đối chiếu.
+  title = {A threshold selection method from gray-level histograms},
+  author = {Otsu, N.},
+  journal = {IEEE Trans. Syst. Man Cybern.},
+  volume = {9},
+  number = {1},
+  pages = {62--66},
+  year = {1979},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu mã xử lý ảnh gốc và DOI]}
+}
+
+@article{lee1980,
+  % VERIFICATION: CHƯA ĐỦ CĂN CỨ TRONG KHO — Bộ lọc đốm Lee chỉ nhắc trong báo cáo Markdown và B4.typ; không có mã GEE/tệp gốc trong kho để đối chiếu.
+  title = {Digital image enhancement and noise filtering by use of local statistics},
+  author = {Lee, J.-S.},
+  journal = {IEEE Trans. Pattern Anal. Mach. Intell.},
+  volume = {2},
+  number = {2},
+  pages = {165--168},
+  year = {1980},
+  note = {[Chưa đủ căn cứ đối chiếu trong kho; thiếu mã xử lý ảnh gốc và DOI]}
+}
+
+@article{horn1981,
+  % VERIFICATION: Xác minh đầy đủ — Khớp reports/KE_HOACH_CHI_TIET_HOAN_THIEN_DU_AN.md:800 và cài đặt Horn 3×3 trong scripts/train_geoai_model.py.
+  title = {Hill shading and the reflectance map},
+  author = {Horn, B. K. P.},
+  journal = {Proc. IEEE},
+  volume = {69},
+  number = {1},
+  pages = {14--47},
+  year = {1981}
+}
+
+@article{pedregosa2011,
+  % VERIFICATION: Xác minh một phần — Thư viện scikit-learn dùng thực tế trong scripts/train_geoai_model.py; chi tiết bài báo JMLR 2011 chỉ ghi trong hồ sơ báo cáo.
+  title = {Scikit-learn: Machine learning in Python},
+  author = {{F. Pedregosa et al.}},
+  journal = {J. Mach. Learn. Res.},
+  volume = {12},
+  pages = {2825--2830},
+  year = {2011},
+  note = {[Xác minh một phần qua sử dụng scikit-learn trong mã nguồn; chi tiết bài báo/DOI chưa đối chiếu]}
+}
+
+@misc{openmeteo2023,
+  % VERIFICATION: Xác minh đầy đủ — Khớp reports/KE_HOACH_CHI_TIET_HOAN_THIEN_DU_AN.md:798 và cấu hình API trong mã nguồn.
+  title = {Open-Meteo: Free Weather API for Open-Source and Non-Commercial Projects},
+  author = {Zippenfenig, P.},
+  year = {2023},
+  url = {https://open-meteo.com/}
 }
 
 @misc{maplibre,
+  % VERIFICATION: Xác minh trong kho — Khớp package.json (maplibre-gl 5.2.0) và refs.bib gốc.
   title = {MapLibre GL JS Documentation},
   author = {{MapLibre}},
-  howpublished = {https://maplibre.org/maplibre-gl-js/docs/}
+  url = {https://maplibre.org/maplibre-gl-js/docs/}
 }
 
-@misc{opentopography,
-  title = {OpenTopography},
-  author = {{OpenTopography}},
-  howpublished = {https://opentopography.org/}
+@misc{nq202_2025,
+  % VERIFICATION: Xác minh một phần — Tên Nghị quyết số 202/2025/QH15 về hợp nhất tỉnh Khánh Hòa mới với 65 ĐVHC được nhắc trong báo cáo dự án; chưa lưu bản toàn văn hoặc URL chính thức trong kho.
+  title = {Nghị quyết số 202/2025/QH15},
+  author = {{Quốc hội khóa XV}},
+  year = {2025},
+  note = {[Xác minh một phần qua tên văn bản trong hồ sơ dự án; chưa có bản toàn văn/URL đối chiếu trong kho]}
 }
 
-@misc{typst,
-  title = {Typst Documentation},
-  author = {{Typst}},
-  howpublished = {https://typst.app/docs/}
-}
+% Các mục tham chiếu cũ chưa trích dẫn trong báo cáo chính (giữ chú thích để không xuất thừa):
+% @misc{fvm, title = {FVM 3D: Hệ thống bản đồ thủy văn và địa hình}, author = {{Dự án FVM}}, year = {2026}}
+% @misc{opentopography, title = {OpenTopography}, author = {{OpenTopography}}, howpublished = {https://opentopography.org/}}
+% @misc{typst, title = {Typst Documentation}, author = {{Typst}}, howpublished = {https://typst.app/docs/}}

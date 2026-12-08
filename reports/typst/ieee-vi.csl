@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="vi-VN">
+  <info>
+    <title>IEEE Vietnamese (FVM 3D)</title>
+    <id>http://www.zotero.org/styles/ieee-vi</id>
+    <link href="http://www.zotero.org/styles/ieee-vi" rel="self"/>
+    <category citation-format="numeric"/>
+    <updated>2026-12-08T00:00:00+00:00</updated>
+    <summary>CSL 1.0.1 numeric IEEE-style citation for Vietnamese academic reports, explicitly rendering publisher, publisher-place, DOI, URL, and verification notes.</summary>
+  </info>
+
+  <locale>
+    <terms>
+      <term name="page" form="short">tr.</term>
+      <term name="and">và</term>
+      <term name="et-al">et al.</term>
+    </terms>
+  </locale>
+  <locale xml:lang="vi">
+    <terms>
+      <term name="page" form="short">tr.</term>
+      <term name="and">và</term>
+      <term name="et-al">et al.</term>
+    </terms>
+  </locale>
+  <locale xml:lang="vi-VN">
+    <terms>
+      <term name="page" form="short">tr.</term>
+      <term name="and">và</term>
+      <term name="et-al">et al.</term>
+    </terms>
+  </locale>
+
+  <macro name="author">
+    <names variable="author" delimiter=", ">
+      <name initialize-with=". " delimiter=", " and="text" delimiter-precedes-last="never"/>
+    </names>
+  </macro>
+
+  <macro name="issued">
+    <date variable="issued">
+      <date-part name="month" form="numeric" suffix="/"/>
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout delimiter=", ">
+      <group prefix="[" suffix="]">
+        <text variable="citation-number"/>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography entry-spacing="0" second-field-align="flush">
+    <layout suffix=".">
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <group delimiter=", ">
+        <text macro="author"/>
+        <text variable="title" font-style="italic"/>
+        <text variable="container-title"/>
+        <text variable="volume" prefix="tập "/>
+        <text variable="issue" prefix="số "/>
+        <group delimiter=" ">
+          <label variable="page" form="short"/>
+          <text variable="page"/>
+        </group>
+        <text variable="publisher"/>
+        <text variable="publisher-place"/>
+        <text macro="issued"/>
+        <text variable="DOI" prefix="DOI: "/>
+        <text variable="URL"/>
+      </group>
+      <text variable="note" prefix=". "/>
+    </layout>
+  </bibliography>
+</style>

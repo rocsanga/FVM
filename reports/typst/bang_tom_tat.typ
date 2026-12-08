@@ -113,16 +113,16 @@
   column-gutter: 10pt,
   align: horizon,
   [
-    - *Thực tế:* Khánh Hòa mới (hơn 8.500 km²) dốc mạnh từ núi cao xuống biển, nên khi mưa bão, nước sông dâng rất nhanh.
-    - *Vấn đề cũ:* Bản đồ phẳng (2D) khó thấy độ dốc; phần mềm thủy lực chuyên ngành đòi hỏi đào tạo chuyên môn sâu.
-    - *Giải pháp:* Nguyên mẫu bản đồ nổi 3D mở ngay trên trình duyệt web & điện thoại, tích hợp địa hình nhẹ (#m.dem_grid.file_mb_vi MB) để minh họa vùng dễ ngập.
+    - *Thực tế:* Tỉnh Khánh Hòa mới rộng hơn 8.500 km², địa hình dốc mạnh từ núi cao xuống biển nên khi mưa bão, nước sông dâng rất nhanh.
+    - *Hạn chế hiện có:* Bản đồ phẳng 2D khó thấy độ dốc, còn phần mềm thủy lực chuyên ngành đòi hỏi đào tạo chuyên môn sâu.
+    - *Giải pháp:* Xây dựng nguyên mẫu bản đồ địa hình 3D chạy trực tiếp trên trình duyệt web và điện thoại, tích hợp lưới địa hình nhẹ #m.dem_grid.file_mb_vi MB để minh họa vùng dễ ngập.
   ],
   grid(
     columns: (1fr, 1fr),
     column-gutter: 6pt,
     row-gutter: 5.5pt,
     kpi-chip("> 8.500 km²", "65 xã, phường toàn tỉnh"),
-    kpi-chip("32 điểm", "9 trạm sông*, 13 mưa, 10 hồ"),
+    kpi-chip("32 điểm", "9 trạm giả lập, 13 mưa, 10 hồ"),
     kpi-chip("3 trận lũ", "Tái hiện 2017 • 2018 • 2025"),
     kpi-chip("WebGL 3D", "Chạy trực tiếp trên Web & ĐT"),
   ),
@@ -143,8 +143,8 @@
       radius: 4pt,
       inset: (x: 8pt, y: 5.5pt),
     )[
-      *Cách cũ ("Nước dâng ngang"):* \
-      Cứ thấy vùng nào thấp hơn mực nước đặt trước là tô ngập, dẫn đến *báo ngập nhầm* cả những thung lũng kín trên núi cao dù nước sông không chảy tới được.
+      *Cách cũ theo kiểu nước dâng ngang:* \
+      Mọi vùng thấp hơn mực nước đặt trước đều bị tô ngập, dẫn đến *báo ngập nhầm* cả những thung lũng kín trên núi cao dù nước sông không chảy tới được.
     ]
     #v(4.5pt)
     #block(
@@ -155,7 +155,7 @@
       inset: (x: 8pt, y: 5.5pt),
     )[
       *Cách tiếp cận của FVM 3D:* \
-      Chỉ minh họa ngập khi *nước tràn liên thông từ lòng sông tới được* và dựa vào *độ cao so với mặt sông gần nhất (HAND)*. Nhờ đó cắt bỏ ngập ảo trên đồi núi.
+      Chỉ minh họa ngập khi *nước tràn liên thông từ lòng sông tới được* và dựa vào chỉ số *độ cao so với mặt sông gần nhất HAND*. Nhờ đó cắt bỏ ngập ảo trên đồi núi.
     ]
   ],
   [
@@ -170,7 +170,7 @@
     #v(2pt)
     #align(center)[
       #text(size: 7.8pt, style: "italic", fill: rgb("#475569"))[
-        Minh họa mặt cắt từ núi xuống biển: Cách cũ tô ngập nhầm thung lũng kín (trên); cách mới chỉ tính vùng nước sông chảy tới được (dưới).
+        Minh họa mặt cắt từ núi xuống biển: phần trên là cách cũ tô ngập nhầm thung lũng kín; phần dưới là cách mới chỉ tính vùng nước sông chảy tới được.
       ]
     ]
   ],
@@ -236,15 +236,15 @@
   column-gutter: 8pt,
   block(width: 100%, fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 5.5pt)[
     *1. Xoay & phóng to địa hình 3D:* \
-    Nhìn rõ núi, đồng bằng, vịnh biển và mạng sông của #m.study_area.admin_units ĐVHC; bấm vào điểm bất kỳ để tra độ cao (#m.dem_grid.resolution_m_vi m).
+    Quan sát rõ núi, đồng bằng, vịnh biển và mạng sông của #m.study_area.admin_units đơn vị hành chính; bấm vào điểm bất kỳ để tra độ cao trên lưới #m.dem_grid.resolution_m_vi m.
   ],
   block(width: 100%, fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 5.5pt)[
     *2. Theo dõi mưa, sông & hồ chứa:* \
-    Cập nhật mưa Open-Meteo trực tuyến, theo dõi 9 trạm sông (*mô phỏng giả lập*), 13 trạm mưa, 10 hồ và mô phỏng kịch bản 6 giờ *(chưa kiểm định bằng số đo thực tế)*.
+    Cập nhật mưa Open-Meteo trực tuyến, theo dõi 9 trạm sông mô phỏng giả lập, 13 trạm mưa, 10 hồ và chạy kịch bản 6 giờ nhưng chưa kiểm định bằng số đo thực tế.
   ],
   block(width: 100%, fill: soft-bg, stroke: 0.6pt + rgb("#CBD5E1"), radius: 4pt, inset: 5.5pt)[
     *3. Tua lại 3 trận lũ lịch sử:* \
-    Xem lại diễn biến 72 giờ của lũ 2017, 2018, 2025; tách màu vùng *nước sông tràn* và *mưa đọng trũng kín*.
+    Xem lại diễn biến 72 giờ của lũ 2017, 2018, 2025; phân tách màu vùng *nước sông tràn* và vùng *mưa đọng trũng kín*.
   ],
 )
 
@@ -263,8 +263,8 @@
     inset: (x: 8pt, y: 6.5pt),
   )[
     *Những kết quả định lượng đã kiểm chứng:*
-    - *Địa hình nhẹ, sát ở đồng bằng:* Tệp địa hình web chỉ #m.dem_grid.file_mb_vi MB; sai số hạ mẫu đồng bằng thấp đạt *#m.dem_grid.lowland_mae_vi m* so với FABDEM 30 m (giảm #m.dem_grid.improvement_range_pct_vi so với lưới cũ); Chrome đạt #vi(bp.overview_rotate_pan.after_avgFps) FPS toàn cảnh & #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS tái hiện lũ.
-    - *Đối chiếu bão Damrey (2017):* Trên toàn tỉnh, các cách tự động chỉ đạt IoU ≤ #m.sar_iou.global_bathtub_max_iou_vi%. #m.standardization.h2_conclusion
+    - *Địa hình nhẹ, sát ở đồng bằng:* Tệp địa hình web chỉ nặng #m.dem_grid.file_mb_vi MB; sai số hạ mẫu đồng bằng thấp đạt *#m.dem_grid.lowland_mae_vi m* so với FABDEM 30 m, giảm #m.dem_grid.improvement_range_pct_vi so với lưới cũ. Chrome đạt #vi(bp.overview_rotate_pan.after_avgFps) FPS toàn cảnh và #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS tái hiện lũ.
+    - *Đối chiếu bão Damrey năm 2017:* Trên toàn tỉnh, các cách tự động chỉ đạt IoU ≤ #m.sar_iou.global_bathtub_max_iou_vi%. #m.standardization.h2_conclusion
   ],
   block(
     width: 100%,
@@ -275,7 +275,7 @@
     inset: (x: 8pt, y: 6.5pt),
   )[
     *Minh bạch hạn chế & Lưu ý khi sử dụng:*
-    - *Công bố thẳng kết quả chưa đạt:* Đề tài tự công bố cả kết quả chưa đạt (học máy Rừng ngẫu nhiên đạt F1 = #vi(m.ml.rf_f1) ở vùng Nam, dự báo 1D có NSE âm từ +24h nên đã tắt), còn #m.monitoring_network.outliers_gt_15m/32 điểm gắn cờ *vị trí tham khảo* và chưa đo trên điện thoại thật/khảo sát SUS học sinh.
+    - *Công bố thẳng kết quả chưa đạt:* Ở vùng Nam, mô hình Rừng ngẫu nhiên đạt F1 = #vi(m.ml.rf_f1), còn dự báo 1D có NSE âm từ +24 giờ nên đã tắt. Hiện #m.monitoring_network.outliers_gt_15m/32 điểm gắn cờ *vị trí tham khảo* và chưa đo điện thoại thật hay khảo sát SUS học sinh.
     - *Phạm vi sử dụng:* Đây là *công cụ học tập và minh họa kịch bản tham khảo*, *không thay thế* bản tin hay lệnh sơ tán của cơ quan Khí tượng Thủy văn.
   ],
 )

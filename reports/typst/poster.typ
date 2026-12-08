@@ -28,6 +28,7 @@
 #set enum(spacing: 0.42em, body-indent: 0.55em)
 #set table(
   inset: (x: 10pt, y: 9pt),
+  align: horizon,
   stroke: 0.9pt + rgb("#93C5FD"),
 )
 #show table: set par(justify: false)
@@ -149,7 +150,7 @@
           #v(6pt)
           #text(size: 30.5pt, fill: rgb("#0F172A"))[
             - *Người dùng mục tiêu:* Học sinh/giáo viên STEM, người dân vùng trũng và cán bộ cơ sở.
-            - *Giá trị thực tiễn:* Đưa địa hình kép 3D và lưới thủy lực nhẹ (#m.dem_grid.file_mb_vi MB) lên trình duyệt web mà không cần phần mềm GIS chuyên sâu.
+            - *Giá trị thực tiễn:* Đưa địa hình kép 3D và lưới thủy lực nhẹ #m.dem_grid.file_mb_vi MB lên trình duyệt web mà không cần phần mềm GIS chuyên sâu.
           ]
         ],
 
@@ -160,16 +161,16 @@
             [
               #set par(leading: 0.56em, spacing: 0.54em)
               #set list(spacing: 0.54em)
-              - *Địa hình dốc Khánh Hòa mới:* Diện tích > #stat[8.500 km²] (#stat[#m.study_area.admin_units] ĐVHC) chuyển tiếp nhanh từ đỉnh > #stat[2.060 m] xuống đồng bằng hẹp; bão Damrey (11/2017) đẩy đỉnh Đồng Trăng lên #stat[12,18 m].
-              - *Vấn đề dâng nước phẳng (Bathtub):* Tô ngập mọi ô thấp hơn mực đặt trước làm ngập ảo cả thung lũng kín trên núi.
-              - *Hướng xử lý:* Ràng buộc chỉ số *HAND* + tràn bờ liên thông *Priority-Flood* trên WebGL nhẹ.
+              - *Địa hình dốc Khánh Hòa mới:* Diện tích hơn #stat[8.500 km²] gồm #stat[#m.study_area.admin_units] ĐVHC, chuyển tiếp nhanh từ đỉnh cao hơn #stat[2.060 m] xuống đồng bằng hẹp; đỉnh Đồng Trăng từng đạt #stat[12,18 m], vượt mức báo động lũ @qd05_2020 trong bão Damrey tháng 11/2017 @ifrc2017.
+              - *Vấn đề dâng nước phẳng:* Tô ngập mọi ô thấp hơn mực đặt trước làm ngập ảo cả thung lũng kín trên núi.
+              - *Hướng xử lý:* Ràng buộc chỉ số *HAND* @nobre2011 và tràn bờ liên thông *Priority-Flood* trên WebGL nhẹ.
             ],
             grid(
               columns: (1fr, 1fr, 1fr),
               column-gutter: 8pt,
               kpi-chip("Quy mô vùng", "> 8.500 km² • 65 ĐVHC"),
               kpi-chip("Biên độ địa hình", "> 2.060 m → Biển"),
-              kpi-chip("Đỉnh Damrey 2017", "12,18 m (Đồng Trăng)"),
+              kpi-chip("Đỉnh Damrey 2017", "12,18 m tại Đồng Trăng"),
             ),
             align(center + horizon)[
               #block(width: 100%, stroke: 1.5pt + rgb("#CBD5E1"), radius: 8pt, clip: true)[
@@ -178,7 +179,7 @@
             ],
             align(center)[
               #text(size: 22.5pt, style: "italic", fill: rgb("#475569"))[
-                Hình 1: Ngập ảo khi dâng nước phẳng (A) và cách cắt ngập ảo vùng núi bằng HAND + liên thông (B).
+                Hình 1: Ngập ảo khi dâng nước phẳng ở phần A và cách cắt ngập ảo vùng núi bằng HAND cùng liên thông ở phần B.
               ]
             ],
           )
@@ -197,10 +198,10 @@
             )[
               #set par(leading: 0.56em, spacing: 0.54em)
               #text(size: 31pt)[
-                *Mục tiêu kiểm chứng (KT1, H2, H3):*
-                - *#m.standardization.hypothesis_labels.kt1 (Nén & hạ mẫu):* Hạ mẫu 30 m thành lưới #m.dem_grid.resolution_m_vi m (< #stat[3 MB]), giữ MAE đồng bằng < #stat[1 m].
-                - *#m.standardization.hypothesis_labels.h2 (Đối chiếu SAR công bằng):* Đo IoU với Sentinel-1A cả trên toàn tỉnh lẫn trong cùng mặt nạ 7 vùng RP50.
-                - *#m.standardization.hypothesis_labels.h3 (Học máy):* So sánh Rừng ngẫu nhiên 60 cây với luật cao độ & HAND\* đơn biến.
+                *Mục tiêu kiểm chứng KT1, H2, H3:*
+                - *#m.standardization.hypothesis_labels.kt1 — Nén và hạ mẫu:* Hạ mẫu FABDEM 30 m @hawker2022 thành lưới #m.dem_grid.resolution_m_vi m dưới #stat[3 MB], giữ MAE đồng bằng dưới #stat[1 m].
+                - *#m.standardization.hypothesis_labels.h2 — Đối chiếu SAR công bằng:* Đo IoU với Sentinel-1A @esa2017 cả trên toàn tỉnh lẫn trong cùng mặt nạ 7 vùng RP50.
+                - *#m.standardization.hypothesis_labels.h3 — Học máy:* So sánh Rừng ngẫu nhiên 60 cây với luật cao độ và HAND\* đơn biến.
               ]
             ],
             align(center + horizon)[
@@ -210,7 +211,7 @@
             ],
             align(center)[
               #text(size: 22.5pt, style: "italic", fill: rgb("#475569"))[
-                Hình 2: Vùng nghiên cứu Khánh Hòa – Ninh Thuận (sông Strahler ≥ 3, 12 nút thủy văn, 10 hồ & 3 khối Bắc–Trung–Nam).
+                Hình 2: Vùng nghiên cứu Khánh Hòa – Ninh Thuận gồm sông Strahler ≥ 3, 12 nút thủy văn, 10 hồ chứa và 3 khối Bắc–Trung–Nam.
               ]
             ],
           )
@@ -250,8 +251,8 @@
               FVM 3D — BẢN ĐỒ ĐỊA HÌNH 3D, SÔNG NGÒI VÀ MINH HỌA VÙNG NGẬP TẠI KHÁNH HÒA
             ]
             #v(5pt)
-            #text(size: 29.5pt, weight: "bold", fill: accent-num)[
-              Tích hợp địa hình kép 123,7 m, HAND 92,8 m & mô phỏng vật lý trên WebGL tối ưu hiệu năng
+            #text(size: 25.5pt, weight: "bold", fill: accent-num)[
+              Ứng dụng: #link("https://fvm-nu.vercel.app/")[#underline[https://fvm-nu.vercel.app/]] #h(16pt) • #h(16pt) Mã nguồn: #link("https://github.com/rocsanga/FVM")[#underline[https://github.com/rocsanga/FVM]]
             ]
             #v(9pt)
             #block(
@@ -272,13 +273,17 @@
           ]
         ],
 
-        khtk-card("3. Quy trình: Dữ liệu DEM → HAND → Priority-Flood → Kiểm định SAR", height: auto, inset-bottom: 10pt)[
+        khtk-card(
+          "3. Quy trình: Dữ liệu DEM → HAND → Priority-Flood → Kiểm định SAR",
+          height: auto,
+          inset-bottom: 10pt,
+        )[
           #align(center)[
-            #image("assets/method_workflow.png", width: 95%)
+            #image("assets/method_workflow.png", width: 100%)
           ]
         ],
 
-        khtk-card("4. Kết quả chính H2: Đối chiếu công bằng theo miền đánh giá (lưới 92,8 m, đã loại biển)")[
+        khtk-card("4. Kết quả chính H2: Đối chiếu công bằng theo miền đánh giá trên lưới 92,8 m đã loại biển")[
           #grid(
             columns: (1.16fr, 1.06fr),
             column-gutter: 18pt,
@@ -290,7 +295,7 @@
               #v(4pt)
               #align(center)[
                 #text(size: 22pt, style: "italic", fill: rgb("#334155"))[
-                  Hình 3: Nha Trang – Diên Khánh: Dâng phẳng toàn tỉnh ≤ 5 m (16,52%, trái) vs Khoanh vùng RP50 + HAND ≤ 20 m (31,42%, phải) cùng POI tham khảo.
+                  Hình 3: Nha Trang – Diên Khánh: bên trái là dâng phẳng toàn tỉnh ≤ 5 m đạt 16,52%; bên phải là khoanh vùng RP50 + HAND ≤ 20 m đạt 31,42% cùng các điểm POI tham khảo.
                 ]
               ]
               #v(8pt)
@@ -300,7 +305,7 @@
               #v(4pt)
               #align(center)[
                 #text(size: 22pt, style: "italic", fill: rgb("#334155"))[
-                  Hình 4: Chồng lớp RP50 (IoU = #m.sar_iou.rp50_unfiltered_iou_vi%) lên 4 đa giác Sentinel-1A; cùng mặt nạ: HAND ≤ 5 m = #m.sar_iou.rp50_hand5_iou_vi%, dâng phẳng ≤ 7 m = #m.sar_iou.rp50_bathtub7_iou_vi%.
+                  Hình 4: Chồng lớp RP50 đạt IoU = #m.sar_iou.rp50_unfiltered_iou_vi% lên 4 đa giác Sentinel-1A; cùng mặt nạ, HAND ≤ 5 m đạt #m.sar_iou.rp50_hand5_iou_vi% và dâng phẳng ≤ 7 m đạt #m.sar_iou.rp50_bathtub7_iou_vi%.
                 ]
               ]
             ],
@@ -311,7 +316,7 @@
               #v(6pt)
               #align(center)[
                 #text(size: 20.5pt, style: "italic", fill: rgb("#475569"))[
-                  Ghi chú miền đánh giá: Thanh dưới đo trên toàn đất liền tỉnh (#vi(m.study_area.province_land_km2) km²); thanh trên đo khi cắt trong mặt nạ 7 vùng RP50 (#vi(m.sar_iou.rp50_unfiltered_area) km²).
+                  Ghi chú miền đánh giá: Thanh dưới đo trên toàn đất liền tỉnh rộng #vi(m.study_area.province_land_km2) km²; thanh trên đo khi cắt trong mặt nạ 7 vùng RP50 rộng #vi(m.sar_iou.rp50_unfiltered_area) km².
                 ]
               ]
               #v(10pt)
@@ -341,7 +346,7 @@
                 #set list(spacing: 0.55em)
                 #text(size: 29.5pt)[
                   - *Kết luận #m.standardization.hypothesis_labels.h2:* #m.standardization.h2_conclusion
-                  - *Chênh lệch 4 lưu vực:* Nha Trang #vi(m.sar_iou.per_polygon.s1_gt_song_cai_nha_trang.rp50_iou)%, Diên Khánh #vi(m.sar_iou.per_polygon.s1_gt_dien_khanh.rp50_iou)%, Ninh Hòa #vi(m.sar_iou.per_polygon.s1_gt_ninh_hoa_ha_du.rp50_iou)%, Phan Rang – Đầm Nại #vi(m.sar_iou.per_polygon.s1_gt_phan_rang_dam_nai.rp50_iou)% (lọc HAND ≤ 5 m tăng lên #vi(m.sar_iou.per_polygon.s1_gt_phan_rang_dam_nai.rp50_hand5_iou)%).
+                  - *Chênh lệch 4 lưu vực:* Nha Trang #vi(m.sar_iou.per_polygon.s1_gt_song_cai_nha_trang.rp50_iou)%, Diên Khánh #vi(m.sar_iou.per_polygon.s1_gt_dien_khanh.rp50_iou)%, Ninh Hòa #vi(m.sar_iou.per_polygon.s1_gt_ninh_hoa_ha_du.rp50_iou)%, Phan Rang – Đầm Nại #vi(m.sar_iou.per_polygon.s1_gt_phan_rang_dam_nai.rp50_iou)% và tăng lên #vi(m.sar_iou.per_polygon.s1_gt_phan_rang_dam_nai.rp50_hand5_iou)% khi lọc HAND ≤ 5 m.
                   - *Nguy cơ vòng lặp:* 7 vùng RP50 chọn quanh rốn lũ quen thuộc, cùng 4 đa giác SAR chụp sau đỉnh bão 05/11/2017.
                 ]
               ]
@@ -365,16 +370,18 @@
                   #text(size: 24.5pt)[
                     #table(
                       columns: (1.50fr, 0.54fr, 0.72fr),
-                      align: (left, center, center),
-                      fill: (_, y) => if y == 0 { pill-navy } else if y == 1 { ok-bg } else if calc.odd(y) { soft-blue } else { white },
+                      align: (left + horizon, center + horizon, center + horizon),
+                      fill: (_, y) => if y == 0 { pill-navy } else if y == 1 { ok-bg } else if calc.odd(y) {
+                        soft-blue
+                      } else { white },
                       table.header(
-                        text(fill: white, weight: "bold")[Phân vùng (2.903)],
+                        text(fill: white, weight: "bold")[Phân vùng],
                         text(fill: white, weight: "bold")[Mẫu],
                         text(fill: white, weight: "bold")[MAE],
                       ),
-                      [*Đồng bằng (< 15 m)*], [199], [*#m.dem_grid.lowland_mae_vi m*],
-                      [Ven dẫn (HAND ≤ 5)], [418], [#m.dem_grid.near_stream_mae_vi m],
-                      [Núi dốc (≥ 25°)], [538], [#vi(m.dem_grid.steep_slope_mae_m) m],
+                      [*Đồng bằng < 15 m*], [199], [*#m.dem_grid.lowland_mae_vi m*],
+                      [Ven sông HAND ≤ 5], [418], [#m.dem_grid.near_stream_mae_vi m],
+                      [Núi dốc ≥ 25°], [538], [#vi(m.dem_grid.steep_slope_mae_m) m],
                       [*Toàn đất liền*], [*2.903*], [*#m.dem_grid.all_land_mae_vi m*],
                     )
                   ]
@@ -383,23 +390,34 @@
                   #text(size: 24.5pt)[
                     #table(
                       columns: (1.42fr, 0.65fr, 0.65fr),
-                      align: (left, center, center),
+                      align: (left + horizon, center + horizon, center + horizon),
                       fill: (_, y) => if y == 0 { pill-navy } else if calc.odd(y) { soft-blue } else { white },
                       table.header(
                         text(fill: white, weight: "bold")[Đo Chrome (FPS)],
                         text(fill: white, weight: "bold")[Trước],
                         text(fill: white, weight: "bold")[Sau],
                       ),
-                      [Toàn cảnh 3D], [#vi(bp.overview_rotate_pan.before_avgFps)], [*#vi(bp.overview_rotate_pan.after_avgFps)*],
-                      [Nha Trang 3D], [#vi(bp.nha_trang_zoom_rotate_pan.before_avgFps)], [*#vi(bp.nha_trang_zoom_rotate_pan.after_avgFps)*],
-                      [Tái hiện lũ], [#vi(bp.historical_flood_replay_damrey.before_avgFps)], [*#vi(bp.historical_flood_replay_damrey.after_avgFps)*],
-                      [Di động 4× CPU], [#vi(bp.mobile_390x844_4x_cpu_touch.before_avgFps)], [*#vi(bp.mobile_390x844_4x_cpu_touch.after_avgFps)*],
+                      [Toàn cảnh 3D],
+                      [#vi(bp.overview_rotate_pan.before_avgFps)],
+                      [*#vi(bp.overview_rotate_pan.after_avgFps)*],
+
+                      [Nha Trang 3D],
+                      [#vi(bp.nha_trang_zoom_rotate_pan.before_avgFps)],
+                      [*#vi(bp.nha_trang_zoom_rotate_pan.after_avgFps)*],
+
+                      [Tái hiện lũ],
+                      [#vi(bp.historical_flood_replay_damrey.before_avgFps)],
+                      [*#vi(bp.historical_flood_replay_damrey.after_avgFps)*],
+
+                      [Di động 4× CPU],
+                      [#vi(bp.mobile_390x844_4x_cpu_touch.before_avgFps)],
+                      [*#vi(bp.mobile_390x844_4x_cpu_touch.after_avgFps)*],
                     )
                   ]
                 ],
               ),
               align(center + horizon)[
-                #block(width: 96%, stroke: 1.5pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
+                #block(width: 100%, stroke: 1.5pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                   #image("assets/dem_elevation.png", width: 100%)
                 ]
               ],
@@ -412,25 +430,25 @@
               )[
                 #align(center)[
                   #text(size: 24.5pt, weight: "bold", fill: rgb("#14532D"))[
-                    ✓ Đạt KT1: Lưới #m.dem_grid.resolution_m_vi m (#m.dem_grid.file_mb_vi MB, -94%) • MAE đồng bằng #m.dem_grid.lowland_mae_vi m (giảm #m.dem_grid.improvement_range_pct_vi)
+                    ✓ Đạt KT1: Lưới #m.dem_grid.resolution_m_vi m nặng #m.dem_grid.file_mb_vi MB, giảm 94% • MAE đồng bằng #m.dem_grid.lowland_mae_vi m, giảm #m.dem_grid.improvement_range_pct_vi
                   ]
                 ]
               ],
             )
           ],
 
-          khtk-card("5b. Kết quả H3: Học máy (Âm tính có chủ đích)")[
+          khtk-card("5b. Kết quả H3: Học máy — Âm tính có chủ đích")[
             #grid(
               rows: (auto, 1fr, auto),
               row-gutter: 14pt,
               text(size: 26pt)[
                 #table(
                   columns: (1.85fr, 0.70fr, 0.62fr, 0.72fr),
-                  align: (left, center, center, center),
+                  align: (left + horizon, center + horizon, center + horizon, center + horizon),
                   inset: (x: 10pt, y: 14pt),
                   fill: (_, y) => if y == 0 { pill-navy } else if calc.odd(y) { soft-blue } else { white },
                   table.header(
-                    text(fill: white, weight: "bold")[Tập kiểm tra Nam (61.037 ô)],
+                    text(fill: white, weight: "bold")[Tập Nam: 61.037 ô],
                     text(fill: white, weight: "bold")[Chuẩn],
                     text(fill: white, weight: "bold")[F1],
                     text(fill: white, weight: "bold")[PR-AUC],
@@ -439,7 +457,7 @@
                   [Luật cao độ ≤ 4,0 m], [11,88%], [#vi(m.ml.elev_le_4m_f1)], [#vi(m.ml.elev_le_4m_pr_auc)],
                   [Luật cao độ ≤ 5,0 m], [12,72%], [*#vi(m.ml.elev_le_5m_f1)*], [#vi(m.ml.elev_le_4m_pr_auc)],
                   [Hồi quy Logistic], [13,52%], [#vi(m.ml.logreg_f1)], [#vi(m.ml.logreg_pr_auc)],
-                  [*Rừng ngẫu nhiên (60 cây)*], [*15,92%*], [*#vi(m.ml.rf_f1)*], [*#vi(m.ml.rf_pr_auc)*],
+                  [*Rừng ngẫu nhiên 60 cây*], [*15,92%*], [*#vi(m.ml.rf_f1)*], [*#vi(m.ml.rf_pr_auc)*],
                 )
               ],
               align(horizon)[
@@ -453,8 +471,8 @@
                   #set par(leading: 0.60em)
                   #set list(spacing: 0.65em)
                   #text(size: 29.5pt)[
-                    - *Mất cân bằng lớp (0,68% ngập):* Khoảng tin cậy 95% trên 384 khối không gian (`F1 = 0,208 [0,058–0,353]`) giao phủ hoàn toàn ngưỡng cao độ đơn.
-                    - *Thẳng thắn về học máy 1D:* NSE tụt xuống `0,281` (+6h) và âm từ `+24h` nên đã tắt hẳn để dùng chuỗi vật lý `SCS-CN → Muskingum → Manning → HAND`.
+                    - *Mất cân bằng lớp với 0,68% ngập:* Khoảng tin cậy 95% trên 384 khối không gian đạt `F1 = 0,208` trong `[0,058–0,353]`, giao phủ hoàn toàn ngưỡng cao độ đơn.
+                    - *Thẳng thắn về học máy 1D:* NSE tụt xuống `0,281` ở mốc +6h và âm từ `+24h` nên đã tắt hẳn để dùng chuỗi vật lý `SCS-CN → Muskingum → Manning → HAND`.
                   ]
                 ]
               ],
@@ -504,14 +522,14 @@
                 columns: (1fr, 1fr, 1fr, 1fr),
                 column-gutter: 14pt,
                 row-gutter: 8pt,
-                [• *DEM kép:* Kết hợp FABDEM (đất trần) & NASADEM (bề mặt có tán phủ).],
+                [• *DEM kép:* Kết hợp nền đất trần FABDEM và bề mặt có tán phủ NASADEM.],
                 [• *HAND:* Cao độ tương đối so với mặt nước lòng dẫn gần nhất.],
-                [• *Priority-Flood:* Tràn bờ liên thông 8 hướng cắt bỏ trũng kín tách biệt.],
+                [• *Priority-Flood @barnes2014:* Tràn bờ liên thông 8 hướng cắt bỏ trũng kín tách biệt.],
                 [• *Dâng phẳng:* Tô ngập mọi ô dưới mức nước, dễ tạo ngập ảo vùng cao.],
 
                 [• *Sentinel-1A SAR:* Ảnh radar xuyên mây băng C tách mặt nước tham chiếu.],
                 [• *IoU:* Tỷ lệ giao trên hợp đo mức trùng khớp hình học vùng ngập.],
-                [• *MAE / F1:* Sai số tuyệt đối TB (m); trung bình điều hòa Chuẩn xác – Phủ.],
+                [• *MAE / F1:* Sai số tuyệt đối TB tính bằng m; F1 là trung bình điều hòa Chuẩn – Phủ.],
                 [• *RP50 / VN2000:* Kịch bản minh họa mức vừa; hệ quy chiếu cao độ quốc gia.],
               )
             ],
@@ -550,14 +568,14 @@
                     #image("assets/ui_map3d_overview.jpg", width: 100%)
                   ]
                   #v(2pt)
-                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(a) Toàn cảnh 3D (42,9 FPS Chrome)]]
+                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(a) Toàn cảnh 3D: 42,9 FPS]]
                 ],
                 [
                   #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                     #image("assets/ui_historical_flood_replay.jpg", width: 100%)
                   ]
                   #v(2pt)
-                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(b) Tái hiện lũ 72h (36,0 FPS)]]
+                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(b) Tái hiện lũ 72h: 36,0 FPS]]
                 ],
               )
             ],
@@ -571,14 +589,14 @@
                     #image("assets/ui_monitoring_dashboard.jpg", width: 100%)
                   ]
                   #v(2pt)
-                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(c) Bảng Giám Sát 32 điểm (9+13+10)]]
+                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(c) Giám sát 32 điểm: 9+13+10]]
                 ],
                 [
                   #block(width: 100%, stroke: 1.6pt + rgb("#93C5FD"), radius: 7pt, clip: true)[
                     #image("assets/ui_hydro_stations_grid.jpg", width: 100%)
                   ]
                   #v(2pt)
-                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(d) 9 trạm sông (Mô phỏng giả lập)]]
+                  #align(center)[#text(size: 22pt, weight: "bold", fill: panel-dark)[(d) 9 trạm sông mô phỏng giả lập]]
                 ],
               )
             ],
@@ -593,7 +611,7 @@
                     #image("assets/ui_river_studio.jpg", width: 100%)
                   ]
                   #v(2pt)
-                  #align(center)[#text(size: 21.5pt, weight: "bold", fill: panel-dark)[(e) River Studio 3D (60,0 FPS)]]
+                  #align(center)[#text(size: 21.5pt, weight: "bold", fill: panel-dark)[(e) River Studio 3D: 60,0 FPS]]
                 ],
                 [
                   #grid(
@@ -611,7 +629,7 @@
                     ],
                   )
                   #v(2pt)
-                  #align(center)[#text(size: 21.5pt, weight: "bold", fill: panel-dark)[(f) Điện thoại (`< 640 px`)]]
+                  #align(center)[#text(size: 21.5pt, weight: "bold", fill: panel-dark)[(f) Điện thoại `< 640 px`]]
                 ],
                 block(
                   width: 100%,
@@ -621,12 +639,16 @@
                   inset: (x: 8pt, y: 10pt),
                 )[
                   #align(center)[
-                    #text(size: 20pt, weight: "bold", fill: pill-navy)[QUÉT MỞ WEBGIS 3D] \
+                    #text(size: 19pt, weight: "bold", fill: pill-navy)[QUÉT MỞ WEBGIS 3D] \
                     #v(4pt)
-                    #image("assets/qr_demo.png", width: 4.5cm)
+                    #image("assets/qr_demo.png", width: 4.1cm)
                     #v(4pt)
                     #link("https://fvm-nu.vercel.app/")[
-                      #text(size: 20.5pt, weight: "bold", fill: panel-blue)[fvm-nu.vercel.app]
+                      #text(size: 17.5pt, weight: "bold", fill: panel-blue)[#underline[https://fvm-nu.vercel.app/]]
+                    ]
+                    #v(2pt)
+                    #link("https://github.com/rocsanga/FVM")[
+                      #text(size: 16.5pt, weight: "bold", fill: pill-navy)[#underline[github.com/rocsanga/FVM]]
                     ]
                   ]
                 ],
@@ -635,7 +657,7 @@
 
             align(center)[
               #text(size: 21.5pt, style: "italic", fill: rgb("#475569"))[
-                Hình 6: Giao diện FVM 3D sau tối ưu Web Workers & LOD 3 mức chất lượng (`Cao/Vừa/Thấp`).
+                Hình 6: Giao diện FVM 3D sau tối ưu Web Workers và 3 mức chất lượng Cao, Vừa, Thấp.
               ]
             ],
 
@@ -649,15 +671,15 @@
               #set par(leading: 0.56em, spacing: 0.52em)
               #set list(spacing: 0.52em)
               #text(size: 29.5pt)[
-                - *Sản phẩm hoàn thiện:* Địa hình 3D #stat[123,7 m] (#stat[1–3×]), theo dõi #stat[32 điểm] (9 trạm giả lập, 13 mưa Open-Meteo, 10 hồ), Tái hiện lũ #stat[72h] & tối ưu di động.
-                - *Kiểm thử (08/12/2026):* Đạt #stat[21/21] phân hệ (#stat[621] khẳng định), #stat[0] lỗi TypeScript; tải 4G cold #stat[1,94 s] / warm #stat[0,73 s].
+                - *Sản phẩm hoàn thiện:* Địa hình 3D #stat[123,7 m] phóng đại #stat[1–3×], theo dõi #stat[32 điểm] gồm 9 trạm giả lập, 13 mưa Open-Meteo, 10 hồ, Tái hiện lũ #stat[72h] và tối ưu di động.
+                - *Kiểm thử ngày 08/12/2026:* Đạt #stat[21/21] phân hệ với #stat[621] khẳng định, 0 lỗi TypeScript; tải 4G cold #stat[1,94 s], warm #stat[0,73 s].
               ]
             ],
           )
         ],
 
         khtk-card(
-          "7. Hạn chế & Phạm vi sử dụng (Minh bạch)",
+          "7. Hạn chế & Phạm vi sử dụng minh bạch",
           fill-color: warn-bg,
           border-color: warn-border,
           pill-color: warn-amber,
@@ -667,10 +689,10 @@
           #set par(leading: 0.58em)
           #align(horizon)[
             #text(size: 32pt)[
-              - *Chưa đo thiết bị di động rời & SUS:* Mới đo trên Chrome Desktop & giả lập 4× CPU/4G; chưa đo trên điện thoại phần cứng thật và chưa khảo sát SUS trên học sinh.
-              - *Độ phân giải & dự báo:* Lưới #stat[123,7 m] / #stat[92,8 m] chưa giải cống hay nước nông 2D; mô hình 1D có NSE âm từ +24h nên đã tắt.
-              - *Kiểm định & mốc đo:* Thiếu mặt nạ SAR 10 m thô; còn #stat[#m.monitoring_network.outliers_gt_15m/32] điểm (sau sửa NT-TV-01) gắn cờ *vị trí tham khảo* do thiếu mốc VN2000.
-              - *Khuyến nghị:* FABDEM `CC BY-NC-SA 4.0`; chỉ phục vụ học tập – tham khảo, không thay thế bản tin KTTV.
+              - *Chưa đo thiết bị di động rời & SUS:* Mới đo trên Chrome Desktop và giả lập 4× CPU/4G; chưa đo trên điện thoại phần cứng thật và chưa khảo sát SUS trên học sinh.
+              - *Độ phân giải & dự báo:* Lưới #stat[123,7 m] và #stat[92,8 m] chưa giải cống hay dòng chảy nước nông 2D @teng2017; mô hình 1D có NSE âm từ +24h nên đã tắt.
+              - *Kiểm định & mốc đo:* Thiếu mặt nạ SAR 10 m thô; còn #stat[#m.monitoring_network.outliers_gt_15m/32] điểm sau khi sửa NT-TV-01 gắn cờ *vị trí tham khảo* do thiếu mốc VN2000.
+              - *Khuyến nghị:* Dữ liệu FABDEM dùng theo giấy phép `CC BY-NC-SA 4.0`; hệ thống chỉ phục vụ học tập – tham khảo, không thay thế bản tin KTTV.
             ]
           ]
         ],
@@ -678,21 +700,21 @@
         khtk-card("8. Kết luận, Hướng phát triển & Tham khảo")[
           #grid(
             rows: (auto, auto, 1fr),
-            row-gutter: 14pt,
+            row-gutter: 11pt,
             block(
               width: 100%,
               fill: soft-blue,
               stroke: 1.4pt + rgb("#BFDBFE"),
               radius: 8pt,
-              inset: (x: 16pt, y: 17pt),
+              inset: (x: 14pt, y: 12pt),
             )[
-              #set par(leading: 0.58em, spacing: 0.55em)
-              #set list(spacing: 0.55em)
-              #text(size: 32pt)[
+              #set par(leading: 0.54em, spacing: 0.45em)
+              #set list(spacing: 0.45em)
+              #text(size: 29.5pt)[
                 *Kết luận tổng hợp:*
-                - *#m.standardization.hypothesis_labels.kt1:* Lưới #m.dem_grid.resolution_m_vi m (#m.dem_grid.file_mb_vi MB) giảm MAE đồng bằng còn #m.dem_grid.lowland_mae_vi m; Chrome đạt #vi(bp.overview_rotate_pan.after_avgFps) FPS toàn cảnh & #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS tái hiện lũ.
+                - *#m.standardization.hypothesis_labels.kt1:* Lưới #m.dem_grid.resolution_m_vi m nặng #m.dem_grid.file_mb_vi MB giảm MAE đồng bằng còn #m.dem_grid.lowland_mae_vi m; Chrome đạt #vi(bp.overview_rotate_pan.after_avgFps) FPS toàn cảnh và #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS tái hiện lũ.
                 - *#m.standardization.hypothesis_labels.h2:* #m.standardization.h2_conclusion
-                - *#m.standardization.hypothesis_labels.h3:* Chưa ủng hộ ở vùng Nam (RF F1 #vi(m.ml.rf_f1) vs cao độ #vi(m.ml.elev_le_5m_f1)).
+                - *#m.standardization.hypothesis_labels.h3:* Chưa ủng hộ ở vùng Nam vì RF chỉ đạt F1 #vi(m.ml.rf_f1) so với ngưỡng cao độ #vi(m.ml.elev_le_5m_f1).
               ]
             ],
             block(
@@ -700,31 +722,28 @@
               fill: rgb("#F8FAFC"),
               stroke: (left: 5pt + pill-navy, rest: 1.2pt + rgb("#CBD5E1")),
               radius: 8pt,
-              inset: (x: 16pt, y: 17pt),
+              inset: (x: 14pt, y: 12pt),
             )[
-              #set par(leading: 0.58em, spacing: 0.55em)
-              #set list(spacing: 0.55em)
-              #text(size: 31.5pt)[
+              #set par(leading: 0.54em, spacing: 0.45em)
+              #set enum(spacing: 0.45em, body-indent: 0.5em)
+              #text(size: 29pt)[
                 *Hướng phát triển:*
-                - (1) Chạy lại mặt nạ Sentinel-1 10 m thô trên GEE, thêm trận 11/2025 & mốc VN2000.
-                - (2) Nâng cấp LiDAR/UAV & mô phỏng nước nông 2D cho đô thị/hạ lưu.
-                - (3) Đo trên điện thoại thật của học sinh & khảo sát điểm SUS (20–30 HS).
+                + Chạy lại mặt nạ Sentinel-1 10 m thô trên GEE, bổ sung trận lũ 11/2025 và mốc VN2000.
+                + Nâng cấp địa hình LiDAR/UAV và mô phỏng nước nông 2D cho đô thị, hạ lưu.
+                + Đo hiệu năng trên điện thoại thật của học sinh và khảo sát điểm SUS trên 20–30 học sinh.
               ]
             ],
-            align(bottom)[
+            block(
+              width: 100%,
+              inset: (x: 14pt, y: 12pt),
+            )[
               #line(length: 100%, stroke: 1.2pt + rgb("#CBD5E1"))
-              #v(10pt)
-              #text(size: 27.5pt, fill: rgb("#334155"))[
-                #set par(leading: 0.58em)
-                *Tài liệu tham khảo chọn lọc:*
-                [1] Thủ tướng CP, _QĐ 05/2020/QĐ-TTg_.
-                [2] IFRC, _Typhoon Damrey_, 2017.
-                [3] Nobre et al., _HAND_, J. Hydrol., 2011.
-                [5] Hawker et al., _FABDEM 30 m_, ERL, 2022.
-                [9] ESA, _Sentinel-1A SAR (05/11/2017)_.
-                [11] Barnes et al., _Priority-Flood_, 2014.
-                [17] Teng et al., _Flood inundation modelling_, 2017. \
-                #v(8pt)
+              #v(6pt)
+              #text(size: 22.5pt, fill: rgb("#334155"))[
+                #set par(leading: 0.42em, spacing: 0.24em)
+                *Tài liệu tham khảo chọn lọc:* \
+                #bibliography("refs.bib", style: "ieee-vi.csl", title: none)
+                #v(5pt)
                 *Lời cảm ơn:* Cảm ơn cô Nguyễn Thị Hồng Gấm hướng dẫn cùng các nguồn dữ liệu mở ESA, NASA, FABDEM, GEBCO, HydroATLAS và Open-Meteo.
               ]
             ],
