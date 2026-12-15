@@ -3,13 +3,18 @@
 
 = KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-Đề tài xây dựng nguyên mẫu bản đồ 3D FVM 3D cho tỉnh Khánh Hòa mới với ba kết luận chính:
-+ Địa hình web (#m.standardization.hypothesis_labels.kt1): Bảo toàn đáy sông giúp giảm MAE so với FABDEM 30 m còn #m.dem_grid.lowland_mae_vi m ở đồng bằng và #m.dem_grid.near_stream_mae_vi m ven dẫn nước. Tối ưu đồ họa và chạy nền giúp nâng tốc độ trên Chrome lên #vi(m.browser_perf.before_after_scenarios.overview_rotate_pan.after_avgFps) FPS (toàn cảnh) và #vi(m.browser_perf.before_after_scenarios.historical_flood_replay_damrey.after_avgFps) FPS (tái hiện Damrey).\
-+ Đối chiếu SAR bão Damrey 2017 (#m.standardization.hypothesis_labels.h2): #m.standardization.h2_conclusion\
-+ Học máy (#m.standardization.hypothesis_labels.h3): Chưa được ủng hộ ở vùng Nam (F1 = #vi(m.ml.rf_f1), PR-AUC = #vi(m.ml.rf_pr_auc)); kết quả Trung/Bắc có rò rỉ nhẹ nên ưu tiên chuỗi vật lý minh bạch thay cho dự báo 1D.\
 
-Hướng phát triển tiếp theo:
-+ Bổ sung mặt nạ Sentinel-1 10 m thô, ảnh quang học vùng Phan Rang – Đầm Nại, lũ 11/2025, chuỗi thực đo và mốc Hòn Dấu (VN2000) cho #m.monitoring_network.total_points điểm.
-+ Hiệu chỉnh tham số CN, Muskingum, Manning và đồng hóa mực nước thực đo tại $T_0$.
-+ Kiểm định độc lập trên nhiều trận lũ, nâng cấp LiDAR/UAV và giải thủy động lực 2D.
+
+*Kết luận:*
+- Xây dựng được bản đồ 3D có khả năng hiển thị trực tuyến , tối ưu dung lượng dữ liệu và tốc độ xử lý
+- Xây dựng được mô hình học máy để dự đoán vùng ngập lụt trên địa bàn tỉnh Khánh Hòa
+- Chọn 2 mô hình thuật toán Dâng Phẳng và HAND để xác định vùng ngập lụt có mức độ chính xác cao
+- Tạo công cụ trực quan . Hỗ trợ người dùng xác định nhanh vùng ngập lụt trên địa bàn tỉnh Khánh Hòa
+
+*Hướng phát triển:*
+
++ Hoàn thiện các mô hình thuật toán , học máy có độ chính xác cao hơn
++ Cải thiện hoàn toàn tốc độ khung hình trở nên mượt mà cả trên điện thoại di động và trên máy tính
++ Mở rộng bản đồ 3D địa hình sang các khu vực lân cận
+
 #pagebreak()

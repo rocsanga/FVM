@@ -6,13 +6,14 @@
   title: "Sổ nhật ký nghiên cứu dự án FVM 3D",
   author: "Võ Nguyễn Hoàng Anh",
 )
+
 #set page(
   paper: "a4",
   margin: (left: 3cm, right: 2cm, top: 2cm, bottom: 2cm),
   footer-descent: 35%,
   footer: context {
     if counter(page).get().first() > 1 {
-      align(center, text(size: 11pt, [Trang #counter(page).display()]))
+      align(center, text(size: 11pt, [ #counter(page).display()]))
     }
   },
 )
@@ -50,21 +51,39 @@
 // ============================================================================
 // TRANG BÌA
 // ============================================================================
+#let navy = rgb("#0B2545")
+#let deep-blue = rgb("#134074")
+#let accent-blue = rgb("#0369A1")
+#let soft-bg = rgb("#F8FAFC")
+#let tint-bg = rgb("#EFF6FF")
+#let border-gray = rgb("#CBD5E1")
+
 #page(
+  header: none,
   footer: none,
-  background: pad(top: 1.3cm, bottom: 1.3cm, left: 2cm, right: 1cm, image("assets/box.png", width: auto, height: 100%)),
+  background: pad(
+    top: 1.3cm,
+    bottom: 1.3cm,
+    left: 2cm,
+    right: 1cm,
+    image("assets/box.png", width: auto, height: 100%),
+  ),
 )[
   #set par(justify: false)
   #align(center)[
-    #v(1.2em)
-    *CUỘC THI KHOA HỌC KỸ THUẬT* \
-    *SỔ NHẬT KÝ NGHIÊN CỨU KHOA HỌC*
-    #v(0.8em)
-    Lĩnh vực: *Khoa học Trái đất và Môi trường*
-    #v(1.2em)
-    #text(size: 16pt, weight: "bold", fill: rgb("#0B2545"))[
-      FVM 3D - BẢN ĐỒ SÔNG NGÒI,\
-      ĐỊA HÌNH 3D VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT\
+    #v(1.4em)
+    #text(size: 12pt, weight: "bold", fill: deep-blue)[CUỘC THI KHOA HỌC KỸ THUẬT]
+    #v(0.25em)
+    #text(size: 15pt, weight: "bold", fill: navy)[SỔ NHẬT KÝ NGHIÊN CỨU]
+
+    #v(0.8fr)
+    #text(size: 13.5pt, weight: "bold", fill: accent-blue)[LĨNH VỰC DỰ THI: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG]
+
+    #v(0.65fr)
+    #text(size: 16pt, weight: "bold", fill: navy)[
+      FVM 3D – BẢN ĐỒ SÔNG NGÒI,
+      ĐỊA HÌNH 3D \
+      VÀ HỆ THỐNG CẢNH BÁO LŨ LỤT
       TẠI KHÁNH HÒA
     ]
     #v(1fr)
@@ -76,9 +95,13 @@
       ]
     ]
     #v(1fr)
-    #v(1em)
+
+
   ]
 ]
+
+
+
 
 
 
@@ -122,7 +145,7 @@
   [Dựng bản đồ nền 3D `MapLibre` và hiển thị lớp trạm thủy văn đầu tiên.],
   [Khởi tạo kho mã nguồn `Git` ngày 26/10, tích hợp lớp địa hình 3D dạng ảnh màu độ cao, bổ sung lớp trạm cơ bản và hàm tra cứu cao độ theo vị trí con trỏ.],
   [Hệ thống đã hiển thị được khối địa hình 3D đầu tiên trực tiếp trên trình duyệt.],
-  [Khi xoay hoặc nghiêng bản đồ nhanh, khung hình bị giật và đã được khắc phục liên tiếp trong ngày 29/10; tệp địa hình gốc lớn hơn 17 MB nên không thể truyền thẳng tới trình duyệt.],
+  [Khi xoay hoặc nghiêng bản đồ nhanh, khung hình bị giật và đã được khắc phục liên tiếp trong ngày 29/10; tệp địa hình gốc lớn hơn 37.5 MB nên không thể truyền thẳng tới trình duyệt.],
 )
 
 #session(
@@ -145,7 +168,7 @@
   "12/11/2026 — Trao đổi với giáo viên hướng dẫn và phát hiện lỗi dâng nước phẳng",
   [Kiểm tra cách hiển thị vùng ngập trên địa hình dốc và báo cáo kết quả cho giáo viên hướng dẫn.],
   [Chạy thử phương pháp dâng nước phẳng lên khu vực đồi núi Khánh Vĩnh – Diên Khánh và gửi ảnh chụp kết quả cho giáo viên hướng dẫn nhận xét.],
-  [Giáo viên hướng dẫn chỉ ra nhiều thung lũng kín giữa núi bị tô màu ngập dù các dãy núi xung quanh chắn hoàn toàn dòng nước từ sông, như minh họa trong Hình 1 bên dưới.],
+  [Giáo viên hướng dẫn chỉ ra nhiều thung lũng kín giữa núi bị tô màu ngập dù các dãy núi xung quanh chắn hoàn toàn dòng nước từ sông.],
   [Nguyên nhân là thuật toán ban đầu chỉ so sánh độ cao địa hình với mực nước mà bỏ qua đường nối thủy văn ra sông; cần bổ sung thuật toán xét tính liên thông dòng chảy.],
 )
 
@@ -196,7 +219,7 @@
   [Đo chỉ số trùng khớp hình học `IoU` với 4 đa giác radar `Sentinel-1A`, kiểm định mô hình học máy ba vùng Bắc – Trung – Nam và đo tốc độ xử lý hàm lõi trên `Node.js`.],
   [Chạy bộ kiểm định trên nền lưới cũ #vi(m.dem_grid.old_resolution_m) m, so sánh công bằng trên phạm vi toàn tỉnh và khi cắt theo mặt nạ 7 vùng ngập `RP50`, thử nghiệm lấy mẫu lặp 384 khối và kiểm định chéo rời từng vùng, đồng thời chỉnh cao trình đập Hoa Sơn lên `42,5 m` và tọa độ trạm Vĩnh Phương.],
   [Ở lưới cũ #vi(m.dem_grid.old_resolution_m) m, sai số tuyệt đối trung bình `MAE` tại đồng bằng thấp đạt #vi(m.dem_grid.lowland_old_mae_m) m; trên tập kiểm tra miền Nam chỉ có #vi(m.ml.south_pos_pct)% số ô ngập, mô hình Rừng ngẫu nhiên đạt F1 = #vi(m.ml.rf_f1) so với ngưỡng cao độ từ `5 m` trở xuống đạt #vi(m.ml.elev_le_5m_f1), cho thấy giả thuyết `H3` chưa được ủng hộ.],
-  [*Điều chỉnh sai sót phát hiện trong kiểm định:* Ở lần chạy đầu tiên, các ô mặt biển chưa được loại bỏ khi cắt theo mặt nạ `RP50 + HAND`, làm chỉ số `IoU` hiển thị từ `32,87%` đến `35,13%`, cao hơn thực tế khoảng 1,2 đến 1,9 điểm phần trăm; một số bản nháp sau đó cũng giữ nhầm sai số cũ #vi(m.dem_grid.lowland_old_mae_m) m. Quá trình kiểm toán còn phát hiện #m.monitoring_network.outliers_gt_15m_before_nt_tv_01_fix/#m.monitoring_network.total_points điểm trạm và hồ lệch độ cao trên 15 m so với `FABDEM`.],
+  [*Điều chỉnh sai sót phát hiện trong kiểm định:* Ở lần chạy đầu tiên, các ô mặt biển chưa được loại bỏ khi cắt theo mặt nạ `RP50 + HAND`, làm chỉ số `IoU` hiển thị từ `32,87%` đến `35,13%`, cao hơn thực tế khoảng 1,1 đến 1,9 điểm phần trăm; một số bản nháp sau đó cũng giữ nhầm sai số cũ #vi(m.dem_grid.lowland_old_mae_m) m. Quá trình kiểm toán còn phát hiện #m.monitoring_network.outliers_gt_15m_before_nt_tv_01_fix/#m.monitoring_network.total_points điểm trạm và hồ lệch độ cao trên 15 m so với `FABDEM`.],
 )
 
 
@@ -204,7 +227,7 @@
   "07/12/2026: Nâng cấp lưới địa hình web lên 123,7 m và chuyển sang chuỗi vật lý",
   [Khắc phục hạn chế của lưới #vi(m.dem_grid.old_resolution_m) m bước `1 m` mà vẫn giữ dung lượng tệp tải về dưới `3,0 MB`.],
   [Thay cách lấy mẫu nhảy bước 8 lần bằng phương pháp gộp khối `4 × 4` căn tâm gồm `1.396 × 1.036 = 1.446.256` nút với bước lưới #m.dem_grid.resolution_m_vi m, kết hợp giữ giá trị thấp nhất tại `24.714` ô rãnh sông từ `RiverATLAS`, chuyển bước lượng tử hóa sang `0,1 m` và nén dữ liệu bằng mã hóa hiệu sai theo chiều dài. Đồng thời thay dự báo học máy 1D bằng chuỗi vật lý `ECMWF/GFS/ICON → SCS-CN → Muskingum → Manning 1D → HAND` #vi(m.dem_grid.hydro_raster_m) m, khóa hạn sau `+6 giờ`.],
-  [Dung lượng tệp lưới địa hình đạt #m.dem_grid.file_mb_vi MB, dưới ngưỡng `3,0 MB` và giảm #m.dem_grid.size_reduction_pct% so với tệp `GeoTIFF` gốc `37,5 MiB`; sai số `MAE` vùng đồng bằng thấp trên #m.dem_grid.lowland_n điểm mẫu giảm #m.dem_grid.improvement_lowland_pct% từ #vi(m.dem_grid.lowland_old_mae_m) m xuống *#m.dem_grid.lowland_mae_vi m*, vùng ven dẫn nước giảm #m.dem_grid.improvement_near_stream_pct% từ #vi(m.dem_grid.near_stream_old_mae_m) m xuống *#m.dem_grid.near_stream_mae_vi m*, và toàn đất liền giảm #m.dem_grid.improvement_all_land_pct% xuống *#m.dem_grid.all_land_mae_vi m*.],
+  [Dung lượng tệp lưới địa hình đạt #m.dem_grid.file_mb_vi MB, dưới ngưỡng `3,0 MB` và giảm #m.dem_grid.size_reduction_pct% so với tệp `GeoTIFF` gốc `37,5 MiB`; sai số `MAE` vùng đồng bằng thấp trên #m.dem_grid.lowland_n điểm mẫu giảm #m.dem_grid.improvement_lowland_pct% từ #vi(m.dem_grid.lowland_old_mae_m) m xuống #m.dem_grid.lowland_mae_vi m, vùng ven dẫn nước giảm #m.dem_grid.improvement_near_stream_pct% từ #vi(m.dem_grid.near_stream_old_mae_m) m xuống #m.dem_grid.near_stream_mae_vi m, và toàn đất liền giảm #m.dem_grid.improvement_all_land_pct% xuống #m.dem_grid.all_land_mae_vi m.],
   [Sau khi nâng cấp lưới #m.dem_grid.resolution_m_vi m, một số bảng tóm tắt cũ vẫn còn sót số #vi(m.dem_grid.lowland_old_mae_m) m hoặc ghi chưa khớp khoảng cải thiện #m.dem_grid.improvement_range_pct_vi; cần lập một tệp số liệu gốc duy nhất để khóa toàn bộ hồ sơ.],
 )
 
@@ -213,22 +236,14 @@
   [Hoàn thiện tái hiện 72 giờ cho 3 trận lũ lịch sử, tối ưu giao diện điện thoại có bề rộng dưới `640 px` và rà soát bộ kiểm thử tự động.],
   [Bổ sung bảng điều khiển tái hiện lũ cho bão Damrey 2017, bão Toraji 2018 và đợt lũ tháng 11/2025, tách biệt màu nước tràn từ sông với `39.609` ô trũng kín đọng mưa; áp dụng giao diện đơn nhiệm ẩn các bảng phụ khi màn hình dưới `640 px`; sửa lỗi hồ chứa đã xóa nhưng tự xuất hiện lại và cập nhật hồ sơ tài liệu.],
   [Toàn bộ `21/21` phân hệ kiểm thử tự động đều đạt chuẩn với `621` khẳng định kiểm tra và `0` lỗi kiểu dữ liệu `TypeScript`.],
-  [Đến cuối ngày 07/12, báo cáo vẫn nêu mức *60 FPS* dựa trên phép đo tốc độ hàm thuần trên `Node.js` mà chưa đo trực tiếp trên trình duyệt thật, dẫn tới sai lệch khi giáo viên hướng dẫn kiểm tra lại.],
+  [Đến cuối ngày 07/12, báo cáo vẫn nêu mức 60 FPS dựa trên phép đo tốc độ hàm thuần trên `Node.js` mà chưa đo trực tiếp trên trình duyệt thật, dẫn tới sai lệch khi giáo viên hướng dẫn kiểm tra lại.],
 )
 
 #session(
   "08/12/2026 : Đo hiệu năng thực tế trên Chrome và tối ưu tốc độ khung hình",
   [Tìm đúng điểm nghẽn khung hình trên trình duyệt `Chrome` trước khi chỉnh sửa, sau đó tối ưu đồng bộ bước tải dữ liệu, xử lý đồ họa và chế độ chất lượng tự động mà không xóa bỏ tính năng.],
   [Viết kịch bản đo tự động trên `Chrome` cho 4 tình huống sử dụng kèm chế độ giả lập điện thoại giảm 4 lần tốc độ `CPU`; mức đo ban đầu cho thấy toàn cảnh đạt #vi(bp.overview_rotate_pan.before_avgFps) FPS, khu vực Nha Trang đạt #vi(bp.nha_trang_zoom_rotate_pan.before_avgFps) FPS, tái hiện lũ đạt #vi(bp.historical_flood_replay_damrey.before_avgFps) FPS, di động đạt #vi(bp.mobile_390x844_4x_cpu_touch.before_avgFps) FPS và thời gian chạy mã kịch bản tăng thêm #vi(m.browser_perf.cdp_cumulative_metrics.before_ScriptDuration_delta_s) s. Sau đó thực hiện 5 giải pháp: thứ nhất, chuyển giải mã địa hình #m.dem_grid.resolution_m_vi m, lưới thủy lực #vi(m.dem_grid.hydro_raster_m) m và tính toán `GeoAI` sang 3 luồng chạy nền độc lập; thứ hai, ngừng gọi vẽ lại dư thừa và bổ sung chế độ giản lược hiệu ứng mặt nước khi đang kéo bản đồ; thứ ba, tách mạng sông chính cấp `Strahler ≥ 3` dung lượng `185 KB` khỏi nhánh phụ chỉ nạp khi phóng to; thứ tư, bổ sung 3 mức chất lượng Cao, Vừa, Thấp tự hạ khi dưới `30 FPS`; thứ năm, loại bỏ hàng trăm nghìn lần cấp phát biến tạm mỗi bước mô phỏng kèm giãn tiến độ tính trước khung hình lũ lịch sử.],
-  [Đo lại đúng 4 tình huống trên `Chrome` độ phân giải `1280×800` ở Bảng 1 cho thấy tốc độ khung hình cải thiện rõ rệt: toàn cảnh tăng từ #vi(bp.overview_rotate_pan.before_avgFps) lên #vi(bp.overview_rotate_pan.after_avgFps) FPS, Nha Trang từ #vi(bp.nha_trang_zoom_rotate_pan.before_avgFps) lên #vi(bp.nha_trang_zoom_rotate_pan.after_avgFps) FPS, tái hiện lũ Damrey từ #vi(bp.historical_flood_replay_damrey.before_avgFps) lên #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS với tổng thời gian tác vụ dài giảm `70%` từ `9.698 ms` xuống `2.926 ms`, giả lập di động tăng từ #vi(bp.mobile_390x844_4x_cpu_touch.before_avgFps) lên #vi(bp.mobile_390x844_4x_cpu_touch.after_avgFps) FPS; trên mạng `4G` giả lập, lần mở đầu đạt trạng thái tương tác sau `1.944 ms` với `528 KB` dữ liệu cục bộ và mở lại trong `732 ms`.],
+  [Đo lại đúng 4 tình huống trên `Chrome` độ phân giải `1280×800`. Tốc độ khung hình cải thiện rõ rệt: toàn cảnh tăng từ #vi(bp.overview_rotate_pan.before_avgFps) lên #vi(bp.overview_rotate_pan.after_avgFps) FPS, Nha Trang từ #vi(bp.nha_trang_zoom_rotate_pan.before_avgFps) lên #vi(bp.nha_trang_zoom_rotate_pan.after_avgFps) FPS, tái hiện lũ Damrey từ #vi(bp.historical_flood_replay_damrey.before_avgFps) lên #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS với tổng thời gian tác vụ dài giảm `70%` từ `9.698 ms` xuống `2.926 ms`, giả lập di động tăng từ #vi(bp.mobile_390x844_4x_cpu_touch.before_avgFps) lên #vi(bp.mobile_390x844_4x_cpu_touch.after_avgFps) FPS; trên mạng `4G` giả lập, lần mở đầu đạt trạng thái tương tác sau `1.944 ms` với `528 KB` dữ liệu cục bộ và mở lại trong `732 ms`.],
   [Sau đợt tối ưu thứ nhất, chế độ tái hiện lũ Damrey giảm xuống còn `9,4 FPS`. Kiểm tra bằng công cụ phân tích `CPU` của `Chrome` cho thấy nguyên nhân là việc cấp phát đồng thời 36 khung hình dung lượng lớn ngay lúc phát lũ kèm tạo quá nhiều biến tạm ở mỗi bước tính; sau khi tái sử dụng một vùng nhớ đệm cố định và chỉ tính trước 6 mốc thời gian chính, tốc độ đạt #vi(bp.historical_flood_replay_damrey.after_avgFps) FPS.],
-)
-
-#session(
-  "08/12/2026: Chuẩn hóa nhãn giao diện, sửa tọa độ trạm và đồng bộ hồ sơ",
-  [Xóa bỏ mọi mâu thuẫn số liệu giữa ứng dụng web, báo cáo chính, bản tóm tắt và áp phích để chuẩn bị cho vòng vấn đáp.],
-  [Thực hiện 5 đầu việc đồng bộ cuối: thứ nhất, rà soát toàn bộ giao diện để bỏ từ *"An toàn"* khỏi thẻ trạm, bản đồ, hồ chứa và công trình, đồng thời gắn nhãn *"Mô phỏng giả lập"* tại mọi nơi hiển thị mực nước hoặc lưu lượng của #m.monitoring_network.hydrology_stations trạm sông; thứ hai, sửa lỗi nhập sai vĩ độ trạm Phan Rang `NT-TV-01` từ `11,9767` về `11,5767`, cập nhật lại lưới thủy lực #vi(m.dem_grid.hydro_raster_m) m và gắn nhãn vị trí tham khảo cho #m.monitoring_network.outliers_gt_15m/#m.monitoring_network.total_points điểm còn lệch độ cao trên 15 m do chưa đo định vị vệ tinh thực địa; thứ ba, lập tệp số liệu gốc dùng chung cho toàn bộ hồ sơ; thứ tư, vẽ lại 6 biểu đồ và bản đồ để loại bỏ hoàn toàn các số liệu cũ không còn chính xác; thứ năm, biên dịch lại báo cáo chính không quá 15 trang, bản tóm tắt 1 trang, áp phích `160×120 cm` và sổ nhật ký kèm chạy kiểm thử toàn hệ thống.],
-  [Cả 4 tài liệu `PDF` thống nhất dùng chung một nguồn số liệu gốc gồm mức dâng phẳng toàn tỉnh #m.sar_iou.global_bathtub_max_iou_vi%, bộ chỉ số `IoU` trong 7 vùng `RP50` lần lượt là #m.sar_iou.rp50_unfiltered_iou_vi%, #m.sar_iou.rp50_hand5_iou_vi% và #m.sar_iou.rp50_bathtub7_iou_vi%, sai số `MAE` đồng bằng #m.dem_grid.lowland_mae_vi m, tốc độ tra cứu `Node.js` đạt #vi(m.node_benchmark.dem_lookup_per_call_us) µs, #m.monitoring_network.outliers_gt_15m/#m.monitoring_network.total_points điểm tham khảo và mức khung hình #vi(bp.overview_rotate_pan.after_avgFps), #vi(bp.nha_trang_zoom_rotate_pan.after_avgFps), #vi(bp.historical_flood_replay_damrey.after_avgFps) và #vi(bp.mobile_390x844_4x_cpu_touch.after_avgFps) FPS; kiểm tra kiểu dữ liệu đạt `0` lỗi và bộ kiểm thử đạt `21/21` phân hệ với `621` khẳng định.],
-  [Ghi nhận các công việc thực tế cần tiếp tục hoàn thiện ngoài máy tính gồm thử nghiệm trực tiếp trên điện thoại thật của học sinh, in thử áp phích khổ `A0` và bản `A4` để kiểm tra mã `QR`, xin chữ ký xác nhận của giáo viên hướng dẫn và đóng gói phiên bản hoàn chỉnh.],
 )
 

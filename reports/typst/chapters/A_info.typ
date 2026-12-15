@@ -7,7 +7,7 @@
 ]
 #v(0.12em)
 
-Tỉnh Khánh Hòa mới rộng trên 8.500 km#super[2], có địa hình dốc mạnh từ vùng núi phía Tây cao trên 2.060 m xuống đồng bằng ven biển hẹp, khiến lũ trên các sông ngắn dâng nhanh khi mưa bão. Dự án FVM 3D xây dựng nguyên mẫu bản đồ địa hình – thủy văn 3D trực tuyến, hỗ trợ quan sát cấu trúc núi – sông – hồ và minh họa kịch bản ngập lụt ngay trên trình duyệt web (ứng dụng: #link("https://fvm-nu.vercel.app/")[https://fvm-nu.vercel.app/]; mã nguồn: #link("https://github.com/rocsanga/FVM")[https://github.com/rocsanga/FVM]).
+Tỉnh Khánh Hòa rộng trên 8.500 km#super[2], có địa hình dốc mạnh từ vùng núi phía Tây cao trên 2.060 m xuống đồng bằng ven biển hẹp, khiến lũ trên các sông ngắn dâng nhanh khi mưa bão. Dự án FVM 3D xây dựng nguyên mẫu bản đồ địa hình – thủy văn 3D trực tuyến, hỗ trợ quan sát cấu trúc núi – sông – hồ và minh họa kịch bản ngập lụt ngay trên trình duyệt web (ứng dụng: #link("https://fvm-nu.vercel.app/")[https://fvm-nu.vercel.app/]; mã nguồn: #link("https://github.com/rocsanga/FVM")[https://github.com/rocsanga/FVM]).
 
 #v(0.18em)
 #sec-title[1. Tính mới:]

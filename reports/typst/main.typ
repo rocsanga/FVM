@@ -37,46 +37,46 @@
 )
 
 #set text(font: ("Times New Roman", "Libertinus Serif"), size: 14pt, lang: "vi", fill: rgb("#111827"))
-#set par(justify: true, leading: 0.39em, spacing: 0.32em)
-#set list(spacing: 0.22em, body-indent: 0.38em, marker: [•])
-#set enum(spacing: 0.22em, body-indent: 0.38em)
+#set par(justify: true, leading: 0.41em, spacing: 0.35em)
+#set list(spacing: 0.24em, body-indent: 0.38em, marker: [•])
+#set enum(spacing: 0.24em, body-indent: 0.38em)
 
 #set heading(numbering: "1.1.")
 #show heading.where(level: 1): it => {
-  block(above: 0.72em, below: 0.34em, sticky: true)[
+  block(above: 0.72em, below: 0.36em, sticky: true)[
     #set text(size: 14pt, weight: "bold", fill: navy)
     #it
-    #v(-0.42em)
+    #v(-0.28em)
     #line(length: 100%, stroke: 0.8pt + deep-blue)
   ]
 }
 #show heading.where(level: 2): it => {
-  block(above: 0.58em, below: 0.26em, sticky: true)[
+  block(above: 0.58em, below: 0.28em, sticky: true)[
     #set text(size: 14pt, weight: "bold", fill: deep-blue)
     #it
   ]
 }
 #show heading.where(level: 3): it => {
-  block(above: 0.45em, below: 0.20em, sticky: true)[
+  block(above: 0.46em, below: 0.22em, sticky: true)[
     #set text(size: 14pt, weight: "bold", style: "italic", fill: rgb("#1E293B"))
     #it
   ]
 }
 
-#show raw: set text(font: ("Consolas", "Courier New"), size: 14pt)
+#show raw: set text(font: ("Consolas", "Courier New"), size: 13pt)
 #show link: it => if type(it.dest) == str { text(fill: accent-blue, underline(it)) } else { it }
 #set table(
-  inset: (x: 3.0pt, y: 1.8pt),
+  inset: (x: 5.5pt, y: 3.8pt),
   stroke: 0.5pt + border-gray,
   align: horizon,
   fill: (_, y) => if y == 0 { deep-blue } else if calc.odd(y) { soft-bg } else { white },
 )
-#show table: set par(justify: false, leading: 0.34em)
-#show table: set text(size: 14pt)
+#show table: set par(justify: false, leading: 0.45em)
+#show table: set text(size: 14pt, top-edge: "bounds", bottom-edge: "bounds")
 #show table.cell.where(y: 0): set text(fill: white, weight: "bold")
 
-#set figure(gap: 0.26em)
-#show figure: set block(above: 0.26em, below: 0.26em, breakable: false)
+#set figure(gap: 0.50em)
+#show figure: set block(above: 0.58em, below: 0.62em, breakable: false)
 #show figure.where(kind: table): set figure(supplement: [Bảng])
 #show figure.where(kind: table): set figure.caption(position: top)
 #show figure.where(kind: image): set figure(supplement: [Hình])
@@ -100,7 +100,7 @@
     #v(1.4em)
     #text(size: 12pt, weight: "bold", fill: deep-blue)[CUỘC THI KHOA HỌC KỸ THUẬT]
     #v(0.25em)
-    #text(size: 15pt, weight: "bold", fill: navy)[BÁO CÁO KẾT QUẢ NGHIÊN CỨU]
+    #text(size: 15pt, weight: "bold", fill: navy)[BÁO CÁO NGHIÊN CỨU ]
 
     #v(0.8fr)
     #text(size: 13.5pt, weight: "bold", fill: accent-blue)[LĨNH VỰC DỰ THI: KHOA HỌC TRÁI ĐẤT VÀ MÔI TRƯỜNG]
