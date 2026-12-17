@@ -19,6 +19,7 @@ import { isInsideHydroDomain } from '../data/loaders/userLocationLoader';
 import {
   hydroFloodSpreadEngine,
   type FloodScenarioParams,
+  type PlanarVsHandCrossCheckResult,
 } from './hydroFloodSpreadEngine';
 import type { PointWeatherWindSummary } from '../types/location.types';
 
@@ -118,6 +119,7 @@ export interface InspectedFloodStatus {
     returnPeriod: number;
     depthRangeM: string;
   } | null;
+  planarHandCrossCheck?: PlanarVsHandCrossCheckResult | null;
 }
 
 export interface PointInspectionData {
@@ -654,6 +656,7 @@ class PointLocationInspectorService {
     timelineHour: number;
     isSimulationActive: boolean;
     hazardZoneMatch: InspectedFloodStatus['hazardZoneMatch'];
+    planarHandCrossCheck?: PlanarVsHandCrossCheckResult | null;
   }): InspectedFloodStatus {
     return params;
   }
@@ -1033,6 +1036,13 @@ class PointLocationInspectorService {
       });
     }
 
+    const planarHandCrossCheck = hydroFloodSpreadEngine.evaluatePlanarVsHandPoint(
+      lon,
+      lat,
+      timelineHour > 0 ? timelineHour : 24,
+      whatIfScenario
+    );
+
     // 4. Kiểm tra vùng ĐẤT đang ngập
     if (pt.isFlooded && pt.depth_m > 0.02) {
       const severity =
@@ -1061,6 +1071,7 @@ class PointLocationInspectorService {
         timelineHour,
         isSimulationActive,
         hazardZoneMatch,
+        planarHandCrossCheck,
       });
     }
 
@@ -1122,6 +1133,7 @@ class PointLocationInspectorService {
       timelineHour,
       isSimulationActive,
       hazardZoneMatch,
+      planarHandCrossCheck,
     });
   }
 

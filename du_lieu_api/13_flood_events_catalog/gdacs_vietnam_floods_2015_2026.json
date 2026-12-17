@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "dataset": "GDACS Global Disaster Alert and Coordination System - Flood Events (Vietnam)",
+    "fetched_at_utc": "2026-12-15T14:42:20.395553+00:00",
+    "request_url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=FL&country=Vietnam&fromDate=2015-01-01&toDate=2026-12-15",
+    "feature_count": 2,
+    "dfo_reference_url": "https://floodobservatory.colorado.edu/wiki/FloodRecords",
+    "attribution": "GDACS (UN OCHA & European Commission JRC)"
+  },
+  "data": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "bbox": [
+          120.7397,
+          15.592,
+          120.7397,
+          15.592
+        ],
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            120.7397,
+            15.592
+          ]
+        },
+        "properties": {
+          "eventtype": "FL",
+          "eventid": 1103404,
+          "episodeid": 1,
+          "eventname": "",
+          "glide": "",
+          "name": "Flood in Philippines, Vietnam",
+          "description": "Flood in Philippines, Vietnam",
+          "htmldescription": "Orange Flood in Philippines, Vietnam from: 24 Jul 2025 14 to: 24 Jul 2025 14.",
+          "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Orange/FL.png",
+          "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Orange/FL.png",
+          "url": {
+            "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1103404&episodeid=1",
+            "report": "https://www.gdacs.org/report.aspx?eventid=1103404&episodeid=1&eventtype=FL",
+            "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1103404"
+          },
+          "alertlevel": "Orange",
+          "alertscore": 2,
+          "episodealertlevel": "Orange",
+          "episodealertscore": 1.5,
+          "istemporary": "false",
+          "iscurrent": "false",
+          "country": "Philippines, Vietnam",
+          "fromdate": "2025-07-24T14:00:00",
+          "todate": "2025-07-24T14:00:00",
+          "datemodified": "2025-07-25T05:22:35",
+          "iso3": "PHL",
+          "source": "GLOFAS",
+          "sourceid": "",
+          "polygonlabel": "Centroid",
+          "Class": "Point_Centroid",
+          "affectedcountries": [
+            {
+              "iso2": "PH",
+              "iso3": "PHL",
+              "countryname": "Philippines"
+            },
+            {
+              "iso2": "VN",
+              "iso3": "VNM",
+              "countryname": "Vietnam"
+            }
+          ],
+          "severitydata": {
+            "severity": 0.0,
+            "severitytext": "Magnitude 0 ",
+            "severityunit": ""
+          }
+        }
+      },
+      {
+        "type": "Feature",
+        "bbox": [
+          107.68,
+          16.004,
+          107.68,
+          16.004
+        ],
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            107.68,
+            16.004
+          ]
+        },
+        "properties": {
+          "eventtype": "FL",
+          "eventid": 4410,
+          "episodeid": 2,
+          "eventname": null,
+          "glide": "",
+          "name": "Flood in Vietnam",
+          "description": "Flood in Vietnam",
+          "htmldescription": "ORANGE Flood in Vietnam from: 09 Oct 2016 00 to: 10 Nov 2016 23.",
+          "icon": "https://www.gdacs.org/images/gdacs_icons/maps/ORANGE/FL.png",
+          "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/ORANGE/FL.png",
+          "url": {
+            "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=4410&episodeid=2",
+            "report": "https://www.gdacs.org/report.aspx?eventid=4410&episodeid=2&eventtype=FL",
+            "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=4410"
+          },
+          "alertlevel": "ORANGE",
+          "alertscore": 2,
+          "episodealertlevel": "ORANGE",
+          "episodealertscore": 2.0,
+          "istemporary": "false",
+          "iscurrent": "false",
+          "country": "Vietnam",
+          "fromdate": "2016-10-09T00:00:00",
+          "todate": "2016-11-10T23:59:59",
+          "datemodified": "2025-01-30T12:25:32.893",
+          "iso3": "VNM",
+          "source": "DFO",
+          "sourceid": "",
+          "polygonlabel": "Centroid",
+          "Class": "Point_Centroid",
+          "affectedcountries": [
+            {
+              "iso2": "VN",
+              "iso3": "VNM",
+              "countryname": "Vietnam"
+            }
+          ],
+          "severitydata": {
+            "severity": 6.62,
+            "severitytext": "Magnitude 6.62",
+            "severityunit": ""
+          }
+        }
+      }
+    ],
+    "bbox": null
+  }
+}

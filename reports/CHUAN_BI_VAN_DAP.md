@@ -59,3 +59,38 @@ Tổng hợp câu trả lời súc tích, trung thực dựa đúng trên số l
 - **Trả lời (theo Bảng 3 trong Báo cáo):**
   - **Dữ liệu vệ tinh/đo đạc gốc (đã hạ mẫu hoặc khái quát):** `FABDEM v1.2` (`30 m` → lưới `123,7 m`), `NASADEM` (`30 m`), đo sâu `GEBCO 2026`, mạng sông `RiverATLAS`, thời tiết số **`Open-Meteo` trực tuyến** (`11` khu vực / `13` trạm mưa), và 4 đa giác khái quát hóa từ `Sentinel-1A` (`05/11/2017`).
   - **Dữ liệu tham khảo & mô phỏng:** Ranh giới `65` ĐVHC & `20` điểm xung yếu (tổng hợp nguồn mở); mực nước/lưu lượng tĩnh của `9` trạm sông & `10` hồ chứa (giá trị khởi tạo mô phỏng, gắn nhãn `Mô phỏng giả lập`); `5` mặt cắt `Manning` 1D, thông số `SCS-CN / Muskingum`, kịch bản `RP10/50/100` (`7` rốn lũ), nội suy `72h` giữa các mốc đỉnh lũ lịch sử và mức nguy cơ tương đối `Random Forest`.
+
+---
+
+### Câu 9: Không có số liệu trạm đo nhà nước, làm sao chứng minh mô hình cảnh báo & mô phỏng ngập có cơ sở khoa học?
+- **Trả lời:** Đề tài áp dụng chiến lược **kiểm chứng đa tầng không rò rỉ dữ liệu**:
+  1. **Mưa & lưu lượng lịch sử thay thế:** Dùng mưa vệ tinh NASA POWER (`PRECTOTCORR`, 1981–2026) + tái phân tích ERA5 + kho dự báo cũ Open-Meteo thật (2021–2026) + lưu lượng mô phỏng GloFAS 43 năm (1984–2026) chuẩn hóa theo tỷ lệ chu kỳ lặp `Q/Q_RP5`.
+  2. **Nhãn nhiều tầng cho ML-3:** Huấn luyện trên nhãn yếu (43.000+ ngày-lưu vực) nhưng **kiểm chứng độc lập trên 8 trận lũ lớn xác nhận bằng báo chí/Sentinel-1** theo cơ chế **Leave-One-Event-Out (LOEO)** — phát hiện sớm **6/8 trận** (thời gian báo trước trung bình **84,0 giờ**), vượt trội cả 2 Baseline (`mưa 24h >= 75 mm` và `GloFAS >= 0,85 × Q_RP2`).
+  3. **Phát lại trung thực (Replay):** Dùng đúng dự báo lưu trữ cũ (chứ không dùng mưa quan sát lý tưởng) để chứng minh hệ thống cảnh báo trước trận lũ `11/2021` và `11/2025` tới 72–120 giờ, đồng thời công bố thẳng lý do bỏ sót trận `11/2024` (xả điều tiết hồ chứa không có trong dữ liệu vệ tinh mở).
+
+---
+
+### Câu 10: Vì sao em chọn Dâng phẳng (kèm nối thông) làm mô phỏng chính và dùng HAND làm dữ liệu đối chứng đúng/sai?
+- **Trả lời:** Khi kiểm định trực tiếp trên ảnh vệ tinh **Sentinel-1 SAR (Damrey 2017, đã loại 128,87 km² mặt nước thường trực JRC)**:
+  - **Dâng phẳng + Nối thông thủy lực 2-Pass [CHÍNH]** (`WSE = 5,5 m` + triều Marine) đạt **F1 = 0,3217 / IoU = 0,1917**, cao hơn cả Dâng phẳng thuần (`0,3164`) lẫn HAND thuần (`0,2249`), đồng thời thể hiện mặt nước phẳng mượt 60 FPS và cộng trực tiếp mực nước triều ven biển.
+  - **HAND [ĐỐI CHỨNG ĐÚNG/SAI]** đóng vai trò "bộ kiểm tra chéo" cực kỳ hữu ích: trên Bản đồ Sai khác 3 trạng thái, HAND xác nhận **268,83 km² đồng thuận ngập** (IoU đồng bằng đạt `0,4827`), cảnh báo **70,69 km² nghi ngờ ngập ảo FP** ở vùng nội đồng chỉ Dâng phẳng tô, và chỉ ra **413,72 km² vùng thung lũng dốc thượng lưu FN** nơi mặt nước nghiêng theo độ dốc sông.
+
+---
+
+### Câu 11: Quy trình này có thể nhân rộng cho các tỉnh miền Trung khác không?
+- **Trả lời:** **Hoàn toàn có thể.** Toàn bộ 14+ nguồn dữ liệu mở (Open-Meteo, GloFAS, NASA POWER, FABDEM/Copernicus DEM, ESA WorldCover 10 m, JRC GSW, OpenStreetMap, Sentinel-1) đều phủ toàn cầu miễn phí. Chỉ cần thay khung tọa độ `bbox` và danh sách điểm tim sông trong `du_lieu_api/fetch_all_apis.py` & `fetch_missing_datasets.py` là có thể tái tạo toàn bộ bản đồ 3D, đối chứng Dâng phẳng–HAND và bộ 3 mô hình ML cho Phú Yên, Bình Định, Quảng Nam hay Đà Nẵng.
+
+---
+
+## KỊCH BẢN TRÌNH DIỄN DEMO 3–5 PHÚT & PHƯƠNG ÁN DỰ PHÒNG OFFLINE
+
+### Kịch bản Demo 4 phút trước Hội đồng KHKT
+1. **Phút 0:00 – 1:00 (Sa bàn 3D & Ranh giới 65 ĐVHC Khánh Hòa):** Xoay nghiêng bản đồ 3D FABDEM + lớp 444 trường học/bệnh viện OSM + 1.862 đoạn đường chính; nêu kết quả đối chứng FABDEM vs Copernicus DSM (+5,25 m; rừng +7,18 m).
+2. **Phút 1:00 – 2:00 (Dâng phẳng [Chính] ↔ Đối chứng HAND & "Nhà tôi có ngập không?"):** Mở **Dự báo Lũ → tab GloFAS (p25–p75) & Dâng phẳng–HAND**, kéo thanh trượt `WSE` hoặc bấm kịch bản `RP20 / DAMREY_2017`, bật **Bản đồ Sai khác 3 trạng thái** lên 3D; nhấn đúp chuột tại Vĩnh Phương/Diên Khánh để cho giám khảo thấy ngay **Độ sâu Dâng phẳng + Trạng thái khớp HAND + Giải thích SHAP + Top-3 trường học/bệnh viện OSM gần nhất**.
+3. **Phút 2:00 – 3:00 (Trung thực Học máy ML-1/ML-2/ML-3 & Nhật ký tự động 3h):** Mở **GeoAI Workbench → tab Bộ 3 ML**, trình bày ngắn gọn bảng so sánh Baseline (ML-1 giảm MAE 14,4%; ML-2 TreeSHAP; ML-3 Brier `0,0049 → 0,0036`, LOEO 6/8 trận & Replay trận `11/2025` cảnh báo sớm trước đỉnh lũ) + mở tab **Nhật ký Tự động 3h** (GitHub Actions + hysteresis).
+4. **Phút 3:00 – 4:00 (Giáo dục STEM & PWA Offline):** Mở nút **GD (Giáo dục)** → kéo thanh trượt **Thí nghiệm ảo SCS-CN** (giảm rừng từ 70% xuống 30% → mực nước Dâng phẳng tăng ngay), giới thiệu Quiz, Chế độ chữ lớn cho người cao tuổi & Phiếu bài tập PDF cho giáo viên.
+
+### Phương án Dự phòng khi Hội trường Mất mạng (100% Offline)
+- Trước buổi thi, chạy `npm.cmd run build` rồi chạy máy chủ cục bộ `npm.cmd run preview` (hoặc cài đặt **PWA** trực tiếp trên Chrome/Edge); Service Worker (`public/sw.js`) đã lưu đệm sẵn vỏ ứng dụng + toàn bộ JSON lõi (`warnings.json`, `glofas_return_periods.json`, `planar_vs_hand_crosscheck.json`, `osm_schools_hospitals_khanhhoa.geojson`, `phase3_ml_suite_summary.json`).
+- Lưu sẵn bộ 6 biểu đồ PNG độ phân giải cao trong `reports/figures/phase*.png` và bản chụp dữ liệu gốc trong `du_lieu_api/` vào USB/Slide dự phòng.
+

@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "dataset": "EC JRC / Google Global Surface Water (1984–2021, 30 m)",
+    "fetched_at_utc": "2026-12-17T13:01:52.602303+00:00",
+    "usage": "Loại trừ mặt nước thường trực (occurrence > 50%) khỏi nhãn vùng ngập trong ML-2 & Sentinel-1. Chạy `python du_lieu_api/fetch_missing_datasets.py --only 12 --download-jrc` để tải GeoTIFF gốc (~96.6 MB).",
+    "attribution": "EC JRC/Google (Jean-Francois Pekel et al., Nature 2016)"
+  },
+  "files": [
+    {
+      "file": "12_jrc_surface_water/occurrence_100E_20Nv1_4_2021.tif",
+      "url": "https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_100E_20Nv1_4_2021.tif",
+      "description": "Tần suất mặt nước 1984–2021 (0–100%), ô 100E–110E, 10N–20N (~96.6 MB)",
+      "downloaded": true,
+      "bytes": 96623164
+    },
+    {
+      "file": "12_jrc_surface_water/seasonality_100E_20Nv1_4_2021.tif",
+      "url": "https://storage.googleapis.com/global-surface-water/downloads2021/seasonality/seasonality_100E_20Nv1_4_2021.tif",
+      "description": "Tính mùa vụ mặt nước thường trực (số tháng có nước/năm)",
+      "downloaded": true,
+      "bytes": 35676690
+    }
+  ]
+}

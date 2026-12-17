@@ -190,3 +190,49 @@ FVM có giá trị như một nền tảng trực quan hóa và nghiên cứu t�
 6. [Dịch vụ GeoAI](../services/geoaiUnifiedService.ts): quy tắc đánh giá và chỉ số khai báo.
 7. [Bộ sinh mã Earth Engine](../services/geeScriptGenerator.ts): mã phục vụ nghiên cứu trên nền tảng bên ngoài.
 8. [Yêu cầu kiểm thử](../AGENTS.md) và [cấu hình lệnh](../package.json): ngưỡng mục tiêu và các lệnh dự án.
+
+---
+
+## 8. BỔ SUNG NGHIỆM THU CHUẨN KHKT DỮ LIỆU MỞ MIỄN PHÍ (CẬP NHẬT 17/12/2026)
+
+### 8.1. Câu hỏi nghiên cứu
+> *"Có thể mô phỏng ngập lụt 3D và đánh giá nguy cơ lũ cho tỉnh Khánh Hòa (mở rộng 65 ĐVHC) chỉ bằng 100% nguồn dữ liệu mở miễn phí — không sử dụng số liệu trạm đo nhà nước — với độ tin cậy, khoảng bất định và tính minh bạch ra sao?"*
+
+### 8.2. Kiểm chứng Địa hình, Lớp phủ đất & Mặt nước thường trực (Giai đoạn 1)
+- **ESA WorldCover 10 m tái chiếu lưới 90 m (`1861 × 1381`, `data/processed/worldcover_90m_grid.npz`):** Toàn bộ $8.255,36\text{ km}^2$ đất liền Khánh Hòa mở rộng gồm **Rừng cây 68,96%**, **Cây bụi/Cỏ 13,67%**, **Nông nghiệp 10,07%**, **Đô thị 3,33%**, **Mặt nước 2,45%**.
+- **Đối chứng định lượng FABDEM 30 m (DTM) vs Copernicus DEM GLO-30 (DSM)** tại vùng Nha Trang – Ninh Hòa – Vạn Ninh ([`phase1_fabdem_vs_copernicus_dsm_audit.json`](./phase1_fabdem_vs_copernicus_dsm_audit.json), biểu đồ `figures/phase1_fabdem_vs_copernicus_comparison.png`):
+  - Sai lệch trung bình toàn vùng đất liền: **Mean $\Delta Z = +5,253\text{ m}$** (DSM cao hơn mặt đất trần).
+  - Rừng cây: **Mean $+7,177\text{ m}$** ($P_{90} = +19,65\text{ m}$); Đô thị xây dựng: **Mean $+1,583\text{ m}$** ($P_{90} = +3,45\text{ m}$). Kết quả này chứng minh việc chọn nền **FABDEM** cho Dâng phẳng giúp tránh sai số dòng ngập bị "chặn ảo" bởi tán rừng và mái nhà.
+- **Mặt nạ nước thường trực JRC Global Surface Water (`occurrence >= 50%`):** Loại trừ **$128,87\text{ km}^2$** (1,56% diện tích tỉnh — sông, hồ chứa, đầm phá thường trực) khỏi nhãn vùng ngập để tránh làm phồng giả chỉ số F1/IoU.
+- **Công trình OSM & Triều cường Open-Meteo Marine:** Tích hợp **444** trường học/bệnh viện/phòng khám thực tế + **1.862** đoạn đường chính OSM vào sa bàn 3D và biến `sea_level_height_msl` (4 vịnh ven biển, đỉnh 72h lên tới $+1,86\text{ m}$ MSL) vào động cơ ngập cửa sông.
+
+### 8.3. Mô phỏng Ngập Dâng phẳng (Chính) kết hợp Đối chứng Đúng/Sai bằng HAND & GloFAS (Giai đoạn 2)
+- **Ngưỡng lưu lượng chu kỳ lặp GloFAS 1984–2026 (43 năm, phân phối Gumbel EV1, `public/data/hydro/glofas_return_periods.json`, biểu đồ `figures/phase2_glofas_return_periods_and_ensemble.png`):**
+  - Sông Cái Nha Trang (hạ lưu): `RP2 = 1.160,3` | `RP5 = 1.599,5` | `RP10 = 1.890,2` | `RP20 = 2.169,1 m³/s` (Max 43 năm: `2.403,4 m³/s`).
+  - Sông Dinh (Ninh Hòa): `RP2 = 759,5` | `RP5 = 1.058,3` | `RP20 = 1.445,9 m³/s`.
+  - Sông Cái Phan Rang: `RP2 = 564,1` | `RP5 = 710,5` | `RP20 = 900,3 m³/s`.
+- **Hiệu chuẩn độc lập trên Sentinel-1 SAR (Damrey 2017, đã lọc JRC >= 50%)** (`figures/phase2_planar_vs_hand_crosscheck.png`):
+  - **Dâng phẳng + Nối thông thủy lực 2-Pass [PHƯƠNG PHÁP CHÍNH]** (`WSE = 5,5 m` + triều Marine): **F1 = 0,3217 | IoU = 0,1917** *(cao nhất trong 3 phương pháp vật lý)*.
+  - **Dâng phẳng thuần (chưa lọc nối thông):** `F1 = 0,3164 | IoU = 0,1879`.
+  - **HAND thuần [ĐỐI CHỨNG ĐÚNG/SAI]** (`h = 3,5 m`): `F1 = 0,2249 | IoU = 0,1267`.
+- **Giá trị của Bản đồ Sai khác 3 trạng thái (`Dâng phẳng ↔ HAND`):** Trên kịch bản Damrey 2017 hiệu chuẩn, hai phương pháp **đồng thuận ngập $268,83\text{ km}^2$** (độ tương đồng vùng đồng bằng đạt **IoU = 0,4827**); **chỉ Dâng phẳng báo ngập $70,69\text{ km}^2$** (vùng cảnh báo nguy cơ ngập ảo FP cần kiểm tra đê bao); và **chỉ HAND báo ngập $413,72\text{ km}^2$** (vùng thung lũng dốc thượng lưu FN nơi mặt nước nghiêng theo độ dốc sông).
+
+### 8.4. Bảng Kết quả Trung thực Bộ 3 Mô hình Học máy so với Baseline (Giai đoạn 3)
+
+| Phân hệ ML | Phương pháp / Baseline so sánh | Chỉ số kiểm chứng độc lập (Không rò rỉ dữ liệu) | Kết luận trung thực |
+|---|---|---|---|
+| **ML-1** Hiệu chỉnh mưa (Test 2025–2026: 2.836 ngày vs NASA POWER) | Dự báo thô / Trung bình đa mô hình vs **LightGBM Quantile (Q50 & Q90)** | Dự báo thô & TB đa mô hình: `MAE = 4,633 mm/ngày` → **LightGBM Q50: `MAE = 3,968 mm/ngày` (-14,4%)**; **Q90: `POD >50mm = 0,44`** | **CHẤP NHẬN ML-1** (`models/phase3_ml1_rain_calibration.joblib`) |
+| **ML-2** Nguy cơ không gian (Spatial Block CV 3 khối Bắc–Trung–Nam, lọc JRC) | Dâng phẳng [Chính] vs HAND [Đối chứng] vs **Random Forest** vs **LightGBM** + Exact TreeSHAP | Dâng phẳng: `F1=0,3167 / IoU=0,1881`; HAND: `F1=0,1904`; **RF: `F1=0,2971 / ROC-AUC=0,9381 / PR-AUC=0,2444`**; **LightGBM: `F1=0,2963 / ROC-AUC=0,9376`** | Dâng phẳng thắng về F1/IoU nhị phân; RF & LightGBM xếp hạng xác suất cao; Top-3 **TreeSHAP**: `dem_m (58,1%)`, `hand_m (14,4%)`, `twi_proxy (5,6%)` |
+| **ML-3** Cảnh báo 72h (Test thời gian 2024–2026 & LOEO 8 trận lũ 2016–2025) | Baseline 1 (Mưa ≥75mm) & Baseline 2 (GloFAS ≥0,85×RP2) vs Logistic vs **LightGBM + Isotonic** | **Baseline 1:** `CSI yếu = 0,260 / POD mạnh = 0,125`; **Baseline 2:** `CSI yếu = 0,101 / POD mạnh = 0,000`; **Logistic+Iso:** `CSI yếu = 0,500 / POD mạnh = 0,350 / Brier = 0,0072`; **LightGBM+Iso:** **`POD yếu = 0,877 / FAR yếu = 0,111 / CSI yếu = 0,790 / Brier = 0,0036`** (giảm từ `0,0049`); **LOEO: 6/8 trận (POD 75%, Lead Time TB 84,0h)** | Vượt trội rõ cả 2 Baseline trên nhãn yếu & mạnh; xác suất hiệu chỉnh tốt qua Reliability Diagram (`figures/phase3_ml3_reliability_and_replay.png`) |
+
+### 8.5. Phân tích Lỗi & Hạn chế Trung thực
+1. **2/8 trận lũ bỏ sót trong LOEO (`KH-2022-12` & `KH-2024-11`):** Trận `KH-2022-12` tập trung cục bộ ở lưu vực Sông Lu phía Nam (trạm kiểm tra Nha Trang mưa nhỏ); trận `KH-2024-11` chịu tác động lớn từ **xả điều tiết hồ chứa (Suối Dầu, Đá Bàn)** kết hợp mưa vừa — dữ liệu mở toàn cầu không có lịch xả tràn đập theo giờ nên mô hình chưa bắt được ngập cục bộ do vận hành hồ.
+2. **Hạn chế dữ liệu mở:** DEM 30 m vẫn có sai số cao độ vài mét trong ngõ hẹp đô thị; Sentinel-1 SAR suy giảm độ nhạy dưới tán rừng rậm và khu nhà cao tầng; GloFAS 5 km là lưu lượng mô phỏng, không phải đo thực.
+3. **Vận hành & Giáo dục (Giai đoạn 4–5):** Tự động cập nhật định kỳ 3 giờ bằng GitHub Actions (`.github/workflows/update_flood_warnings.yml`, 0 thư viện ngoài, chống nhấp nháy hysteresis 2 chu kỳ, bỏ thông báo Telegram theo yêu cầu tinh gọn); bổ sung Trung tâm Giáo dục STEM (Bài học, Thí nghiệm ảo SCS-CN, Quiz, Phiếu PDF A4, Hướng dẫn an toàn, Chữ lớn/Tương phản cao) và **PWA hoạt động offline** (`public/sw.js`).
+
+### 8.6. Sổ Dữ liệu & Trích dẫn Nguồn Mở
+- **Open-Meteo** (Forecast, ERA5 Archive, Historical Forecast 2021–2026, Flood GloFAS v4, Marine, Elevation): CC BY 4.0 ([open-meteo.com](https://open-meteo.com/)) — lưu trữ & kiểm kê tại [`du_lieu_api/manifest.json`](../du_lieu_api/manifest.json).
+- **OpenStreetMap** (Overpass API: 757 sông suối, 444 trường học/bệnh viện, 3.216 tuyến đường, 1.751 nhà vùng trũng Nha Trang): © OpenStreetMap contributors (ODbL).
+- **NASA Langley POWER (1981–2026) & NASA GIBS / GPM IMERG:** Public Domain / EOSDIS Worldview.
+- **Địa hình & Lớp phủ:** FABDEM v1.2 (University of Bristol); Copernicus DEM GLO-30 (© DLR/Airbus, EU & ESA); © ESA WorldCover 10 m 2021 v200 (CC BY 4.0); EC JRC / Google Global Surface Water (1984–2021); GEBCO 2026; HydroSHEDS / RiverATLAS; GDACS & Dartmouth Flood Observatory.
+

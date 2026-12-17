@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "title": "Mặt nạ Nước thường trực JRC Global Surface Water (occurrence >= 50%) lưới 90 m",
+    "generated_at_utc": "2026-12-17T13:04:13.940214+00:00",
+    "threshold": "occurrence >= 50% (loại trừ sông, hồ chứa, đầm phá thường trực khỏi nhãn ngập)",
+    "raster_npz": "data/processed/jrc_permanent_water_mask_90m.npz",
+    "grid_dimensions": {
+      "rows": 1861,
+      "cols": 1381,
+      "cell_meters": 92.77
+    },
+    "attribution": "EC JRC / Google Global Surface Water 1984–2021 (Pekel et al., Nature 2016)"
+  },
+  "stats": {
+    "total_grid_permanent_water_cells": 701748,
+    "inland_khanhhoa_permanent_water_cells": 14974,
+    "inland_khanhhoa_permanent_water_km2": 128.87,
+    "inland_khanhhoa_seasonal_water_cells": 14979,
+    "inland_khanhhoa_seasonal_water_km2": 128.91,
+    "inland_land_total_km2": 8255.36,
+    "permanent_water_share_of_province_pct": 1.56
+  }
+}

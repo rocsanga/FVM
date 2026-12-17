@@ -1,0 +1,37 @@
+name: Update FVM 3D Flood Risk Status (Every 3 Hours)
+
+on:
+  schedule:
+    # Chạy tự động mỗi 3 giờ (UTC) hoàn toàn miễn phí trên GitHub Actions
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-warnings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run ML-3 Flood Risk & Hysteresis Updater (Zero External Deps)
+        run: python3 scripts/update_flood_warnings.py
+
+      - name: Commit updated warnings.json & warnings_history.json
+        run: |
+          git config user.name "fvm-3d-bot"
+          git config user.email "fvm-3d-bot@users.noreply.github.com"
+          git add public/data/warnings.json public/data/warnings_history.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(data): auto-update flood status & history [skip ci]"
+            git push
+          fi

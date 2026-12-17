@@ -29,6 +29,7 @@ import {
 import {
   WeatherApiLoader,
   DistrictRegionalWeatherFlood,
+  CoastalMarineTideBay,
   REGIONAL_AREAS_CONFIG,
 } from '../../data/loaders/weatherApiLoader';
 import { TelemetryStreamService } from '../../data/repositories/HydrologyRepository';
@@ -53,6 +54,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
   hideTriggerButton = false,
 }) => {
   const [regions, setRegions] = useState<DistrictRegionalWeatherFlood[]>([]);
+  const [marineBays, setMarineBays] = useState<CoastalMarineTideBay[]>([]);
   const [selectedRegionId, setSelectedRegionId] = useState<string>('nha_trang');
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
@@ -82,10 +84,14 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
       const simMode = telemetryService.getSimulationMode();
       const currentStations = telemetryService.getStations();
 
-      const data = await WeatherApiLoader.fetchMultiRegionLiveWeather(
-        simMode === 'live_weather' ? undefined : currentStations
-      );
+      const [data, marineData] = await Promise.all([
+        WeatherApiLoader.fetchMultiRegionLiveWeather(
+          simMode === 'live_weather' ? undefined : currentStations
+        ),
+        WeatherApiLoader.fetchCoastalMarineTide().catch(() => []),
+      ]);
       setRegions(data);
+      if (marineData.length > 0) setMarineBays(marineData);
 
       // Chỉ kích hoạt trạng thái cảnh báo lũ thực tế khi lượng mưa thực đo / dự báo Open-Meteo vượt ngưỡng
       const hasLiveRisk = data.some(
@@ -120,6 +126,12 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
     if (found) return found;
     return regions[0] || null;
   }, [regions, selectedRegionId]);
+
+  // Dữ liệu triều cường Open-Meteo Marine gắn với vùng ven biển/cửa sông đang chọn
+  const activeMarineBay = useMemo(() => {
+    if (!activeRegion || marineBays.length === 0) return null;
+    return marineBays.find((b) => b.region_ids.includes(activeRegion.id)) || null;
+  }, [activeRegion, marineBays]);
 
   // Điều hướng camera tới vùng
   const handleFlyToCurrent = useCallback(() => {
@@ -510,6 +522,22 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
                     <span>Cập nhật: <strong className="font-mono text-cyan-300">{activeRegion.fetchedAt}</strong></span>
                   </div>
                 </div>
+
+                {/* Triều cường & Mực nước biển Open-Meteo Marine (vùng cửa sông/ven biển) */}
+                {activeMarineBay && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] bg-sky-950/40 px-2.5 py-2 rounded-xl border border-sky-700/40">
+                    <div className="flex items-center gap-1.5 text-sky-200">
+                      <span className="font-bold">🌊 Triều cường ({activeMarineBay.estuary}):</span>
+                      <span className="font-mono text-cyan-300 font-bold">
+                        MSL {activeMarineBay.current_sea_level_msl_m >= 0 ? '+' : ''}{activeMarineBay.current_sea_level_msl_m.toFixed(2)} m
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-slate-300 font-mono">
+                      <span>Đỉnh 72h: <strong className="text-amber-300">+{activeMarineBay.peak_72h_sea_level_msl_m.toFixed(2)} m</strong></span>
+                      <span>Sóng: <strong className="text-sky-300">{activeMarineBay.peak_72h_wave_height_m.toFixed(1)} m</strong></span>
+                    </div>
+                  </div>
+                )}
 
                 {/* KHỐI ĐẶC THÙ: DỮ LIỆU LŨ & THỦY VĂN KHU VỰC NÀY */}
                 <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">

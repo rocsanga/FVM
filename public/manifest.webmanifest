@@ -1,0 +1,21 @@
+{
+  "name": "FVM 3D — Bản Đồ 3D Thủy Văn & Phòng Chống Lũ Khánh Hòa",
+  "short_name": "FVM 3D Khánh Hòa",
+  "description": "Bản đồ 3D địa hình, mô phỏng ngập Dâng phẳng kết hợp đối chứng HAND, giáo dục STEM và hướng dẫn an toàn lũ hoạt động offline.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#020617",
+  "theme_color": "#0284c7",
+  "categories": ["education", "weather", "navigation"],
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "generated_at_utc": "2026-12-15T14:41:29.539432+00:00",
+    "note": "Các nguồn Tile công khai không cần API key để tích hợp trực tiếp vào MapLibre GL JS"
+  },
+  "terrarium_aws": {
+    "tile_url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+    "encoding": "terrarium",
+    "elevation_formula_m": "(R * 256 + G + B / 256) - 32768",
+    "sample_tile_nhatrang": {
+      "z": 10,
+      "x": 822,
+      "y": 476,
+      "local_file": "09_tiles_terrarium_gibs/terrarium_sample_nhatrang_z10_822_476.png"
+    },
+    "attribution": "Mapzen / AWS Open Data Elevation Tiles"
+  },
+  "nasa_gibs_wmts": {
+    "capabilities_url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml",
+    "recommended_layers": [
+      {
+        "id": "IMERG_Precipitation_Rate",
+        "title": "NASA GPM IMERG Mưa vệ tinh tức thời (30 phút)",
+        "tile_url_template": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate/default/{YYYY-MM-DD}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png"
+      },
+      {
+        "id": "MODIS_Terra_CorrectedReflectance_TrueColor",
+        "title": "Ảnh vệ tinh quang học MODIS Terra True Color (hàng ngày)",
+        "tile_url_template": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/{YYYY-MM-DD}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg"
+      },
+      {
+        "id": "VIIRS_NOAA20_CorrectedReflectance_BandsM11-I2-I1",
+        "title": "VIIRS M11-I2-I1 (Tô nổi bật vùng nước ngập màu xanh đậm)",
+        "tile_url_template": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_BandsM11-I2-I1/default/{YYYY-MM-DD}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg"
+      }
+    ],
+    "attribution": "NASA Global Imagery Browse Services (GIBS) / EOSDIS Worldview"
+  }
+}

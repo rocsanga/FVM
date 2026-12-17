@@ -4,7 +4,7 @@
  * Khu vực: Khánh Hòa - Ninh Thuận (8.500+ km2)
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Waves,
   Clock,
@@ -16,7 +16,9 @@ import {
   Compass,
   Satellite,
   Printer,
-  Check
+  Check,
+  Activity,
+  Layers
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer, SIMULATION_SAFETY_NOTICE } from './SimulationSafetyDisclaimer';
 import {
@@ -34,6 +36,13 @@ export interface DynamicFloodForecastModalProps {
   currentHour: number;
   onSelectHour: (hour: number) => void;
   onFlyToCoords?: (coords: [number, number]) => void;
+  activePlanarWseM?: number;
+  onApplyPlanarScenario?: (params: {
+    planarWaterLevel_m?: number;
+    handCrossCheckRise_m?: number;
+    enforceConnectivity?: boolean;
+    coastalTideOffset_m?: number;
+  }) => void;
 }
 
 export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps> = ({
@@ -42,11 +51,60 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
   currentHour,
   onSelectHour,
   onFlyToCoords,
+  activePlanarWseM,
+  onApplyPlanarScenario,
 }) => {
-  const [activeTab, setActiveTab] = useState<'timeline' | 'rainfall' | 'infra' | 'shelters' | 'satellite' | 'sitrep'>('timeline');
+  const [activeTab, setActiveTab] = useState<'timeline' | 'rainfall' | 'glofas_hand' | 'auto_history' | 'infra' | 'shelters' | 'satellite' | 'sitrep'>('timeline');
   const [testCoords, setTestCoords] = useState<string>('109.155, 12.285'); // Mặc định Vĩnh Phương
   const [nearestResult, setNearestResult] = useState<NearestShelterResult | null>(null);
   const [copiedSitrep, setCopiedSitrep] = useState<boolean>(false);
+  const [glofasData, setGlofasData] = useState<any>(null);
+  const [crossCheckData, setCrossCheckData] = useState<any>(null);
+  const [warningsLive, setWarningsLive] = useState<any>(null);
+  const [warningsHistory, setWarningsHistory] = useState<any>(null);
+  const [selectedRiverId, setSelectedRiverId] = useState<string>('song_cai_ha_luu');
+  const [showAgreementOverlay, setShowAgreementOverlay] = useState<boolean>(false);
+  const [planarSliderWse, setPlanarSliderWse] = useState<number>(activePlanarWseM ?? 5.5);
+  const [planarEnforceConn, setPlanarEnforceConn] = useState<boolean>(true);
+  const [planarIncludeTide, setPlanarIncludeTide] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (activeTab === 'glofas_hand') {
+      if (!glofasData) {
+        fetch('/data/hydro/glofas_return_periods.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d && setGlofasData(d))
+          .catch(() => {});
+      }
+      if (!crossCheckData) {
+        fetch('/data/hydro/planar_vs_hand_crosscheck.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d && setCrossCheckData(d))
+          .catch(() => {});
+      }
+    }
+    if (activeTab === 'auto_history') {
+      if (!warningsLive) {
+        fetch('/data/warnings.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d && setWarningsLive(d))
+          .catch(() => {});
+      }
+      if (!warningsHistory) {
+        fetch('/data/warnings_history.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d && setWarningsHistory(d))
+          .catch(() => {});
+      }
+    }
+  }, [isOpen, activeTab, glofasData, crossCheckData, warningsLive, warningsHistory]);
+
+  const handleToggleAgreementLayer = () => {
+    const next = !showAgreementOverlay;
+    setShowAgreementOverlay(next);
+    window.dispatchEvent(new CustomEvent('fvm:toggle-planar-hand-map', { detail: { visible: next } }));
+  };
 
   if (!isOpen) return null;
 
@@ -114,6 +172,8 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
           {[
             { id: 'timeline', label: 'Diễn Tiến 96h (-24h..+72h)', icon: Clock },
             { id: 'rainfall', label: 'Lượng Mưa & Hồ Chứa SCS-CN', icon: CloudRain },
+            { id: 'glofas_hand', label: 'GloFAS (p25–p75) & Dâng phẳng–HAND', icon: Activity },
+            { id: 'auto_history', label: 'Nhật Ký Tự Động 3h (ML-3)', icon: Clock },
             { id: 'infra', label: 'Hạ Tầng Nguy Cấp & Chia Cắt', icon: AlertTriangle, badge: riskData.schools.length + riskData.severed_roads.length },
             { id: 'shelters', label: 'Tìm Điểm Sơ Tán Tham Khảo', icon: ShieldCheck },
             { id: 'satellite', label: 'Đối Chiếu Vệ Tinh Sentinel-1 SAR', icon: Satellite },
@@ -490,6 +550,438 @@ ${SIMULATION_SAFETY_NOTICE}`;
                   </button>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* TAB MỚI (GIAI ĐOẠN 2): GLOFAS P25-P75 & ĐỐI CHỨNG DÂNG PHẲNG (CHÍNH) VS HAND */}
+          {activeTab === 'glofas_hand' && (
+            <div className="space-y-5">
+              {/* Khối 1: Biểu đồ Lưu lượng GloFAS 30 ngày kèm Dải bất định p25–p75 & Chu kỳ lặp 1984–2026 */}
+              <div className="p-4 rounded-2xl bg-slate-900/80 border border-sky-800/60 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-sky-300 uppercase flex items-center gap-1.5">
+                      <Activity className="w-4 h-4" />
+                      <span>Lưu lượng GloFAS 5 km — Dải bất định (p25–p75) & Ngưỡng Chu kỳ lặp 1984–2026</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Lưu lượng mô phỏng từ Copernicus GloFAS v4 (không phải số liệu đo thực). Ngưỡng chu kỳ lặp tính bằng phân phối cực trị Gumbel 43 năm.
+                    </p>
+                  </div>
+                  <select
+                    value={selectedRiverId}
+                    onChange={(e) => setSelectedRiverId(e.target.value)}
+                    className="bg-slate-950 border border-sky-700/60 rounded-xl px-3 py-1.5 text-xs text-sky-100"
+                  >
+                    {(glofasData?.rivers || []).map((rv: any) => (
+                      <option key={rv.id} value={rv.id}>
+                        {rv.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {(() => {
+                  const rv = (glofasData?.rivers || []).find((r: any) => r.id === selectedRiverId) || glofasData?.rivers?.[0];
+                  if (!rv) {
+                    return <div className="text-xs text-slate-400 py-4">Đang nạp chuỗi GloFAS 1984–2026 & ensemble p25–p75...</div>;
+                  }
+                  const ens = rv.ensemble_37d;
+                  const times: string[] = ens?.time || [];
+                  const p25: number[] = (ens?.p25 || []).map((v: any) => Number(v ?? 0));
+                  const p75: number[] = (ens?.p75 || []).map((v: any) => Number(v ?? 0));
+                  const med: number[] = (ens?.median || []).map((v: any) => Number(v ?? 0));
+                  const mean: number[] = (ens?.mean || []).map((v: any) => Number(v ?? 0));
+                  const rp = rv.return_periods_gumbel_m3s || {};
+                  const yMax = Math.max(10, ...p75, ...mean, Number(rp.RP2 ?? 0) * 0.35);
+                  const W = 680;
+                  const H = 175;
+                  const padL = 44;
+                  const padR = 14;
+                  const padT = 14;
+                  const padB = 26;
+                  const plotW = W - padL - padR;
+                  const plotH = H - padT - padB;
+                  const xAt = (i: number) => padL + (i / Math.max(1, times.length - 1)) * plotW;
+                  const yAt = (v: number) => padT + plotH - Math.min(1, Math.max(0, v / yMax)) * plotH;
+
+                  const bandPath =
+                    times.length > 1
+                      ? `M ${p75.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' L ')} L ${p25
+                          .slice()
+                          .reverse()
+                          .map((v, ri) => `${xAt(times.length - 1 - ri).toFixed(1)},${yAt(v).toFixed(1)}`)
+                          .join(' L ')} Z`
+                      : '';
+                  const medPath = med.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+                  const meanPath = mean.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+                  return (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+                        <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Chu kỳ 2 năm (RP2)</div>
+                          <div className="font-mono font-bold text-amber-300">{rp.RP2} m³/s</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Chu kỳ 5 năm (RP5)</div>
+                          <div className="font-mono font-bold text-orange-400">{rp.RP5} m³/s</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Chu kỳ 20 năm (RP20)</div>
+                          <div className="font-mono font-bold text-rose-400">{rp.RP20} m³/s</div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Đỉnh 30 ngày (p50 / p75)</div>
+                          <div className="font-mono font-bold text-cyan-300">
+                            {rv.forecast_summary?.peak_median_30d_m3s} / {rv.forecast_summary?.peak_p75_30d_m3s}
+                          </div>
+                        </div>
+                        <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+                          <div className="text-[10px] text-slate-400">Max lịch sử 1984–2026</div>
+                          <div className="font-mono font-bold text-white">{rv.historical_max_m3s} m³/s</div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-2 overflow-x-auto">
+                        <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[520px] h-44">
+                          {[0, 0.25, 0.5, 0.75, 1].map((f) => {
+                            const y = padT + plotH * (1 - f);
+                            return (
+                              <g key={f}>
+                                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#1e293b" strokeWidth="1" />
+                                <text x={padL - 6} y={y + 3} textAnchor="end" fill="#94a3b8" fontSize="9">
+                                  {(yMax * f).toFixed(0)}
+                                </text>
+                              </g>
+                            );
+                          })}
+                          {bandPath && <path d={bandPath} fill="rgba(56, 189, 248, 0.28)" />}
+                          {meanPath && <path d={meanPath} fill="none" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="4 3" />}
+                          {medPath && <path d={medPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" />}
+                          {times.map((t, i) =>
+                            i % 7 === 0 || i === times.length - 1 ? (
+                              <text key={t} x={xAt(i)} y={H - 6} textAnchor="middle" fill="#94a3b8" fontSize="9">
+                                {t.slice(5)}
+                              </text>
+                            ) : null
+                          )}
+                        </svg>
+                        <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-400 px-2 pt-1">
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-3 h-2.5 rounded-sm bg-sky-400/35 border border-sky-400/60 inline-block" />
+                            Dải bất định p25–p75 (Ensemble)
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-3 h-0.5 bg-sky-400 inline-block" />
+                            Trung vị (Median)
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="w-3 h-0.5 border-t border-dashed border-slate-400 inline-block" />
+                            Trung bình (Mean)
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Khối 2: 4 Kịch bản chuẩn hóa & Đối chứng Đúng/Sai Dâng phẳng (Chính) vs HAND */}
+              <div className="p-4 rounded-2xl bg-slate-900/80 border border-emerald-800/50 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-emerald-300 uppercase flex items-center gap-1.5">
+                      <Layers className="w-4 h-4" />
+                      <span>4 Kịch bản chuẩn hóa & Đối chứng Đúng/Sai: Dâng phẳng (Chính) ↔ HAND</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Hiệu chuẩn trên ảnh vệ tinh Sentinel-1 SAR (Damrey 2017, đã loại trừ 128,87 km² mặt nước thường trực JRC).
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleToggleAgreementLayer}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      showAgreementOverlay
+                        ? 'bg-emerald-600 border-emerald-400 text-white'
+                        : 'bg-slate-950 border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/60'
+                    }`}
+                  >
+                    {showAgreementOverlay ? '✓ Đang bật Bản đồ Sai khác 3 trạng thái trên 3D' : 'Bật Bản đồ Sai khác 3 trạng thái trên 3D'}
+                  </button>
+                </div>
+
+                {/* Bộ điều khiển Dâng phẳng trực tiếp lên sa bàn 3D */}
+                {onApplyPlanarScenario && (
+                  <div className="p-3 rounded-xl bg-slate-950/80 border border-sky-700/40 space-y-2.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-sky-200">
+                        Điều khiển Dâng phẳng (Chính) trực tiếp trên Sa bàn 3D:
+                        <strong className="ml-1.5 font-mono text-cyan-300">WSE = {planarSliderWse.toFixed(1)} m</strong>
+                      </span>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                        <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={planarEnforceConn}
+                            onChange={(e) => {
+                              const next = e.target.checked;
+                              setPlanarEnforceConn(next);
+                              onApplyPlanarScenario({
+                                planarWaterLevel_m: planarSliderWse,
+                                enforceConnectivity: next,
+                                coastalTideOffset_m: planarIncludeTide ? (crossCheckData?.meta?.coastal_tide_offset_used_m ?? 0.56) : 0,
+                              });
+                            }}
+                          />
+                          <span>Lọc nối thông 2-Pass</span>
+                        </label>
+                        <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={planarIncludeTide}
+                            onChange={(e) => {
+                              const next = e.target.checked;
+                              setPlanarIncludeTide(next);
+                              onApplyPlanarScenario({
+                                planarWaterLevel_m: planarSliderWse,
+                                enforceConnectivity: planarEnforceConn,
+                                coastalTideOffset_m: next ? (crossCheckData?.meta?.coastal_tide_offset_used_m ?? 0.56) : 0,
+                              });
+                            }}
+                          />
+                          <span>+ Triều Marine</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="range"
+                        min={1.0}
+                        max={12.0}
+                        step={0.2}
+                        value={planarSliderWse}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value);
+                          setPlanarSliderWse(val);
+                          onApplyPlanarScenario({
+                            planarWaterLevel_m: val,
+                            handCrossCheckRise_m: Number(Math.max(1.0, val * 0.63).toFixed(1)),
+                            enforceConnectivity: planarEnforceConn,
+                            coastalTideOffset_m: planarIncludeTide ? (crossCheckData?.meta?.coastal_tide_offset_used_m ?? 0.56) : 0,
+                          });
+                        }}
+                        className="flex-1 accent-cyan-400"
+                      />
+                      <button
+                        onClick={() =>
+                          onApplyPlanarScenario({
+                            planarWaterLevel_m: undefined,
+                            handCrossCheckRise_m: undefined,
+                            coastalTideOffset_m: 0,
+                          })
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300"
+                        title="Trở về chế độ thủy lực theo giờ lũ"
+                      >
+                        Đặt lại
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {(crossCheckData?.standardized_scenarios || []).map((sc: any) => (
+                        <button
+                          key={sc.id}
+                          onClick={() => {
+                            setPlanarSliderWse(sc.planar_wse_m);
+                            onApplyPlanarScenario({
+                              planarWaterLevel_m: sc.planar_wse_m,
+                              handCrossCheckRise_m: sc.hand_ref_h_m,
+                              enforceConnectivity: planarEnforceConn,
+                              coastalTideOffset_m: planarIncludeTide ? (sc.coastal_tide_offset_m ?? 0.56) : 0,
+                            });
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                            Math.abs(planarSliderWse - sc.planar_wse_m) < 0.05
+                              ? 'bg-cyan-600 border-cyan-400 text-white'
+                              : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-500/60'
+                          }`}
+                        >
+                          Áp dụng {sc.id} (WSE {sc.planar_wse_m} m)
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {crossCheckData?.damrey_2017_calibration_summary && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+                    <div className="p-3 rounded-xl bg-sky-950/50 border border-sky-600/50">
+                      <div className="text-[10px] text-sky-300 font-bold uppercase">1. Dâng phẳng + Nối thông [CHÍNH]</div>
+                      <div className="font-mono text-base font-extrabold text-white mt-0.5">
+                        F1 = {crossCheckData.damrey_2017_calibration_summary.planar_connected_primary.f1} · IoU = {crossCheckData.damrey_2017_calibration_summary.planar_connected_primary.iou}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        WSE hiệu chuẩn = {crossCheckData.damrey_2017_calibration_summary.planar_connected_primary.wse_m} m (+ Triều Marine)
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-700">
+                      <div className="text-[10px] text-slate-300 font-bold uppercase">2. Dâng phẳng thuần (Chưa lọc nối thông)</div>
+                      <div className="font-mono text-base font-extrabold text-slate-200 mt-0.5">
+                        F1 = {crossCheckData.damrey_2017_calibration_summary.planar_raw.f1} · IoU = {crossCheckData.damrey_2017_calibration_summary.planar_raw.iou}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        Dễ phát sinh ngập ảo tại hố trũng cô lập
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-purple-950/40 border border-purple-700/50">
+                      <div className="text-[10px] text-purple-300 font-bold uppercase">3. HAND thuần [ĐỐI CHỨNG ĐÚNG/SAI]</div>
+                      <div className="font-mono text-base font-extrabold text-purple-200 mt-0.5">
+                        F1 = {crossCheckData.damrey_2017_calibration_summary.hand_reference.f1} · IoU = {crossCheckData.damrey_2017_calibration_summary.hand_reference.iou}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        h = {crossCheckData.damrey_2017_calibration_summary.hand_reference.h_ref_m} m • Bắt tốt vùng dốc thượng lưu
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="overflow-x-auto rounded-xl border border-slate-800">
+                  <table className="w-full text-[11px] text-left">
+                    <thead className="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                      <tr>
+                        <th className="px-3 py-2">Kịch bản chuẩn</th>
+                        <th className="px-2.5 py-2 font-mono">Q / Q_RP5</th>
+                        <th className="px-2.5 py-2 font-mono">WSE chính</th>
+                        <th className="px-2.5 py-2 font-mono text-emerald-300">Đồng thuận</th>
+                        <th className="px-2.5 py-2 font-mono text-amber-300">Chỉ Dâng phẳng (FP)</th>
+                        <th className="px-2.5 py-2 font-mono text-purple-300">Chỉ HAND dốc (FN)</th>
+                        <th className="px-2.5 py-2 font-mono">IoU đồng bằng</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/80 bg-slate-950/40">
+                      {(crossCheckData?.standardized_scenarios || []).map((sc: any) => (
+                        <tr key={sc.id} className="hover:bg-slate-900/60">
+                          <td className="px-3 py-2 font-semibold text-slate-200">{sc.label}</td>
+                          <td className="px-2.5 py-2 font-mono text-sky-300">{sc.q_ratio_to_rp5}×</td>
+                          <td className="px-2.5 py-2 font-mono text-white">{sc.planar_wse_m} m</td>
+                          <td className="px-2.5 py-2 font-mono text-emerald-300">{sc.three_state_breakdown.state_1_agree_flooded_km2} km²</td>
+                          <td className="px-2.5 py-2 font-mono text-amber-300">{sc.three_state_breakdown.state_2_planar_only_fp_risk_km2} km²</td>
+                          <td className="px-2.5 py-2 font-mono text-purple-300">{sc.three_state_breakdown.state_3_hand_only_fn_slope_km2} km²</td>
+                          <td className="px-2.5 py-2 font-mono text-cyan-300">{sc.planar_vs_hand_coastal_lowland.iou}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB GIAI ĐOẠN 4: NHẬT KÝ CẬP NHẬT TỰ ĐỘNG 3 GIỜ (GITHUB ACTIONS + ML-3 + HYSTERESIS) */}
+          {activeTab === 'auto_history' && (
+            <div className="space-y-4 text-xs">
+              {!warningsLive ? (
+                <div className="text-slate-400 py-8 text-center">Đang nạp dữ liệu trạng thái tự động 3 giờ (/data/warnings.json)...</div>
+              ) : (
+                <>
+                  <div className="p-4 rounded-2xl bg-slate-900/80 border border-sky-800/60 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-sky-300 uppercase">
+                          Vận hành tự động mỗi 3 giờ (GitHub Actions + ML-3 Isotonic + Chống nhấp nháy)
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          {warningsLive.hysteresis_policy}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {warningsLive.is_stale && (
+                          <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">
+                            Dữ liệu cũ lúc {warningsLive.updated_at_vn}
+                          </span>
+                        )}
+                        <span
+                          className="px-3 py-1 rounded-full text-[11px] font-bold border"
+                          style={{
+                            borderColor: warningsLive.overall_color,
+                            color: warningsLive.overall_color,
+                            backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                          }}
+                        >
+                          Mức {warningsLive.overall_level} • {warningsLive.overall_label}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-slate-300">
+                      Cập nhật gần nhất: <strong className="font-mono text-cyan-300">{warningsLive.updated_at_vn}</strong> • Chu kỳ: mỗi {warningsLive.cadence_hours} giờ
+                    </div>
+                  </div>
+
+                  {/* 4 Lưu vực theo 4 mức chuẩn + Dâng phẳng + Đối chứng HAND */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {(warningsLive.basins || []).map((b: any) => (
+                      <div key={b.id} className="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="font-bold text-slate-100">{b.name}</div>
+                          <span
+                            className="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border"
+                            style={{ borderColor: b.color, color: b.color }}
+                          >
+                            Mức {b.warning_level} • {b.warning_label}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-[11px] font-mono bg-slate-900/70 p-2 rounded-xl">
+                          <div>Xác suất ML-3 (72h): <strong className="text-cyan-300">{b.ml3_flood_prob_72h_pct}%</strong></div>
+                          <div>Mưa 24h / 72h: <strong className="text-sky-300">{b.metrics.rain_next_24h_mm} / {b.metrics.rain_next_72h_mm} mm</strong></div>
+                          <div>GloFAS p25–p75: <strong className="text-indigo-300">{b.metrics.glofas_p25_72h_m3s}–{b.metrics.glofas_p75_72h_m3s} m³/s</strong></div>
+                          <div>Dâng phẳng / Triều: <strong className="text-emerald-300">{b.planar_flood_scenario.planar_wse_m}m (+{b.planar_flood_scenario.marine_tide_peak_m}m)</strong></div>
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-slate-400">
+                          <span>Hysteresis: <strong className="text-slate-300">{b.hysteresis_status}</strong></span>
+                          <span>Đồng thuận HAND: <strong className="text-emerald-300">{b.planar_flood_scenario.hand_crosscheck_agreement_pct}%</strong></span>
+                        </div>
+                        <p className="text-[11px] text-slate-300">{b.advice_vi}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Bảng Lịch sử chạy tự động */}
+                  <div className="p-4 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-200 uppercase text-[11px]">
+                        Lịch sử cập nhật định kỳ ({warningsHistory?.meta?.total_runs_recorded ?? 0} chu kỳ đã ghi nhận)
+                      </span>
+                      <span className="text-[10px] text-slate-400">Tệp nguồn: /data/warnings_history.json</span>
+                    </div>
+                    <div className="overflow-x-auto rounded-xl border border-slate-800 max-h-56 overflow-y-auto">
+                      <table className="w-full text-[11px] text-left">
+                        <thead className="bg-slate-900 text-slate-400 text-[10px] uppercase sticky top-0">
+                          <tr>
+                            <th className="px-3 py-1.5">Thời điểm (VN)</th>
+                            <th className="px-2.5 py-1.5">Mức toàn tỉnh</th>
+                            <th className="px-2.5 py-1.5 font-mono">Max Xác suất ML-3</th>
+                            <th className="px-2.5 py-1.5 font-mono">Max Mưa 24h</th>
+                            <th className="px-2.5 py-1.5 font-mono">Max Q / Q_RP5</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/80">
+                          {[...(warningsHistory?.runs || [])].reverse().slice(0, 30).map((run: any) => (
+                            <tr key={run.slot_vn} className="hover:bg-slate-900/50">
+                              <td className="px-3 py-1.5 font-mono text-slate-200">{run.timestamp_vn}</td>
+                              <td className="px-2.5 py-1.5 font-semibold text-emerald-300">Mức {run.overall_level} ({run.overall_label})</td>
+                              <td className="px-2.5 py-1.5 font-mono text-cyan-300">{run.max_prob_72h_pct}%</td>
+                              <td className="px-2.5 py-1.5 font-mono text-sky-300">{run.max_rain_24h_mm} mm</td>
+                              <td className="px-2.5 py-1.5 font-mono text-indigo-300">{run.max_glofas_ratio_rp5}×</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
 

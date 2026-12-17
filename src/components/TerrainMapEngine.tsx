@@ -81,6 +81,9 @@ const InteractiveCrossSectionModal = lazy(() =>
 const EmergencySitRepModal = lazy(() =>
   import('./EmergencySitRepModal').then((m) => ({ default: m.EmergencySitRepModal }))
 );
+const EducationSafetyHubModal = lazy(() =>
+  import('./EducationSafetyHubModal').then((m) => ({ default: m.EducationSafetyHubModal }))
+);
 const DynamicFloodForecastModal = lazy(() =>
   import('./DynamicFloodForecastModal').then((m) => ({ default: m.DynamicFloodForecastModal }))
 );
@@ -1935,6 +1938,19 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             currentHour={timelineHour}
             onSelectHour={(h) => setTimelineHour(h)}
             onFlyToCoords={(coords) => flyTo(coords, 13.8, 65, 0)}
+            activePlanarWseM={whatIfScenario.planarWaterLevel_m}
+            onApplyPlanarScenario={(planarParams) => {
+              const next: FloodScenarioParams = {
+                ...whatIfScenario,
+                ...planarParams,
+                hasFlood: true,
+              };
+              setWhatIfScenario(next);
+              if (timelineHour <= 0 || timelineHour >= 72) {
+                setTimelineHour(24);
+              }
+              setActiveTool('timeline');
+            }}
           />
         </Suspense>
       )}
@@ -1986,6 +2002,29 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             mapCanvasSnapshot={mapSnapshotUri}
             floodScenario={floodScenario}
             glofasDayOffset={3}
+          />
+        </Suspense>
+      )}
+
+      {/* Phân hệ Giáo Dục, Thí Nghiệm Ảo, Quiz & An Toàn (Giai đoạn 5) */}
+      {activeTool === 'education' && (
+        <Suspense fallback={null}>
+          <EducationSafetyHubModal
+            isOpen={activeTool === 'education'}
+            onClose={() => setActiveTool(null)}
+            onFlyToCoords={(coords, zoom = 12) => flyTo(coords, zoom, 52, 0)}
+            onApplyVirtualLabTo3D={(labParams) => {
+              const next: FloodScenarioParams = {
+                ...whatIfScenario,
+                ...labParams,
+                hasFlood: true,
+              };
+              setWhatIfScenario(next);
+              if (timelineHour <= 0 || timelineHour >= 72) {
+                setTimelineHour(24);
+              }
+              setActiveTool('timeline');
+            }}
           />
         </Suspense>
       )}

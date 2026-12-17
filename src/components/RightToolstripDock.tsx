@@ -13,7 +13,8 @@ import {
   Sparkles,
   Moon,
   Clock,
-  History
+  History,
+  GraduationCap
 } from 'lucide-react';
 import {
   type BasemapMode,
@@ -39,7 +40,8 @@ export type ActiveToolType =
   | 'physics_scenario'
   | 'basemap'
   | 'cross_section'
-  | 'sitrep';
+  | 'sitrep'
+  | 'education';
 
 interface RightToolstripDockProps {
   activeTool: ActiveToolType;
@@ -162,6 +164,13 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       label: 'Báo Cáo Tình Huống SitRep',
       shortcut: 'SitRep Export',
       badge: 'GĐ E'
+    },
+    {
+      id: 'education' as const,
+      icon: GraduationCap,
+      label: 'Giáo Dục, Thí Nghiệm Ảo & An Toàn',
+      shortcut: 'Học tập • Quiz • PDF',
+      badge: 'GD'
     }
   ];
 

@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "title": "Đối chứng Đúng/Sai: Mô phỏng Dâng phẳng (Chính) vs HAND (Đối chứng) & Sentinel-1 SAR",
+    "generated_at_utc": "2026-12-17T13:21:37.442419+00:00",
+    "architecture": "Dâng phẳng (Planar WSE − DEM + lọc nối thông 2-Pass + Triều Marine) làm phương pháp CHÍNH; HAND làm dữ liệu ĐỐI CHỨNG ĐÚNG/SAI; Sentinel-1 SAR (đã loại mặt nước thường trực JRC >= 50%) làm nhãn kiểm định độc lập.",
+    "coastal_tide_offset_used_m": 0.64,
+    "jrc_permanent_water_excluded": true
+  },
+  "damrey_2017_calibration_summary": {
+    "planar_raw": {
+      "wse_m": 5.5,
+      "tp_cells": 8317,
+      "fp_cells": 32009,
+      "fn_cells": 3935,
+      "precision": 0.2062,
+      "recall": 0.6788,
+      "f1": 0.3164,
+      "iou": 0.1879,
+      "overall_agreement_pct": 76.33,
+      "pred_area_km2": 347.05,
+      "truth_area_km2": 105.44
+    },
+    "planar_connected_primary": {
+      "wse_m": 5.5,
+      "tp_cells": 8317,
+      "fp_cells": 31133,
+      "fn_cells": 3935,
+      "precision": 0.2108,
+      "recall": 0.6788,
+      "f1": 0.3217,
+      "iou": 0.1917,
+      "overall_agreement_pct": 76.9,
+      "pred_area_km2": 339.51,
+      "truth_area_km2": 105.44
+    },
+    "hand_reference": {
+      "h_ref_m": 3.5,
+      "tp_cells": 8792,
+      "fp_cells": 57155,
+      "fn_cells": 3460,
+      "precision": 0.1333,
+      "recall": 0.7176,
+      "f1": 0.2249,
+      "iou": 0.1267,
+      "overall_agreement_pct": 60.08,
+      "pred_area_km2": 567.54,
+      "truth_area_km2": 105.44
+    }
+  },
+  "standardized_scenarios": [
+    {
+      "id": "RP2",
+      "label": "Chu kỳ lặp 2 năm (Lũ nhỏ / thường niên)",
+      "return_period_years": 2,
+      "q_glofas_song_cai_m3s": 1160.32,
+      "q_ratio_to_rp5": 0.73,
+      "planar_wse_m": 3.0,
+      "hand_ref_h_m": 1.8,
+      "coastal_tide_offset_m": 0.64,
+      "planar_connected_area_km2": 126.59,
+      "hand_reference_area_km2": 372.86,
+      "three_state_breakdown": {
+        "state_1_agree_flooded_km2": 97.6,
+        "state_2_planar_only_fp_risk_km2": 28.99,
+        "state_3_hand_only_fn_slope_km2": 275.26,
+        "flood_iou_agreement_pct": 24.29
+      },
+      "planar_vs_hand_all_land": {
+        "tp_cells": 11340,
+        "fp_cells": 3369,
+        "fn_cells": 31984,
+        "precision": 0.771,
+        "recall": 0.2617,
+        "f1": 0.3908,
+        "iou": 0.2429,
+        "overall_agreement_pct": 96.13,
+        "pred_area_km2": 126.59,
+        "truth_area_km2": 372.85
+      },
+      "planar_vs_hand_coastal_lowland": {
+        "f1": 0.4735,
+        "iou": 0.3102,
+        "precision": 0.771,
+        "recall": 0.3417
+      },
+      "planar_vs_hand_upland_slope": {
+        "f1": 0.0,
+        "iou": 0.0,
+        "hand_only_km2": 87.22
+      }
+    },
+    {
+      "id": "RP5",
+      "label": "Chu kỳ lặp 5 năm (Lũ vừa – Ngưỡng Báo động 2)",
+      "return_period_years": 5,
+      "q_glofas_song_cai_m3s": 1599.47,
+      "q_ratio_to_rp5": 1.0,
+      "planar_wse_m": 4.3,
+      "hand_ref_h_m": 2.6,
+      "coastal_tide_offset_m": 0.64,
+      "planar_connected_area_km2": 247.86,
+      "hand_reference_area_km2": 528.27,
+      "three_state_breakdown": {
+        "state_1_agree_flooded_km2": 187.13,
+        "state_2_planar_only_fp_risk_km2": 60.73,
+        "state_3_hand_only_fn_slope_km2": 341.14,
+        "flood_iou_agreement_pct": 31.77
+      },
+      "planar_vs_hand_all_land": {
+        "tp_cells": 21743,
+        "fp_cells": 7057,
+        "fn_cells": 39639,
+        "precision": 0.755,
+        "recall": 0.3542,
+        "f1": 0.4822,
+        "iou": 0.3177,
+        "overall_agreement_pct": 94.89,
+        "pred_area_km2": 247.85,
+        "truth_area_km2": 528.25
+      },
+      "planar_vs_hand_coastal_lowland": {
+        "f1": 0.585,
+        "iou": 0.4134,
+        "precision": 0.755,
+        "recall": 0.4775
+      },
+      "planar_vs_hand_upland_slope": {
+        "f1": 0.0,
+        "iou": 0.0,
+        "hand_only_km2": 136.35
+      }
+    },
+    {
+      "id": "RP20",
+      "label": "Chu kỳ lặp 20 năm (Lũ lớn – Báo động 3)",
+      "return_period_years": 20,
+      "q_glofas_song_cai_m3s": 2169.12,
+      "q_ratio_to_rp5": 1.36,
+      "planar_wse_m": 5.3,
+      "hand_ref_h_m": 3.3,
+      "coastal_tide_offset_m": 0.64,
+      "planar_connected_area_km2": 329.54,
+      "hand_reference_area_km2": 658.7,
+      "three_state_breakdown": {
+        "state_1_agree_flooded_km2": 259.02,
+        "state_2_planar_only_fp_risk_km2": 70.52,
+        "state_3_hand_only_fn_slope_km2": 399.68,
+        "flood_iou_agreement_pct": 35.52
+      },
+      "planar_vs_hand_all_land": {
+        "tp_cells": 30097,
+        "fp_cells": 8194,
+        "fn_cells": 46440,
+        "precision": 0.786,
+        "recall": 0.3932,
+        "f1": 0.5242,
+        "iou": 0.3552,
+        "overall_agreement_pct": 94.02,
+        "pred_area_km2": 329.53,
+        "truth_area_km2": 658.68
+      },
+      "planar_vs_hand_coastal_lowland": {
+        "f1": 0.645,
+        "iou": 0.476,
+        "precision": 0.786,
+        "recall": 0.5469
+      },
+      "planar_vs_hand_upland_slope": {
+        "f1": 0.0,
+        "iou": 0.0,
+        "hand_only_km2": 185.08
+      }
+    },
+    {
+      "id": "DAMREY_2017",
+      "label": "Lũ lịch sử Bão Damrey 11/2017 (Đối chứng Sentinel-1 SAR)",
+      "return_period_years": 50,
+      "q_glofas_song_cai_m3s": 2403.36,
+      "q_ratio_to_rp5": 1.5,
+      "planar_wse_m": 5.5,
+      "hand_ref_h_m": 3.5,
+      "coastal_tide_offset_m": 0.64,
+      "planar_connected_area_km2": 339.52,
+      "hand_reference_area_km2": 682.55,
+      "three_state_breakdown": {
+        "state_1_agree_flooded_km2": 268.83,
+        "state_2_planar_only_fp_risk_km2": 70.69,
+        "state_3_hand_only_fn_slope_km2": 413.72,
+        "flood_iou_agreement_pct": 35.69
+      },
+      "planar_vs_hand_all_land": {
+        "tp_cells": 31236,
+        "fp_cells": 8214,
+        "fn_cells": 48072,
+        "precision": 0.7918,
+        "recall": 0.3939,
+        "f1": 0.526,
+        "iou": 0.3569,
+        "overall_agreement_pct": 93.84,
+        "pred_area_km2": 339.51,
+        "truth_area_km2": 682.52
+      },
+      "planar_vs_hand_coastal_lowland": {
+        "f1": 0.6511,
+        "iou": 0.4827,
+        "precision": 0.7918,
+        "recall": 0.5529
+      },
+      "planar_vs_hand_upland_slope": {
+        "f1": 0.0,
+        "iou": 0.0,
+        "hand_only_km2": 196.33
+      },
+      "vs_sentinel1_sar_2017": {
+        "planar_raw": {
+          "wse_m": 5.5,
+          "tp_cells": 8317,
+          "fp_cells": 32009,
+          "fn_cells": 3935,
+          "precision": 0.2062,
+          "recall": 0.6788,
+          "f1": 0.3164,
+          "iou": 0.1879,
+          "overall_agreement_pct": 76.33,
+          "pred_area_km2": 347.05,
+          "truth_area_km2": 105.44
+        },
+        "planar_connected_primary": {
+          "wse_m": 5.5,
+          "tp_cells": 8317,
+          "fp_cells": 31133,
+          "fn_cells": 3935,
+          "precision": 0.2108,
+          "recall": 0.6788,
+          "f1": 0.3217,
+          "iou": 0.1917,
+          "overall_agreement_pct": 76.9,
+          "pred_area_km2": 339.51,
+          "truth_area_km2": 105.44
+        },
+        "hand_reference": {
+          "h_ref_m": 3.5,
+          "tp_cells": 8792,
+          "fp_cells": 57155,
+          "fn_cells": 3460,
+          "precision": 0.1333,
+          "recall": 0.7176,
+          "f1": 0.2249,
+          "iou": 0.1267,
+          "overall_agreement_pct": 60.08,
+          "pred_area_km2": 567.54,
+          "truth_area_km2": 105.44
+        }
+      }
+    }
+  ],
+  "multi_event_glofas_crosscheck": [
+    {
+      "event_id": "KH-2017-11-DAMREY",
+      "name": "Bão số 12 Damrey & Lũ lịch sử tháng 11/2017",
+      "glofas_peak_m3s": 1050.96,
+      "q_ratio_to_rp5": 0.657,
+      "calibrated_planar_wse_m": 3.9,
+      "calibrated_hand_h_m": 2.4,
+      "planar_area_km2": 193.63,
+      "hand_area_km2": 504.18,
+      "coastal_planar_vs_hand_f1": 0.5406,
+      "coastal_planar_vs_hand_iou": 0.3704,
+      "sentinel1_status": "Đã đối chứng trực tiếp (IoU/F1 thực)"
+    },
+    {
+      "event_id": "KH-2020-11",
+      "name": "Đợt mưa lũ lớn cuối tháng 11/2020 (Hạ lưu Vĩnh Phương – Diên Khánh)",
+      "glofas_peak_m3s": 1278.38,
+      "q_ratio_to_rp5": 0.799,
+      "calibrated_planar_wse_m": 4.2,
+      "calibrated_hand_h_m": 2.6,
+      "planar_area_km2": 243.52,
+      "hand_area_km2": 528.27,
+      "coastal_planar_vs_hand_f1": 0.5838,
+      "coastal_planar_vs_hand_iou": 0.4123,
+      "sentinel1_status": "Sẵn sàng đối chiếu khi tải mask GEE (script GĐ0)"
+    },
+    {
+      "event_id": "KH-2021-11",
+      "name": "Mưa lũ cuối tháng 11/2021 (Đạt chuẩn phát lại Historical Forecast 2021+)",
+      "glofas_peak_m3s": 1777.28,
+      "q_ratio_to_rp5": 1.111,
+      "calibrated_planar_wse_m": 4.8,
+      "calibrated_hand_h_m": 3.1,
+      "planar_area_km2": 266.41,
+      "hand_area_km2": 629.72,
+      "coastal_planar_vs_hand_f1": 0.6025,
+      "coastal_planar_vs_hand_iou": 0.4312,
+      "sentinel1_status": "Sẵn sàng đối chiếu khi tải mask GEE (script GĐ0)"
+    },
+    {
+      "event_id": "KH-2024-11",
+      "name": "Đợt mưa lớn & xả điều tiết hồ chứa cuối tháng 11/2024",
+      "glofas_peak_m3s": 138.0,
+      "q_ratio_to_rp5": 0.086,
+      "calibrated_planar_wse_m": 2.8,
+      "calibrated_hand_h_m": 1.7,
+      "planar_area_km2": 122.47,
+      "hand_area_km2": 353.29,
+      "coastal_planar_vs_hand_f1": 0.4553,
+      "coastal_planar_vs_hand_iou": 0.2948,
+      "sentinel1_status": "Sẵn sàng đối chiếu khi tải mask GEE (script GĐ0)"
+    },
+    {
+      "event_id": "KH-2025-11",
+      "name": "Đợt mưa lũ lịch sử giữa tháng 11/2025 tại Khánh Hòa",
+      "glofas_peak_m3s": 1724.84,
+      "q_ratio_to_rp5": 1.078,
+      "calibrated_planar_wse_m": 4.8,
+      "calibrated_hand_h_m": 3.0,
+      "planar_area_km2": 266.41,
+      "hand_area_km2": 583.34,
+      "coastal_planar_vs_hand_f1": 0.6026,
+      "coastal_planar_vs_hand_iou": 0.4312,
+      "sentinel1_status": "Sẵn sàng đối chiếu khi tải mask GEE (script GĐ0)"
+    }
+  ]
+}

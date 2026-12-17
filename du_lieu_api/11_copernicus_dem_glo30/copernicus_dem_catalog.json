@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "dataset": "Copernicus DEM GLO-30 (30 m COG trên AWS Open Data)",
+    "fetched_at_utc": "2026-12-15T14:42:15.712175+00:00",
+    "note_fvm_project": "Dự án FVM 3D đã có sẵn data/fabdem_30m_dtm.tif (Copernicus DEM đã loại tán cây & nhà cửa). Ô N12_00_E109_00 được tải để đối chứng sai số DSM vs DTM; thêm cờ --download-all-dem để tải đủ 4 ô.",
+    "attribution": "© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA"
+  },
+  "tiles": [
+    {
+      "tile_id": "N12_00_E109_00",
+      "file": "11_copernicus_dem_glo30/Copernicus_DSM_COG_10_N12_00_E109_00_DEM.tif",
+      "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N12_00_E109_00_DEM/Copernicus_DSM_COG_10_N12_00_E109_00_DEM.tif",
+      "coverage": "Nha Trang – Diên Khánh – Ninh Hòa – Vạn Ninh (~13.9 MB)",
+      "downloaded": true,
+      "bytes": 14581660
+    },
+    {
+      "tile_id": "N12_00_E108_00",
+      "file": "11_copernicus_dem_glo30/Copernicus_DSM_COG_10_N12_00_E108_00_DEM.tif",
+      "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N12_00_E108_00_DEM/Copernicus_DSM_COG_10_N12_00_E108_00_DEM.tif",
+      "coverage": "Thượng nguồn Khánh Vĩnh – Khánh Sơn – Đắk Lắk giáp ranh (~42.4 MB)",
+      "downloaded": false
+    },
+    {
+      "tile_id": "N11_00_E109_00",
+      "file": "11_copernicus_dem_glo30/Copernicus_DSM_COG_10_N11_00_E109_00_DEM.tif",
+      "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E109_00_DEM/Copernicus_DSM_COG_10_N11_00_E109_00_DEM.tif",
+      "coverage": "Cam Ranh – Ven biển Đông Phan Rang (~4.3 MB)",
+      "downloaded": false
+    },
+    {
+      "tile_id": "N11_00_E108_00",
+      "file": "11_copernicus_dem_glo30/Copernicus_DSM_COG_10_N11_00_E108_00_DEM.tif",
+      "url": "https://copernicus-dem-30m.s3.eu-central-1.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E108_00_DEM/Copernicus_DSM_COG_10_N11_00_E108_00_DEM.tif",
+      "coverage": "Tây Phan Rang – Ninh Sơn – Bác Ái – Cà Ná (~38.2 MB)",
+      "downloaded": false
+    }
+  ]
+}

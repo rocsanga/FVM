@@ -4,7 +4,7 @@
  * Hiển thị: Khu vực hành chính, Nhiệt độ, Lượng mưa & Tình trạng đang ngập hay không.
  */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MapPin,
   Thermometer,
@@ -97,12 +97,77 @@ const ZONE_CHIP_STYLES: Record<PointTerrainZoneType, string> = {
   land: 'bg-emerald-950/75 text-emerald-200 border-emerald-500/40',
 };
 
+interface OsmFacilityItem {
+  name: string;
+  category: 'hospital' | 'clinic' | 'school';
+  lon: number;
+  lat: number;
+  elevationM: number | null;
+}
+
+let cachedOsmFacilitiesPromise: Promise<OsmFacilityItem[]> | null = null;
+function loadOsmFacilitiesOnce(): Promise<OsmFacilityItem[]> {
+  if (!cachedOsmFacilitiesPromise) {
+    cachedOsmFacilitiesPromise = fetch('/data/osm_schools_hospitals_khanhhoa.geojson')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((gj) => {
+        const feats = Array.isArray(gj?.features) ? gj.features : [];
+        return feats
+          .filter((f: any) => f?.geometry?.type === 'Point' && Array.isArray(f.geometry.coordinates))
+          .map((f: any) => ({
+            name: String(f.properties?.name || 'Công trình OSM'),
+            category: (f.properties?.category || 'school') as 'hospital' | 'clinic' | 'school',
+            lon: Number(f.geometry.coordinates[0]),
+            lat: Number(f.geometry.coordinates[1]),
+            elevationM: typeof f.properties?.elevation_m === 'number' ? f.properties.elevation_m : null,
+          }));
+      })
+      .catch(() => []);
+  }
+  return cachedOsmFacilitiesPromise;
+}
+
+function haversineMeters(lon1: number, lat1: number, lon2: number, lat2: number): number {
+  const R = 6371000;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React.memo(({
   data,
   onClose,
   onFlyToPoint,
   onRefreshWeather,
 }) => {
+  const [nearestFacilities, setNearestFacilities] = useState<Array<OsmFacilityItem & { distanceM: number }>>([]);
+
+  useEffect(() => {
+    if (!data || !data.area.isInsideKhanhHoa) {
+      setNearestFacilities([]);
+      return;
+    }
+    let cancelled = false;
+    loadOsmFacilitiesOnce().then((items) => {
+      if (cancelled || items.length === 0) return;
+      const ranked = items
+        .map((it) => ({ ...it, distanceM: Math.round(haversineMeters(data.lon, data.lat, it.lon, it.lat)) }))
+        .filter((it) => it.distanceM <= 5000)
+        .sort((a, b) => a.distanceM - b.distanceM)
+        .slice(0, 3);
+      setNearestFacilities(ranked);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [data?.lon, data?.lat, data?.area.isInsideKhanhHoa]);
+
   if (!data) return null;
 
   const { lon, lat, elevationM, area, flood, weather, weatherLoading } = data;
@@ -315,6 +380,50 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
             {flood.detailText}
           </p>
 
+          {/* Đối chứng đúng/sai: Dâng phẳng (Chính) vs HAND (Đối chứng) */}
+          {flood.planarHandCrossCheck && (
+            <div className="p-2 rounded-lg bg-slate-950/75 border border-white/10 space-y-1">
+              <div className="flex items-center justify-between gap-1.5 text-[10px]">
+                <span className="font-semibold text-slate-300">
+                  Dâng phẳng (Chính) ↔ Đối chứng HAND
+                </span>
+                <span
+                  className={`px-1.5 py-0.5 rounded font-bold ${
+                    flood.planarHandCrossCheck.agreementStatus === 'agree_flooded'
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : flood.planarHandCrossCheck.agreementStatus === 'agree_dry'
+                        ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                        : flood.planarHandCrossCheck.agreementStatus === 'planar_only_fp_risk'
+                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                          : 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                  }`}
+                >
+                  {flood.planarHandCrossCheck.agreementLabelVi}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-300">
+                <span>
+                  Dâng phẳng: <strong className="text-cyan-300">{flood.planarHandCrossCheck.planarDepthM.toFixed(2)} m</strong> (WSE {flood.planarHandCrossCheck.planarWseM.toFixed(1)} m)
+                </span>
+                <span>
+                  HAND: <strong className="text-purple-300">{flood.planarHandCrossCheck.handM.toFixed(1)} m</strong>
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 leading-snug">
+                {flood.planarHandCrossCheck.explanationVi}
+              </p>
+              {/* Giải thích yếu tố chi phối theo Exact TreeSHAP (ML-2) */}
+              <div className="pt-1 border-t border-white/5 text-[10px] text-indigo-200/90 leading-snug">
+                <span className="font-semibold text-indigo-300">SHAP giải thích: </span>
+                {flood.planarHandCrossCheck.planarFlooded
+                  ? `Cao độ thấp (${flood.demElevationM.toFixed(1)} m, trọng số 58,1%) nằm dưới mực dâng phẳng ${flood.planarHandCrossCheck.planarWseM.toFixed(1)} m${flood.planarHandCrossCheck.handFlooded ? ` + khớp HAND thấp (${flood.planarHandCrossCheck.handM.toFixed(1)} m, 14,4%)` : ' (HAND cao hơn ngưỡng — cần kiểm tra đê bao)'}.`
+                  : flood.planarHandCrossCheck.handFlooded
+                    ? `HAND thấp (${flood.planarHandCrossCheck.handM.toFixed(1)} m, 14,4%) ven suối dốc làm tăng rủi ro cục bộ dù cao độ (${flood.demElevationM.toFixed(1)} m) trên mực dâng phẳng.`
+                    : `Cao độ (${flood.demElevationM.toFixed(1)} m, trọng số 58,1%) và HAND (${flood.planarHandCrossCheck.handM.toFixed(1)} m, 14,4%) đều cao hơn ngưỡng tràn — giảm mạnh nguy cơ ngập.`}
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5 border-t border-white/10">
             <span>
               Mốc kiểm tra:{' '}
@@ -332,6 +441,26 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
           </div>
 
           <SimulationSafetyDisclaimer variant="compact" />
+          {/* Công trình Trường học / Bệnh viện OSM gần vị trí kiểm tra nhất */}
+          {nearestFacilities.length > 0 && (
+            <div className="p-2 rounded-lg bg-slate-950/70 border border-white/10 space-y-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-300">
+                Trường học / Y tế gần nhất (OSM, bán kính 5 km)
+              </div>
+              <div className="space-y-1">
+                {nearestFacilities.map((fac, idx) => (
+                  <div key={`${fac.name}-${idx}`} className="flex items-center justify-between gap-2 text-[10px] text-slate-300">
+                    <span className="truncate">
+                      {fac.category === 'hospital' ? '🏥' : fac.category === 'clinic' ? '🩺' : '🏫'} {fac.name}
+                    </span>
+                    <span className="font-mono text-cyan-300 shrink-0">
+                      {fac.distanceM < 1000 ? `${fac.distanceM} m` : `${(fac.distanceM / 1000).toFixed(1)} km`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="text-[10px] text-slate-400/90 text-right pt-0.5">
             Nhấn chuột 2 lần vào bản đồ hoặc <span className="font-mono text-slate-300">Esc</span> để tắt khung
           </div>

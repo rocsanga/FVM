@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "title": "Đối chứng định lượng FABDEM 30 m (Bare-Earth DTM) vs Copernicus DEM GLO-30 (DSM)",
+    "generated_at_utc": "2026-12-17T13:04:11.715816+00:00",
+    "overlap_bbox": [
+      109.0,
+      12.0,
+      109.66875,
+      12.85042
+    ],
+    "dsm_source": "Copernicus_DSM_COG_10_N12_00_E109_00_DEM.tif (30 m)",
+    "dtm_source": "data/fabdem_30m_dtm.tif (30 m)",
+    "interpretation": "ΔZ = DSM(Copernicus) − DTM(FABDEM) > 0 biểu thị chiều cao tán cây rừng và khối nhà đô thị đã được FABDEM bóc tách. Dùng FABDEM làm nền Dâng phẳng giúp tránh lỗi 'ngập bị chặn ảo bởi tán cây/mái nhà'."
+  },
+  "overall_land": {
+    "pixels": 2741022,
+    "area_km2": 2466.92,
+    "mean_bias_dsm_minus_dtm_m": 5.253,
+    "median_m": 2.145,
+    "mae_m": 6.485,
+    "rmse_m": 9.698,
+    "p90_m": 17.66,
+    "p95_m": 21.62,
+    "pct_dsm_higher_gt_2m": 50.88,
+    "pct_dsm_higher_gt_5m": 38.31
+  },
+  "by_worldcover_class": {
+    "10": {
+      "label": "Rừng cây (Tree cover)",
+      "pixels": 1973369,
+      "area_km2": 1776.03,
+      "mean_bias_dsm_minus_dtm_m": 7.177,
+      "median_m": 5.589,
+      "mae_m": 8.534,
+      "rmse_m": 11.339,
+      "p90_m": 19.65,
+      "p95_m": 23.2,
+      "pct_dsm_higher_gt_2m": 66.02,
+      "pct_dsm_higher_gt_5m": 52.3
+    },
+    "50": {
+      "label": "Đô thị / Xây dựng (Built-up)",
+      "pixels": 147531,
+      "area_km2": 132.78,
+      "mean_bias_dsm_minus_dtm_m": 1.583,
+      "median_m": 1.501,
+      "mae_m": 1.798,
+      "rmse_m": 2.284,
+      "p90_m": 3.45,
+      "p95_m": 4.17,
+      "pct_dsm_higher_gt_2m": 36.31,
+      "pct_dsm_higher_gt_5m": 2.45
+    },
+    "40": {
+      "label": "Đất nông nghiệp (Cropland)",
+      "pixels": 326277,
+      "area_km2": 293.65,
+      "mean_bias_dsm_minus_dtm_m": -0.122,
+      "median_m": -0.146,
+      "mae_m": 0.479,
+      "rmse_m": 0.688,
+      "p90_m": 0.56,
+      "p95_m": 0.87,
+      "pct_dsm_higher_gt_2m": 0.67,
+      "pct_dsm_higher_gt_5m": 0.1
+    },
+    "20": {
+      "label": "Cây bụi (Shrubland)",
+      "pixels": 31,
+      "area_km2": 0.03,
+      "mean_bias_dsm_minus_dtm_m": -0.007,
+      "median_m": 0.0,
+      "mae_m": 0.487,
+      "rmse_m": 0.695,
+      "p90_m": 0.7,
+      "p95_m": 1.2,
+      "pct_dsm_higher_gt_2m": 0.0,
+      "pct_dsm_higher_gt_5m": 0.0
+    },
+    "30": {
+      "label": "Đồng cỏ (Grassland)",
+      "pixels": 243257,
+      "area_km2": 218.93,
+      "mean_bias_dsm_minus_dtm_m": 0.229,
+      "median_m": 0.0,
+      "mae_m": 1.717,
+      "rmse_m": 3.263,
+      "p90_m": 2.45,
+      "p95_m": 5.13,
+      "pct_dsm_higher_gt_2m": 12.06,
+      "pct_dsm_higher_gt_5m": 5.14
+    },
+    "60": {
+      "label": "Đất trống (Bare / sparse)",
+      "pixels": 50252,
+      "area_km2": 45.23,
+      "mean_bias_dsm_minus_dtm_m": -0.253,
+      "median_m": 0.0,
+      "mae_m": 1.873,
+      "rmse_m": 3.345,
+      "p90_m": 2.52,
+      "p95_m": 3.81,
+      "pct_dsm_higher_gt_2m": 13.51,
+      "pct_dsm_higher_gt_5m": 2.82
+    }
+  },
+  "focus_zones": [
+    {
+      "id": "nha_trang_urban",
+      "name": "Nội đô TP. Nha Trang (nhà tầng dày)",
+      "bbox": [
+        109.17,
+        12.21,
+        109.205,
+        12.27
+      ],
+      "pixels": 20429,
+      "area_km2": 18.39,
+      "mean_bias_dsm_minus_dtm_m": 2.172,
+      "median_m": 1.991,
+      "mae_m": 2.385,
+      "rmse_m": 3.183,
+      "p90_m": 4.85,
+      "p95_m": 5.97,
+      "pct_dsm_higher_gt_2m": 49.79,
+      "pct_dsm_higher_gt_5m": 9.15
+    },
+    {
+      "id": "vinh_phuong_dien_khanh",
+      "name": "Vùng trũng Vĩnh Phương – Diên Khánh",
+      "bbox": [
+        109.05,
+        12.23,
+        109.165,
+        12.3
+      ],
+      "pixels": 101387,
+      "area_km2": 91.25,
+      "mean_bias_dsm_minus_dtm_m": 1.258,
+      "median_m": 0.485,
+      "mae_m": 2.228,
+      "rmse_m": 3.886,
+      "p90_m": 4.15,
+      "p95_m": 7.46,
+      "pct_dsm_higher_gt_2m": 29.17,
+      "pct_dsm_higher_gt_5m": 7.88
+    },
+    {
+      "id": "ninh_hoa_delta",
+      "name": "Đồng bằng hạ lưu Sông Dinh – Ninh Hòa",
+      "bbox": [
+        109.08,
+        12.44,
+        109.18,
+        12.54
+      ],
+      "pixels": 116823,
+      "area_km2": 105.14,
+      "mean_bias_dsm_minus_dtm_m": 0.906,
+      "median_m": 0.248,
+      "mae_m": 1.356,
+      "rmse_m": 2.509,
+      "p90_m": 2.99,
+      "p95_m": 4.54,
+      "pct_dsm_higher_gt_2m": 18.22,
+      "pct_dsm_higher_gt_5m": 4.38
+    },
+    {
+      "id": "van_ninh_forest_hills",
+      "name": "Đồi núi rừng Vạn Ninh – Đèo Cả",
+      "bbox": [
+        109.15,
+        12.65,
+        109.38,
+        12.84
+      ],
+      "pixels": 364797,
+      "area_km2": 328.32,
+      "mean_bias_dsm_minus_dtm_m": 5.23,
+      "median_m": 2.33,
+      "mae_m": 6.618,
+      "rmse_m": 9.609,
+      "p90_m": 17.51,
+      "p95_m": 20.9,
+      "pct_dsm_higher_gt_2m": 51.78,
+      "pct_dsm_higher_gt_5m": 39.84
+    }
+  ]
+}

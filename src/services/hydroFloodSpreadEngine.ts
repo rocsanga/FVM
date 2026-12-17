@@ -69,6 +69,33 @@ export interface FloodScenarioParams {
   historicalEventId?: string;
   /** Phân biệt nhẹ sắc độ vùng tụ mưa trũng kín trên shader 3D */
   distinguishPluvialColor?: boolean;
+  /** Mực nước triều cường ven biển từ Open-Meteo Marine API (sea_level_height_msl, đơn vị m) */
+  coastalTideOffset_m?: number;
+  /** Mực nước Dâng phẳng trực tiếp (WSE, m) cho chế độ mô phỏng Dâng phẳng làm chính */
+  planarWaterLevel_m?: number;
+  /** Bật/tắt lọc nối thông thủy lực 2-Pass cho Dâng phẳng (mặc định: true) */
+  enforceConnectivity?: boolean;
+  /** Ngưỡng dâng đối chứng HAND h_ref (m) để kiểm tra đúng/sai với Dâng phẳng */
+  handCrossCheckRise_m?: number;
+}
+
+export type PlanarHandAgreementStatus =
+  | 'agree_flooded'
+  | 'agree_dry'
+  | 'planar_only_fp_risk'
+  | 'hand_only_fn_slope';
+
+export interface PlanarVsHandCrossCheckResult {
+  planarWseM: number;
+  planarDepthM: number;
+  planarFlooded: boolean;
+  enforceConnectivity: boolean;
+  handM: number;
+  handThresholdM: number;
+  handFlooded: boolean;
+  agreementStatus: PlanarHandAgreementStatus;
+  agreementLabelVi: string;
+  explanationVi: string;
 }
 
 export interface ConnectedPointFloodResult {
@@ -536,7 +563,7 @@ export class HydroFloodSpreadEngine {
   }
 
   private buildFieldSignature(timelineHour: number, scenario: FloodScenarioParams = {}): string {
-    return `${timelineHour.toFixed(2)}|${(scenario.rainfallMultiplier ?? 1).toFixed(2)}|${JSON.stringify(scenario.reservoirAdjustments ?? {})}|${(scenario.externalBias_m ?? 0).toFixed(2)}|${scenario.floodScenario ?? 'all'}|${scenario.hasFlood === false ? '0' : '1'}|${scenario.pluvialPonding ? 'P1' : 'P0'}|${scenario.historicalEventId ?? ''}|${scenario.distinguishPluvialColor ? 'D1' : 'D0'}`;
+    return `${timelineHour.toFixed(2)}|${(scenario.rainfallMultiplier ?? 1).toFixed(2)}|${JSON.stringify(scenario.reservoirAdjustments ?? {})}|${(scenario.externalBias_m ?? 0).toFixed(2)}|${(scenario.coastalTideOffset_m ?? 0).toFixed(2)}|${scenario.planarWaterLevel_m !== undefined ? scenario.planarWaterLevel_m.toFixed(2) : 'auto'}|${scenario.enforceConnectivity === false ? 'C0' : 'C1'}|${scenario.floodScenario ?? 'all'}|${scenario.hasFlood === false ? '0' : '1'}|${scenario.pluvialPonding ? 'P1' : 'P0'}|${scenario.historicalEventId ?? ''}|${scenario.distinguishPluvialColor ? 'D1' : 'D0'}`;
   }
 
   private computeSnapshotIntoCache(sig: string, timelineHour: number, scenario: FloodScenarioParams): void {
@@ -552,8 +579,10 @@ export class HydroFloodSpreadEngine {
     }
     const snapWet = new Uint16Array(this.blockWetCounts.length);
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
-    const seaSurgeM = scenario.externalBias_m ?? 0;
-    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+    const seaSurgeM = (scenario.externalBias_m ?? 0) + (scenario.coastalTideOffset_m ?? 0);
+    const planarWseM = scenario.planarWaterLevel_m !== undefined ? scenario.planarWaterLevel_m : null;
+    const enforceConn = scenario.enforceConnectivity !== false;
+    const isStatic = planarWseM === null && (timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false);
     const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
     const distinguishPluvial = Boolean(scenario.distinguishPluvialColor);
 
@@ -577,7 +606,9 @@ export class HydroFloodSpreadEngine {
         seaSurgeM,
         pluvialFactor,
         distinguishPluvial,
-        out
+        out,
+        planarWseM,
+        enforceConn
       );
       const { signedDepthDm, depthDm, wetByte, styleByte } = out;
       if (seedType === 0 && depthDm > 0) {
@@ -818,7 +849,9 @@ export class HydroFloodSpreadEngine {
     stationRises: Float32Array,
     seaSurgeM: number,
     pluvialFactor: number = 0,
-    distinguishPluvial: boolean = false
+    distinguishPluvial: boolean = false,
+    planarWseM: number | null = null,
+    enforceConnectivity: boolean = true
   ): {
     wseDm: number;
     signedDepthDm: number;
@@ -827,7 +860,7 @@ export class HydroFloodSpreadEngine {
     styleByte: number;
   } {
     const out = { wseDm: 0, signedDepthDm: 0, depthDm: 0, wetByte: 0, styleByte: 0 };
-    this.computeCellFloodStateInto(idx, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, distinguishPluvial, out);
+    this.computeCellFloodStateInto(idx, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, distinguishPluvial, out, planarWseM, enforceConnectivity);
     return out;
   }
 
@@ -839,7 +872,9 @@ export class HydroFloodSpreadEngine {
     seaSurgeM: number,
     pluvialFactor: number,
     distinguishPluvial: boolean,
-    out: { wseDm: number; signedDepthDm: number; depthDm: number; wetByte: number; styleByte: number }
+    out: { wseDm: number; signedDepthDm: number; depthDm: number; wetByte: number; styleByte: number },
+    planarWseM: number | null = null,
+    enforceConnectivity: boolean = true
   ): void {
     const flags = this.flagsStation![idx];
     const stIdx = flags & 0x0f;
@@ -857,9 +892,14 @@ export class HydroFloodSpreadEngine {
     let styleByte = 0;
 
     if (seedType === 1 || seedType === 2) {
-      const localRiseM = isEstuary ? seaSurgeM + stationRiseM * 0.25 : stationRiseM;
-      const riseDm = Math.round(localRiseM * 10);
-      wseDm = baseWse + riseDm;
+      if (planarWseM !== null) {
+        const localPlanarM = isEstuary ? planarWseM + seaSurgeM : planarWseM;
+        wseDm = Math.max(baseWse, Math.round(localPlanarM * 10));
+      } else {
+        const localRiseM = isEstuary ? seaSurgeM + stationRiseM * 0.25 : stationRiseM;
+        const riseDm = Math.round(localRiseM * 10);
+        wseDm = baseWse + riseDm;
+      }
       const minChannelDepthDm = seedType === 2 ? 22 : 12;
       depthDm = Math.max(minChannelDepthDm, wseDm - demVal);
       signedDepthDm = depthDm;
@@ -876,7 +916,17 @@ export class HydroFloodSpreadEngine {
     if (!isStatic && seedType === 0) {
       let fluvialDepthDm = 0;
       const spillDm = this.spillRiseDm![idx];
-      if (spillDm < UNREACHABLE_DM) {
+
+      if (planarWseM !== null) {
+        // CHẾ ĐỘ CHÍNH (GĐ2): Dâng phẳng WSE − DEM (tùy chọn lọc nối thông thủy lực 2-Pass + cộng triều Marine vùng cửa sông)
+        if (!enforceConnectivity || spillDm < UNREACHABLE_DM) {
+          const localWseM = isEstuary ? planarWseM + seaSurgeM : planarWseM;
+          const depthM = localWseM - demVal * 0.1;
+          if (depthM >= 0.05) {
+            fluvialDepthDm = Math.max(1, Math.round(depthM * 10));
+          }
+        }
+      } else if (spillDm < UNREACHABLE_DM) {
         // Lan truyền sóng thủy lực theo khoảng cách từ sông/hồ & độ nhám Manning:
         const arrMin = this.arrivalQ![idx] * 5;
         const arrHours = arrMin / 60.0;
@@ -972,7 +1022,7 @@ export class HydroFloodSpreadEngine {
   ): FloodFieldUpdateStats | null {
     if (!this.loaded) return null;
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
-    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const seaSurgeM = (scenario.externalBias_m ?? 0) + (scenario.coastalTideOffset_m ?? 0);
     const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
     const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
     return this.computeStatsFromRises(stationRises, timelineHour, seaSurgeM, isStatic, pluvialFactor);
@@ -1081,8 +1131,10 @@ export class HydroFloodSpreadEngine {
 
     const t0 = performance.now();
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
-    const seaSurgeM = scenario.externalBias_m ?? 0;
-    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+    const seaSurgeM = (scenario.externalBias_m ?? 0) + (scenario.coastalTideOffset_m ?? 0);
+    const planarWseM = scenario.planarWaterLevel_m !== undefined ? scenario.planarWaterLevel_m : null;
+    const enforceConn = scenario.enforceConnectivity !== false;
+    const isStatic = planarWseM === null && (timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false);
     const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
     const distinguishPluvial = Boolean(scenario.distinguishPluvialColor);
 
@@ -1117,7 +1169,9 @@ export class HydroFloodSpreadEngine {
         seaSurgeM,
         pluvialFactor,
         distinguishPluvial,
-        cell
+        cell,
+        planarWseM,
+        enforceConn
       );
       const { wseDm, signedDepthDm, depthDm, wetByte, styleByte } = cell;
 
@@ -1239,8 +1293,10 @@ export class HydroFloodSpreadEngine {
 
     // Tính thuần túy 4 góc nội suy song tuyến tính (tuyệt đối không ghi đè bộ đệm GPU đang chạy)
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
-    const seaSurgeM = scenario.externalBias_m ?? 0;
-    const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
+    const seaSurgeM = (scenario.externalBias_m ?? 0) + (scenario.coastalTideOffset_m ?? 0);
+    const planarWseM = scenario.planarWaterLevel_m !== undefined ? scenario.planarWaterLevel_m : null;
+    const enforceConn = scenario.enforceConnectivity !== false;
+    const isStatic = planarWseM === null && (timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false);
     const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
 
     const colF = (lon - this.west) * this.invCellWidth - 0.5;
@@ -1281,13 +1337,13 @@ export class HydroFloodSpreadEngine {
 
     let depthInterp = 0;
     let wseInterp = demInterp;
-    if (isConnected || hasPluvial) {
-      const c00 = this.computeCellFloodState(idx00, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor);
-      const c10 = this.computeCellFloodState(idx10, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor);
-      const c01 = this.computeCellFloodState(idx01, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor);
-      const c11 = this.computeCellFloodState(idx11, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor);
+    if (isConnected || hasPluvial || (planarWseM !== null && !enforceConn)) {
+      const c00 = this.computeCellFloodState(idx00, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, false, planarWseM, enforceConn);
+      const c10 = this.computeCellFloodState(idx10, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, false, planarWseM, enforceConn);
+      const c01 = this.computeCellFloodState(idx01, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, false, planarWseM, enforceConn);
+      const c11 = this.computeCellFloodState(idx11, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, false, planarWseM, enforceConn);
       const cN =
-        idxN === idx00 ? c00 : idxN === idx10 ? c10 : idxN === idx01 ? c01 : idxN === idx11 ? c11 : this.computeCellFloodState(idxN, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor);
+        idxN === idx00 ? c00 : idxN === idx10 ? c10 : idxN === idx01 ? c01 : idxN === idx11 ? c11 : this.computeCellFloodState(idxN, timelineHour, isStatic, stationRises, seaSurgeM, pluvialFactor, false, planarWseM, enforceConn);
 
       const d00 = c00.depthDm * 0.1;
       const d10 = c10.depthDm * 0.1;
@@ -1324,6 +1380,94 @@ export class HydroFloodSpreadEngine {
       flowDirectionDeg: flowDeg,
       flowVelocity_mps: velocity,
       stationId: STATION_IDS[stIdx] ?? 'KH-TV-04',
+    };
+  }
+
+  /**
+   * Đối chứng Đúng/Sai tại một điểm giữa:
+   *  (1) Dâng phẳng (Planar WSE − DEM + lọc nối thông thủy lực + Triều Marine) — PHƯƠNG PHÁP CHÍNH
+   *  (2) HAND (Height Above Nearest Drainage < h_ref) — DỮ LIỆU ĐỐI CHỨNG ĐÚNG/SAI
+   */
+  public evaluatePlanarVsHandPoint(
+    lon: number,
+    lat: number,
+    timelineHour: number = 24,
+    scenario: FloodScenarioParams = {}
+  ): PlanarVsHandCrossCheckResult | null {
+    const pt = this.evaluatePoint(lon, lat, timelineHour, scenario);
+    if (!pt || !pt.isInside || pt.seedType !== 'land') return null;
+
+    const enforceConn = scenario.enforceConnectivity !== false;
+    const tideM = scenario.coastalTideOffset_m ?? 0;
+
+    const defaultPlanarWse =
+      scenario.planarWaterLevel_m !== undefined
+        ? scenario.planarWaterLevel_m
+        : scenario.floodScenario === 'RP10'
+          ? 4.3
+          : scenario.floodScenario === 'RP50'
+            ? 5.3
+            : scenario.floodScenario === 'RP100'
+              ? 5.5
+              : pt.isFlooded
+                ? pt.wse_m
+                : 5.5;
+    const defaultHandRef =
+      scenario.handCrossCheckRise_m !== undefined
+        ? scenario.handCrossCheckRise_m
+        : scenario.floodScenario === 'RP10'
+          ? 2.6
+          : scenario.floodScenario === 'RP50'
+            ? 3.3
+            : 3.5;
+
+    const effectivePlanarWse = Number((defaultPlanarWse + tideM).toFixed(2));
+    const rawPlanarDepth = Math.max(0, effectivePlanarWse - pt.demElevation_m);
+    const planarDepthM =
+      enforceConn && !pt.isHydrologicallyConnected
+        ? 0
+        : Number(rawPlanarDepth.toFixed(2));
+    const planarFlooded = planarDepthM >= 0.05;
+
+    const handM = Number(Math.max(0, pt.demElevation_m - pt.valleyBaseWse_m).toFixed(2));
+    const handFlooded =
+      pt.isHydrologicallyConnected &&
+      handM < defaultHandRef &&
+      pt.spillThresholdRise_m <= defaultHandRef + 0.5;
+
+    let agreementStatus: PlanarHandAgreementStatus;
+    let agreementLabelVi: string;
+    let explanationVi: string;
+
+    if (planarFlooded && handFlooded) {
+      agreementStatus = 'agree_flooded';
+      agreementLabelVi = 'Khớp ngập (Dâng phẳng + HAND)';
+      explanationVi = `Cả Dâng phẳng (sâu ${planarDepthM.toFixed(2)} m ở WSE ${effectivePlanarWse.toFixed(1)} m) và HAND (${handM.toFixed(1)} m < ${defaultHandRef.toFixed(1)} m) đều xác nhận ngập — độ tin cậy cao.`;
+    } else if (!planarFlooded && !handFlooded) {
+      agreementStatus = 'agree_dry';
+      agreementLabelVi = 'Khớp an toàn (Không ngập)';
+      explanationVi = `Cả Dâng phẳng (DEM ${pt.demElevation_m.toFixed(1)} m) và HAND (${handM.toFixed(1)} m) đều xác nhận không ngập ở kịch bản này.`;
+    } else if (planarFlooded && !handFlooded) {
+      agreementStatus = 'planar_only_fp_risk';
+      agreementLabelVi = 'Lệch FP — Chỉ Dâng phẳng báo ngập';
+      explanationVi = `Dâng phẳng báo ngập ${planarDepthM.toFixed(2)} m nhưng HAND (${handM.toFixed(1)} m ≥ ${defaultHandRef.toFixed(1)} m) không ngập — cần lưu ý nguy cơ ngập ảo (nội đồng / đê bao).`;
+    } else {
+      agreementStatus = 'hand_only_fn_slope';
+      agreementLabelVi = 'Lệch FN — Chỉ HAND báo ngập (vùng dốc)';
+      explanationVi = `HAND (${handM.toFixed(1)} m < ${defaultHandRef.toFixed(1)} m) báo ngập dọc thung lũng dốc ven suối nhưng Dâng phẳng tuyệt đối chưa chạm tới cao trình DEM ${pt.demElevation_m.toFixed(1)} m.`;
+    }
+
+    return {
+      planarWseM: effectivePlanarWse,
+      planarDepthM,
+      planarFlooded,
+      enforceConnectivity: enforceConn,
+      handM,
+      handThresholdM: Number(defaultHandRef.toFixed(2)),
+      handFlooded,
+      agreementStatus,
+      agreementLabelVi,
+      explanationVi,
     };
   }
 
@@ -1431,7 +1575,7 @@ export class HydroFloodSpreadEngine {
     let nearestFloodBearingDeg: number | null = null;
 
     const stationRises = this.computeStationRisesMeters(timelineHour, scenario);
-    const seaSurgeM = scenario.externalBias_m ?? 0;
+    const seaSurgeM = (scenario.externalBias_m ?? 0) + (scenario.coastalTideOffset_m ?? 0);
     const isStatic = timelineHour <= 0 || timelineHour >= 72 || scenario.hasFlood === false;
     const pluvialFactor = this.computePluvialFactor(timelineHour, scenario);
 

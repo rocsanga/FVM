@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "dataset": "Bảng Nhãn Mạnh (Strong Labels) Các Trận Lũ Lớn Khánh Hòa (2010–2025)",
+    "generated_at_utc": "2026-12-15T14:42:20.400550+00:00",
+    "event_count": 9,
+    "usage": "Dùng làm nhãn mạnh kiểm chứng ML-3 (leave-one-event-out) và chọn ngày tải ảnh Sentinel-1 / phát lại Historical Forecast (từ 2021+)",
+    "dfo_portal": "https://floodobservatory.colorado.edu/wiki/FloodRecords"
+  },
+  "events": [
+    {
+      "event_id": "KH-2010-11",
+      "start_date": "2010-10-30",
+      "peak_date": "2010-11-02",
+      "end_date": "2010-11-04",
+      "name": "Lũ lịch sử cuối tháng 10 – đầu tháng 11/2010",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Dinh Ninh Hòa",
+        "Sông Cái Phan Rang"
+      ],
+      "severity": "extreme",
+      "peak_notes": "Đồng Trăng 9.15m (vượt BĐ3), Phan Rang 8.65m, Tân Mỹ 11.2m; ngập diện rộng Diên Khánh, Nha Trang, Phan Rang",
+      "sentinel1_available": false,
+      "sources": [
+        "Đài KTTV Nam Trung Bộ",
+        "Báo Tuổi Trẻ / Nhân Dân 11/2010"
+      ]
+    },
+    {
+      "event_id": "KH-2016-12",
+      "start_date": "2016-12-12",
+      "peak_date": "2016-12-15",
+      "end_date": "2016-12-18",
+      "name": "Mưa lũ lớn giữa tháng 12/2016 (Xả lũ hồ Đá Bàn & Suối Dầu)",
+      "basins": [
+        "Sông Dinh Ninh Hòa",
+        "Sông Cái Nha Trang",
+        "Sông Lu"
+      ],
+      "severity": "major",
+      "peak_notes": "Trạm Ninh Hòa đạt 6.88m (vượt BĐ3 0.38m); ngập sâu 1–2m tại Ninh Hòa, Vĩnh Phương, Diên Điền",
+      "sentinel1_available": true,
+      "sources": [
+        "BCH PCTT&TKCN Khánh Hòa",
+        "Báo Khánh Hòa 12/2016"
+      ]
+    },
+    {
+      "event_id": "KH-2017-11-DAMREY",
+      "start_date": "2017-11-03",
+      "peak_date": "2017-11-05",
+      "end_date": "2017-11-07",
+      "name": "Bão số 12 Damrey & Lũ lịch sử tháng 11/2017",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Dinh Ninh Hòa",
+        "Sông Cái Phan Rang"
+      ],
+      "severity": "extreme",
+      "peak_notes": "Mưa >350 mm, Đồng Trăng 12.18m (+1.18m trên BĐ3), Ninh Hòa 6.92m; vùng ngập Sentinel-1 SAR đo được 96.85 km²",
+      "sentinel1_available": true,
+      "sources": [
+        "Sentinel-1A SAR Ground Truth (đã có trong public/data/flood/)",
+        "Báo Chính phủ 11/2017"
+      ]
+    },
+    {
+      "event_id": "KH-2018-11-TORAJI",
+      "start_date": "2018-11-17",
+      "peak_date": "2018-11-18",
+      "end_date": "2018-11-20",
+      "name": "Bão số 8 (Toraji) – Lũ quét & ngập đô thị cực đoan Nha Trang",
+      "basins": [
+        "Nội đô Nha Trang",
+        "Sông Cái Nha Trang",
+        "Cam Ranh"
+      ],
+      "severity": "major",
+      "peak_notes": "Mưa cường độ rất lớn trong vài giờ tại Nha Trang (~380 mm/24h), gây lũ quét, sạt lở Phước Đồng, Vĩnh Hòa và ngập sâu nội đô",
+      "sentinel1_available": true,
+      "sources": [
+        "BCH PCTT&TKCN Khánh Hòa",
+        "VnExpress / Tuổi Trẻ 11/2018"
+      ]
+    },
+    {
+      "event_id": "KH-2020-11",
+      "start_date": "2020-11-28",
+      "peak_date": "2020-11-30",
+      "end_date": "2020-12-02",
+      "name": "Đợt mưa lũ lớn cuối tháng 11/2020 (Hạ lưu Vĩnh Phương – Diên Khánh)",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Dinh Ninh Hòa"
+      ],
+      "severity": "major",
+      "peak_notes": "Trạm Vĩnh Phương lập mốc 5.92m; ngập nhiều xã ven sông Cái (Vĩnh Trung, Vĩnh Thạnh, Vĩnh Ngọc, Diên An)",
+      "sentinel1_available": true,
+      "sources": [
+        "Báo Khánh Hòa 11/2020",
+        "Đài KTTV Nam Trung Bộ"
+      ]
+    },
+    {
+      "event_id": "KH-2021-11",
+      "start_date": "2021-11-27",
+      "peak_date": "2021-11-30",
+      "end_date": "2021-12-02",
+      "name": "Mưa lũ cuối tháng 11/2021 (Đạt chuẩn phát lại Historical Forecast 2021+)",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Dinh Ninh Hòa",
+        "Suối Quán Thẻ"
+      ],
+      "severity": "major",
+      "peak_notes": "Mưa 200–400 mm toàn tỉnh, ngập sâu Diên Khánh, Vĩnh Phương, Ninh Hòa và Quán Thẻ (4.35m)",
+      "sentinel1_available": true,
+      "sources": [
+        "Báo Tuổi Trẻ 11/2021",
+        "Open-Meteo Historical Forecast (có dữ liệu từ 2021)"
+      ]
+    },
+    {
+      "event_id": "KH-2022-12",
+      "start_date": "2022-12-01",
+      "peak_date": "2022-12-03",
+      "end_date": "2022-12-05",
+      "name": "Mưa lũ đầu tháng 12/2022 (Sông Cái – Sông Lu Phước Hà)",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Lu"
+      ],
+      "severity": "moderate",
+      "peak_notes": "Phước Hà đạt 6.72m; ngập cục bộ các vùng trũng hạ lưu sông Cái và huyện Khánh Vĩnh",
+      "sentinel1_available": true,
+      "sources": [
+        "Báo Khánh Hòa / Ninh Thuận 12/2022"
+      ]
+    },
+    {
+      "event_id": "KH-2024-11",
+      "start_date": "2024-11-23",
+      "peak_date": "2024-11-25",
+      "end_date": "2024-11-27",
+      "name": "Đợt mưa lớn & xả điều tiết hồ chứa cuối tháng 11/2024",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Dinh Ninh Hòa"
+      ],
+      "severity": "moderate",
+      "peak_notes": "Mưa lớn kết hợp điều tiết hồ Suối Dầu, Đá Bàn gây ngập cục bộ vùng trũng Diên Khánh – Vĩnh Phương",
+      "sentinel1_available": true,
+      "sources": [
+        "BCH PCTT&TKCN Khánh Hòa 11/2024",
+        "Open-Meteo Historical Forecast 2024"
+      ]
+    },
+    {
+      "event_id": "KH-2025-11",
+      "start_date": "2025-11-16",
+      "peak_date": "2025-11-18",
+      "end_date": "2025-11-21",
+      "name": "Đợt mưa lũ lịch sử giữa tháng 11/2025 tại Khánh Hòa",
+      "basins": [
+        "Sông Cái Nha Trang",
+        "Sông Dinh Ninh Hòa",
+        "Sông Cái Phan Rang"
+      ],
+      "severity": "extreme",
+      "peak_notes": "Mưa đặc biệt lớn kéo dài trên diện rộng Khánh Hòa – Ninh Thuận (tỉnh Khánh Hòa mới), ngập sâu vùng hạ lưu ven sông và đô thị",
+      "sentinel1_available": true,
+      "sources": [
+        "Báo Chính phủ / Tuổi Trẻ / Báo Khánh Hòa 11/2025",
+        "public/data/flood/historical_flood_events.json"
+      ]
+    }
+  ]
+}

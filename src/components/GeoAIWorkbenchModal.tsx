@@ -5,7 +5,7 @@
  * độ bất định Bootstrap 95% CI, suy luận rừng cây 60 cây & công cụ phụ trợ sinh mã GEE.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Brain,
   BarChart3,
@@ -40,7 +40,17 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
   onClose,
   onFlyToCoordinates,
 }) => {
-  const [activeTab, setActiveTab] = useState<'model' | 'predict' | 'gee'>('model');
+  const [activeTab, setActiveTab] = useState<'model' | 'ml_suite' | 'predict' | 'gee'>('model');
+  const [mlSuite, setMlSuite] = useState<any>(null);
+  const [selectedReplayId, setSelectedReplayId] = useState<string>('KH-2025-11');
+
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'ml_suite' || mlSuite) return;
+    fetch('/data/ml/phase3_ml_suite_summary.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setMlSuite(d))
+      .catch(() => {});
+  }, [isOpen, activeTab, mlSuite]);
   const [selectedCoord, setSelectedCoord] = useState<{ lon: number; lat: number }>({ lon: 109.155, lat: 12.285 });
   const [rainMultiplier, setRainMultiplier] = useState<number>(1.0);
   const [prediction, setPrediction] = useState<GeoAIPredictionResult | null>(() => {
@@ -154,6 +164,17 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
           >
             <BarChart3 className="w-4 h-4" />
             <span>Kiểm Định Độc Lập &amp; Bất Định</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('ml_suite')}
+            className={`py-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
+              activeTab === 'ml_suite'
+                ? 'border-purple-400 text-purple-300'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Bộ 3 ML (SHAP &amp; Replay 2021+)</span>
           </button>
           <button
             onClick={() => setActiveTab('predict')}
@@ -696,6 +717,206 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
+            </div>
+          )}
+
+          {/* TAB MỚI (GIAI ĐOẠN 3): BỘ 3 MÔ HÌNH ML-1, ML-2 (SHAP), ML-3 (ISOTONIC & REPLAY) */}
+          {activeTab === 'ml_suite' && (
+            <div className="space-y-5 text-xs">
+              {!mlSuite ? (
+                <div className="text-slate-400 py-8 text-center">Đang nạp kết quả kiểm chứng Bộ 3 mô hình ML-1, ML-2, ML-3...</div>
+              ) : (
+                <>
+                  {/* ML-1: Hiệu chỉnh mưa LightGBM Quantile */}
+                  <div className="p-4 rounded-2xl bg-slate-950/75 border border-cyan-800/50 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-cyan-300 uppercase">ML-1: Hiệu chỉnh dự báo mưa (LightGBM Quantile α=0.5 / 0.9)</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">
+                        {mlSuite.ml1_rain_calibration.honest_decision}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300">{mlSuite.ml1_rain_calibration.honest_decision_vi}</p>
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full text-[11px] text-left">
+                        <thead className="bg-slate-900 text-slate-400 text-[10px] uppercase">
+                          <tr>
+                            <th className="px-3 py-2">Mô hình (Test 2025–2026: {mlSuite.ml1_rain_calibration.test_samples} ngày)</th>
+                            <th className="px-2.5 py-2 font-mono">MAE (mm)</th>
+                            <th className="px-2.5 py-2 font-mono">Bias (mm)</th>
+                            <th className="px-2.5 py-2 font-mono">POD &gt;50mm</th>
+                            <th className="px-2.5 py-2 font-mono">FAR &gt;50mm</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/80">
+                          {mlSuite.ml1_rain_calibration.results.map((r: any) => (
+                            <tr key={r.model} className="hover:bg-slate-900/50">
+                              <td className="px-3 py-1.5 font-medium text-slate-200">{r.model}</td>
+                              <td className="px-2.5 py-1.5 font-mono text-cyan-300">{r.mae_mm}</td>
+                              <td className="px-2.5 py-1.5 font-mono text-slate-300">{r.bias_mm}</td>
+                              <td className="px-2.5 py-1.5 font-mono text-emerald-300">{r.heavy_50mm.pod}</td>
+                              <td className="px-2.5 py-1.5 font-mono text-amber-300">{r.heavy_50mm.far}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* ML-2: So sánh 4 phương pháp & Exact TreeSHAP */}
+                  <div className="p-4 rounded-2xl bg-slate-950/75 border border-purple-800/50 space-y-3">
+                    <div className="font-bold text-purple-300 uppercase">
+                      ML-2: Nguy cơ ngập không gian — 4 Phương pháp (Spatial Block CV + lọc JRC) &amp; Exact TreeSHAP
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                      <div className="overflow-x-auto rounded-xl border border-slate-800">
+                        <table className="w-full text-[11px] text-left">
+                          <thead className="bg-slate-900 text-slate-400 text-[10px] uppercase">
+                            <tr>
+                              <th className="px-2.5 py-2">Phương pháp</th>
+                              <th className="px-2 py-2 font-mono">F1</th>
+                              <th className="px-2 py-2 font-mono">IoU</th>
+                              <th className="px-2 py-2 font-mono">ROC-AUC</th>
+                              <th className="px-2 py-2 font-mono">PR-AUC</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-800/80">
+                            {mlSuite.ml2_spatial_susceptibility.comparison_all_land.map((c: any) => (
+                              <tr key={c.method} className="hover:bg-slate-900/50">
+                                <td className="px-2.5 py-1.5 text-slate-200 font-medium">{c.method}</td>
+                                <td className="px-2 py-1.5 font-mono text-cyan-300">{c.f1}</td>
+                                <td className="px-2 py-1.5 font-mono text-emerald-300">{c.iou}</td>
+                                <td className="px-2 py-1.5 font-mono text-white">{c.roc_auc}</td>
+                                <td className="px-2 py-1.5 font-mono text-purple-300">{c.pr_auc}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-1.5">
+                        <div className="text-[10px] font-bold text-purple-300 uppercase">Xếp hạng Exact TreeSHAP (Yếu tố gây ngập)</div>
+                        {mlSuite.ml2_spatial_susceptibility.exact_treeshap_ranking.slice(0, 6).map((s: any) => (
+                          <div key={s.feature} className="space-y-0.5">
+                            <div className="flex justify-between text-[10px]">
+                              <span className="text-slate-300">{s.label_vi}</span>
+                              <span className="font-mono text-purple-300 font-bold">{s.share_pct}%</span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                              <div className="h-full bg-purple-500 rounded-full" style={{ width: `${Math.min(100, s.share_pct * 1.5)}%` }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ML-3: Cảnh báo 24/48/72h + Isotonic + LOEO + Replay 2021–2025 */}
+                  <div className="p-4 rounded-2xl bg-slate-950/75 border border-emerald-800/50 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-emerald-300 uppercase">
+                        ML-3: Cảnh báo lũ 24/48/72h (LightGBM + Isotonic) • LOEO {mlSuite.ml3_temporal_warning.loeo_strong_events.detected_events}/{mlSuite.ml3_temporal_warning.loeo_strong_events.total_events} trận (Báo trước TB {mlSuite.ml3_temporal_warning.loeo_strong_events.average_lead_time_hours}h)
+                      </span>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full text-[11px] text-left">
+                        <thead className="bg-slate-900 text-slate-400 text-[10px] uppercase">
+                          <tr>
+                            <th className="px-2.5 py-2">So sánh Baseline (2024–2026, 72h)</th>
+                            <th className="px-2 py-2 font-mono">POD (Yếu)</th>
+                            <th className="px-2 py-2 font-mono">FAR (Yếu)</th>
+                            <th className="px-2 py-2 font-mono">CSI (Yếu)</th>
+                            <th className="px-2 py-2 font-mono">POD (Mạnh)</th>
+                            <th className="px-2 py-2 font-mono">Brier</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/80">
+                          {mlSuite.ml3_temporal_warning.baseline_comparison_72h.map((b: any) => (
+                            <tr key={b.model} className="hover:bg-slate-900/50">
+                              <td className="px-2.5 py-1.5 text-slate-200 font-medium">{b.model}</td>
+                              <td className="px-2 py-1.5 font-mono text-emerald-300">{b.weak_2024_2026.pod}</td>
+                              <td className="px-2 py-1.5 font-mono text-amber-300">{b.weak_2024_2026.far}</td>
+                              <td className="px-2 py-1.5 font-mono text-cyan-300">{b.weak_2024_2026.csi}</td>
+                              <td className="px-2 py-1.5 font-mono text-rose-300">{b.strong_2024_2026.pod}</td>
+                              <td className="px-2 py-1.5 font-mono text-slate-300">{b.brier_weak ?? '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Kịch bản Phát lại (Historical Replay từ dự báo cũ thật 2021+) */}
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-sky-300">Kịch bản Phát lại (Replay) bằng Dự báo cũ Open-Meteo thật (2021+):</span>
+                        <div className="flex gap-1.5">
+                          {(mlSuite.ml3_temporal_warning.historical_replays_2021_plus || []).map((rp: any) => (
+                            <button
+                              key={rp.event_id}
+                              onClick={() => setSelectedReplayId(rp.event_id)}
+                              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${
+                                selectedReplayId === rp.event_id
+                                  ? 'bg-sky-600 border-sky-400 text-white'
+                                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-sky-500/60'
+                              }`}
+                            >
+                              {rp.event_id}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {(() => {
+                        const rp =
+                          (mlSuite.ml3_temporal_warning.historical_replays_2021_plus || []).find((x: any) => x.event_id === selectedReplayId) ||
+                          mlSuite.ml3_temporal_warning.historical_replays_2021_plus?.[0];
+                        if (!rp) return null;
+                        return (
+                          <div className="overflow-x-auto rounded-xl border border-slate-800">
+                            <table className="w-full text-[11px] text-left">
+                              <thead className="bg-slate-900 text-slate-400 text-[10px] uppercase">
+                                <tr>
+                                  <th className="px-2.5 py-1.5">Ngày</th>
+                                  <th className="px-2 py-1.5 font-mono">Trước đỉnh</th>
+                                  <th className="px-2 py-1.5 font-mono">Mưa DB 24h</th>
+                                  <th className="px-2 py-1.5 font-mono">Q / Q_RP5</th>
+                                  <th className="px-2 py-1.5 font-mono">Xác suất ML-3</th>
+                                  <th className="px-2.5 py-1.5">Mức cảnh báo</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-800/80">
+                                {rp.timeline.map((row: any) => (
+                                  <tr key={row.date} className="hover:bg-slate-900/50">
+                                    <td className="px-2.5 py-1.5 font-mono text-slate-200">{row.date}</td>
+                                    <td className="px-2 py-1.5 font-mono text-slate-400">{row.hours_before_peak > 0 ? `-${row.hours_before_peak}h` : row.hours_before_peak === 0 ? 'ĐỈNH' : `+${Math.abs(row.hours_before_peak)}h`}</td>
+                                    <td className="px-2 py-1.5 font-mono text-sky-300">{row.forecast_rain_24h_mm} mm</td>
+                                    <td className="px-2 py-1.5 font-mono text-cyan-300">{row.q_glofas_ratio_rp5}×</td>
+                                    <td className="px-2 py-1.5 font-mono font-bold text-white">{row.flood_prob_pct}%</td>
+                                    <td className="px-2.5 py-1.5">
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                          row.warning_level === 3
+                                            ? 'bg-rose-600/30 text-rose-300 border border-rose-500/50'
+                                            : row.warning_level === 2
+                                              ? 'bg-orange-600/30 text-orange-300 border border-orange-500/50'
+                                              : row.warning_level === 1
+                                                ? 'bg-yellow-600/25 text-yellow-300 border border-yellow-500/40'
+                                                : 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/30'
+                                        }`}
+                                      >
+                                        {row.warning_label}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
 

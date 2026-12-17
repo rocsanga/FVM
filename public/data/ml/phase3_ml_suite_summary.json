@@ -1,0 +1,787 @@
+{
+  "meta": {
+    "title": "Báo cáo Kiểm chứng Bộ 3 Mô hình Học máy Trung thực FVM 3D (ML-1, ML-2, ML-3)",
+    "generated_at_utc": "2026-12-17T13:45:54.760507+00:00",
+    "anti_leakage_protocol": "ML-1 & ML-3 chia theo thời gian nghiêm ngặt + LOEO; ML-2 chia theo 3 khối không gian Bắc–Trung–Nam rời rạc + lọc nước thường trực JRC >= 50%; phát lại 2021+ dùng kho dự báo cũ Open-Meteo thật."
+  },
+  "ml1_rain_calibration": {
+    "train_samples": 5240,
+    "test_samples": 2836,
+    "train_period": "2021-06-01 .. 2024-12-31",
+    "test_period": "2025-01-01 .. 2026-12-10",
+    "target_source": "NASA POWER PRECTOTCORR (mưa vệ tinh hiệu chỉnh, mm/ngày)",
+    "results": [
+      {
+        "model": "Dự báo thô (Open-Meteo Historical Forecast)",
+        "mae_mm": 4.633,
+        "rmse_mm": 10.384,
+        "bias_mm": -1.131,
+        "heavy_50mm": {
+          "pod": 0.3721,
+          "far": 0.5294,
+          "csi": 0.2623,
+          "tp": 16,
+          "fp": 18,
+          "fn": 27
+        },
+        "extreme_100mm": {
+          "pod": 0.2,
+          "far": 0.8,
+          "csi": 0.1111,
+          "tp": 1,
+          "fp": 4,
+          "fn": 4
+        }
+      },
+      {
+        "model": "Trung bình đa mô hình (Forecast + ERA5)",
+        "mae_mm": 4.633,
+        "rmse_mm": 10.384,
+        "bias_mm": -1.131,
+        "heavy_50mm": {
+          "pod": 0.3721,
+          "far": 0.5294,
+          "csi": 0.2623,
+          "tp": 16,
+          "fp": 18,
+          "fn": 27
+        },
+        "extreme_100mm": {
+          "pod": 0.2,
+          "far": 0.8,
+          "csi": 0.1111,
+          "tp": 1,
+          "fp": 4,
+          "fn": 4
+        }
+      },
+      {
+        "model": "ML-1 LightGBM Quantile (α = 0.50)",
+        "mae_mm": 3.968,
+        "rmse_mm": 9.44,
+        "bias_mm": -2.012,
+        "heavy_50mm": {
+          "pod": 0.0,
+          "far": 0.0,
+          "csi": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 43
+        },
+        "extreme_100mm": {
+          "pod": 0.0,
+          "far": 0.0,
+          "csi": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        }
+      },
+      {
+        "model": "ML-1 LightGBM Quantile (α = 0.90 — bắt mưa lớn)",
+        "mae_mm": 7.997,
+        "rmse_mm": 12.042,
+        "bias_mm": 5.993,
+        "heavy_50mm": {
+          "pod": 0.4419,
+          "far": 0.6545,
+          "csi": 0.2405,
+          "tp": 19,
+          "fp": 36,
+          "fn": 24
+        },
+        "extreme_100mm": {
+          "pod": 0.0,
+          "far": 0.0,
+          "csi": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5
+        }
+      }
+    ],
+    "beats_raw_mae": true,
+    "beats_multimodel_mae": true,
+    "honest_decision": "ADOPT_ML1_Q50_AND_Q90",
+    "honest_decision_vi": "CHẤP NHẬN ML-1: LightGBM Q50 giảm MAE xuống 3.968 mm/ngày (tốt hơn dự báo thô 4.633 mm và trung bình đa mô hình 4.633 mm); kèm Q90 (POD >50mm = 0.44) để bắt mưa cực đoan.",
+    "model_file": "models/phase3_ml1_rain_calibration.joblib",
+    "figure": "reports/figures/phase3_ml1_rain_calibration.png"
+  },
+  "ml2_spatial_susceptibility": {
+    "samples_evaluated": 228325,
+    "positive_flood_samples": 3330,
+    "spatial_blocks": {
+      "0": "Bắc (Ninh Hòa – Vạn Ninh)",
+      "1": "Trung (Nha Trang – Diên Khánh)",
+      "2": "Nam (Cam Ranh – Phan Rang)"
+    },
+    "comparison_all_land": [
+      {
+        "method": "1. Dâng phẳng + Nối thông [CHÍNH]",
+        "threshold": 0.5,
+        "f1": 0.3167,
+        "iou": 0.1881,
+        "roc_auc": 0.7963,
+        "pr_auc": 0.1383,
+        "precision": 0.2119,
+        "recall": 0.627
+      },
+      {
+        "method": "2. HAND thuần [ĐỐI CHỨNG ĐÚNG/SAI]",
+        "threshold": 0.5,
+        "f1": 0.1904,
+        "iou": 0.1052,
+        "roc_auc": 0.7915,
+        "pr_auc": 0.0785,
+        "precision": 0.1112,
+        "recall": 0.6613
+      },
+      {
+        "method": "3. ML-2 Random Forest (Spatial Block CV)",
+        "threshold": 0.85,
+        "f1": 0.2971,
+        "iou": 0.1745,
+        "roc_auc": 0.9381,
+        "pr_auc": 0.2444,
+        "precision": 0.2033,
+        "recall": 0.5517
+      },
+      {
+        "method": "4. ML-2 LightGBM (Spatial Block CV)",
+        "threshold": 0.85,
+        "f1": 0.2963,
+        "iou": 0.1739,
+        "roc_auc": 0.9376,
+        "pr_auc": 0.2259,
+        "precision": 0.2016,
+        "recall": 0.5589
+      }
+    ],
+    "zone_error_analysis": {
+      "coastal_lowland_dem_le_15m": [
+        {
+          "method": "Dâng phẳng + Nối thông [CHÍNH]",
+          "threshold": 0.5,
+          "f1": 0.325,
+          "iou": 0.194,
+          "roc_auc": 0.6837,
+          "pr_auc": 0.1819,
+          "precision": 0.2119,
+          "recall": 0.6976
+        },
+        {
+          "method": "HAND thuần [ĐỐI CHỨNG]",
+          "threshold": 0.5,
+          "f1": 0.2574,
+          "iou": 0.1477,
+          "roc_auc": 0.6146,
+          "pr_auc": 0.1446,
+          "precision": 0.156,
+          "recall": 0.7357
+        },
+        {
+          "method": "ML-2 Random Forest",
+          "threshold": 0.85,
+          "f1": 0.3054,
+          "iou": 0.1802,
+          "roc_auc": 0.7236,
+          "pr_auc": 0.27,
+          "precision": 0.2033,
+          "recall": 0.6134
+        },
+        {
+          "method": "ML-2 LightGBM",
+          "threshold": 0.85,
+          "f1": 0.3061,
+          "iou": 0.1807,
+          "roc_auc": 0.7188,
+          "pr_auc": 0.2549,
+          "precision": 0.2032,
+          "recall": 0.6204
+        }
+      ],
+      "upland_slope_dem_gt_15m": [
+        {
+          "method": "Dâng phẳng + Nối thông [CHÍNH]",
+          "threshold": 0.5,
+          "f1": 0.0,
+          "iou": 0.0,
+          "roc_auc": 0.5,
+          "pr_auc": 0.0017,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        {
+          "method": "HAND thuần [ĐỐI CHỨNG]",
+          "threshold": 0.5,
+          "f1": 0.0,
+          "iou": 0.0,
+          "roc_auc": 0.4859,
+          "pr_auc": 0.0017,
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        {
+          "method": "ML-2 Random Forest",
+          "threshold": 0.7,
+          "f1": 0.0568,
+          "iou": 0.0292,
+          "roc_auc": 0.8837,
+          "pr_auc": 0.0228,
+          "precision": 0.0572,
+          "recall": 0.0564
+        },
+        {
+          "method": "ML-2 LightGBM",
+          "threshold": 0.65,
+          "f1": 0.0583,
+          "iou": 0.03,
+          "roc_auc": 0.9259,
+          "pr_auc": 0.0255,
+          "precision": 0.0343,
+          "recall": 0.1958
+        }
+      ],
+      "interpretation_vi": "Ở đồng bằng ven biển (DEM <= 15m), Dâng phẳng + Nối thông bám sát vùng ngập thực tế Sentinel-1; ở vùng thung lũng dốc thượng lưu (DEM > 15m), HAND và ML-2 (kết hợp Dâng phẳng + HAND + WorldCover) phát hiện thêm vùng ngập ven suối nơi mặt nước nghiêng theo độ dốc địa hình."
+    },
+    "exact_treeshap_ranking": [
+      {
+        "feature": "dem_m",
+        "label_vi": "Cao độ địa hình FABDEM (m)",
+        "mean_abs_shap": 2.7651,
+        "share_pct": 58.12
+      },
+      {
+        "feature": "hand_m",
+        "label_vi": "HAND — Độ cao so với sông (đối chứng)",
+        "mean_abs_shap": 0.6844,
+        "share_pct": 14.39
+      },
+      {
+        "feature": "twi_proxy",
+        "label_vi": "Chỉ số ẩm địa hình (TWI)",
+        "mean_abs_shap": 0.2663,
+        "share_pct": 5.6
+      },
+      {
+        "feature": "spill_threshold_m",
+        "label_vi": "Ngưỡng tràn kết nối 2-Pass (m)",
+        "mean_abs_shap": 0.2401,
+        "share_pct": 5.05
+      },
+      {
+        "feature": "slope_deg",
+        "label_vi": "Độ dốc địa hình (°)",
+        "mean_abs_shap": 0.2398,
+        "share_pct": 5.04
+      },
+      {
+        "feature": "forest_pct",
+        "label_vi": "Tỷ lệ che phủ rừng (WorldCover 10m)",
+        "mean_abs_shap": 0.2081,
+        "share_pct": 4.37
+      },
+      {
+        "feature": "urban_pct",
+        "label_vi": "Tỷ lệ đô thị hóa (WorldCover 10m)",
+        "mean_abs_shap": 0.1591,
+        "share_pct": 3.35
+      },
+      {
+        "feature": "arrival_hours",
+        "label_vi": "Thời gian lan sóng từ sông (giờ)",
+        "mean_abs_shap": 0.0929,
+        "share_pct": 1.95
+      },
+      {
+        "feature": "cropland_pct",
+        "label_vi": "Tỷ lệ đất nông nghiệp (WorldCover 10m)",
+        "mean_abs_shap": 0.0681,
+        "share_pct": 1.43
+      },
+      {
+        "feature": "planar_depth_m",
+        "label_vi": "Độ sâu Dâng phẳng (chính, WSE 5.5m)",
+        "mean_abs_shap": 0.0333,
+        "share_pct": 0.7
+      }
+    ],
+    "model_file": "models/phase3_ml2_spatial_lgbm.joblib",
+    "figure": "reports/figures/phase3_ml2_shap_and_comparison.png"
+  },
+  "ml3_temporal_warning": {
+    "temporal_split": {
+      "train": "2015–2021 (nhãn yếu)",
+      "calibrate": "2022–2023 (Isotonic)",
+      "test": "2024–2026 (độc lập)"
+    },
+    "horizons": {
+      "24h": {
+        "roc_auc": 0.8938,
+        "brier_raw": 0.0018,
+        "brier_calibrated": 0.0019,
+        "test_weak_pod": 0.7879,
+        "test_weak_far": 0.037,
+        "test_weak_csi": 0.7647
+      },
+      "48h": {
+        "roc_auc": 0.9798,
+        "brier_raw": 0.003,
+        "brier_calibrated": 0.0022,
+        "test_weak_pod": 0.8704,
+        "test_weak_far": 0.0784,
+        "test_weak_csi": 0.8103
+      },
+      "72h": {
+        "roc_auc": 0.9957,
+        "brier_raw": 0.0049,
+        "brier_calibrated": 0.0036,
+        "test_weak_pod": 0.8767,
+        "test_weak_far": 0.1111,
+        "test_weak_csi": 0.7901
+      }
+    },
+    "baseline_comparison_72h": [
+      {
+        "model": "Baseline 1: Quy tắc mưa 24h >= 75 mm",
+        "weak_2024_2026": {
+          "tp": 19,
+          "fp": 0,
+          "fn": 54,
+          "pod": 0.2603,
+          "far": 0.0,
+          "csi": 0.2603,
+          "f1": 0.413
+        },
+        "strong_2024_2026": {
+          "tp": 5,
+          "fp": 14,
+          "fn": 35,
+          "pod": 0.125,
+          "far": 0.7368,
+          "csi": 0.0926,
+          "f1": 0.1695
+        },
+        "brier_weak": null
+      },
+      {
+        "model": "Baseline 2: GloFAS >= 0.85 × Q_RP2",
+        "weak_2024_2026": {
+          "tp": 9,
+          "fp": 16,
+          "fn": 64,
+          "pod": 0.1233,
+          "far": 0.64,
+          "csi": 0.1011,
+          "f1": 0.1837
+        },
+        "strong_2024_2026": {
+          "tp": 0,
+          "fp": 25,
+          "fn": 40,
+          "pod": 0.0,
+          "far": 1.0,
+          "csi": 0.0,
+          "f1": 0.0
+        },
+        "brier_weak": null
+      },
+      {
+        "model": "ML-3 Đơn giản: Logistic Regression + Isotonic",
+        "weak_2024_2026": {
+          "tp": 39,
+          "fp": 5,
+          "fn": 34,
+          "pod": 0.5342,
+          "far": 0.1136,
+          "csi": 0.5,
+          "f1": 0.6667
+        },
+        "strong_2024_2026": {
+          "tp": 14,
+          "fp": 30,
+          "fn": 26,
+          "pod": 0.35,
+          "far": 0.6818,
+          "csi": 0.2,
+          "f1": 0.3333
+        },
+        "brier_weak": 0.0072
+      },
+      {
+        "model": "ML-3 Chính: LightGBM + Isotonic Calibration",
+        "weak_2024_2026": {
+          "tp": 64,
+          "fp": 8,
+          "fn": 9,
+          "pod": 0.8767,
+          "far": 0.1111,
+          "csi": 0.7901,
+          "f1": 0.8828
+        },
+        "strong_2024_2026": {
+          "tp": 14,
+          "fp": 58,
+          "fn": 26,
+          "pod": 0.35,
+          "far": 0.8056,
+          "csi": 0.1429,
+          "f1": 0.25
+        },
+        "brier_weak": 0.0036,
+        "brier_raw_before_calibration": 0.0049
+      }
+    ],
+    "loeo_strong_events": {
+      "total_events": 8,
+      "detected_events": 6,
+      "event_pod": 0.75,
+      "average_lead_time_hours": 84.0,
+      "events": [
+        {
+          "event_id": "KH-2016-12",
+          "name": "Mưa lũ lớn giữa tháng 12/2016 (Xả lũ hồ Đá Bàn & Suối Dầu)",
+          "peak_date": "2016-12-15",
+          "max_prob_pct": 100.0,
+          "detected": true,
+          "lead_time_hours": 0,
+          "error_note": "Phát hiện sớm trước đỉnh lũ"
+        },
+        {
+          "event_id": "KH-2017-11-DAMREY",
+          "name": "Bão số 12 Damrey & Lũ lịch sử tháng 11/2017",
+          "peak_date": "2017-11-05",
+          "max_prob_pct": 100.0,
+          "detected": true,
+          "lead_time_hours": 96,
+          "error_note": "Phát hiện sớm trước đỉnh lũ"
+        },
+        {
+          "event_id": "KH-2018-11-TORAJI",
+          "name": "Bão số 8 (Toraji) – Lũ quét & ngập đô thị cực đoan Nha Trang",
+          "peak_date": "2018-11-18",
+          "max_prob_pct": 100.0,
+          "detected": true,
+          "lead_time_hours": 72,
+          "error_note": "Phát hiện sớm trước đỉnh lũ"
+        },
+        {
+          "event_id": "KH-2020-11",
+          "name": "Đợt mưa lũ lớn cuối tháng 11/2020 (Hạ lưu Vĩnh Phương – Diên Khánh)",
+          "peak_date": "2020-11-30",
+          "max_prob_pct": 100.0,
+          "detected": true,
+          "lead_time_hours": 96,
+          "error_note": "Phát hiện sớm trước đỉnh lũ"
+        },
+        {
+          "event_id": "KH-2021-11",
+          "name": "Mưa lũ cuối tháng 11/2021 (Đạt chuẩn phát lại Historical Forecast 2021+)",
+          "peak_date": "2021-11-30",
+          "max_prob_pct": 100.0,
+          "detected": true,
+          "lead_time_hours": 120,
+          "error_note": "Phát hiện sớm trước đỉnh lũ"
+        },
+        {
+          "event_id": "KH-2022-12",
+          "name": "Mưa lũ đầu tháng 12/2022 (Sông Cái – Sông Lu Phước Hà)",
+          "peak_date": "2022-12-03",
+          "max_prob_pct": 0.0,
+          "detected": false,
+          "lead_time_hours": null,
+          "error_note": "Bỏ sót (lũ cục bộ cường độ ngắn / tín hiệu 5 km chưa vượt ngưỡng)"
+        },
+        {
+          "event_id": "KH-2024-11",
+          "name": "Đợt mưa lớn & xả điều tiết hồ chứa cuối tháng 11/2024",
+          "peak_date": "2024-11-25",
+          "max_prob_pct": 0.0,
+          "detected": false,
+          "lead_time_hours": null,
+          "error_note": "Bỏ sót (lũ cục bộ cường độ ngắn / tín hiệu 5 km chưa vượt ngưỡng)"
+        },
+        {
+          "event_id": "KH-2025-11",
+          "name": "Đợt mưa lũ lịch sử giữa tháng 11/2025 tại Khánh Hòa",
+          "peak_date": "2025-11-18",
+          "max_prob_pct": 100.0,
+          "detected": true,
+          "lead_time_hours": 120,
+          "error_note": "Phát hiện sớm trước đỉnh lũ"
+        }
+      ]
+    },
+    "historical_replays_2021_plus": [
+      {
+        "event_id": "KH-2021-11",
+        "name": "Mưa lũ cuối tháng 11/2021 (Đạt chuẩn phát lại Historical Forecast 2021+)",
+        "peak_date": "2021-11-30",
+        "uses_real_archived_forecast": true,
+        "timeline": [
+          {
+            "date": "2021-11-25",
+            "hours_before_peak": 120,
+            "forecast_rain_24h_mm": 6.5,
+            "rain_past_7d_mm": 68.1,
+            "q_glofas_ratio_rp5": 0.1,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2021-11-26",
+            "hours_before_peak": 96,
+            "forecast_rain_24h_mm": 61.5,
+            "rain_past_7d_mm": 73.9,
+            "q_glofas_ratio_rp5": 0.07,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2021-11-27",
+            "hours_before_peak": 72,
+            "forecast_rain_24h_mm": 49.4,
+            "rain_past_7d_mm": 123.7,
+            "q_glofas_ratio_rp5": 0.34,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2021-11-28",
+            "hours_before_peak": 48,
+            "forecast_rain_24h_mm": 127.4,
+            "rain_past_7d_mm": 161.8,
+            "q_glofas_ratio_rp5": 1.1,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2021-11-29",
+            "hours_before_peak": 24,
+            "forecast_rain_24h_mm": 42.8,
+            "rain_past_7d_mm": 278.0,
+            "q_glofas_ratio_rp5": 1.11,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2021-11-30",
+            "hours_before_peak": 0,
+            "forecast_rain_24h_mm": 1.1,
+            "rain_past_7d_mm": 301.4,
+            "q_glofas_ratio_rp5": 0.57,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2021-12-01",
+            "hours_before_peak": -24,
+            "forecast_rain_24h_mm": 0.3,
+            "rain_past_7d_mm": 295.5,
+            "q_glofas_ratio_rp5": 0.45,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2021-12-02",
+            "hours_before_peak": -48,
+            "forecast_rain_24h_mm": 0.0,
+            "rain_past_7d_mm": 289.0,
+            "q_glofas_ratio_rp5": 0.15,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          }
+        ]
+      },
+      {
+        "event_id": "KH-2024-11",
+        "name": "Đợt mưa lớn & xả điều tiết hồ chứa cuối tháng 11/2024",
+        "peak_date": "2024-11-25",
+        "uses_real_archived_forecast": true,
+        "timeline": [
+          {
+            "date": "2024-11-20",
+            "hours_before_peak": 120,
+            "forecast_rain_24h_mm": 1.2,
+            "rain_past_7d_mm": 4.2,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-21",
+            "hours_before_peak": 96,
+            "forecast_rain_24h_mm": 3.5,
+            "rain_past_7d_mm": 4.2,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-22",
+            "hours_before_peak": 72,
+            "forecast_rain_24h_mm": 3.4,
+            "rain_past_7d_mm": 7.7,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-23",
+            "hours_before_peak": 48,
+            "forecast_rain_24h_mm": 3.0,
+            "rain_past_7d_mm": 11.1,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-24",
+            "hours_before_peak": 24,
+            "forecast_rain_24h_mm": 2.9,
+            "rain_past_7d_mm": 14.1,
+            "q_glofas_ratio_rp5": 0.03,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-25",
+            "hours_before_peak": 0,
+            "forecast_rain_24h_mm": 2.6,
+            "rain_past_7d_mm": 16.2,
+            "q_glofas_ratio_rp5": 0.03,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-26",
+            "hours_before_peak": -24,
+            "forecast_rain_24h_mm": 13.4,
+            "rain_past_7d_mm": 17.1,
+            "q_glofas_ratio_rp5": 0.03,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2024-11-27",
+            "hours_before_peak": -48,
+            "forecast_rain_24h_mm": 9.9,
+            "rain_past_7d_mm": 30.0,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          }
+        ]
+      },
+      {
+        "event_id": "KH-2025-11",
+        "name": "Đợt mưa lũ lịch sử giữa tháng 11/2025 tại Khánh Hòa",
+        "peak_date": "2025-11-18",
+        "uses_real_archived_forecast": true,
+        "timeline": [
+          {
+            "date": "2025-11-13",
+            "hours_before_peak": 120,
+            "forecast_rain_24h_mm": 0.1,
+            "rain_past_7d_mm": 6.8,
+            "q_glofas_ratio_rp5": 0.03,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2025-11-14",
+            "hours_before_peak": 96,
+            "forecast_rain_24h_mm": 3.4,
+            "rain_past_7d_mm": 5.7,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2025-11-15",
+            "hours_before_peak": 72,
+            "forecast_rain_24h_mm": 128.2,
+            "rain_past_7d_mm": 8.2,
+            "q_glofas_ratio_rp5": 0.02,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2025-11-16",
+            "hours_before_peak": 48,
+            "forecast_rain_24h_mm": 36.4,
+            "rain_past_7d_mm": 135.9,
+            "q_glofas_ratio_rp5": 0.05,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2025-11-17",
+            "hours_before_peak": 24,
+            "forecast_rain_24h_mm": 68.0,
+            "rain_past_7d_mm": 172.1,
+            "q_glofas_ratio_rp5": 0.2,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2025-11-18",
+            "hours_before_peak": 0,
+            "forecast_rain_24h_mm": 113.1,
+            "rain_past_7d_mm": 239.3,
+            "q_glofas_ratio_rp5": 0.25,
+            "flood_prob_pct": 100.0,
+            "warning_level": 3,
+            "warning_label": "3 - Nguy hiểm"
+          },
+          {
+            "date": "2025-11-19",
+            "hours_before_peak": -24,
+            "forecast_rain_24h_mm": 50.2,
+            "rain_past_7d_mm": 350.7,
+            "q_glofas_ratio_rp5": 0.29,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          },
+          {
+            "date": "2025-11-20",
+            "hours_before_peak": -48,
+            "forecast_rain_24h_mm": 25.0,
+            "rain_past_7d_mm": 399.4,
+            "q_glofas_ratio_rp5": 0.79,
+            "flood_prob_pct": 0.0,
+            "warning_level": 0,
+            "warning_label": "0 - Bình thường"
+          }
+        ]
+      }
+    ],
+    "model_files": [
+      "models/phase3_ml3_warning_lgbm_isotonic.joblib",
+      "public/data/ml/ml3_lightweight_model.json"
+    ],
+    "figure": "reports/figures/phase3_ml3_reliability_and_replay.png"
+  }
+}

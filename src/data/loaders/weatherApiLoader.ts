@@ -85,6 +85,23 @@ export interface RegionalLiveWeather {
   isLive: boolean;
 }
 
+export interface CoastalMarineTideBay {
+  id: string;
+  name: string;
+  estuary: string;
+  region_ids: string[];
+  coordinates: [number, number];
+  current_sea_level_msl_m: number;
+  peak_72h_sea_level_msl_m: number;
+  min_72h_sea_level_msl_m: number;
+  tidal_range_m: number;
+  recommended_tide_offset_m: number;
+  peak_72h_wave_height_m: number;
+  mean_ocean_current_mps: number;
+  isLive: boolean;
+  fetchedAt: string;
+}
+
 export type RainStatusState = 'dry' | 'light_rain' | 'moderate_rain' | 'heavy_rain' | 'torrential';
 export type FloodRiskLevel = 'safe' | 'alert1' | 'alert2' | 'alert3';
 
@@ -1010,6 +1027,90 @@ export class WeatherApiLoader {
       fetchedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
       isLive: false,
     };
+  }
+
+  /**
+   * Nạp dữ liệu triều cường & mực nước biển (sea_level_height_msl) từ Open-Meteo Marine API
+   * cho 4 vịnh ven biển Khánh Hòa (Nha Trang, Vân Phong/Ninh Hòa, Cam Ranh, Phan Rang).
+   * Tự động fallback sang bản chụp offline `/data/hydro/marine_tide_khanhhoa.json`.
+   */
+  public static async fetchCoastalMarineTide(): Promise<CoastalMarineTideBay[]> {
+    const cacheKey = 'open_meteo_marine_tide_khanhhoa_v1';
+    return OfflineCacheService.getOrFetch<CoastalMarineTideBay[]>(
+      cacheKey,
+      async () => {
+        const baysMeta = [
+          { id: 'vinh_nha_trang', name: 'Vịnh Nha Trang', estuary: 'Cửa Sông Cái Nha Trang', region_ids: ['nha_trang', 'dien_khanh'], lat: 12.24, lon: 109.22 },
+          { id: 'vinh_van_phong', name: 'Vịnh Vân Phong / Ninh Hòa', estuary: 'Cửa Sông Dinh / Đầm Nha Phu', region_ids: ['ninh_hoa', 'van_ninh'], lat: 12.5, lon: 109.25 },
+          { id: 'vinh_cam_ranh', name: 'Vịnh Cam Ranh', estuary: 'Vịnh Cam Ranh / Đầm Thủy Triều', region_ids: ['cam_ranh', 'cam_lam'], lat: 11.9, lon: 109.2 },
+          { id: 'vinh_phan_rang', name: 'Vịnh Phan Rang', estuary: 'Cửa Sông Cái PR / Đầm Nại', region_ids: ['phan_rang', 'ninh_hai', 'ninh_phuoc', 'thuan_nam'], lat: 11.55, lon: 109.05 },
+        ];
+        const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+        try {
+          const lats = baysMeta.map((b) => b.lat).join(',');
+          const lons = baysMeta.map((b) => b.lon).join(',');
+          const url = `https://marine-api.open-meteo.com/v1/marine?latitude=${lats}&longitude=${lons}&hourly=wave_height,sea_level_height_msl,ocean_current_velocity&forecast_days=3&timezone=Asia/Ho_Chi_Minh`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Marine API HTTP ${res.status}`);
+          const raw = await res.json();
+          const items = Array.isArray(raw) ? raw : [raw];
+          return baysMeta.map((b, idx) => {
+            const hourly = items[idx]?.hourly || {};
+            const sls: number[] = (hourly.sea_level_height_msl || []).filter((v: unknown): v is number => typeof v === 'number');
+            const wvs: number[] = (hourly.wave_height || []).filter((v: unknown): v is number => typeof v === 'number');
+            const curs: number[] = (hourly.ocean_current_velocity || []).filter((v: unknown): v is number => typeof v === 'number');
+            const curSl = sls.length > 0 ? Number(sls[0].toFixed(2)) : 0;
+            const peakSl = sls.length > 0 ? Number(Math.max(...sls).toFixed(2)) : 0;
+            const minSl = sls.length > 0 ? Number(Math.min(...sls).toFixed(2)) : 0;
+            return {
+              id: b.id,
+              name: b.name,
+              estuary: b.estuary,
+              region_ids: b.region_ids,
+              coordinates: [b.lon, b.lat],
+              current_sea_level_msl_m: curSl,
+              peak_72h_sea_level_msl_m: peakSl,
+              min_72h_sea_level_msl_m: minSl,
+              tidal_range_m: Number((peakSl - minSl).toFixed(2)),
+              recommended_tide_offset_m: Number(Math.max(0, peakSl).toFixed(2)),
+              peak_72h_wave_height_m: wvs.length > 0 ? Number(Math.max(...wvs).toFixed(2)) : 0,
+              mean_ocean_current_mps: curs.length > 0 ? Number((curs.reduce((a, c) => a + c, 0) / curs.length).toFixed(2)) : 0,
+              isLive: true,
+              fetchedAt: timeStr,
+            };
+          });
+        } catch {
+          try {
+            const res = await fetch('/data/hydro/marine_tide_khanhhoa.json');
+            if (res.ok) {
+              const local = await res.json();
+              const bays = Array.isArray(local?.bays) ? local.bays : [];
+              return bays.map((b: any) => ({
+                id: b.id,
+                name: b.name,
+                estuary: b.estuary,
+                region_ids: b.region_ids || [],
+                coordinates: b.coordinates || [109.22, 12.24],
+                current_sea_level_msl_m: Number(b.current_sea_level_msl_m ?? 0),
+                peak_72h_sea_level_msl_m: Number(b.peak_72h_sea_level_msl_m ?? 0),
+                min_72h_sea_level_msl_m: Number(b.min_72h_sea_level_msl_m ?? 0),
+                tidal_range_m: Number(b.tidal_range_m ?? 0),
+                recommended_tide_offset_m: Number(b.recommended_tide_offset_m ?? 0),
+                peak_72h_wave_height_m: Number(b.peak_72h_wave_height_m ?? 0),
+                mean_ocean_current_mps: Number(b.mean_ocean_current_mps ?? 0),
+                isLive: false,
+                fetchedAt: timeStr,
+              }));
+            }
+          } catch {
+            // Bỏ qua nếu môi trường Node test không có fetch tới file tĩnh
+          }
+          return [];
+        }
+      },
+      30 * 60 * 1000
+    );
   }
 
   /**

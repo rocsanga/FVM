@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "title": "Thống kê Lớp phủ đất ESA WorldCover 10 m tái chiếu về lưới thủy văn 90 m",
+    "generated_at_utc": "2026-12-17T13:04:10.687499+00:00",
+    "source_tiles": [
+      "ESA_WorldCover_10m_2021_v200_N09E108_Map.tif",
+      "ESA_WorldCover_10m_2021_v200_N12E108_Map.tif"
+    ],
+    "grid_dimensions": {
+      "rows": 1861,
+      "cols": 1381,
+      "cell_meters": 92.77
+    },
+    "raster_npz": "data/processed/worldcover_90m_grid.npz",
+    "attribution": "© ESA WorldCover project 2021 (CC BY 4.0)"
+  },
+  "province_khanhhoa_merged": {
+    "cells": 959226,
+    "area_km2": 8255.36,
+    "forest_pct": 68.96,
+    "urban_pct": 3.33,
+    "cropland_pct": 10.07,
+    "shrub_grass_pct": 13.67,
+    "water_wetland_pct": 2.45,
+    "bare_pct": 1.52
+  },
+  "subbasins": [
+    {
+      "id": "basin_cai_nt",
+      "name": "Lưu vực Sông Cái Nha Trang",
+      "main_river": "Sông Cái Nha Trang",
+      "province": "Khánh Hòa",
+      "cells": 168519,
+      "area_km2": 1450.32,
+      "forest_pct": 82.64,
+      "urban_pct": 4.23,
+      "cropland_pct": 5.92,
+      "shrub_grass_pct": 5.61,
+      "water_wetland_pct": 1.06,
+      "bare_pct": 0.55
+    },
+    {
+      "id": "basin_dinh_nh",
+      "name": "Lưu vực Sông Dinh Ninh Hòa",
+      "main_river": "Sông Dinh Ninh Hòa",
+      "province": "Khánh Hòa",
+      "cells": 123963,
+      "area_km2": 1066.86,
+      "forest_pct": 61.53,
+      "urban_pct": 3.33,
+      "cropland_pct": 19.41,
+      "shrub_grass_pct": 11.68,
+      "water_wetland_pct": 3.42,
+      "bare_pct": 0.64
+    },
+    {
+      "id": "basin_cam_ranh",
+      "name": "Tiểu lưu vực Vịnh Cam Ranh & Suối Dầu",
+      "main_river": "Suối Dầu",
+      "province": "Khánh Hòa",
+      "cells": 63840,
+      "area_km2": 549.42,
+      "forest_pct": 54.87,
+      "urban_pct": 8.24,
+      "cropland_pct": 8.07,
+      "shrub_grass_pct": 18.22,
+      "water_wetland_pct": 6.88,
+      "bare_pct": 3.72
+    },
+    {
+      "id": "basin_cai_pr",
+      "name": "Lưu vực Sông Cái Phan Rang (Sông Dinh)",
+      "main_river": "Sông Cái Phan Rang",
+      "province": "Khánh Hòa",
+      "cells": 257602,
+      "area_km2": 2216.99,
+      "forest_pct": 60.95,
+      "urban_pct": 2.68,
+      "cropland_pct": 14.29,
+      "shrub_grass_pct": 19.32,
+      "water_wetland_pct": 2.0,
+      "bare_pct": 0.76
+    },
+    {
+      "id": "basin_song_lu",
+      "name": "Tiểu lưu vực Sông Lu - Hồ Sông Than",
+      "main_river": "Sông Lu",
+      "province": "Khánh Hòa",
+      "cells": 110351,
+      "area_km2": 949.71,
+      "forest_pct": 50.47,
+      "urban_pct": 3.56,
+      "cropland_pct": 12.63,
+      "shrub_grass_pct": 28.33,
+      "water_wetland_pct": 2.0,
+      "bare_pct": 3.01
+    },
+    {
+      "id": "basin_nui_chua",
+      "name": "Lưu vực Bán khô hạn VQG Núi Chúa - Vịnh Vĩnh Hy",
+      "main_river": "Suối Vĩnh Hy",
+      "province": "Khánh Hòa",
+      "cells": 26604,
+      "area_km2": 228.96,
+      "forest_pct": 88.51,
+      "urban_pct": 0.95,
+      "cropland_pct": 2.27,
+      "shrub_grass_pct": 6.3,
+      "water_wetland_pct": 1.05,
+      "bare_pct": 0.92
+    }
+  ]
+}

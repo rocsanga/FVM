@@ -31,7 +31,96 @@ const POI_LAYER_IDS = {
   BRIDGE_CASING: 'fvm-infra-bridges-casing',
   BRIDGE_LINES: 'fvm-infra-bridges-lines',
   BRIDGE_LABELS: 'fvm-infra-bridges-labels',
+  OSM_ROADS_SOURCE: 'fvm-osm-major-roads-source',
+  OSM_ROADS_LINES: 'fvm-osm-major-roads-lines',
+  OSM_POI_SOURCE: 'fvm-osm-schools-hospitals-source',
+  OSM_POI_CIRCLES: 'fvm-osm-schools-hospitals-circles',
+  OSM_POI_LABELS: 'fvm-osm-schools-hospitals-labels',
+  PLANAR_HAND_SOURCE: 'fvm-planar-hand-agreement-source',
+  PLANAR_HAND_FILL: 'fvm-planar-hand-agreement-fill',
+  PLANAR_HAND_OUTLINE: 'fvm-planar-hand-agreement-outline',
 };
+
+function enrichOsmSchoolsHospitalsWithFlood(
+  rawData: any,
+  currentHour: number,
+  scenarioParams: FloodScenarioParams = {}
+): GeoJSON.FeatureCollection {
+  const rawFeatures = Array.isArray(rawData?.features) ? rawData.features : [];
+  const hydroReady = hydroFloodSpreadEngine.isLoaded();
+  const isFloodActive = currentHour > 0 && currentHour < 72 && scenarioParams.hasFlood !== false;
+  const features: GeoJSON.Feature[] = [];
+
+  for (const feat of rawFeatures) {
+    const props = feat?.properties || {};
+    const geom = feat?.geometry;
+    if (!geom || geom.type !== 'Point' || !Array.isArray(geom.coordinates)) continue;
+    const [lon, lat] = geom.coordinates as [number, number];
+    const evalPt = hydroReady && isFloodActive ? hydroFloodSpreadEngine.evaluatePoint(lon, lat, currentHour, scenarioParams) : null;
+    const depthM = evalPt && evalPt.isFlooded ? Number(evalPt.depth_m.toFixed(2)) : 0;
+
+    let floodStatus: 'safe' | 'warning' | 'flooded' = 'safe';
+    let color = props.category === 'hospital' ? '#fb7185' : props.category === 'clinic' ? '#c084fc' : '#38bdf8';
+    if (depthM >= 0.25) {
+      floodStatus = 'flooded';
+      color = '#ef4444';
+    } else if (depthM > 0.02) {
+      floodStatus = 'warning';
+      color = '#f59e0b';
+    }
+
+    features.push({
+      type: 'Feature',
+      geometry: geom,
+      properties: {
+        ...props,
+        coordinates: [lon, lat],
+        flood_status: floodStatus,
+        flood_depth_m: depthM,
+        color,
+      },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function enrichOsmRoadsWithFlood(
+  rawData: any,
+  currentHour: number,
+  scenarioParams: FloodScenarioParams = {}
+): GeoJSON.FeatureCollection {
+  const rawFeatures = Array.isArray(rawData?.features) ? rawData.features : [];
+  const hydroReady = hydroFloodSpreadEngine.isLoaded();
+  const isFloodActive = currentHour > 0 && currentHour < 72 && scenarioParams.hasFlood !== false;
+  const features: GeoJSON.Feature[] = [];
+
+  for (const feat of rawFeatures) {
+    const props = feat?.properties || {};
+    const geom = feat?.geometry;
+    if (!geom || geom.type !== 'LineString') continue;
+    const midLon = Number(props.mid_lon);
+    const midLat = Number(props.mid_lat);
+    const evalPt =
+      hydroReady && isFloodActive && Number.isFinite(midLon) && Number.isFinite(midLat)
+        ? hydroFloodSpreadEngine.evaluatePoint(midLon, midLat, currentHour, scenarioParams)
+        : null;
+    const depthM = evalPt && evalPt.isFlooded ? Number(evalPt.depth_m.toFixed(2)) : 0;
+    let roadColor = props.highway === 'motorway' || props.highway === 'trunk' ? '#fbbf24' : '#94a3b8';
+    if (depthM >= 0.25) roadColor = '#ef4444';
+    else if (depthM > 0.02) roadColor = '#f97316';
+
+    features.push({
+      type: 'Feature',
+      geometry: geom,
+      properties: {
+        ...props,
+        flood_depth_m: depthM,
+        road_color: roadColor,
+      },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
 
 function buildBridgeInfrastructureGeoJson(
   rawData: any,
@@ -129,6 +218,8 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
 }) => {
   const isInitializedRef = useRef(false);
   const rawInfraRef = useRef<any>(null);
+  const rawOsmPoiRef = useRef<any>(null);
+  const rawOsmRoadsRef = useRef<any>(null);
 
   useEffect(() => {
     if (!map || !isMapLoaded || isInitializedRef.current) return;
@@ -356,7 +447,162 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
       })
       .catch((err) => console.warn('Lỗi nạp hạ tầng cầu/đê:', err));
 
+    // 4. Tải mạng đường giao thông chính OSM (tối ưu WebGL 60 FPS)
+    fetch('/data/osm_major_roads_khanhhoa.geojson')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((roadData) => {
+        if (!roadData || !roadData.features) return;
+        rawOsmRoadsRef.current = roadData;
+        if (!map.getSource(POI_LAYER_IDS.OSM_ROADS_SOURCE)) {
+          map.addSource(POI_LAYER_IDS.OSM_ROADS_SOURCE, {
+            type: 'geojson',
+            data: enrichOsmRoadsWithFlood(roadData, currentHour, scenarioParams),
+          });
+          map.addLayer({
+            id: POI_LAYER_IDS.OSM_ROADS_LINES,
+            type: 'line',
+            source: POI_LAYER_IDS.OSM_ROADS_SOURCE,
+            minzoom: 9.5,
+            layout: {
+              visibility: visible ? 'visible' : 'none',
+              'line-cap': 'round',
+              'line-join': 'round',
+            },
+            paint: {
+              'line-color': ['get', 'road_color'],
+              'line-width': [
+                'match',
+                ['get', 'highway'],
+                'motorway', 2.8,
+                'trunk', 2.4,
+                'primary', 1.8,
+                1.3,
+              ],
+              'line-opacity': 0.72,
+            },
+          });
+        }
+      })
+      .catch((err) => console.warn('Lỗi nạp đường giao thông OSM:', err));
+
+    // 5. Tải 444 trường học, bệnh viện, phòng khám thực tế từ OpenStreetMap
+    fetch('/data/osm_schools_hospitals_khanhhoa.geojson')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((osmPoiData) => {
+        if (!osmPoiData || !osmPoiData.features) return;
+        rawOsmPoiRef.current = osmPoiData;
+        if (!map.getSource(POI_LAYER_IDS.OSM_POI_SOURCE)) {
+          map.addSource(POI_LAYER_IDS.OSM_POI_SOURCE, {
+            type: 'geojson',
+            data: enrichOsmSchoolsHospitalsWithFlood(osmPoiData, currentHour, scenarioParams),
+          });
+          const initialVis = visible ? 'visible' : 'none';
+          map.addLayer({
+            id: POI_LAYER_IDS.OSM_POI_CIRCLES,
+            type: 'circle',
+            source: POI_LAYER_IDS.OSM_POI_SOURCE,
+            minzoom: 10.5,
+            layout: { visibility: initialVis },
+            paint: {
+              'circle-radius': [
+                'match',
+                ['get', 'category'],
+                'hospital', 5.5,
+                'clinic', 4.5,
+                4.0,
+              ],
+              'circle-color': ['get', 'color'],
+              'circle-stroke-width': 1.2,
+              'circle-stroke-color': '#0f172a',
+              'circle-opacity': 0.9,
+            },
+          });
+          map.addLayer({
+            id: POI_LAYER_IDS.OSM_POI_LABELS,
+            type: 'symbol',
+            source: POI_LAYER_IDS.OSM_POI_SOURCE,
+            minzoom: 12.8,
+            layout: {
+              visibility: initialVis,
+              'text-field': ['get', 'name'],
+              'text-size': 10,
+              'text-font': ['Noto Sans Bold'],
+              'text-offset': [0, 1.1],
+              'text-anchor': 'top',
+              'text-allow-overlap': false,
+            },
+            paint: {
+              'text-color': '#e2e8f0',
+              'text-halo-color': '#020617',
+              'text-halo-width': 1.6,
+            },
+          });
+          map.on('click', POI_LAYER_IDS.OSM_POI_CIRCLES, (e) => {
+            if (e.features && e.features[0] && onSelectPOI) {
+              const p = { ...e.features[0].properties };
+              if (typeof p.coordinates === 'string') {
+                try {
+                  p.coordinates = JSON.parse(p.coordinates);
+                } catch {
+                  // giữ nguyên
+                }
+              }
+              onSelectPOI(p);
+            }
+          });
+        }
+      })
+      .catch((err) => console.warn('Lỗi nạp trường học/bệnh viện OSM:', err));
+
+    // 6. Lớp Bản đồ Sai khác 3 trạng thái: Dâng phẳng (Chính) vs HAND (Đối chứng đúng/sai)
+    // Tải lười khi người dùng bật từ bảng Đối chứng Dâng phẳng – HAND
+    const handleTogglePlanarHand = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ visible?: boolean }>;
+      const wantVisible = Boolean(customEv.detail?.visible);
+      if (map.getLayer(POI_LAYER_IDS.PLANAR_HAND_FILL)) {
+        const visVal = wantVisible ? 'visible' : 'none';
+        map.setLayoutProperty(POI_LAYER_IDS.PLANAR_HAND_FILL, 'visibility', visVal);
+        if (map.getLayer(POI_LAYER_IDS.PLANAR_HAND_OUTLINE)) {
+          map.setLayoutProperty(POI_LAYER_IDS.PLANAR_HAND_OUTLINE, 'visibility', visVal);
+        }
+        return;
+      }
+      if (!wantVisible) return;
+      fetch('/data/hydro/planar_vs_hand_agreement_map.geojson')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((gj) => {
+          if (!gj || !gj.features || map.getSource(POI_LAYER_IDS.PLANAR_HAND_SOURCE)) return;
+          map.addSource(POI_LAYER_IDS.PLANAR_HAND_SOURCE, { type: 'geojson', data: gj });
+          map.addLayer({
+            id: POI_LAYER_IDS.PLANAR_HAND_FILL,
+            type: 'fill',
+            source: POI_LAYER_IDS.PLANAR_HAND_SOURCE,
+            layout: { visibility: 'visible' },
+            paint: {
+              'fill-color': ['get', 'color'],
+              'fill-opacity': 0.52,
+            },
+          });
+          map.addLayer({
+            id: POI_LAYER_IDS.PLANAR_HAND_OUTLINE,
+            type: 'line',
+            source: POI_LAYER_IDS.PLANAR_HAND_SOURCE,
+            layout: { visibility: 'visible' },
+            paint: {
+              'line-color': ['get', 'color'],
+              'line-width': 0.6,
+              'line-opacity': 0.75,
+            },
+          });
+        })
+        .catch((err) => console.warn('Lỗi nạp bản đồ đối chứng Dâng phẳng vs HAND:', err));
+    };
+    window.addEventListener('fvm:toggle-planar-hand-map', handleTogglePlanarHand);
+
     isInitializedRef.current = true;
+    return () => {
+      window.removeEventListener('fvm:toggle-planar-hand-map', handleTogglePlanarHand);
+    };
   }, [map, isMapLoaded, onSelectPOI]);
 
   // Cập nhật Visibility & Trạng thái cầu theo giờ lũ
@@ -367,6 +613,9 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
       POI_LAYER_IDS.LABELS,
       POI_LAYER_IDS.SHELTER_POINTS,
       POI_LAYER_IDS.SHELTER_LABELS,
+      POI_LAYER_IDS.OSM_ROADS_LINES,
+      POI_LAYER_IDS.OSM_POI_CIRCLES,
+      POI_LAYER_IDS.OSM_POI_LABELS,
     ];
     const visibilityVal = visible ? 'visible' : 'none';
     allLayers.forEach((id) => {
@@ -396,6 +645,16 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
     const bridgeSrc = map.getSource(POI_LAYER_IDS.BRIDGE_SOURCE) as maplibregl.GeoJSONSource | undefined;
     if (bridgeSrc && rawInfraRef.current && (visible || showBridges)) {
       bridgeSrc.setData(buildBridgeInfrastructureGeoJson(rawInfraRef.current, currentHour, scenarioParams));
+    }
+
+    const osmPoiSrc = map.getSource(POI_LAYER_IDS.OSM_POI_SOURCE) as maplibregl.GeoJSONSource | undefined;
+    if (osmPoiSrc && rawOsmPoiRef.current && visible) {
+      osmPoiSrc.setData(enrichOsmSchoolsHospitalsWithFlood(rawOsmPoiRef.current, currentHour, scenarioParams));
+    }
+
+    const osmRoadsSrc = map.getSource(POI_LAYER_IDS.OSM_ROADS_SOURCE) as maplibregl.GeoJSONSource | undefined;
+    if (osmRoadsSrc && rawOsmRoadsRef.current && visible) {
+      osmRoadsSrc.setData(enrichOsmRoadsWithFlood(rawOsmRoadsRef.current, currentHour, scenarioParams));
     }
   }, [map, isMapLoaded, visible, showBridges, currentHour, scenarioParams]);
 
