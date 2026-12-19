@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Lịch sử Vận hành Tự động Đánh giá Rủi ro Lũ Khánh Hòa (3 giờ / chu kỳ)",
-    "total_runs_recorded": 11,
-    "latest_run_vn": "20/12/2026 03:58 (+07)",
+    "total_runs_recorded": 12,
+    "latest_run_vn": "20/12/2026 06:49 (+07)",
     "disclaimer_vi": "Đây là mô hình học tập / nghiên cứu thử nghiệm từ dữ liệu mở miễn phí, KHÔNG thay thế bản tin cảnh báo chính thức của Đài KTTV & Ban Chỉ huy PCTT-TKCN tỉnh Khánh Hòa."
   },
   "runs": [
@@ -410,6 +410,46 @@
       "slot_vn": "2026-12-20 03:00",
       "timestamp_utc": "2026-12-19T20:58:40.152722+00:00",
       "timestamp_vn": "20/12/2026 03:58 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 0.0,
+      "max_rain_24h_mm": 10.7,
+      "max_glofas_ratio_rp5": 0.03,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 0.0,
+          "rain24h": 3.1,
+          "q_rp5": 0.016
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 0.0,
+          "rain24h": 10.7,
+          "q_rp5": 0.018
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.0,
+          "rain24h": 6.9,
+          "q_rp5": 0.03
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.0,
+          "rain24h": 0.2,
+          "q_rp5": 0.013
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-20 06:00",
+      "timestamp_utc": "2026-12-19T23:49:48.720596+00:00",
+      "timestamp_vn": "20/12/2026 06:49 (+07)",
       "overall_level": 0,
       "overall_label": "Bình thường",
       "max_prob_72h_pct": 0.0,
