@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "updated_at_utc": "2026-12-20T16:59:50.591739+00:00",
-  "updated_at_vn": "20/12/2026 23:59 (+07)",
+  "updated_at_utc": "2026-12-20T21:14:27.386323+00:00",
+  "updated_at_vn": "21/12/2026 04:14 (+07)",
   "cadence_hours": 3,
   "is_stale": false,
   "stale_reason": null,
@@ -30,14 +30,14 @@
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
-        "marine_tide_peak_m": 1.69,
+        "marine_tide_peak_m": 1.73,
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 1.3,
-        "rain_next_72h_mm": 10.2,
-        "rain_past_7d_mm": 25.8,
-        "soil_wetness_pct": 62.4,
+        "rain_next_24h_mm": 7.9,
+        "rain_next_72h_mm": 8.0,
+        "rain_past_7d_mm": 29.0,
+        "soil_wetness_pct": 63.1,
         "glofas_peak_72h_m3s": 24.3,
         "glofas_p25_72h_m3s": 21.2,
         "glofas_p75_72h_m3s": 33.0,
@@ -63,13 +63,13 @@
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
-        "marine_tide_peak_m": 1.69,
+        "marine_tide_peak_m": 1.73,
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 9.8,
-        "rain_next_72h_mm": 14.2,
-        "rain_past_7d_mm": 59.0,
+        "rain_next_24h_mm": 3.6,
+        "rain_next_72h_mm": 8.8,
+        "rain_past_7d_mm": 56.0,
         "soil_wetness_pct": 100.0,
         "glofas_peak_72h_m3s": 6.0,
         "glofas_p25_72h_m3s": 5.0,
@@ -96,14 +96,14 @@
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
-        "marine_tide_peak_m": 1.67,
+        "marine_tide_peak_m": 1.72,
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 2.7,
-        "rain_next_72h_mm": 10.9,
-        "rain_past_7d_mm": 31.1,
-        "soil_wetness_pct": 100.0,
+        "rain_next_24h_mm": 2.6,
+        "rain_next_72h_mm": 3.6,
+        "rain_past_7d_mm": 20.2,
+        "soil_wetness_pct": 99.6,
         "glofas_peak_72h_m3s": 36.1,
         "glofas_p25_72h_m3s": 33.5,
         "glofas_p75_72h_m3s": 38.6,
@@ -129,14 +129,14 @@
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
-        "marine_tide_peak_m": 1.74,
+        "marine_tide_peak_m": 1.77,
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 0.4,
-        "rain_next_72h_mm": 0.5,
-        "rain_past_7d_mm": 0.3,
-        "soil_wetness_pct": 27.3,
+        "rain_next_24h_mm": 3.5,
+        "rain_next_72h_mm": 3.5,
+        "rain_past_7d_mm": 1.3,
+        "soil_wetness_pct": 30.4,
         "glofas_peak_72h_m3s": 8.3,
         "glofas_p25_72h_m3s": 8.3,
         "glofas_p75_72h_m3s": 8.4,
