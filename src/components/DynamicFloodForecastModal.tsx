@@ -15,13 +15,13 @@ import {
   X,
   Compass,
   Satellite,
-  Printer,
   Check,
   Activity,
   Layers,
   RefreshCw
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer, SIMULATION_SAFETY_NOTICE } from './SimulationSafetyDisclaimer';
+import { safeCopyText } from '../utils/clipboard';
 import {
   floodForecastingService,
   ForecastStageId,
@@ -69,6 +69,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
   const [crossCheckData, setCrossCheckData] = useState<any>(null);
   const [warningsLive, setWarningsLive] = useState<any>(null);
   const [warningsHistory, setWarningsHistory] = useState<any>(null);
+  const [s1MultiEvent, setS1MultiEvent] = useState<any>(null);
   const [isRefreshingWarnings, setIsRefreshingWarnings] = useState<boolean>(false);
   const [lastManualRefreshText, setLastManualRefreshText] = useState<string | null>(null);
   const [selectedRiverId, setSelectedRiverId] = useState<string>('song_cai_ha_luu');
@@ -86,7 +87,10 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
         fetch(`/data/warnings.json${qs}`, fetchOpts).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetch(`/data/warnings_history.json${qs}`, fetchOpts).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       ]);
-      if (wRes) setWarningsLive(wRes);
+      if (wRes) {
+        setWarningsLive(wRes);
+        window.dispatchEvent(new CustomEvent('fvm:warnings-updated', { detail: wRes }));
+      }
       if (hRes) setWarningsHistory(hRes);
       if (forceBustCache) {
         const now = new Date();
@@ -128,10 +132,16 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
           .catch(() => {});
       }
     }
-    if (activeTab === 'auto_history' && (!warningsLive || !warningsHistory)) {
+    if ((activeTab === 'auto_history' || activeTab === 'rainfall') && (!warningsLive || !warningsHistory)) {
       void refreshWarningsData(false);
     }
-  }, [isOpen, activeTab, glofasData, crossCheckData, warningsLive, warningsHistory, refreshWarningsData]);
+    if (activeTab === 'satellite' && !s1MultiEvent) {
+      fetch('/data/flood/sentinel1_multi_event_summary.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d && setS1MultiEvent(d))
+        .catch(() => {});
+    }
+  }, [isOpen, activeTab, glofasData, crossCheckData, warningsLive, warningsHistory, s1MultiEvent, refreshWarningsData]);
 
   const handleToggleAgreementLayer = () => {
     const next = !showAgreementOverlay;
@@ -316,34 +326,55 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
           )}
 
           {/* TAB 2: LƯỢNG MƯA & SCS-CN */}
-          {activeTab === 'rainfall' && (
+          {activeTab === 'rainfall' && (() => {
+            const stageRainMm =
+              currentHour <= 1 ? 35 : currentHour <= 3 ? 75 : currentHour <= 6 ? 120 : currentHour <= 12 ? 165 : 190;
+            const scsMountain = floodForecastingService.calculateSCSCNRunoff(stageRainMm, 78);
+            const scsUrban = floodForecastingService.calculateSCSCNRunoff(stageRainMm, 88);
+            const totalInflowSurgeM3s = Math.round(
+              reservoirAlerts.reduce((acc, r) => acc + Math.max(0, r.inflow_surge_m3s - r.inflow_baseline_m3s), 0)
+            );
+            const liveMaxRain24h = warningsLive?.basins?.length
+              ? Math.max(...warningsLive.basins.map((b: any) => Number(b.metrics?.rain_next_24h_mm ?? 0)))
+              : null;
+
+            return (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-900/60">
-                <h3 className="font-bold text-sky-200 text-sm mb-1">Mô Hình Mưa - Sinh Dòng Chảy Mặt SCS Runoff Curve Number</h3>
-                <p className="text-xs text-slate-400">
-                  Công thức thủy văn chuẩn: <code className="text-sky-300">Q = (P - 0.2S)² / (P + 0.8S)</code> với{' '}
-                  <code className="text-sky-300">S = 25400/CN - 254</code>. Tính toán trực tiếp lượng dòng chảy sinh ra khi mưa dồn dập đổ về hệ thống sông và 18 hồ chứa.
-                </p>
+              <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-900/60 flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-sky-200 text-sm mb-1">Mô Hình Mưa - Sinh Dòng Chảy Mặt SCS Runoff Curve Number ({sitrep.stage_id})</h3>
+                  <p className="text-xs text-slate-400">
+                    Công thức thủy văn chuẩn: <code className="text-sky-300">Q = (P - 0.2S)² / (P + 0.8S)</code> với{' '}
+                    <code className="text-sky-300">S = 25400/CN - 254</code>. Tính động theo mưa kịch bản mốc <strong>{sitrep.stage_id}</strong> (P = {stageRainMm} mm).
+                  </p>
+                </div>
+                {liveMaxRain24h !== null && (
+                  <span className="px-2.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-700/60 text-[11px] text-cyan-300 font-mono">
+                    Thực tế Open-Meteo 24h max: {liveMaxRain24h.toFixed(1)} mm
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-300">Thượng Nguồn Đồi Núi (Khánh Vĩnh)</div>
-                  <div className="text-xs text-slate-400">Lớp phủ rừng dốc • CN = 78, P = 190 mm</div>
-                  <div className="text-2xl font-bold text-sky-400">65.7%</div>
-                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt (Q = 124,8 mm)</div>
+                  <div className="text-xs text-slate-400">Lớp phủ rừng dốc • CN = 78, P = {stageRainMm} mm</div>
+                  <div className="text-2xl font-bold text-sky-400">{scsMountain.runoff_ratio_pct.toFixed(1)}%</div>
+                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt (Q = {scsMountain.runoff_mm.toFixed(1)} mm)</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-300">Đồng Bằng &amp; Đô Thị (Nha Trang, Phan Rang)</div>
-                  <div className="text-xs text-slate-400">Bê tông hóa cao • CN = 88, P = 190 mm</div>
-                  <div className="text-2xl font-bold text-amber-400">81.0%</div>
-                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt (Q = 154,0 mm)</div>
+                  <div className="text-xs text-slate-400">Bê tông hóa cao • CN = 88, P = {stageRainMm} mm</div>
+                  <div className="text-2xl font-bold text-amber-400">{scsUrban.runoff_ratio_pct.toFixed(1)}%</div>
+                  <div className="text-[11px] text-slate-500">Tỷ lệ sinh dòng chảy mặt (Q = {scsUrban.runoff_mm.toFixed(1)} mm)</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-300">Gia Tăng Lưu Lượng Đổ Về Hồ (ΔQ)</div>
-                  <div className="text-xs text-slate-400">Tổng 18 hồ thủy lợi</div>
-                  <div className="text-2xl font-bold text-red-400">+1,240 m³/s</div>
-                  <div className="text-[11px] text-slate-500">Cảnh báo mở tràn xả lũ khẩn cấp</div>
+                  <div className="text-xs text-slate-400">Tổng {reservoirAlerts.length} hồ trọng yếu (Mốc {sitrep.stage_id})</div>
+                  <div className="text-2xl font-bold text-red-400">+{totalInflowSurgeM3s.toLocaleString()} m³/s</div>
+                  <div className="text-[11px] text-slate-500">
+                    {currentHour >= 12 ? 'Cảnh báo mở tràn xả lũ khẩn cấp' : currentHour >= 6 ? 'Chủ động hạ mực nước đón lũ' : 'Theo dõi lưu lượng về hồ'}
+                  </div>
                 </div>
               </div>
 
@@ -394,7 +425,8 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
                 </div>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* TAB 3: HẠ TẦNG NGUY CẤP & CHIA CẮT */}
           {activeTab === 'infra' && (
@@ -564,22 +596,17 @@ Hộ dân ảnh hưởng: ${sitrep.total_affected_households.toLocaleString()} h
 Cơ sở giáo dục/y tế nguy cấp: ${sitrep.schools_submerged_count + sitrep.hospitals_at_risk_count} cơ sở
 Thủy văn: ${sitrep.river_level_status}
 ${SIMULATION_SAFETY_NOTICE}`;
-                      navigator.clipboard.writeText(text);
-                      setCopiedSitrep(true);
-                      setTimeout(() => setCopiedSitrep(false), 2000);
+                      void safeCopyText(text).then((ok) => {
+                        if (ok) {
+                          setCopiedSitrep(true);
+                          setTimeout(() => setCopiedSitrep(false), 2000);
+                        }
+                      });
                     }}
                     className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
                   >
                     {copiedSitrep ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <FileText className="w-3.5 h-3.5" />}
                     <span>{copiedSitrep ? 'Đã Sao Chép!' : 'Sao Chép Báo Cáo'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => window.print()}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition shadow-md"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>In Báo Cáo A4</span>
                   </button>
                 </div>
               </div>
@@ -923,7 +950,7 @@ ${SIMULATION_SAFETY_NOTICE}`;
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <div className="font-bold text-sky-300 uppercase">
-                          Vận hành tự động mỗi 3 giờ (GitHub Actions + ML-3 Isotonic + Chống nhấp nháy)
+                          Vận hành tự động mỗi 3 giờ (GitHub Actions + {warningsLive.ml3_engine === 'lgbm_platt' ? 'ML-3 LightGBM 160 cây & Platt Sigmoid' : 'ML-3 Hiệu chuẩn'} + Chống nhấp nháy)
                         </div>
                         <p className="text-[11px] text-slate-400 mt-0.5">
                           {warningsLive.hysteresis_policy}
@@ -959,10 +986,23 @@ ${SIMULATION_SAFETY_NOTICE}`;
                     </div>
                     <div className="text-[11px] text-slate-300">
                       Cập nhật gần nhất: <strong className="font-mono text-cyan-300">{warningsLive.updated_at_vn}</strong> • Chu kỳ: mỗi {warningsLive.cadence_hours} giờ
+                      {warningsLive.ml3_engine && (
+                        <span className="ml-2 text-indigo-300 font-mono">• Engine: {warningsLive.ml3_engine}</span>
+                      )}
                       {lastManualRefreshText && (
                         <span className="ml-2 text-emerald-300">• Đã nạp mới lúc {lastManualRefreshText}</span>
                       )}
                     </div>
+                    {warningsLive.is_stale && (
+                      <div className="p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-200 text-[11px] flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <strong>Cảnh báo dữ liệu cũ (Stale Fallback):</strong> Lần cập nhật gần nhất gặp lỗi API (
+                          <code className="text-amber-100">{warningsLive.stale_reason || 'Không rõ nguyên nhân'}</code>). Đang giữ nguyên bản ghi hợp lệ lúc{' '}
+                          <strong>{warningsLive.updated_at_vn}</strong>.
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* 4 Lưu vực theo 4 mức chuẩn + Dâng phẳng + Đối chứng HAND */}
@@ -1037,46 +1077,108 @@ ${SIMULATION_SAFETY_NOTICE}`;
               <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-900/60 space-y-1">
                 <div className="flex items-center gap-2 text-cyan-300 font-bold text-xs uppercase">
                   <Satellite className="w-4 h-4" />
-                  <span>Đối Chiếu Vết Lũ Vệ Tinh Radar Sentinel-1 SAR (Copernicus GEE)</span>
+                  <span>Kho Vết Lũ Vệ Tinh Radar Sentinel-1 RTC 10 m (8 Trận Lũ Lịch Sử 2016–2025)</span>
                 </div>
                 <p className="text-xs text-slate-400">
-                  So sánh diện tích ngập dự báo của mô hình với vết lũ thực tế ghi nhận từ ảnh viễn thám Radar khẩu độ tổng hợp Sentinel-1 C-Band (phân cực kép VV+VH, bước sóng 5.6 cm xuyên mây bão).
+                  Dữ liệu thực đo từ Microsoft Planetary Computer STAC (ESA Copernicus Sentinel-1 IW GRD Radiometrically Terrain Corrected, phân giải gốc 10 m, đã loại nước thường trực JRC ≥ 50%).
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Diện tích Radar thực tế</div>
-                  <div className="text-lg font-bold text-cyan-300">{satMetrics.observed_extent_km2} km²</div>
-                  <div className="text-[10px] text-slate-500">Sentinel-1 SAR Ground Truth</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Mô hình Dự báo (+{sitrep.hour}h)</div>
-                  <div className="text-lg font-bold text-sky-400">{satMetrics.predicted_extent_km2} km²</div>
-                  <div className="text-[10px] text-slate-500">HAND on DEM 3D</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Tỷ số diện tích (Sơ bộ)</div>
-                  <div className="text-lg font-bold text-amber-300">{satMetrics.intersection_over_union_pct}%</div>
-                  <div className="text-[10px] text-slate-500">Area Ratio min/max (IoU hình học: ~23.9%)</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Độ Tương Đồng Không Gian</div>
-                  <div className="text-lg font-bold text-emerald-400">{satMetrics.spatial_concordance_pct}%</div>
-                  <div className="text-[10px] text-slate-500">Spatial Concordance</div>
-                </div>
-              </div>
+              {s1MultiEvent?.meta && (
+                <>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-cyan-800/50">
+                      <div className="text-[11px] text-slate-400">Số trận lũ Sentinel-1 RTC</div>
+                      <div className="text-lg font-bold text-cyan-300">{s1MultiEvent.meta.events_processed} trận</div>
+                      <div className="text-[10px] text-slate-500">Giai đoạn 2016–2025</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div className="text-[11px] text-slate-400">Tổng vùng từng ngập (Union)</div>
+                      <div className="text-lg font-bold text-sky-400">{s1MultiEvent.meta.union_any_flood_km2} km²</div>
+                      <div className="text-[10px] text-slate-500">Đã lọc JRC ≥ 50% &amp; dốc</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div className="text-[11px] text-slate-400">Ngập lặp lại ≥ 2 trận</div>
+                      <div className="text-lg font-bold text-amber-300">{s1MultiEvent.meta.recurrent_ge2_flood_km2} km²</div>
+                      <div className="text-[10px] text-slate-500">Vùng trũng rủi ro cao mãn tính</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                      <div className="text-[11px] text-slate-400">Độ phân giải gốc</div>
+                      <div className="text-lg font-bold text-emerald-400">10 m RTC</div>
+                      <div className="text-[10px] text-slate-500">Khớp lưới 92,8 m toàn tỉnh</div>
+                    </div>
+                  </div>
 
-              <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2 text-xs">
-                <div className="font-bold text-slate-200">Thông Số Kỹ Thuật Viễn Thám:</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300 text-[11px]">
-                  <div>• Vệ tinh: <span className="text-slate-400">{satMetrics.satellite_source}</span></div>
-                  <div>• Cảm biến: <span className="text-slate-400">{satMetrics.sensor}</span></div>
-                  <div>• Tỷ lệ báo động giả (FAR): <span className="text-slate-400">{satMetrics.false_alarm_rate_pct}%</span></div>
-                  <div>• Tỷ lệ bỏ sót (MDR): <span className="text-slate-400">{satMetrics.missed_detection_rate_pct}%</span></div>
+                  <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-cyan-300">Chi Tiết 8 Trận Lũ Lịch Sử Khánh Hòa (Sentinel-1 RTC 10 m)</span>
+                      <span className="text-[10px] text-slate-400 font-mono">/data/flood/sentinel1_multi_event_summary.json</span>
+                    </div>
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full text-[11px] text-left">
+                        <thead className="bg-slate-950 text-slate-400 text-[10px] uppercase">
+                          <tr>
+                            <th className="px-2.5 py-2">Mã trận</th>
+                            <th className="px-2.5 py-2">Sự kiện</th>
+                            <th className="px-2 py-2 font-mono">Đỉnh lũ</th>
+                            <th className="px-2 py-2 font-mono">Ảnh SAR</th>
+                            <th className="px-2 py-2 font-mono">Quỹ đạo</th>
+                            <th className="px-2 py-2 font-mono text-cyan-300">Ngập SAR (km²)</th>
+                            <th className="px-2 py-2 font-mono">10 m Nha Trang</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/80 bg-slate-950/40">
+                          {(s1MultiEvent.events || []).map((ev: any) => (
+                            <tr key={ev.event_id} className="hover:bg-slate-900/60">
+                              <td className="px-2.5 py-1.5 font-mono font-bold text-sky-300 whitespace-nowrap">{ev.event_id}</td>
+                              <td className="px-2.5 py-1.5 text-slate-200">{ev.name}</td>
+                              <td className="px-2 py-1.5 font-mono text-slate-300 whitespace-nowrap">{ev.peak_date}</td>
+                              <td className="px-2 py-1.5 font-mono text-slate-400 whitespace-nowrap">{ev.sar_flood_date}</td>
+                              <td className="px-2 py-1.5 font-mono text-slate-400">O{ev.relative_orbit}</td>
+                              <td className="px-2 py-1.5 font-mono font-bold text-cyan-300">{ev.flooded_area_km2} km²</td>
+                              <td className="px-2 py-1.5 font-mono">
+                                {ev.raw_10m_nhatrang?.exported ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">
+                                    GeoTIFF 10m ({ev.raw_10m_nhatrang.raw_water_change_km2} km²)
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-500">Toàn tỉnh 90m</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-200">Đối Chiếu Sơ Bộ Kịch Bản Mô Phỏng (+{sitrep.hour}h) với Vết Lũ Damrey 2017</span>
+                  <span className="text-[10px] text-amber-300 font-mono">Tham chiếu sơ bộ • IoU hình học thực đo: ~23,9%</span>
                 </div>
-                <div className="mt-2 p-2.5 rounded-xl bg-cyan-950/30 border border-cyan-900/50 text-cyan-200 text-[11px]">
-                  📡 <strong>Đánh giá của hệ thống:</strong> {satMetrics.assessment}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                  <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <span className="text-slate-400 block">Mô phỏng (+{sitrep.hour}h)</span>
+                    <strong className="font-mono text-sky-400">{satMetrics.predicted_extent_km2} km²</strong>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <span className="text-slate-400 block">Tỷ số diện tích min/max</span>
+                    <strong className="font-mono text-amber-300">{satMetrics.intersection_over_union_pct}%</strong>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <span className="text-slate-400 block">Báo động giả (FAR)</span>
+                    <strong className="font-mono text-slate-200">{satMetrics.false_alarm_rate_pct}%</strong>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                    <span className="text-slate-400 block">Bỏ sót (MDR)</span>
+                    <strong className="font-mono text-slate-200">{satMetrics.missed_detection_rate_pct}%</strong>
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-cyan-950/30 border border-cyan-900/50 text-cyan-200 text-[11px]">
+                  📡 <strong>Ghi chú khoa học:</strong> Chỉ số kiểm định hình học pixel-by-pixel độc lập (F1, IoU, ROC-AUC, PR-AUC) trên 8 trận Sentinel-1 RTC 10 m được trình bày chi tiết tại <strong>GeoAI Workbench → Tab Bộ 3 ML</strong>.
                 </div>
               </div>
             </div>

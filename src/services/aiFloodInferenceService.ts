@@ -242,22 +242,42 @@ export class AIFloodInferenceService {
 
   /**
    * Suy luận mực nước dự báo cho một trạm theo các mốc thời gian (+1h .. +72h)
-   * Kèm cơ chế bù trừ sai số quan trắc 24h quá khứ (Bias Drift Correction)
+   * Kèm cơ chế:
+   *  - Ưu tiên nạp trọng số huấn luyện từ initializeWithWeights() nếu đã cung cấp
+   *  - Bù trừ sai số quan trắc 24h quá khứ suy giảm theo hàm mũ exp(-lambda * h)
+   *  - Tách riêng sóng xả lũ hồ chứa theo đường cong truyền lũ hạ du (không tắt như sai số cảm biến)
    */
   public predictStation(
     stationId: string,
     features: WeatherLagFeatures = {},
-    observedError_m: number = 0.0
+    observedError_m: number = 0.0,
+    reservoirSurge_m: number = 0.0
   ): StationForecastPrediction {
-    const meta = this.defaultStationWeights[stationId] || {
+    const defaultMeta = this.defaultStationWeights[stationId] || {
       name: stationId,
       river: 'Lưu vực sông chính',
-      coordinates: [109.0, 12.2],
+      coordinates: [109.0, 12.2] as [number, number],
       elevation_m: 10,
       alertLevels: { level1: 4.5, level2: 5.5, level3: 6.5 },
       baseWaterLevel: 3.0,
       runoffGain: 0.08,
     };
+
+    // Kích hoạt sử dụng thực tế gói trọng số đã nạp từ initializeWithWeights() nếu có
+    const loadedStation = this.weightsData?.stations?.[stationId];
+    const meta = {
+      ...defaultMeta,
+      baseWaterLevel:
+        typeof loadedStation?.baseWaterLevel === 'number'
+          ? loadedStation.baseWaterLevel
+          : defaultMeta.baseWaterLevel,
+      runoffGain:
+        typeof loadedStation?.runoffGain === 'number'
+          ? loadedStation.runoffGain
+          : defaultMeta.runoffGain,
+      alertLevels: loadedStation?.alertLevels || defaultMeta.alertLevels,
+    };
+    const horizonGainOverrides: Record<number, number> = loadedStation?.horizonFactors || {};
 
     const currentLevel = features.water_level_m ?? meta.baseWaterLevel;
     const rainAcc24 = features.rain_acc_24h ?? 45.0;
@@ -268,6 +288,19 @@ export class AIFloodInferenceService {
     const predictions: Record<number, HorizonPrediction> = {};
     let peakLevel = currentLevel;
     let peakHour = 0;
+
+    // Hệ số truyền sóng xả lũ hồ chứa về hạ du theo thời gian (đạt đỉnh +12h..+36h, rút dần về +72h)
+    const reservoirRoutingWeight = (h: number): number => {
+      if (reservoirSurge_m <= 0) return 0;
+      if (h <= 1) return 0.20;
+      if (h <= 3) return 0.45;
+      if (h <= 6) return 0.75;
+      if (h <= 12) return 0.95;
+      if (h <= 24) return 1.00;
+      if (h <= 36) return 0.90;
+      if (h <= 48) return 0.65;
+      return 0.30;
+    };
 
     // Suy luận theo từng mốc thời gian
     for (const h of horizons) {
@@ -291,10 +324,16 @@ export class AIFloodInferenceService {
         rise_m = Math.max(0.2, (rainAcc24 * meta.runoffGain * 1.6) * 0.45);
       }
 
-      const rawPredLevel = Math.round((currentLevel + rise_m) * 100) / 100;
-      
+      if (typeof horizonGainOverrides[h] === 'number') {
+        rise_m *= horizonGainOverrides[h];
+      }
+
+      // Cộng riêng sóng lũ do điều tiết xả hồ (tách biệt với bù trừ sai số cảm biến)
+      const routedReservoirRise = reservoirSurge_m * reservoirRoutingWeight(h);
+      const totalRise_m = rise_m + routedReservoirRise;
+      const rawPredLevel = Math.round((currentLevel + totalRise_m) * 100) / 100;
+
       // Bù sai số quan trắc: Độ bù suy giảm theo hàm mũ exp(-lambda * h)
-      // Các mốc +1h..+6h nhận bù sai số lớn nhất, các mốc xa (+72h) hội tụ về mô hình thuần
       const decayLambda = 0.045;
       const decayFactor = Math.exp(-decayLambda * h);
       const correction_m = Math.round(observedError_m * decayFactor * 100) / 100;
@@ -308,7 +347,7 @@ export class AIFloodInferenceService {
         horizonLabel: `+${h}h`,
         predictedLevel_m: rawPredLevel,
         correctedLevel_m: correctedLevel,
-        riverRise_m: Math.round(rise_m * 100) / 100,
+        riverRise_m: Math.round(totalRise_m * 100) / 100,
         alertStatus,
         isOverflow,
       };
@@ -341,7 +380,8 @@ export class AIFloodInferenceService {
    */
   public predictAllStations(
     featuresMap: Record<string, WeatherLagFeatures> = {},
-    observedErrorsMap: Record<string, number> = {}
+    observedErrorsMap: Record<string, number> = {},
+    reservoirSurgesMap: Record<string, number> = {}
   ): MultiStationForecastResult {
     const t0 = performance.now();
     const stationIds = Object.keys(this.defaultStationWeights);
@@ -351,7 +391,8 @@ export class AIFloodInferenceService {
     for (const stId of stationIds) {
       const feat = featuresMap[stId] || {};
       const err = observedErrorsMap[stId] || 0.0;
-      const pred = this.predictStation(stId, feat, err);
+      const resSurge = reservoirSurgesMap[stId] || 0.0;
+      const pred = this.predictStation(stId, feat, err, resSurge);
       stationsResult[stId] = pred;
       if (pred.peakAlertStatus === 'alert2' || pred.peakAlertStatus === 'alert3') {
         criticalCount++;
@@ -399,13 +440,13 @@ export class AIFloodInferenceService {
     const scaledFeaturesMap: Record<string, WeatherLagFeatures> = {};
     const adjustedErrorsMap: Record<string, number> = {};
 
-    // Tính toán độ dâng phụ gia từ xả lũ hồ chứa cho từng trạm
+    // Tính toán độ dâng phụ gia từ xả lũ hồ chứa cho từng trạm (tách riêng khỏi observedError_m)
     const reservoirSurgeByStation: Record<string, number> = {};
     for (const [resId, addQ] of Object.entries(reservoirAdjustments)) {
       if (addQ > 0) {
         const targetStations = reservoirStationMap[resId] || [];
         for (const stId of targetStations) {
-          // Δh ≈ addQ * 0.0035m (Ví dụ: xả thêm 200 m3/s -> nước dâng thêm ~0.7m)
+          // Δh ≈ addQ * 0.0035m (Ví dụ: xả thêm 200 m3/s -> nước dâng thêm ~0.7m khi sóng lũ về hạ du)
           const surge_m = addQ * 0.0035;
           reservoirSurgeByStation[stId] = (reservoirSurgeByStation[stId] || 0) + surge_m;
         }
@@ -420,7 +461,7 @@ export class AIFloodInferenceService {
       const baseRain1 = 6.0;
 
       scaledFeaturesMap[stId] = {
-        water_level_m: meta.baseWaterLevel + (reservoirSurgeByStation[stId] ? reservoirSurgeByStation[stId] * 0.2 : 0),
+        water_level_m: meta.baseWaterLevel + (reservoirSurgeByStation[stId] ? reservoirSurgeByStation[stId] * 0.15 : 0),
         rain_lag_1h: baseRain1 * mult,
         rain_acc_3h: 18.0 * mult,
         rain_acc_6h: 35.0 * mult,
@@ -429,11 +470,11 @@ export class AIFloodInferenceService {
         rain_acc_72h: (baseRain24 * 1.8) * mult,
       };
 
-      const resSurge = reservoirSurgeByStation[stId] || 0.0;
-      adjustedErrorsMap[stId] = externalBias_m + resSurge;
+      // Chỉ đưa externalBias_m vào bộ bù sai số quan trắc; xả hồ truyền riêng qua reservoirSurgeByStation
+      adjustedErrorsMap[stId] = externalBias_m;
     }
 
-    return this.predictAllStations(scaledFeaturesMap, adjustedErrorsMap);
+    return this.predictAllStations(scaledFeaturesMap, adjustedErrorsMap, reservoirSurgeByStation);
   }
 }
 

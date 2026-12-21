@@ -1,8 +1,6 @@
 import React from 'react';
 import {
   X,
-  FileText,
-  Printer,
   Download,
   ShieldAlert,
   AlertTriangle,
@@ -38,10 +36,6 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
     hour: '2-digit',
     minute: '2-digit'
   });
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const handleDownloadSnapshot = () => {
     if (!mapCanvasSnapshot) return;
@@ -79,14 +73,7 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 print:hidden shrink-0">
-            <button
-              onClick={handlePrint}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
-              title="In báo cáo hoặc lưu file PDF"
-            >
-              <Printer className="w-4 h-4 text-cyan-400" />
-            </button>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={onClose}
               className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
@@ -198,7 +185,7 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-3 border-t border-slate-800 print:hidden">
+        <div className="flex items-center justify-between pt-3 border-t border-slate-800">
           <div className="text-xs text-slate-400">
             Hệ thống FVM 3D Hydraulic Engine • Tài liệu mô phỏng tham khảo (không thay thế bản tin BCH PCTT)
           </div>
@@ -208,13 +195,6 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
               className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition"
             >
               Đóng
-            </button>
-            <button
-              onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition flex items-center gap-2 shadow-lg shadow-rose-900/40"
-            >
-              <FileText className="w-4 h-4" />
-              In / Xuất Báo Cáo PDF
             </button>
           </div>
         </div>

@@ -381,20 +381,46 @@ export class WeatherApiLoader {
   private static readonly CACHE_TTL_MS = 60 * 60 * 1000; // 1 giờ
 
   /**
-   * Truy vấn chuỗi mưa và dự báo thời tiết theo giờ cho một tọa độ cụ thể
+   * Trả về chuỗi giờ hiện tại theo múi giờ Việt Nam (UTC+7, khớp timezone=Asia/Bangkok của Open-Meteo)
+   * Ví dụ: "2026-12-21T20"
+   */
+  private static getVietnamNowHourIso(): string {
+    const vnMs = Date.now() + 7 * 3600 * 1000;
+    return new Date(vnMs).toISOString().slice(0, 13);
+  }
+
+  /**
+   * Tìm chỉ số giờ hiện tại (<= giờ hiện tại VN) trong mảng hourly.time của Open-Meteo
+   */
+  private static findVietnamCurrentHourIndex(times: string[]): number {
+    if (!Array.isArray(times) || times.length === 0) return 0;
+    const nowVnHour = this.getVietnamNowHourIso();
+    const exact = times.findIndex((t) => typeof t === 'string' && t.startsWith(nowVnHour));
+    if (exact !== -1) return exact;
+    let best = 0;
+    for (let i = 0; i < times.length; i++) {
+      if (typeof times[i] === 'string' && times[i].slice(0, 13) <= nowVnHour) {
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Truy vấn chuỗi mưa và dự báo thời tiết theo giờ cho một tọa độ cụ thể (có past_days=1 để tính đúng mưa 24h qua)
    */
   public static async fetchHourlyPrecipitation(
     lat: number,
     lon: number,
     forecastDays: number = 2
   ): Promise<HourlyWeatherForecast> {
-    const cacheKey = `fvm_weather_${lat.toFixed(3)}_${lon.toFixed(3)}_${forecastDays}d`;
+    const cacheKey = `fvm_weather_v2_${lat.toFixed(3)}_${lon.toFixed(3)}_${forecastDays}d`;
 
     return OfflineCacheService.getOrFetch<HourlyWeatherForecast>(
       cacheKey,
       async () => {
         try {
-          const url = `${this.BASE_URL}?latitude=${lat}&longitude=${lon}&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&forecast_days=${forecastDays}`;
+          const url = `${this.BASE_URL}?latitude=${lat}&longitude=${lon}&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&past_days=1&forecast_days=${forecastDays}`;
           const res = await fetch(url);
           if (!res.ok) {
             throw new Error(`Open-Meteo API trả về mã lỗi HTTP ${res.status}`);
@@ -411,32 +437,29 @@ export class WeatherApiLoader {
   }
 
   /**
-   * Xử lý dữ liệu trả về từ Open-Meteo
+   * Xử lý dữ liệu trả về từ Open-Meteo (căn đúng giờ Việt Nam +07:00)
    */
   private static parseOpenMeteoResponse(raw: any, lat: number, lon: number): HourlyWeatherForecast {
     const hourly = raw.hourly || { time: [], precipitation: [], rain: [], weather_code: [] };
     const precipArray: number[] = hourly.precipitation || [];
     const weatherCodes: number[] = hourly.weather_code || [];
+    const times: string[] = hourly.time || [];
 
-    // Tìm index của giờ hiện tại
-    const nowIso = new Date().toISOString().slice(0, 13);
-    let currentIndex = hourly.time.findIndex((t: string) => t.startsWith(nowIso));
-    if (currentIndex === -1) currentIndex = Math.min(12, precipArray.length - 1);
+    const currentIndex = this.findVietnamCurrentHourIndex(times);
+    const current1hRain = Number(precipArray[currentIndex] || 0);
 
-    const current1hRain = precipArray[currentIndex] || 0;
-
-    // Tính lượng mưa tích lũy 24h qua (24 bước trước)
+    // Tính lượng mưa tích lũy 24h quá khứ thực sự (24 bước kết thúc tại giờ hiện tại)
     const startIndex24h = Math.max(0, currentIndex - 23);
     let accum24h = 0;
     for (let i = startIndex24h; i <= currentIndex; i++) {
-      accum24h += precipArray[i] || 0;
+      accum24h += Number(precipArray[i] || 0);
     }
 
-    // Tính lượng mưa dự báo 24h tới
+    // Tính lượng mưa dự báo 24h tới (24 bước sau giờ hiện tại)
     const endIndexForecast = Math.min(precipArray.length - 1, currentIndex + 24);
     let forecast24h = 0;
     for (let i = currentIndex + 1; i <= endIndexForecast; i++) {
-      forecast24h += precipArray[i] || 0;
+      forecast24h += Number(precipArray[i] || 0);
     }
 
     const currentWmo = weatherCodes[currentIndex] || 0;
@@ -457,7 +480,7 @@ export class WeatherApiLoader {
   }
 
   /**
-   * Tạo dữ liệu giả lập khí tượng dự phòng (Offline Fallback) khi mất Internet
+   * Dữ liệu dự phòng trung tính (0 mm) khi mất Internet — KHÔNG tự sinh mưa ảo gây báo động giả
    */
   private static createFallbackForecast(lat: number, lon: number): HourlyWeatherForecast {
     const times: string[] = [];
@@ -465,18 +488,13 @@ export class WeatherApiLoader {
     const rain: number[] = [];
     const weather_code: number[] = [];
 
-    const now = new Date();
-    // Tạo 48 bước thời gian (2 ngày)
+    const nowVnMs = Date.now() + 7 * 3600 * 1000;
     for (let i = -24; i < 24; i++) {
-      const d = new Date(now.getTime() + i * 3600000);
+      const d = new Date(nowVnMs + i * 3600000);
       times.push(d.toISOString().slice(0, 16));
-      // Địa hình Khánh Sơn/Khánh Vĩnh mưa nhiều hơn vùng đồng bằng
-      const isMountain = lon < 109.0 || lat > 12.3;
-      const baseRain = isMountain ? 6.5 : 2.5;
-      const val = parseFloat((baseRain * (0.8 + 0.4 * Math.sin(i / 3.0))).toFixed(1));
-      precipitation.push(val);
-      rain.push(val);
-      weather_code.push(val > 10 ? 65 : val > 3 ? 61 : 2);
+      precipitation.push(0);
+      rain.push(0);
+      weather_code.push(3);
     }
 
     return {
@@ -485,10 +503,10 @@ export class WeatherApiLoader {
       timezone: 'Asia/Bangkok',
       elevation: 20.0,
       hourly: { time: times, precipitation, rain, weather_code },
-      current1hRain_mm: 8.5,
-      accumulated24h_mm: 78.4,
-      forecast24h_mm: 64.2,
-      weatherDescription: 'Mưa rải rác duyên hải Nam Trung Bộ (Lưu đệm)',
+      current1hRain_mm: 0.0,
+      accumulated24h_mm: 0.0,
+      forecast24h_mm: 0.0,
+      weatherDescription: 'Ngoại tuyến (chưa có dữ liệu mưa mới)',
       fetchedAt: new Date().toISOString(),
       isOfflineFallback: true,
     };
@@ -608,43 +626,93 @@ export class WeatherApiLoader {
   }
 
   /**
-   * Nạp và cập nhật lượng mưa thực tế cho danh sách 13 trạm đo mưa liên tỉnh
+   * Nạp và cập nhật lượng mưa thực tế cho toàn bộ 13 trạm đo mưa bằng ĐÚNG 1 batch HTTP request tới Open-Meteo
+   * (Giảm 92% số lượt gọi API, tránh HTTP 429 và cộng đúng tổng 3h/6h/24h từ chuỗi giờ thực tế)
    */
   public static async fetchAllRainStations(
     stations: Array<{ id: string; name: string; coordinates: [number, number] }>
   ): Promise<Map<string, RainStationObservation>> {
     const results = new Map<string, RainStationObservation>();
+    if (!stations || stations.length === 0) return results;
 
-    // Truy vấn song song có giới hạn để không gây nghẽn
-    const promises = stations.map(async (st) => {
-      const forecast = await this.fetchHourlyPrecipitation(st.coordinates[1], st.coordinates[0], 2);
-      const rain24h = forecast.accumulated24h_mm;
-      const rain1h = forecast.current1hRain_mm;
+    const batchCacheKey = `fvm_rain_stations_batch_v2_${stations.length}`;
+    const observations = await OfflineCacheService.getOrFetch<RainStationObservation[]>(
+      batchCacheKey,
+      async () => {
+        try {
+          const lats = stations.map((s) => s.coordinates[1].toFixed(4)).join(',');
+          const lons = stations.map((s) => s.coordinates[0].toFixed(4)).join(',');
+          const url = `${this.BASE_URL}?latitude=${lats}&longitude=${lons}&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&past_days=1&forecast_days=2`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Open-Meteo batch rain API error ${res.status}`);
+          }
+          const raw = await res.json();
+          const items: any[] = Array.isArray(raw) ? raw : [raw];
 
-      let alertStatus: 'normal' | 'heavy' | 'very_heavy' | 'extreme' = 'normal';
-      if (rain24h >= 200 || rain1h >= 50) {
-        alertStatus = 'extreme';
-      } else if (rain24h >= 100 || rain1h >= 30) {
-        alertStatus = 'very_heavy';
-      } else if (rain24h >= 50 || rain1h >= 15) {
-        alertStatus = 'heavy';
-      }
+          return stations.map((st, idx) => {
+            const item = items[idx] || {};
+            const forecast = this.parseOpenMeteoResponse(item, st.coordinates[1], st.coordinates[0]);
+            const precipArr: number[] = forecast.hourly.precipitation || [];
+            const curIdx = this.findVietnamCurrentHourIndex(forecast.hourly.time || []);
 
-      results.set(st.id, {
-        stationId: st.id,
-        stationName: st.name,
-        coordinates: st.coordinates,
-        rainfall_1h_mm: rain1h,
-        rainfall_3h_mm: parseFloat((rain1h * 2.6).toFixed(1)),
-        rainfall_6h_mm: parseFloat((rain1h * 4.8).toFixed(1)),
-        rainfall_24h_mm: rain24h,
-        alert_status: alertStatus,
-        weather_description: forecast.weatherDescription,
-        lastUpdated: forecast.fetchedAt,
-      });
-    });
+            const sumWindow = (hours: number) => {
+              let sum = 0;
+              const start = Math.max(0, curIdx - hours + 1);
+              for (let i = start; i <= curIdx; i++) sum += Number(precipArr[i] || 0);
+              return parseFloat(sum.toFixed(1));
+            };
 
-    await Promise.all(promises);
+            const rain1h = forecast.current1hRain_mm;
+            const rain3h = sumWindow(3);
+            const rain6h = sumWindow(6);
+            const rain24h = forecast.accumulated24h_mm;
+
+            let alertStatus: 'normal' | 'heavy' | 'very_heavy' | 'extreme' = 'normal';
+            if (rain24h >= 200 || rain1h >= 50) {
+              alertStatus = 'extreme';
+            } else if (rain24h >= 100 || rain1h >= 30) {
+              alertStatus = 'very_heavy';
+            } else if (rain24h >= 50 || rain1h >= 15) {
+              alertStatus = 'heavy';
+            }
+
+            return {
+              stationId: st.id,
+              stationName: st.name,
+              coordinates: st.coordinates,
+              rainfall_1h_mm: rain1h,
+              rainfall_3h_mm: rain3h,
+              rainfall_6h_mm: rain6h,
+              rainfall_24h_mm: rain24h,
+              alert_status: alertStatus,
+              weather_description: forecast.weatherDescription,
+              lastUpdated: forecast.fetchedAt,
+            };
+          });
+        } catch (err) {
+          console.warn('[WeatherApiLoader] Lỗi batch fetchAllRainStations, dùng dự phòng 0 mm an toàn:', err);
+          const nowIso = new Date().toISOString();
+          return stations.map((st) => ({
+            stationId: st.id,
+            stationName: st.name,
+            coordinates: st.coordinates,
+            rainfall_1h_mm: 0.0,
+            rainfall_3h_mm: 0.0,
+            rainfall_6h_mm: 0.0,
+            rainfall_24h_mm: 0.0,
+            alert_status: 'normal' as const,
+            weather_description: 'Ngoại tuyến (chưa có dữ liệu mưa mới)',
+            lastUpdated: nowIso,
+          }));
+        }
+      },
+      this.CACHE_TTL_MS
+    );
+
+    for (const obs of observations) {
+      results.set(obs.stationId, obs);
+    }
     return results;
   }
 
@@ -656,32 +724,33 @@ export class WeatherApiLoader {
     lon: number = 109.19,
     locationName: string = 'TP. Nha Trang & Khánh Hòa'
   ): Promise<RegionalLiveWeather> {
-    const cacheKey = `fvm_regional_weather_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+    const cacheKey = `fvm_regional_weather_v2_${lat.toFixed(3)}_${lon.toFixed(3)}`;
 
     return OfflineCacheService.getOrFetch<RegionalLiveWeather>(
       cacheKey,
       async () => {
         try {
-          const url = `${this.BASE_URL}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&forecast_days=2`;
+          const url = `${this.BASE_URL}?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&past_days=1&forecast_days=2`;
           const res = await fetch(url);
           if (!res.ok) {
             throw new Error(`Open-Meteo API error ${res.status}`);
           }
           const raw = await res.json();
           const current = raw.current || {};
-          const hourly = raw.hourly || { precipitation: [], weather_code: [] };
+          const hourly = raw.hourly || { time: [], precipitation: [], weather_code: [] };
           const precipArray: number[] = hourly.precipitation || [];
-          
+          const curIdx = this.findVietnamCurrentHourIndex(hourly.time || []);
+
           let accum24 = 0;
-          for (let i = 0; i < Math.min(24, precipArray.length); i++) {
-            accum24 += precipArray[i] || 0;
+          for (let i = Math.max(0, curIdx - 23); i <= curIdx; i++) {
+            accum24 += Number(precipArray[i] || 0);
           }
           let forecast24 = 0;
-          for (let i = 24; i < Math.min(48, precipArray.length); i++) {
-            forecast24 += precipArray[i] || 0;
+          for (let i = curIdx + 1; i <= Math.min(precipArray.length - 1, curIdx + 24); i++) {
+            forecast24 += Number(precipArray[i] || 0);
           }
 
-          const wmoCode = current.weather_code ?? (hourly.weather_code?.[0] ?? 1);
+          const wmoCode = current.weather_code ?? (hourly.weather_code?.[curIdx] ?? 1);
 
           return {
             latitude: raw.latitude || lat,
@@ -700,7 +769,7 @@ export class WeatherApiLoader {
             isLive: true,
           };
         } catch (err) {
-          console.warn('[WeatherApiLoader] Lỗi fetchRegionalLiveWeather, fallback:', err);
+          console.warn('[WeatherApiLoader] Lỗi fetchRegionalLiveWeather, fallback trung tính:', err);
           return {
             latitude: lat,
             longitude: lon,
@@ -708,12 +777,12 @@ export class WeatherApiLoader {
             temperature_c: 29.0,
             apparent_temperature_c: 31.0,
             relative_humidity_pct: 68,
-            precipitation_1h_mm: 0.2,
-            accumulated_24h_mm: 5.4,
-            forecast_24h_mm: 8.2,
-            wind_speed_kmh: 22.0,
+            precipitation_1h_mm: 0.0,
+            accumulated_24h_mm: 0.0,
+            forecast_24h_mm: 0.0,
+            wind_speed_kmh: 15.0,
             weather_code: 3,
-            weather_description: 'Mây rải rác, không mưa',
+            weather_description: 'Ngoại tuyến (chưa cập nhật trực tuyến)',
             fetchedAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
             isLive: false,
           };

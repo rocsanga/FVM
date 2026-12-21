@@ -462,6 +462,7 @@ def fetch_api_3_historical_forecast() -> list[dict[str, Any]]:
                 "start_date": start_d,
                 "end_date": end_d,
                 "hourly": "precipitation,rain,soil_moisture_0_to_1cm,wind_speed_10m",
+                "models": "gfs_seamless",
                 "timezone": "Asia/Ho_Chi_Minh",
             },
         )

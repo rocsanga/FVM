@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Compass,
   ShieldCheck,
-  Globe2,
   Activity,
   Waves,
   Radio,
@@ -39,6 +38,53 @@ export default function App() {
 
   // Active Reservoir Modal State
   const [activeReservoirModal, setActiveReservoirModal] = useState<ReservoirTelemetry | null>(null);
+
+  // Live ML-3 Flood Risk Snapshot (/data/warnings.json) hiển thị trực tiếp trên thanh đầu trang
+  const [liveWarning, setLiveWarning] = useState<{
+    overall_level: number;
+    overall_label: string;
+    overall_color: string;
+    updated_at_vn: string;
+    is_stale?: boolean;
+    stale_reason?: string | null;
+    ml3_engine?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadLiveWarning = () => {
+      fetch('/data/warnings.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (active && d && typeof d.overall_level === 'number') {
+            setLiveWarning(d);
+          }
+        })
+        .catch(() => {});
+    };
+    loadLiveWarning();
+
+    const onWarningsUpdated = (evt: Event) => {
+      const detail = (evt as CustomEvent).detail;
+      if (detail && typeof detail.overall_level === 'number') {
+        setLiveWarning(detail);
+      } else {
+        loadLiveWarning();
+      }
+    };
+    window.addEventListener('fvm:warnings-updated', onWarningsUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener('fvm:warnings-updated', onWarningsUpdated);
+    };
+  }, []);
+
+  const handleOpenLiveWarnings = () => {
+    setCurrentAppTab('map3d');
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('fvm:open-live-warnings'));
+    }, 30);
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -81,7 +127,14 @@ export default function App() {
     return (
       <div className="flex h-[100dvh] w-full items-center justify-center bg-slate-950 p-4">
         <div className="flex flex-col items-center gap-4 glass-panel p-6 sm:p-8 rounded-3xl max-w-md text-center">
-          <div className="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+          <div className="flex flex-col items-center gap-3">
+            <img
+              src="/fvm-logo-dark.png"
+              alt="FVM 3D Logo"
+              className="w-16 h-16 rounded-2xl object-cover border border-cyan-400/30 shadow-lg shadow-cyan-500/20"
+            />
+            <div className="w-8 h-8 border-[3px] border-cyan-500 border-t-transparent rounded-full animate-spin" />
+          </div>
           <p className="text-cyan-300 font-medium tracking-wide text-sm sm:text-base">
             Đang khởi tạo 3D Terrain Engine, Biểu Tượng Nổi 3D & Dữ Liệu Viễn Trắc Thủy Văn...
           </p>
@@ -110,12 +163,16 @@ export default function App() {
 
   return (
     <div className="h-[100dvh] w-full overflow-hidden bg-slate-950 text-slate-100 flex flex-col font-sans select-none">
-      {/* ── Compact Operational Header (48px) ── */}
-      <header className="h-12 flex-shrink-0 glass-panel border-b border-white/10 px-2.5 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 z-40 bg-slate-950/90 backdrop-blur-md">
+      {/* ── Compact Operational Header (tự giãn nhẹ khi bật chữ lớn trợ năng) ── */}
+      <header className="min-h-12 py-1 flex-shrink-0 glass-panel border-b border-white/10 px-2.5 sm:px-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 z-40 bg-slate-950/90 backdrop-blur-md">
         {/* Left: Brand Identity */}
         <div className="flex items-center gap-2 shrink-0">
-          <div className="p-1.5 bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-600 rounded-xl shadow-md shadow-cyan-500/20">
-            <Globe2 className="w-4 h-4 text-white" />
+          <div className="w-8 h-8 rounded-xl overflow-hidden border border-cyan-400/30 shadow-md shadow-cyan-500/20 shrink-0 bg-[#083446]">
+            <img
+              src="/fvm-logo-dark.png"
+              alt="FVM 3D Logo"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="flex items-center gap-2">
             <h1 className="text-xs sm:text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
@@ -171,7 +228,42 @@ export default function App() {
         </div>
 
         {/* Right: Operational Status Ticker */}
-        <div className="flex items-center gap-2 text-xs shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
+          {liveWarning && (
+            <button
+              type="button"
+              onClick={handleOpenLiveWarnings}
+              className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition hover:brightness-110 cursor-pointer ${
+                liveWarning.is_stale
+                  ? 'bg-amber-950/60 border-amber-500/60 text-amber-300'
+                  : liveWarning.overall_level >= 3
+                    ? 'bg-red-950/70 border-red-500/70 text-red-200 animate-pulse'
+                    : liveWarning.overall_level === 2
+                      ? 'bg-orange-950/60 border-orange-500/60 text-orange-200'
+                      : liveWarning.overall_level === 1
+                        ? 'bg-yellow-950/50 border-yellow-500/60 text-yellow-200'
+                        : 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300'
+              }`}
+              title={
+                liveWarning.is_stale
+                  ? `Cảnh báo ML-3 đang dùng dữ liệu cũ lúc ${liveWarning.updated_at_vn} (${liveWarning.stale_reason || 'API tạm gián đoạn'}). Nhấn để xem chi tiết & làm mới.`
+                  : `Trạng thái lũ tự động ML-3 (${liveWarning.ml3_engine || 'lgbm_platt'}) cập nhật ${liveWarning.updated_at_vn}. Nhấn để mở bảng chi tiết 4 lưu vực.`
+              }
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: liveWarning.is_stale ? '#f59e0b' : liveWarning.overall_color }}
+              />
+              <span className="sm:hidden font-mono">
+                {liveWarning.is_stale ? 'ML-3 Cũ' : `ML-3 M${liveWarning.overall_level}`}
+              </span>
+              <span className="hidden sm:inline whitespace-nowrap">
+                {liveWarning.is_stale
+                  ? `ML-3: Dữ liệu cũ (${liveWarning.updated_at_vn.slice(0, 16)})`
+                  : `ML-3: Mức ${liveWarning.overall_level} • ${liveWarning.overall_label}`}
+              </span>
+            </button>
+          )}
           <div className="hidden 2xl:flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px]">
               <Radio className="w-3 h-3 text-cyan-400" />

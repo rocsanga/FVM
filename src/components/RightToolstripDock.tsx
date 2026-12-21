@@ -129,8 +129,8 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
     {
       id: 'geoai' as const,
       icon: Brain,
-      label: 'Trí Tuệ Nhân Tạo GeoAI (RF 60 Cây)',
-      shortcut: 'Random Forest',
+      label: 'Trí Tuệ Nhân Tạo GeoAI & Bộ 3 ML v0_2',
+      shortcut: 'RF • LightGBM • Platt',
       badge: 'AI'
     },
     {
@@ -169,7 +169,7 @@ export const RightToolstripDock: React.FC<RightToolstripDockProps> = React.memo(
       id: 'education' as const,
       icon: GraduationCap,
       label: 'Giáo Dục, Thí Nghiệm Ảo & An Toàn',
-      shortcut: 'Học tập • Quiz • PDF',
+      shortcut: 'Học tập • Quiz • An toàn',
       badge: 'GD'
     }
   ];

@@ -161,15 +161,4 @@ html.fvm-accessible-large span {
   letter-spacing: 0.01em;
 }
 
-/* ===== ĐỊNH DẠNG IN ẤN KHỔ A4 (PHIẾU BÀI TẬP GIÁO VIÊN & BÁO CÁO) ===== */
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 14mm;
-  }
-  body {
-    background: #ffffff !important;
-    color: #0f172a !important;
-  }
-}
 

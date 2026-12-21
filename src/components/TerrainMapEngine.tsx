@@ -274,6 +274,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showFloodForecastModal, setShowFloodForecastModal] = useState<boolean>(false);
   const [forecastInitialTab, setForecastInitialTab] = useState<'timeline' | 'auto_history'>('timeline');
   const [forecastRefreshNonce, setForecastRefreshNonce] = useState<number>(0);
+  const [webglContextLost, setWebglContextLost] = useState<boolean>(false);
   const [showWhatIfModal, setShowWhatIfModal] = useState<boolean>(false);
   const [whatIfScenario, setWhatIfScenario] = useState<FloodScenarioParams>({
     rainfallMultiplier: 1.0,
@@ -679,19 +680,26 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [inspectedPointData, closeInspectedPoint]);
 
-  // Phím tắt toàn cục Ctrl + Shift + ~ để mở nhanh & làm mới bảng Trạng thái Lũ 3h
+  // Phím tắt toàn cục Ctrl + Shift + ~ và sự kiện từ thanh Header để mở nhanh bảng Trạng thái Lũ 3h
   useEffect(() => {
+    const openLiveWarnings = () => {
+      setForecastInitialTab('auto_history');
+      setForecastRefreshNonce((n) => n + 1);
+      setShowFloodForecastModal(true);
+    };
     const handleFloodRefreshHotkey = (e: KeyboardEvent) => {
       const isTildeKey = e.code === 'Backquote' || e.key === '~' || e.key === '`';
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && isTildeKey) {
         e.preventDefault();
-        setForecastInitialTab('auto_history');
-        setForecastRefreshNonce((n) => n + 1);
-        setShowFloodForecastModal(true);
+        openLiveWarnings();
       }
     };
     window.addEventListener('keydown', handleFloodRefreshHotkey);
-    return () => window.removeEventListener('keydown', handleFloodRefreshHotkey);
+    window.addEventListener('fvm:open-live-warnings', openLiveWarnings);
+    return () => {
+      window.removeEventListener('keydown', handleFloodRefreshHotkey);
+      window.removeEventListener('fvm:open-live-warnings', openLiveWarnings);
+    };
   }, []);
 
   // Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực
@@ -970,6 +978,23 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     map.on('mousemove', handleHoverMouseMove);
     map.on('mouseout', handleHoverMouseOut);
 
+    // Chống treo đen màn hình 3D khi trình duyệt/mobile thu hồi ngữ cảnh WebGL
+    const canvasEl = map.getCanvas();
+    const handleWebglContextLost = (ev: Event) => {
+      ev.preventDefault();
+      setWebglContextLost(true);
+    };
+    const handleWebglContextRestored = () => {
+      setWebglContextLost(false);
+      try {
+        map.triggerRepaint();
+      } catch {
+        // bỏ qua nếu map đang hủy
+      }
+    };
+    canvasEl.addEventListener('webglcontextlost', handleWebglContextLost, false);
+    canvasEl.addEventListener('webglcontextrestored', handleWebglContextRestored, false);
+
     // Theo dõi kích thước container mà không gây forced layout reflow trong render()
     const containerEl = mapContainerRef.current;
     const syncContainerSize = () => {
@@ -991,6 +1016,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     return () => {
       if (hoverRafId !== null) cancelAnimationFrame(hoverRafId);
       resizeObserver?.disconnect();
+      canvasEl.removeEventListener('webglcontextlost', handleWebglContextLost);
+      canvasEl.removeEventListener('webglcontextrestored', handleWebglContextRestored);
       map.off('mousemove', handleHoverMouseMove);
       map.off('mouseout', handleHoverMouseOut);
       map.off('dblclick', handleMapDblClick);
@@ -1376,6 +1403,27 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Lớp thông báo khôi phục nhanh khi trình duyệt tạm thu hồi WebGL Context */}
+      {webglContextLost && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+          <div className="glass-panel max-w-md w-full p-6 rounded-2xl border border-amber-500/40 text-center space-y-3 shadow-2xl">
+            <div className="text-sm font-bold text-amber-300">
+              Ngữ cảnh đồ họa 3D (WebGL) tạm bị trình duyệt thu hồi
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Thường xảy ra khi chuyển tab lâu trên điện thoại hoặc GPU thiết bị tự làm mới. Nhấn nút dưới để khôi phục sa bàn 3D ngay lập tức.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg"
+            >
+              Khôi phục Bản đồ 3D
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Right Toolstrip Dock */}
       <RightToolstripDock

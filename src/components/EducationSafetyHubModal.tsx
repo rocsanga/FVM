@@ -7,7 +7,7 @@
  *  2. Thí nghiệm ảo (Virtual Flood Lab): Mực nước Dâng phẳng + Mưa + Độ ẩm đất + Rừng/Đô thị + Đối chứng HAND
  *  3. Quiz kiểm tra kiến thức (8 câu) & Từ điển thuật ngữ thủy văn
  *  4. Hướng dẫn an toàn Trước–Trong–Sau lũ, Checklist vật dụng khẩn cấp, Danh bạ cứu hộ & Chế độ chữ lớn/tương phản cao
- *  5. Chế độ Giáo viên: Bộ bài giảng & Phiếu bài tập THPT (Xuất/In PDF chuẩn A4)
+ *  5. Chế độ Giáo viên: Bộ bài giảng & Phiếu bài tập thực hành THPT
  */
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -18,7 +18,6 @@ import {
   ShieldAlert,
   FileText,
   X,
-  Printer,
   CheckCircle2,
   BookOpen,
   PhoneCall,
@@ -699,21 +698,14 @@ export const EducationSafetyHubModal: React.FC<EducationSafetyHubModalProps> = (
             </div>
           )}
 
-          {/* TAB 5: CHẾ ĐỘ GIÁO VIÊN (XUẤT / IN PHIẾU BÀI TẬP PDF) */}
+          {/* TAB 5: CHẾ ĐỘ GIÁO VIÊN (PHIẾU BÀI TẬP THỰC HÀNH STEM) */}
           {activeTab === 'teacher' && (
             <div className="space-y-4 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-600/40 print:hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-indigo-950/40 border border-indigo-600/40">
                 <div>
                   <div className="font-bold text-indigo-200">Bộ Phiếu Bài Tập Thực Hành STEM / THPT (Địa lý • Vật lý • Tin học)</div>
-                  <div className="text-[11px] text-slate-400">Nhấn nút bên phải để in trực tiếp hoặc lưu thành tệp PDF khổ A4 cho lớp học.</div>
+                  <div className="text-[11px] text-slate-400">Tài liệu hướng dẫn thực hành trực tiếp trên sa bàn 3D FVM cho giáo viên và học sinh.</div>
                 </div>
-                <button
-                  onClick={() => window.print()}
-                  className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold flex items-center gap-1.5"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Xuất / In Phiếu Bài Tập PDF</span>
-                </button>
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-700 space-y-4 print:bg-white print:text-black print:border-0">

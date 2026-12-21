@@ -123,6 +123,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('trainedModelWeights.json')) {
+            return 'geoai-rf-weights';
+          }
           if (id.includes('node_modules')) {
             if (id.includes('maplibre-gl')) {
               return 'vendor-maplibre';

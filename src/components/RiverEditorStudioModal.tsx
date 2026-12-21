@@ -121,6 +121,18 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   // Con trỏ chuột trực tiếp
   const [cursorInfo, setCursorInfo] = useState<{ lon: number; lat: number; ele: number } | null>(null);
 
+  // Hộp thoại xác nhận / nhập tên nội bộ (thay thế hoàn toàn window.confirm & window.prompt)
+  const [studioDialog, setStudioDialog] = useState<{
+    mode: 'confirm' | 'prompt';
+    title: string;
+    message: string;
+    confirmLabel: string;
+    danger?: boolean;
+    inputValue?: string;
+    placeholder?: string;
+    onConfirm: (value?: string) => void | Promise<void>;
+  } | null>(null);
+
   // Làm mới danh sách lưu trữ và danh sách đã tẩy xóa
   const refreshCatalogs = useCallback(() => {
     setSavedRivers(exportManager.getSavedRivers());
@@ -734,46 +746,27 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   };
 
   const handleClear = () => {
-    if (confirm('Bạn có chắc chắn muốn xóa trắng tuyến sông đang vẽ không?')) {
-      pendingReplaceBaseRiverRef.current = null;
-      engineRef.current.clear();
-      setVertices([]);
-      setProperties(engineRef.current.getProperties());
-      setSelectedVertexIndex(null);
-      setEditingSavedRiverId(null);
-      if (map) RiverEditorController.clearEditorLayers(map);
-      setStatusMessage('Đã xóa trắng bản vẽ.');
-      setStatusType('info');
-    }
+    setStudioDialog({
+      mode: 'confirm',
+      title: 'Xóa trắng bản vẽ hiện tại?',
+      message: 'Bạn có chắc chắn muốn xóa trắng tuyến sông đang vẽ không?',
+      confirmLabel: 'Xóa trắng',
+      danger: true,
+      onConfirm: () => {
+        pendingReplaceBaseRiverRef.current = null;
+        engineRef.current.clear();
+        setVertices([]);
+        setProperties(engineRef.current.getProperties());
+        setSelectedVertexIndex(null);
+        setEditingSavedRiverId(null);
+        if (map) RiverEditorController.clearEditorLayers(map);
+        setStatusMessage('Đã xóa trắng bản vẽ.');
+        setStatusType('info');
+      },
+    });
   };
 
-  const handleFinishLake = async () => {
-    // Nếu không có đỉnh đang vẽ nhưng đang chọn một hồ đã lưu, cho phép bấm nút này để cập nhật hồ
-    if (lakeVertices.length < 3) {
-      if (editingSavedLakeId) {
-        await handleUpdateSavedLake();
-        return;
-      }
-      setStatusMessage('Hồ cần tối thiểu 3 điểm để đóng vòng polygon!');
-      setStatusType('warn');
-      return;
-    }
-    // Tạo ring đóng vòng
-    const ring: LakeVertex[] = [...lakeVertices, lakeVertices[0]];
-    const newLakeId = nextStudioFeatureId(800000);
-
-    let finalName = (lakeProperties.name || '').trim();
-    if (!finalName || finalName === 'Hồ Mới (Chưa đặt tên)') {
-      const prompted = typeof window !== 'undefined'
-        ? window.prompt('Nhập tên cho hồ chứa / mặt nước mới tạo:', 'Hồ Thủy Lợi Mới')
-        : null;
-      if (prompted && prompted.trim()) {
-        finalName = prompted.trim();
-      } else {
-        finalName = `Hồ Chứa #${newLakeId}`;
-      }
-    }
-
+  const commitFinishLake = async (ring: LakeVertex[], newLakeId: number, finalName: string) => {
     const updatedLakeProps: LakeFeatureProperties = {
       ...lakeProperties,
       name: finalName,
@@ -793,13 +786,11 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     exportManager.saveLake(lakeFeature);
     refreshCatalogs();
 
-    // Giữ trạng thái chỉnh sửa hồ này để người dùng có thể đổi tên tiếp
     setEditingSavedLakeId(newLakeId);
     setEditingSavedRiverId(null);
     setLakeProperties(updatedLakeProps);
     setActiveDrawerTab('attributes');
 
-    // Áp dụng vào map
     if (map) {
       await exportManager.applyToRuntimeMap(map, { force: true });
       RiverEditorController.updateLakePreview(map, []);
@@ -809,6 +800,41 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setLakeVertices([]);
     setStatusMessage(`Đã lưu thành công hồ "${finalName}" (${ring.length - 1} đỉnh) lên bản đồ! Bạn có thể tiếp tục đổi tên hoặc chỉnh sửa thuộc tính.`);
     setStatusType('success');
+  };
+
+  const handleFinishLake = async () => {
+    // Nếu không có đỉnh đang vẽ nhưng đang chọn một hồ đã lưu, cho phép bấm nút này để cập nhật hồ
+    if (lakeVertices.length < 3) {
+      if (editingSavedLakeId) {
+        await handleUpdateSavedLake();
+        return;
+      }
+      setStatusMessage('Hồ cần tối thiểu 3 điểm để đóng vòng polygon!');
+      setStatusType('warn');
+      return;
+    }
+    // Tạo ring đóng vòng
+    const ring: LakeVertex[] = [...lakeVertices, lakeVertices[0]];
+    const newLakeId = nextStudioFeatureId(800000);
+
+    const existingName = (lakeProperties.name || '').trim();
+    if (!existingName || existingName === 'Hồ Mới (Chưa đặt tên)') {
+      setStudioDialog({
+        mode: 'prompt',
+        title: 'Đặt tên cho hồ chứa / mặt nước mới',
+        message: 'Nhập tên hiển thị cho vùng hồ mới tạo trước khi lưu lên bản đồ 3D:',
+        confirmLabel: 'Lưu hồ mới',
+        inputValue: 'Hồ Thủy Lợi Mới',
+        placeholder: 'Ví dụ: Hồ Suối Trầu',
+        onConfirm: async (val) => {
+          const finalName = (val || '').trim() || `Hồ Chứa #${newLakeId}`;
+          await commitFinishLake(ring, newLakeId, finalName);
+        },
+      });
+      return;
+    }
+
+    await commitFinishLake(ring, newLakeId, existingName);
   };
 
   const handleUpdateSavedLake = async () => {
@@ -872,19 +898,26 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setStatusType('info');
   };
 
-  const handleDeleteSavedLake = async (lakeId: number) => {
-    if (confirm('Bạn có chắc chắn muốn xóa hồ này khỏi thư viện?')) {
-      exportManager.deleteLake(lakeId);
-      if (editingSavedLakeId === lakeId) {
-        setEditingSavedLakeId(null);
-      }
-      refreshCatalogs();
-      if (map) {
-        await exportManager.applyToRuntimeMap(map, { force: true });
-      }
-      setStatusMessage('Đã xóa hồ thành công.');
-      setStatusType('warn');
-    }
+  const handleDeleteSavedLake = (lakeId: number) => {
+    setStudioDialog({
+      mode: 'confirm',
+      title: 'Xóa hồ khỏi thư viện?',
+      message: 'Bạn có chắc chắn muốn xóa hồ này khỏi thư viện tùy chỉnh?',
+      confirmLabel: 'Xóa hồ',
+      danger: true,
+      onConfirm: async () => {
+        exportManager.deleteLake(lakeId);
+        if (editingSavedLakeId === lakeId) {
+          setEditingSavedLakeId(null);
+        }
+        refreshCatalogs();
+        if (map) {
+          await exportManager.applyToRuntimeMap(map, { force: true });
+        }
+        setStatusMessage('Đã xóa hồ thành công.');
+        setStatusType('warn');
+      },
+    });
   };
 
   const handleClearLake = () => {
@@ -1026,22 +1059,29 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   };
 
   // Xóa tuyến sông đã lưu
-  const handleDeleteSavedRiver = async (hyrivId: number) => {
+  const handleDeleteSavedRiver = (hyrivId: number) => {
     const target = exportManager.getRiverById(hyrivId);
     const riverName = target?.properties.name || `#${hyrivId}`;
 
-    if (confirm(`Bạn có chắc chắn muốn XÓA vĩnh viễn tuyến sông "${riverName}" khỏi thư viện?`)) {
-      exportManager.deleteRiver(hyrivId);
-      if (editingSavedRiverId === hyrivId) {
-        handleCancelEditingSaved();
-      }
-      refreshCatalogs();
-      if (map) {
-        await exportManager.applyToRuntimeMap(map, { force: true });
-      }
-      setStatusMessage(`Đã xóa vĩnh viễn tuyến sông "${riverName}".`);
-      setStatusType('warn');
-    }
+    setStudioDialog({
+      mode: 'confirm',
+      title: 'Xóa tuyến sông khỏi thư viện?',
+      message: `Bạn có chắc chắn muốn XÓA vĩnh viễn tuyến sông "${riverName}" khỏi thư viện?`,
+      confirmLabel: 'Xóa tuyến sông',
+      danger: true,
+      onConfirm: async () => {
+        exportManager.deleteRiver(hyrivId);
+        if (editingSavedRiverId === hyrivId) {
+          handleCancelEditingSaved();
+        }
+        refreshCatalogs();
+        if (map) {
+          await exportManager.applyToRuntimeMap(map, { force: true });
+        }
+        setStatusMessage(`Đã xóa vĩnh viễn tuyến sông "${riverName}".`);
+        setStatusType('warn');
+      },
+    });
   };
 
   // Bay tới vị trí tuyến sông đã lưu
@@ -1088,16 +1128,22 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   };
 
   // Khôi phục toàn bộ đối tượng đã tẩy xóa
-  const handleRestoreAllFeatures = async () => {
-    if (confirm('Khôi phục toàn bộ sông và hồ đã tẩy xóa về nguyên trạng bản đồ ban đầu?')) {
-      exportManager.restoreAllFeatures();
-      refreshCatalogs();
-      if (map) {
-        await exportManager.applyToRuntimeMap(map, { force: true });
-      }
-      setStatusMessage('Đã khôi phục toàn bộ đối tượng thủy văn về nguyên trạng ban đầu!');
-      setStatusType('success');
-    }
+  const handleRestoreAllFeatures = () => {
+    setStudioDialog({
+      mode: 'confirm',
+      title: 'Khôi phục toàn bộ sông & hồ?',
+      message: 'Khôi phục toàn bộ sông và hồ đã tẩy xóa về nguyên trạng bản đồ ban đầu?',
+      confirmLabel: 'Khôi phục tất cả',
+      onConfirm: async () => {
+        exportManager.restoreAllFeatures();
+        refreshCatalogs();
+        if (map) {
+          await exportManager.applyToRuntimeMap(map, { force: true });
+        }
+        setStatusMessage('Đã khôi phục toàn bộ đối tượng thủy văn về nguyên trạng ban đầu!');
+        setStatusType('success');
+      },
+    });
   };
 
   // Xuất file GeoJSON
@@ -2112,6 +2158,14 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           {statusType === 'warn' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
           {statusType === 'info' && <Info className="w-4 h-4 text-sky-400 shrink-0" />}
           <span className="text-slate-300 font-sans truncate">{statusMessage}</span>
+          {!import.meta.env.DEV && (
+            <span
+              className="hidden md:inline-flex shrink-0 px-2 py-0.5 rounded bg-amber-950/70 border border-amber-700/60 text-amber-300 text-[10px] font-sans"
+              title="Đang chạy bản web tĩnh: thay đổi được lưu trong trình duyệt (localStorage), hãy dùng nút Xuất GeoJSON để lưu tệp lâu dài."
+            >
+              Lưu cục bộ trình duyệt
+            </span>
+          )}
         </div>
 
         {cursorInfo && (
@@ -2145,6 +2199,65 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           </div>
         )}
       </div>
+
+      {/* Hộp thoại Xác nhận / Nhập tên nội bộ (không chặn luồng trình duyệt) */}
+      {studioDialog && (
+        <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900/95 p-5 shadow-2xl text-slate-100 space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-white">{studioDialog.title}</h3>
+              <p className="text-xs text-slate-300 leading-relaxed">{studioDialog.message}</p>
+            </div>
+            {studioDialog.mode === 'prompt' && (
+              <input
+                type="text"
+                autoFocus
+                value={studioDialog.inputValue ?? ''}
+                placeholder={studioDialog.placeholder}
+                onChange={(e) =>
+                  setStudioDialog((prev) => (prev ? { ...prev, inputValue: e.target.value } : null))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const cb = studioDialog.onConfirm;
+                    const val = studioDialog.inputValue;
+                    setStudioDialog(null);
+                    void cb(val);
+                  } else if (e.key === 'Escape') {
+                    setStudioDialog(null);
+                  }
+                }}
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400"
+              />
+            )}
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setStudioDialog(null)}
+                className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const cb = studioDialog.onConfirm;
+                  const val = studioDialog.inputValue;
+                  setStudioDialog(null);
+                  void cb(val);
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold text-white transition ${
+                  studioDialog.danger
+                    ? 'bg-rose-600 hover:bg-rose-500'
+                    : 'bg-cyan-600 hover:bg-cyan-500'
+                }`}
+              >
+                {studioDialog.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

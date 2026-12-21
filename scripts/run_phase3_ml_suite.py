@@ -1054,13 +1054,25 @@ def train_and_evaluate_ml3(df: pd.DataFrame) -> dict[str, Any]:
     prob_lgb_raw = lgb72.predict_proba(X_te_r26)[:, 1]
     prob_lgb_cal = np.clip(iso72.predict(prob_lgb_raw), 0.0, 1.0)
 
+    # Hiệu chỉnh Platt (Sigmoid) mượt trên log-odds (khắc phục bậc thang nhảy cóc 21% -> 83% của Isotonic)
+    margin_cal = lgb72.predict(cal[rich_26_features].values, raw_score=True)
+    margin_te = lgb72.predict(X_te_r26, raw_score=True)
+    platt_lgb = LogisticRegression(C=10.0, solver="lbfgs", max_iter=500, random_state=2026)
+    platt_lgb.fit(margin_cal.reshape(-1, 1), y_cal72)
+    prob_lgb_platt = platt_lgb.predict_proba(margin_te.reshape(-1, 1))[:, 1]
+
+    lr_margin_cal = lr.decision_function(X_cal_s)
+    platt_lr = LogisticRegression(C=10.0, solver="lbfgs", max_iter=500, random_state=2026)
+    platt_lr.fit(lr_margin_cal.reshape(-1, 1), y_cal72)
+
     # Tổ hợp Ensemble hiệu chỉnh (0.75 * LightGBM + 0.25 * Logistic) giảm báo giả cực đoan
-    prob_ens_cal = np.clip(0.75 * prob_lgb_cal + 0.25 * prob_lr, 0.0, 1.0)
+    prob_ens_cal = np.clip(0.75 * prob_lgb_platt + 0.25 * prob_lr, 0.0, 1.0)
 
     base_rain = te["rain_next_24h"].values >= 75.0
     base_glofas = te["q_ratio_rp2"].values >= 0.85
     pred_lr = prob_lr >= 0.25
     pred_lgb = prob_lgb_cal >= 0.25
+    pred_lgb_platt = prob_lgb_platt >= 0.25
     pred_ens = prob_ens_cal >= 0.25
 
     baseline_table = [
@@ -1077,7 +1089,7 @@ def train_and_evaluate_ml3(df: pd.DataFrame) -> dict[str, Any]:
             "brier_weak": None,
         },
         {
-            "model": "ML-3 Đơn giản: Logistic Regression + Isotonic (16 đặc trưng Web/Actions)",
+            "model": "ML-3 Đơn giản: Logistic Regression + Isotonic (16 đặc trưng dự phòng)",
             "weak_2024_2026": pod_far_csi(y_te_weak72, pred_lr),
             "strong_2024_2026": pod_far_csi(y_te_strong, pred_lr),
             "brier_weak": round(float(brier_score_loss(y_te_weak72, prob_lr)), 4),
@@ -1090,7 +1102,14 @@ def train_and_evaluate_ml3(df: pd.DataFrame) -> dict[str, Any]:
             "brier_raw_before_calibration": round(float(brier_score_loss(y_te_weak72, prob_lgb_raw)), 4),
         },
         {
-            "model": "ML-3 Tổ hợp v0_1: 0.75×LightGBM + 0.25×Logistic (Calibrated)",
+            "model": "ML-3 Live v0_2: LightGBM (20 đặc trưng) + Platt Sigmoid (mượt, không bậc thang)",
+            "weak_2024_2026": pod_far_csi(y_te_weak72, pred_lgb_platt),
+            "strong_2024_2026": pod_far_csi(y_te_strong, pred_lgb_platt),
+            "brier_weak": round(float(brier_score_loss(y_te_weak72, prob_lgb_platt)), 4),
+            "brier_raw_before_calibration": round(float(brier_score_loss(y_te_weak72, prob_lgb_raw)), 4),
+        },
+        {
+            "model": "ML-3 Tổ hợp v0_2: 0.75×LightGBM(Platt) + 0.25×Logistic (Calibrated)",
             "weak_2024_2026": pod_far_csi(y_te_weak72, pred_ens),
             "strong_2024_2026": pod_far_csi(y_te_strong, pred_ens),
             "brier_weak": round(float(brier_score_loss(y_te_weak72, prob_ens_cal)), 4),
@@ -1193,10 +1212,16 @@ def train_and_evaluate_ml3(df: pd.DataFrame) -> dict[str, Any]:
         )
         m_rp.fit(tr_pre[rich_26_features].values, y_pre)
         cal_sl = tr_pre.iloc[-int(len(tr_pre) * 0.2):]
-        iso_rp = IsotonicRegression(out_of_bounds="clip").fit(
-            m_rp.predict_proba(cal_sl[rich_26_features].values)[:, 1], cal_sl["y_weak_72h"].values
+        platt_rp = LogisticRegression(C=10.0, solver="lbfgs", max_iter=500, random_state=2026)
+        platt_rp.fit(
+            m_rp.predict(cal_sl[rich_26_features].values, raw_score=True).reshape(-1, 1),
+            cal_sl["y_weak_72h"].values,
         )
-        seg_all["prob"] = np.clip(iso_rp.predict(m_rp.predict_proba(seg_all[rich_26_features].values)[:, 1]), 0.0, 1.0)
+        seg_all["prob"] = np.clip(
+            platt_rp.predict_proba(m_rp.predict(seg_all[rich_26_features].values, raw_score=True).reshape(-1, 1))[:, 1],
+            0.0,
+            1.0,
+        )
 
         timeline = []
         for d_str, grp in seg_all.groupby("date"):
@@ -1226,34 +1251,106 @@ def train_and_evaluate_ml3(df: pd.DataFrame) -> dict[str, Any]:
             "timeline": timeline,
         })
 
+    # Huấn luyện bản Production để triển khai Live trên GitHub Actions (Train 2015-2024, Platt Calibrate 2025-2026 trên dự báo GFS thật;
+    # mọi chỉ số đánh giá báo cáo ở trên vẫn giữ nguyên chia tập nghiêm ngặt Train <=2021 / Cal 2022-2023 / Test 2024-2026 không rò rỉ!)
+    tr_prod = work[work["year"] <= 2024]
+    cal_prod = work[work["year"] >= 2025]
+    y_tr_prod = tr_prod["y_weak_72h"].values
+    pos_w_prod = float((len(y_tr_prod) - np.sum(y_tr_prod)) / max(1, np.sum(y_tr_prod)))
+    lgb_prod = lgb.LGBMClassifier(
+        n_estimators=160,
+        learning_rate=0.04,
+        max_depth=4,
+        num_leaves=12,
+        min_child_samples=30,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        scale_pos_weight=min(15.0, pos_w_prod),
+        random_state=2026,
+        verbose=-1,
+    )
+    lgb_prod.fit(tr_prod[rich_26_features].values, y_tr_prod)
+    margin_cal_prod = lgb_prod.predict(cal_prod[rich_26_features].values, raw_score=True)
+    platt_prod = LogisticRegression(C=10.0, solver="lbfgs", max_iter=500, random_state=2026)
+    platt_prod.fit(margin_cal_prod.reshape(-1, 1), cal_prod["y_weak_72h"].values)
+
+    def _compact_tree(node: dict[str, Any]) -> Any:
+        if "leaf_value" in node:
+            return round(float(node["leaf_value"]), 6)
+        return {
+            "f": int(node["split_feature"]),
+            "t": round(float(node["threshold"]), 5),
+            "l": _compact_tree(node["left_child"]),
+            "r": _compact_tree(node["right_child"]),
+        }
+
+    lgb_dump = lgb_prod.booster_.dump_model()
+    compact_trees = [_compact_tree(ti["tree_structure"]) for ti in lgb_dump["tree_info"]]
+
+    # Kiểm chứng chéo 100% đầu ra cây thuần Python khớp tuyệt đối với LightGBM native
+    def _eval_compact(vec: np.ndarray) -> float:
+        s = 0.0
+        for tree in compact_trees:
+            cur = tree
+            while isinstance(cur, dict):
+                cur = cur["l"] if vec[cur["f"]] <= cur["t"] else cur["r"]
+            s += float(cur)
+        return s
+
+    sample_check = cal_prod[rich_26_features].values[:50]
+    native_margins = lgb_prod.predict(sample_check, raw_score=True)
+    py_margins = np.array([_eval_compact(row) for row in sample_check])
+    max_tree_err = float(np.max(np.abs(native_margins - py_margins)))
+    print(f"  ✓ Xuất {len(compact_trees)} cây LightGBM Production JSON | Sai số max vs native = {max_tree_err:.2e}")
+
     joblib.dump(
         {
-            "version": "0_1",
+            "version": "0_2",
             "models": horizon_models,
+            "lgb_prod": lgb_prod,
+            "platt_prod": platt_prod,
             "features": rich_26_features,
             "base_16_features": base_16_features,
             "scaler": scaler,
             "logistic": lr,
             "logistic_isotonic": lr_iso,
+            "platt_lgb": platt_lgb,
+            "platt_lr": platt_lr,
         },
         MODELS_DIR / "phase3_ml3_warning_lgbm_isotonic.joblib",
     )
     lightweight_json = {
         "meta": {
-            "title": "Mô hình ML-3 gọn nhẹ v0_1 (Logistic + Isotonic & tham số chuẩn hóa) cho GitHub Actions / Web",
-            "version": "0_1",
+            "title": "Mô hình ML-3 Live v0_2 (LightGBM 20 đặc trưng + Hiệu chuẩn Platt Sigmoid mượt) cho GitHub Actions / Web",
+            "version": "0_2",
+            "active_engine": "lgbm_platt",
+            "production_fit": "Train 2015-2024 + Platt Sigmoid Calibrate 2025-2026 (dự báo GFS Seamless thật)",
             "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "features": base_16_features,
+            "lgbm_features": rich_26_features,
+            "tree_count": len(compact_trees),
+            "max_export_margin_err": round(max_tree_err, 8),
         },
+        "lgbm_platt": {
+            "coef": round(float(platt_prod.coef_[0][0]), 6),
+            "intercept": round(float(platt_prod.intercept_[0]), 6),
+        },
+        "lgbm_trees": compact_trees,
         "scaler_mean": [round(float(x), 5) for x in scaler.mean_],
         "scaler_scale": [round(float(x), 5) for x in scaler.scale_],
         "logistic_coef": [round(float(x), 5) for x in lr.coef_[0]],
         "logistic_intercept": round(float(lr.intercept_[0]), 5),
+        "logistic_platt": {
+            "coef": round(float(platt_lr.coef_[0][0]), 6),
+            "intercept": round(float(platt_lr.intercept_[0]), 6),
+        },
         "isotonic_x_thresholds": [round(float(x), 4) for x in lr_iso.X_thresholds_],
         "isotonic_y_thresholds": [round(float(y), 4) for y in lr_iso.y_thresholds_],
         "warning_level_thresholds": {"level_1_watch": 0.20, "level_2_risk": 0.40, "level_3_danger": 0.65},
     }
-    (PUBLIC_ML / "ml3_lightweight_model.json").write_text(json.dumps(lightweight_json, ensure_ascii=False, indent=2), encoding="utf-8")
+    (PUBLIC_ML / "ml3_lightweight_model.json").write_text(
+        json.dumps(lightweight_json, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2), dpi=160)
     frac_raw, mean_raw = calibration_curve(y_te_weak72, prob_lgb_raw, n_bins=8, strategy="quantile")

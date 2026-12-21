@@ -28,6 +28,7 @@ import { GeoAIUnifiedService, GeoAIPredictionResult } from '../models/geoai/geoa
 import { FeatureExtractor } from '../models/geoai/featureExtractor';
 import { RandomForestEvaluator } from '../models/geoai/randomForestEvaluator';
 import { GEEScriptGenerator, GEEScriptOptions } from '../models/geoai/geeScriptGenerator';
+import { safeCopyText } from '../utils/clipboard';
 
 interface GeoAIWorkbenchModalProps {
   isOpen: boolean;
@@ -84,9 +85,12 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
 
   const handleCopyGEE = () => {
     const script = GEEScriptGenerator.generateScript(geeOptions);
-    navigator.clipboard.writeText(script);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void safeCopyText(script).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    });
   };
 
   const handleDownloadGEE = () => {
@@ -136,11 +140,11 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                   Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench
                 </h2>
                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-semibold">
-                  Random Forest ({metrics.totalTrees} Cây)
+                  GeoAI RF ({metrics.totalTrees} Cây) + Bộ 3 ML v0_2
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-400">
-                Kiểm định phân tách không gian Train/Val/Test • FABDEM + RiverATLAS + Sentinel-1 SAR (Damrey 2017)
+                Tab 1: RF cục bộ (Damrey 2017, suy luận điểm trực tiếp) • Tab 2: Bộ 3 ML v0_1/v0_2 (8 trận Sentinel-1 RTC 10 m + GFS thật + Platt Sigmoid)
               </p>
             </div>
           </div>
@@ -163,7 +167,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            <span>Kiểm Định Độc Lập &amp; Bất Định</span>
+            <span>RF Cục Bộ (Damrey 2017)</span>
           </button>
           <button
             onClick={() => setActiveTab('ml_suite')}
@@ -174,7 +178,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
             }`}
           >
             <Sparkles className="w-4 h-4" />
-            <span>Bộ 3 ML (SHAP &amp; Replay 2021+)</span>
+            <span>Bộ 3 ML v0_2 (8 Trận S1 &amp; Platt)</span>
           </button>
           <button
             onClick={() => setActiveTab('predict')}
@@ -814,7 +818,7 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
                   <div className="p-4 rounded-2xl bg-slate-950/75 border border-emerald-800/50 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-emerald-300 uppercase">
-                        ML-3: Cảnh báo lũ 24/48/72h (LightGBM + Isotonic) • LOEO {mlSuite.ml3_temporal_warning.loeo_strong_events.detected_events}/{mlSuite.ml3_temporal_warning.loeo_strong_events.total_events} trận (Báo trước TB {mlSuite.ml3_temporal_warning.loeo_strong_events.average_lead_time_hours}h)
+                        ML-3: Cảnh báo lũ 24/48/72h (LightGBM + Platt Sigmoid / Isotonic) • LOEO {mlSuite.ml3_temporal_warning.loeo_strong_events.detected_events}/{mlSuite.ml3_temporal_warning.loeo_strong_events.total_events} trận (Báo trước TB {mlSuite.ml3_temporal_warning.loeo_strong_events.average_lead_time_hours}h)
                       </span>
                     </div>
 
