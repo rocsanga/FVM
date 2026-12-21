@@ -19,6 +19,7 @@ interface RiverEditorStudioPageProps {
 
 const STUDIO_MAP_STYLE = {
   version: 8 as const,
+  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
   sources: {
     'satellite': {
       type: 'raster' as const,
@@ -39,8 +40,14 @@ const STUDIO_MAP_STYLE = {
 export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ onBack }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const studioApplyRef = useRef<(() => Promise<boolean>) | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [isApplying, setIsApplying] = useState(false);
   const [applySuccess, setApplySuccess] = useState(false);
+
+  const registerStudioApply = useCallback((fn: () => Promise<boolean>) => {
+    studioApplyRef.current = fn;
+  }, []);
 
   // Khởi tạo MapLibre riêng cho trang Studio (không dùng chung với bản đồ chính)
   useEffect(() => {
@@ -64,7 +71,7 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
       try {
         await RiverLayersController.setupRiverLayers(map);
         const manager = RiverExportManager.getInstance();
-        await manager.applyToRuntimeMap(map);
+        await manager.applyToRuntimeMap(map, { force: true });
       } catch (err) {
         console.warn('Lỗi nạp base rivers trên studio map:', err);
       }
@@ -79,33 +86,47 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
     };
   }, []);
 
-  // Khi người dùng nhấn "Áp Dụng Vào Bản Đồ 3D", phát CustomEvent để bản đồ chính lắng nghe
-  const handleApplyToMainMap = useCallback(() => {
-    // Phát tín hiệu yêu cầu Studio tự động lưu tuyến đang vẽ dở (nếu có)
-    window.dispatchEvent(new CustomEvent('fvm:studio-request-apply', {
-      detail: { timestamp: Date.now() }
-    }));
-    window.dispatchEvent(new CustomEvent('fvm:river-data-updated', {
-      detail: { timestamp: Date.now() }
-    }));
-    window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
-      detail: { timestamp: Date.now() }
-    }));
-    setApplySuccess(true);
-    setTimeout(() => setApplySuccess(false), 3000);
-  }, []);
+  // Khi người dùng nhấn "Áp Dụng Về Bản Đồ Chính", chờ lưu & nạp chồng hoàn tất rồi đồng bộ tức thì về bản đồ chính
+  const handleApplyToMainMap = useCallback(async () => {
+    if (isApplying) return;
+    setIsApplying(true);
+    try {
+      if (studioApplyRef.current) {
+        await studioApplyRef.current();
+      } else {
+        const manager = RiverExportManager.getInstance();
+        if (mapRef.current) {
+          await manager.applyToRuntimeMap(mapRef.current, { force: true });
+        }
+        await manager.persistToProjectFileNow();
+        window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
+          detail: { force: true, timestamp: Date.now() }
+        }));
+      }
+      setApplySuccess(true);
+      setTimeout(() => setApplySuccess(false), 3000);
+    } catch (err) {
+      console.warn('[RiverEditorStudioPage] Lỗi áp dụng về bản đồ chính:', err);
+    } finally {
+      setIsApplying(false);
+    }
+  }, [isApplying]);
 
-  // Tự động đồng bộ sang bản đồ chính khi nhấn Trở Về
-  const handleBackToMainMap = useCallback(() => {
-    window.dispatchEvent(new CustomEvent('fvm:studio-request-apply', {
-      detail: { timestamp: Date.now() }
-    }));
-    window.dispatchEvent(new CustomEvent('fvm:river-data-updated', {
-      detail: { timestamp: Date.now() }
-    }));
-    window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
-      detail: { timestamp: Date.now() }
-    }));
+  // Tự động lưu & đồng bộ hoàn tất sang bản đồ chính trước khi nhấn Trở Về
+  const handleBackToMainMap = useCallback(async () => {
+    try {
+      if (studioApplyRef.current) {
+        await studioApplyRef.current();
+      } else {
+        const manager = RiverExportManager.getInstance();
+        await manager.persistToProjectFileNow();
+        window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
+          detail: { force: true, timestamp: Date.now() }
+        }));
+      }
+    } catch (err) {
+      console.warn('[RiverEditorStudioPage] Lỗi đồng bộ khi quay về bản đồ chính:', err);
+    }
     onBack();
   }, [onBack]);
 
@@ -143,10 +164,11 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
           )}
           <button
             onClick={handleApplyToMainMap}
-            className="px-2.5 sm:px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-600/30 transition whitespace-nowrap"
+            disabled={isApplying}
+            className="px-2.5 sm:px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-600/30 transition whitespace-nowrap"
           >
-            <span className="sm:hidden">⚡ Áp Dụng</span>
-            <span className="hidden sm:inline">⚡ Áp Dụng Về Bản Đồ Chính</span>
+            <span className="sm:hidden">{isApplying ? 'Đang áp dụng...' : '⚡ Áp Dụng'}</span>
+            <span className="hidden sm:inline">{isApplying ? '⏳ Đang Áp Dụng...' : '⚡ Áp Dụng Về Bản Đồ Chính'}</span>
           </button>
 
           <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/40 px-2 py-1 rounded-lg border border-amber-700/40 whitespace-nowrap">
@@ -164,8 +186,9 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
         {mapReady && mapRef.current && (
           <RiverEditorStudioModal
             isOpen={true}
-            onClose={onBack}
+            onClose={handleBackToMainMap}
             map={mapRef.current}
+            onRegisterApply={registerStudioApply}
           />
         )}
 

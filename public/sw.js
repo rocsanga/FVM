@@ -4,7 +4,7 @@
  * vẫn xem được bản đồ mẫu, hướng dẫn an toàn, bài học và kịch bản phát lại khi mất mạng.
  */
 
-const CACHE_VERSION = 'fvm-3d-khanhhoa-pwa-v1';
+const CACHE_VERSION = 'fvm-3d-khanhhoa-pwa-v2';
 const CORE_PRECACHE_URLS = [
   '/',
   '/index.html',

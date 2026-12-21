@@ -19,12 +19,12 @@
   "stats": {
     "riverSeedCells": 43747,
     "lakeSeedCells": 13984,
-    "oceanCells": 1058362,
-    "connectedFloodplainCells": 289518,
-    "pluvialPondingCells": 39609,
+    "oceanCells": 1059349,
+    "connectedFloodplainCells": 288308,
+    "pluvialPondingCells": 38843,
     "maxSpillRiseMeters": 16.0,
     "binaryRawBytes": 25700422,
-    "binaryGzipBytes": 3734064
+    "binaryGzipBytes": 3730160
   },
   "stations": [
     {

@@ -328,7 +328,7 @@ export class HydroFloodSpreadEngine {
 
     // Fallback: Dùng Cache IndexedDB + DecompressionStream trên main thread
     const meta = await OfflineCacheService.getOrFetch<HydroRasterMeta>(
-      'fvm_hydro_raster_meta_v3',
+      'fvm_hydro_raster_meta_v4',
       async () => {
         const res = await fetch('/data/hydro/fvm_hydro_raster_meta.json');
         if (!res.ok) throw new Error(`HTTP ${res.status} loading hydro raster meta`);
@@ -338,7 +338,7 @@ export class HydroFloodSpreadEngine {
     );
 
     const rawArrayBuffer = await OfflineCacheService.getOrFetch<ArrayBuffer>(
-      'fvm_hydro_raster_bin_v3',
+      'fvm_hydro_raster_bin_v4',
       async () => {
         const res = await fetch('/data/hydro/fvm_hydro_raster_90m.bin.gz');
         if (!res.ok) throw new Error(`HTTP ${res.status} loading hydro raster bin`);
@@ -363,8 +363,8 @@ export class HydroFloodSpreadEngine {
       this.initializeFromBinaryBuffer(rawArrayBuffer, meta);
     } catch (err) {
       // Nếu cache cũ bị lỗi định dạng thì xóa cache và tải lại 1 lần
-      await OfflineCacheService.delete('fvm_hydro_raster_bin_v3').catch(() => {});
-      await OfflineCacheService.delete('fvm_hydro_raster_meta_v3').catch(() => {});
+      await OfflineCacheService.delete('fvm_hydro_raster_bin_v4').catch(() => {});
+      await OfflineCacheService.delete('fvm_hydro_raster_meta_v4').catch(() => {});
       throw err;
     }
   }

@@ -1146,12 +1146,13 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     }
   }, []);
 
-  // Lắng nghe tín hiệu đồng bộ từ River Studio độc lập
+  // Lắng nghe tín hiệu đồng bộ từ River Studio độc lập (luôn force áp dụng + làm mới WebGL 3D)
   useEffect(() => {
     const handleApplyFromStudio = async () => {
       if (!mapRef.current) return;
       const manager = RiverExportManager.getInstance();
-      await manager.applyToRuntimeMap(mapRef.current);
+      await manager.applyToRuntimeMap(mapRef.current, { force: true });
+      RiverLayersController.refreshWaterSurfaceGeometry(mapRef.current);
       if (typeof mapRef.current.triggerRepaint === 'function') {
         mapRef.current.triggerRepaint();
       }

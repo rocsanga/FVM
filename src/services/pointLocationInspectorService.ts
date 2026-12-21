@@ -403,7 +403,7 @@ class PointLocationInspectorService {
   }
 
   /**
-   * Nạp các đa giác mặt nước hồ, đầm phá và vịnh ven bờ (khanhhoa_ninhthuan_water_surface_poly.geojson)
+   * Nạp các đa giác mặt nước hồ, đầm phá và vịnh ven bờ (khanhhoa_ninhthuan_water_surface_poly.geojson + hồ tùy biến River Studio)
    */
   public async ensureWaterBodiesLoaded(): Promise<void> {
     if (this.waterBodiesLoaded) return;
@@ -411,6 +411,61 @@ class PointLocationInspectorService {
 
     this.waterBodiesPromise = (async () => {
       try {
+        const mergeWaterBodies = (baseFeatures: WaterBodyPolygonFeature[], catalog: any) => {
+          const deletedIds = new Set<string>();
+          const deletedNames = new Set<string>();
+          if (Array.isArray(catalog?.deleted)) {
+            for (const d of catalog.deleted) {
+              if (d?.id !== undefined && d?.id !== null) deletedIds.add(String(d.id));
+              if (d?.name) deletedNames.add(String(d.name));
+            }
+          }
+          if (Array.isArray(catalog?.purgedIds)) {
+            for (const pid of catalog.purgedIds) {
+              if (pid !== undefined && pid !== null) deletedIds.add(String(pid));
+            }
+          }
+
+          const filteredBase = baseFeatures.filter((wb) => {
+            const id = wb.properties?.id;
+            const name = wb.properties?.name;
+            if (id && deletedIds.has(String(id))) return false;
+            if (name && deletedNames.has(String(name))) return false;
+            return true;
+          });
+
+          const customLakes: WaterBodyPolygonFeature[] = [];
+          if (Array.isArray(catalog?.lakes)) {
+            for (const l of catalog.lakes) {
+              const lid = l?.properties?.lake_id;
+              if (
+                lid !== undefined &&
+                (deletedIds.has(String(lid)) || deletedIds.has(`custom_lake_${lid}`))
+              ) {
+                continue;
+              }
+              if (l?.geometry?.type === 'Polygon' || l?.geometry?.type === 'MultiPolygon') {
+                customLakes.push({
+                  properties: {
+                    id: lid !== undefined ? `custom_lake_${lid}` : undefined,
+                    name: l.properties?.name,
+                    water_body_type:
+                      l.properties?.lake_type === 'reservoir'
+                        ? 'Hồ Chứa Thủy Lợi'
+                        : 'Hồ Tự Nhiên',
+                  },
+                  geometry: l.geometry,
+                });
+              }
+            }
+          }
+
+          return [...filteredBase, ...customLakes].map((wb) => ({
+            ...wb,
+            _bbox: wb.geometry ? computeGeometryBBox(wb.geometry.type, wb.geometry.coordinates) : undefined,
+          }));
+        };
+
         if (typeof window === 'undefined') {
           const nodeFs = 'fs';
           const nodePath = 'path';
@@ -420,29 +475,50 @@ class PointLocationInspectorService {
             process.cwd(),
             'public/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson'
           );
+          const catalogPath = path.resolve(
+            process.cwd(),
+            'public/data/hydro/river_studio_custom_catalog.json'
+          );
+          let baseFeats: WaterBodyPolygonFeature[] = [];
+          let catalog: any = null;
           if (fs.existsSync(filePath)) {
             const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
             if (Array.isArray(raw?.features)) {
-              this.waterBodies = raw.features.map((wb: WaterBodyPolygonFeature) => ({
-                ...wb,
-                _bbox: wb.geometry ? computeGeometryBBox(wb.geometry.type, wb.geometry.coordinates) : undefined,
-              }));
+              baseFeats = raw.features;
             }
           }
+          if (fs.existsSync(catalogPath)) {
+            try {
+              catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf-8'));
+            } catch {
+              catalog = null;
+            }
+          }
+          this.waterBodies = mergeWaterBodies(baseFeats, catalog);
           this.waterBodiesLoaded = true;
           return;
         }
 
-        const res = await fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson');
+        const [res, catRes] = await Promise.all([
+          fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson'),
+          fetch('/data/hydro/river_studio_custom_catalog.json').catch(() => null),
+        ]);
+        let baseFeats: WaterBodyPolygonFeature[] = [];
+        let catalog: any = null;
         if (res.ok) {
           const raw = await res.json();
           if (Array.isArray(raw?.features)) {
-            this.waterBodies = raw.features.map((wb: WaterBodyPolygonFeature) => ({
-              ...wb,
-              _bbox: wb.geometry ? computeGeometryBBox(wb.geometry.type, wb.geometry.coordinates) : undefined,
-            }));
+            baseFeats = raw.features;
           }
         }
+        if (catRes && catRes.ok) {
+          try {
+            catalog = await catRes.json();
+          } catch {
+            catalog = null;
+          }
+        }
+        this.waterBodies = mergeWaterBodies(baseFeats, catalog);
         this.waterBodiesLoaded = true;
       } catch (err) {
         console.warn('[PointLocationInspector] Không thể nạp khanhhoa_ninhthuan_water_surface_poly.geojson:', err);

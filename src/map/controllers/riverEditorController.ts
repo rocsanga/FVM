@@ -356,6 +356,17 @@ export class RiverEditorController {
     }
 
     // 4. Cập nhật vòng báo hiệu bắt dính
+    this.updateSnapIndicator(map, snappedCoord);
+  }
+
+  /**
+   * Cập nhật riêng vòng báo hiệu bắt dính DEM mà không phải nạp lại toàn bộ tuyến sông mỗi khi di chuột
+   */
+  public static updateSnapIndicator(
+    map: MapLibreMap,
+    snappedCoord: RiverVertex | null
+  ): void {
+    if (!map) return;
     const snapSource = map.getSource(EDITOR_SOURCES.SNAPPING_INDICATOR) as any;
     if (snapSource && typeof snapSource.setData === 'function') {
       const snapData = snappedCoord

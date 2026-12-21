@@ -31,6 +31,7 @@ interface ProjectHydroCatalogPayload {
   rivers?: CustomRiverFeature[];
   lakes?: CustomLakeFeature[];
   deleted?: DeletedFeatureItem[];
+  purgedIds?: string[];
 }
 
 function sanitizeDeletedItem(item: DeletedFeatureItem): DeletedFeatureItem {
@@ -47,6 +48,9 @@ export class RiverExportManager {
   private memoryCache: Map<number, CustomRiverFeature> = new Map();
   private deletedCache: Map<string | number, DeletedFeatureItem> = new Map();
   private lakesCache: Map<number, CustomLakeFeature> = new Map();
+  private purgedIds: Set<string> = new Set();
+  private pendingClearedRivers: any[] = [];
+  private pendingClearedLakes: any[] = [];
 
   // Cache dữ liệu gốc để không phải fetch lại mạng mỗi lần tẩy xóa
   private cachedBaseRivers: any = null;
@@ -54,6 +58,7 @@ export class RiverExportManager {
   private hasAppliedToRuntime = false;
   private mutationVersion = 1;
   private appliedVersionByMap = new WeakMap<MapLibreMap, number>();
+  private inFlightApplyByMap = new WeakMap<MapLibreMap, Promise<boolean>>();
 
   // Trạng thái đồng bộ catalog tầng dự án
   private projectCatalogLoaded = false;
@@ -261,6 +266,33 @@ export class RiverExportManager {
         const projectRivers = Array.isArray(payload.rivers) ? payload.rivers : [];
         const projectLakes = Array.isArray(payload.lakes) ? payload.lakes : [];
         const projectDeleted = Array.isArray(payload.deleted) ? payload.deleted : [];
+        const projectPurgedIds = Array.isArray(payload.purgedIds) ? payload.purgedIds : [];
+
+        let mergedAny = false;
+
+        // Dọn dẹp triệt để các đối tượng đã bị xóa vĩnh viễn khỏi dữ liệu gốc (không cho hiện lại từ localStorage cũ)
+        if (projectPurgedIds.length > 0) {
+          for (const rawPid of projectPurgedIds) {
+            if (rawPid === undefined || rawPid === null) continue;
+            const pid = String(rawPid);
+            this.purgedIds.add(pid);
+
+            // Gỡ khỏi deletedCache cũ nếu đã được dọn sạch khỏi file nền
+            if (this.deletedCache.delete(pid)) mergedAny = true;
+            const numPid = Number(pid);
+            if (!Number.isNaN(numPid) && this.deletedCache.delete(numPid)) mergedAny = true;
+
+            // Gỡ khỏi custom rivers / lakes nếu trùng ID đã bị xóa vĩnh viễn
+            if (!Number.isNaN(numPid)) {
+              if (this.memoryCache.delete(numPid)) mergedAny = true;
+              if (this.lakesCache.delete(numPid)) mergedAny = true;
+            }
+            if (pid.startsWith('custom_lake_')) {
+              const lid = Number(pid.replace('custom_lake_', ''));
+              if (!Number.isNaN(lid) && this.lakesCache.delete(lid)) mergedAny = true;
+            }
+          }
+        }
 
         const localWasEmpty =
           this.memoryCache.size === 0 &&
@@ -269,7 +301,8 @@ export class RiverExportManager {
         const projectIsEmpty =
           projectRivers.length === 0 &&
           projectLakes.length === 0 &&
-          projectDeleted.length === 0;
+          projectDeleted.length === 0 &&
+          projectPurgedIds.length === 0;
 
         // Nếu trình duyệt đang có dữ liệu cũ nhưng file dự án đang trống -> tự động sao lưu vào dự án
         if (!localWasEmpty && projectIsEmpty) {
@@ -277,7 +310,6 @@ export class RiverExportManager {
           return false;
         }
 
-        let mergedAny = false;
         for (const del of projectDeleted) {
           if (del && del.id !== undefined && del.id !== null && !this.deletedCache.has(del.id)) {
             this.deletedCache.set(del.id, sanitizeDeletedItem(del));
@@ -289,6 +321,7 @@ export class RiverExportManager {
           const isDel =
             this.deletedCache.has(id) ||
             this.deletedCache.has(String(id)) ||
+            this.purgedIds.has(String(id)) ||
             (river?.properties?.name ? this.deletedCache.has(river.properties.name) : false);
           if (id && !isDel && !this.memoryCache.has(id)) {
             if (Array.isArray(river.geometry?.coordinates) && river.geometry.coordinates.length > 2500) {
@@ -303,7 +336,9 @@ export class RiverExportManager {
           const isDel =
             this.deletedCache.has(id) ||
             this.deletedCache.has(String(id)) ||
-            this.deletedCache.has(`custom_lake_${id}`);
+            this.deletedCache.has(`custom_lake_${id}`) ||
+            this.purgedIds.has(String(id)) ||
+            this.purgedIds.has(`custom_lake_${id}`);
           if (id && !isDel && !this.lakesCache.has(id)) {
             this.lakesCache.set(id, lake);
             mergedAny = true;
@@ -347,11 +382,12 @@ export class RiverExportManager {
     if (typeof window === 'undefined' || typeof fetch !== 'function') return false;
     try {
       const payload: ProjectHydroCatalogPayload = {
-        version: 1,
+        version: 2,
         updatedAt: new Date().toISOString(),
         rivers: Array.from(this.memoryCache.values()),
         lakes: Array.from(this.lakesCache.values()),
         deleted: Array.from(this.deletedCache.values()).map(sanitizeDeletedItem),
+        purgedIds: Array.from(this.purgedIds),
       };
       const res = await fetch(PROJECT_CATALOG_API_URL, {
         method: 'POST',
@@ -431,8 +467,10 @@ export class RiverExportManager {
    * Xóa một hồ chứa khỏi thư viện đã lưu theo ID
    */
   public deleteLake(lakeId: number): boolean {
+    const existing = this.lakesCache.get(lakeId);
     const existed = this.lakesCache.delete(lakeId);
     if (existed) {
+      if (existing) this.pendingClearedLakes.push(existing);
       this.syncToStorage();
     }
     return existed;
@@ -472,8 +510,10 @@ export class RiverExportManager {
    * Xóa một tuyến sông khỏi thư viện đã lưu theo ID
    */
   public deleteRiver(hyrivId: number): boolean {
+    const existing = this.memoryCache.get(hyrivId);
     const existed = this.memoryCache.delete(hyrivId);
     if (existed) {
+      if (existing) this.pendingClearedRivers.push(existing);
       this.syncToStorage();
     }
     return existed;
@@ -500,16 +540,21 @@ export class RiverExportManager {
       deletedAt: new Date().toISOString(),
     }));
     // Nếu đối tượng cũng nằm trong memoryCache của sông tự vẽ, loại bỏ luôn
-    if (typeof id === 'number') {
-      this.memoryCache.delete(id);
+    const numericRiverId = typeof id === 'number' ? id : Number(id);
+    if (type === 'river' && !Number.isNaN(numericRiverId)) {
+      const existingRiv = this.memoryCache.get(numericRiverId);
+      if (existingRiv) this.pendingClearedRivers.push(existingRiv);
+      this.memoryCache.delete(numericRiverId);
     }
     if (type === 'lake') {
       const numericLakeId = typeof id === 'number'
         ? id
         : typeof id === 'string' && id.startsWith('custom_lake_')
         ? Number(id.replace('custom_lake_', ''))
-        : NaN;
+        : Number(id);
       if (!Number.isNaN(numericLakeId)) {
+        const existingLake = this.lakesCache.get(numericLakeId);
+        if (existingLake) this.pendingClearedLakes.push(existingLake);
         this.lakesCache.delete(numericLakeId);
       }
     }
@@ -719,8 +764,22 @@ export class RiverExportManager {
     const hyId = props?.hyriv_id;
     const strId = props?.id;
     const name = props?.name;
-    if (hyId !== undefined && (this.deletedCache.has(hyId) || this.deletedCache.has(String(hyId)))) return true;
-    if (strId !== undefined && (this.deletedCache.has(strId) || this.deletedCache.has(String(strId)))) return true;
+    if (
+      hyId !== undefined &&
+      (this.deletedCache.has(hyId) ||
+        this.deletedCache.has(String(hyId)) ||
+        this.purgedIds.has(String(hyId)))
+    ) {
+      return true;
+    }
+    if (
+      strId !== undefined &&
+      (this.deletedCache.has(strId) ||
+        this.deletedCache.has(String(strId)) ||
+        this.purgedIds.has(String(strId)))
+    ) {
+      return true;
+    }
     if (name && this.deletedCache.has(name)) return true;
     return false;
   }
@@ -730,12 +789,21 @@ export class RiverExportManager {
     const lakeId = props?.lake_id;
     const code = props?.reservoir_code;
     const name = props?.name;
-    if (strId !== undefined && (this.deletedCache.has(strId) || this.deletedCache.has(String(strId)))) return true;
+    if (
+      strId !== undefined &&
+      (this.deletedCache.has(strId) ||
+        this.deletedCache.has(String(strId)) ||
+        this.purgedIds.has(String(strId)))
+    ) {
+      return true;
+    }
     if (
       lakeId !== undefined &&
       (this.deletedCache.has(lakeId) ||
         this.deletedCache.has(String(lakeId)) ||
-        this.deletedCache.has(`custom_lake_${lakeId}`))
+        this.deletedCache.has(`custom_lake_${lakeId}`) ||
+        this.purgedIds.has(String(lakeId)) ||
+        this.purgedIds.has(`custom_lake_${lakeId}`))
     ) {
       return true;
     }
@@ -744,23 +812,104 @@ export class RiverExportManager {
     return false;
   }
 
-  public async applyToRuntimeMap(map: MapLibreMap): Promise<boolean> {
+  /**
+   * Tra cứu hình học đầy đủ (không bị cắt lát tile) của một tuyến sông nền
+   */
+  public async getBaseRiverFeature(
+    hyrivId?: number | string,
+    strId?: string,
+    name?: string
+  ): Promise<any | null> {
+    if (!this.cachedBaseRivers && typeof fetch === 'function') {
+      try {
+        const res = await fetch('/data/hydro/riveratlas_khanhhoa_ninhthuan.geojson');
+        if (res.ok) this.cachedBaseRivers = await res.json();
+      } catch {
+        // Bỏ qua
+      }
+    }
+    const features: any[] = this.cachedBaseRivers?.features || [];
+    if (features.length === 0) return null;
+    return (
+      features.find((f) => {
+        const p = f?.properties || {};
+        if (hyrivId !== undefined && hyrivId !== null && String(p.hyriv_id) === String(hyrivId)) return true;
+        if (strId && String(p.id) === String(strId)) return true;
+        if (name && p.name === name) return true;
+        return false;
+      }) || null
+    );
+  }
+
+  /**
+   * Tra cứu hình học đầy đủ (không bị cắt lát tile) của một hồ/đầm nền
+   */
+  public async getBaseLakeFeature(
+    id?: string | number,
+    name?: string
+  ): Promise<any | null> {
+    if (!this.cachedBaseWaterPoly && typeof fetch === 'function') {
+      try {
+        const res = await fetch('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson');
+        if (res.ok) this.cachedBaseWaterPoly = await res.json();
+      } catch {
+        // Bỏ qua
+      }
+    }
+    const features: any[] = this.cachedBaseWaterPoly?.features || [];
+    if (features.length === 0) return null;
+    return (
+      features.find((f) => {
+        const p = f?.properties || {};
+        if (id !== undefined && id !== null && String(p.id) === String(id)) return true;
+        if (name && p.name === name) return true;
+        return false;
+      }) || null
+    );
+  }
+
+  public async applyToRuntimeMap(
+    map: MapLibreMap,
+    options: { force?: boolean } = {}
+  ): Promise<boolean> {
+    if (!map) return false;
+    const force = Boolean(options.force);
+
+    // Chờ lượt áp dụng đang chạy trên cùng map (nếu có) để tránh xung đột setData đồng thời
+    const prevInFlight = this.inFlightApplyByMap.get(map);
+    if (prevInFlight) {
+      await prevInFlight.catch(() => false);
+    }
+
+    const runPromise = this.applyToRuntimeMapInternal(map, force).finally(() => {
+      if (this.inFlightApplyByMap.get(map) === runPromise) {
+        this.inFlightApplyByMap.delete(map);
+      }
+    });
+    this.inFlightApplyByMap.set(map, runPromise);
+    return runPromise;
+  }
+
+  private async applyToRuntimeMapInternal(map: MapLibreMap, force: boolean): Promise<boolean> {
     if (!map) return false;
 
-    // Tránh đọc lại localStorage & cập nhật lại MapLibre nếu dữ liệu không đổi trên cùng instance map
+    // Tránh đọc lại localStorage & cập nhật lại MapLibre nếu dữ liệu không đổi trên cùng instance map (trừ khi force=true)
     await this.ensureProjectCatalogLoaded();
-    if (this.appliedVersionByMap.get(map) === this.mutationVersion) {
+    if (!force && this.appliedVersionByMap.get(map) === this.mutationVersion) {
       return false;
     }
 
     const customFeatures = this.getSavedRivers().filter((r) => !this.isRiverDeleted(r.properties));
     const savedLakes = this.getSavedLakes().filter((l) => !this.isLakeDeleted(l.properties));
 
-    // Chỉ bỏ qua khi khởi động lần đầu hoàn toàn trống; nếu trước đó đã từng áp dụng thì vẫn phải cập nhật lại để khôi phục/xóa sạch
+    // Chỉ bỏ qua khi khởi động lần đầu hoàn toàn trống và không force
     if (
+      !force &&
       customFeatures.length === 0 &&
       savedLakes.length === 0 &&
       this.deletedCache.size === 0 &&
+      this.pendingClearedRivers.length === 0 &&
+      this.pendingClearedLakes.length === 0 &&
       !this.hasAppliedToRuntime
     ) {
       return false;
@@ -768,8 +917,8 @@ export class RiverExportManager {
 
     let appliedRivers = false;
     let appliedWaterPoly = false;
-    const deletedBaseRivers: any[] = [];
-    const deletedBaseLakes: any[] = [];
+    const deletedBaseRivers: any[] = [...this.pendingClearedRivers];
+    const deletedBaseLakes: any[] = [...this.pendingClearedLakes];
 
     try {
       // 1. Cập nhật Mạng Lưới Sông (RIVERS)
@@ -852,6 +1001,7 @@ export class RiverExportManager {
 
       // 3. Đồng bộ nguồn sông/hồ tùy biến & danh sách tẩy xóa vào động cơ mặt nước WebGL 3D (kể cả khi raster đang tải ngầm)
       if (
+        force ||
         customFeatures.length > 0 ||
         savedLakes.length > 0 ||
         deletedBaseRivers.length > 0 ||
@@ -865,7 +1015,7 @@ export class RiverExportManager {
           if (rivers.length > 0 || lakes.length > 0) {
             hydroFloodSpreadEngine.applyCustomHydroFeatures(rivers, lakes);
           }
-          if (cleared || rivers.length > 0 || lakes.length > 0) {
+          if (force || cleared || rivers.length > 0 || lakes.length > 0) {
             RiverLayersController.refreshWaterSurfaceGeometry(map);
           }
         };
@@ -886,9 +1036,14 @@ export class RiverExportManager {
         }
       }
 
-      this.hasAppliedToRuntime =
-        customFeatures.length > 0 || savedLakes.length > 0 || this.deletedCache.size > 0;
-      this.appliedVersionByMap.set(map, this.mutationVersion);
+      this.pendingClearedRivers = [];
+      this.pendingClearedLakes = [];
+
+      if (appliedRivers || appliedWaterPoly) {
+        this.hasAppliedToRuntime =
+          customFeatures.length > 0 || savedLakes.length > 0 || this.deletedCache.size > 0;
+        this.appliedVersionByMap.set(map, this.mutationVersion);
+      }
 
       if (typeof map.triggerRepaint === 'function') {
         map.triggerRepaint();

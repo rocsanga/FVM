@@ -68,21 +68,11 @@ export default function App() {
     setCurrentAppTab('map3d');
   };
 
-  // Lắng nghe event từ River Studio để hot-reload bản đồ chính
-  useEffect(() => {
-    const handleRiverDataUpdated = () => {
-      // TerrainMapEngine sẽ tự re-apply qua RiverExportManager
-      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
-    };
-    window.addEventListener('fvm:river-data-updated', handleRiverDataUpdated);
-    return () => window.removeEventListener('fvm:river-data-updated', handleRiverDataUpdated);
-  }, []);
-
-  // Tự động hot-reload bản đồ chính chỉ khi chuyển từ tab khác quay về Bản Đồ 3D
+  // Tự động hot-reload bản đồ chính khi chuyển từ tab khác (đặc biệt là River Studio) quay về Bản Đồ 3D
   const prevAppTabRef = useRef<'map3d' | 'hydrology' | 'river_studio'>(currentAppTab);
   useEffect(() => {
     if (currentAppTab === 'map3d' && prevAppTabRef.current !== 'map3d') {
-      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {}));
+      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', { detail: { force: true, timestamp: Date.now() } }));
     }
     prevAppTabRef.current = currentAppTab;
   }, [currentAppTab]);

@@ -98,7 +98,7 @@ export class RiverLayersController {
     try {
       const minorData = await SpatialDataLoader.loadGeoJson<any>(
         '/data/hydro/riveratlas_minor_s1_2.geojson',
-        'fvm_riveratlas_minor_v1'
+        'fvm_riveratlas_minor_v2'
       );
       const majorData = this.majorRiversCache.get(map);
       const src = map.getSource(RIVER_SOURCES.RIVERS) as any;
@@ -112,7 +112,7 @@ export class RiverLayersController {
         };
         src.setData(merged);
         this.minorRiversLoaded.add(map);
-        await RiverExportManager.getInstance().applyToRuntimeMap(map).catch(() => {});
+        await RiverExportManager.getInstance().applyToRuntimeMap(map, { force: true }).catch(() => {});
       }
     } catch (err) {
       console.warn('[RiverLayersController] Lỗi nạp lười sông cấp nhỏ:', err);
@@ -149,8 +149,8 @@ export class RiverLayersController {
     let riversData: any = null;
     try {
       const [waterLoaded, majorRiversLoaded] = await Promise.all([
-        SpatialDataLoader.loadGeoJson<any>('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson', 'fvm_water_poly_v1'),
-        SpatialDataLoader.loadGeoJson<any>('/data/hydro/riveratlas_major_s3plus.geojson', 'fvm_riveratlas_major_v1'),
+        SpatialDataLoader.loadGeoJson<any>('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson', 'fvm_water_poly_v2'),
+        SpatialDataLoader.loadGeoJson<any>('/data/hydro/riveratlas_major_s3plus.geojson', 'fvm_riveratlas_major_v2'),
       ]);
       waterPolyData = waterLoaded;
       riversData = majorRiversLoaded;
@@ -574,26 +574,30 @@ export class RiverLayersController {
             });
           }
 
-          if (!map.getLayer(RIVER_LAYERS.BATHY_LABELS)) {
-            map.addLayer({
-              id: RIVER_LAYERS.BATHY_LABELS,
-              type: 'symbol',
-              source: RIVER_SOURCES.BATHYMETRY,
-              layout: {
-                visibility: showBathymetry ? 'visible' : 'none',
-                'text-field': ['get', 'name'],
-                'text-size': 11,
-                'text-font': ['Noto Sans Bold'],
-                'text-offset': [0, 1.3],
-                'text-anchor': 'top',
-                'text-allow-overlap': true,
-              },
-              paint: {
-                'text-color': '#fecdd3',
-                'text-halo-color': '#881337',
-                'text-halo-width': 2,
-              },
-            });
+          try {
+            if (!map.getLayer(RIVER_LAYERS.BATHY_LABELS)) {
+              map.addLayer({
+                id: RIVER_LAYERS.BATHY_LABELS,
+                type: 'symbol',
+                source: RIVER_SOURCES.BATHYMETRY,
+                layout: {
+                  visibility: showBathymetry ? 'visible' : 'none',
+                  'text-field': ['get', 'name'],
+                  'text-size': 11,
+                  'text-font': ['Noto Sans Bold'],
+                  'text-offset': [0, 1.3],
+                  'text-anchor': 'top',
+                  'text-allow-overlap': true,
+                },
+                paint: {
+                  'text-color': '#fecdd3',
+                  'text-halo-color': '#881337',
+                  'text-halo-width': 2,
+                },
+              });
+            }
+          } catch (e) {
+            console.warn('Lỗi thêm lớp BATHY_LABELS:', e);
           }
         }
       } catch (err) {
@@ -745,7 +749,7 @@ export class RiverLayersController {
 
     // Tự động nạp chồng các sông & hồ tùy biến đã lưu từ River Studio
     try {
-      await RiverExportManager.getInstance().applyToRuntimeMap(map);
+      await RiverExportManager.getInstance().applyToRuntimeMap(map, { force: true });
     } catch (e) {
       console.warn('Lỗi tự động nạp RiverExportManager vào bản đồ:', e);
     }

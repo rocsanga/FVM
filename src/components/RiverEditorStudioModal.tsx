@@ -64,12 +64,14 @@ interface RiverEditorStudioModalProps {
   isOpen: boolean;
   onClose: () => void;
   map: MapLibreMap | null;
+  onRegisterApply?: (fn: () => Promise<boolean>) => void;
 }
 
 export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   isOpen,
   onClose,
-  map
+  map,
+  onRegisterApply
 }) => {
   // Engine tham chiếu duy nhất trong suốt vòng đời session
   const engineRef = useRef<RiverDrawingEngine>(new RiverDrawingEngine());
@@ -126,13 +128,19 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setDeletedFeatures(exportManager.getDeletedFeatures());
   }, [exportManager]);
 
+  // Lưu tạm ID sông/hồ nền đang mở sửa để chỉ xóa bản gốc khi người dùng bấm Lưu/Áp dụng
+  const pendingReplaceBaseRiverRef = useRef<{ id: string | number; name: string } | null>(null);
+  const pendingReplaceBaseLakeRef = useRef<{ id: string | number; name: string } | null>(null);
+
   // Đồng bộ hình học tuyến đang vẽ lên MapLibre Layers
   const syncToMap = useCallback(
     (snappedCoord: RiverVertex | null = null) => {
       if (!map) return;
-      const currentVerts = useSplineSmooth && vertices.length >= 3
-        ? engineRef.current.getSmoothedVertices()
-        : vertices;
+      // Tuyến đã có mật độ điểm dày (> 350 đỉnh) không cần nội suy nhân 6 lần để tránh đơ/lỗi WebGL
+      const currentVerts =
+        useSplineSmooth && vertices.length >= 3 && vertices.length <= 350
+          ? engineRef.current.getSmoothedVertices()
+          : vertices;
       RiverEditorController.updateEditorGeometries(
         map,
         currentVerts,
@@ -145,9 +153,16 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
   const handleUpdateSavedLakeRef = useRef<() => Promise<void>>(() => Promise.resolve());
   const handleSaveCurrentRiverRef = useRef<() => Promise<void>>(() => Promise.resolve());
-  const handleApplyTo3DMapRef = useRef<() => Promise<void>>(() => Promise.resolve());
+  const handleApplyTo3DMapRef = useRef<() => Promise<boolean>>(() => Promise.resolve(false));
   const handleEditSavedLakeRef = useRef<(lake: CustomLakeFeature) => void>(() => {});
   const handleEditSavedRiverRef = useRef<(river: CustomRiverFeature) => void>(() => {});
+
+  // Đăng ký hàm Áp Dụng cho trang Studio cha (RiverEditorStudioPage)
+  useEffect(() => {
+    if (onRegisterApply) {
+      onRegisterApply(() => handleApplyTo3DMapRef.current());
+    }
+  }, [onRegisterApply]);
 
   // Khởi tạo Editor Layers trên Map khi Modal mở
   useEffect(() => {
@@ -162,7 +177,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       await exportManager.ensureProjectCatalogLoaded();
       if (cancelled) return;
       refreshCatalogs();
-      await exportManager.applyToRuntimeMap(map);
+      await exportManager.applyToRuntimeMap(map, { force: true });
     })();
 
     const handleStudioRequestApply = async () => {
@@ -234,6 +249,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     if (!isOpen || !map) return;
 
     const onMapClick = async (e: MapMouseEvent) => {
+      try {
       const lon = Math.round(e.lngLat.lng * 100000) / 100000;
       const lat = Math.round(e.lngLat.lat * 100000) / 100000;
 
@@ -267,13 +283,18 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
           // Nếu click trúng sông hoặc hồ có sẵn trên bản đồ -> Tẩy xóa đối tượng
           const p = hit.properties || {};
-          const isRiver = hit.geometry?.type === 'LineString' || hit.layer.id.includes('river');
-          const id = p.hyriv_id || p.id || p.name || `feature_${Date.now()}`;
+          const isRiver =
+            hit.geometry?.type === 'LineString' ||
+            hit.geometry?.type === 'MultiLineString' ||
+            hit.layer.id.includes('river');
+          const id = isRiver
+            ? (p.hyriv_id ?? p.id ?? p.name ?? `river_${Date.now()}`)
+            : (p.id ?? (p.lake_id ? `custom_lake_${p.lake_id}` : undefined) ?? p.name ?? `lake_${Date.now()}`);
           const name = p.name || p.river_system || (isRiver ? `Nhánh Sông #${id}` : `Hồ Chứa #${id}`);
           const type: 'river' | 'lake' = isRiver ? 'river' : 'lake';
 
           exportManager.eraseFeature(id, name, type);
-          await exportManager.applyToRuntimeMap(map);
+          await exportManager.applyToRuntimeMap(map, { force: true });
           refreshCatalogs();
           RiverEditorController.updateEraserHighlight(map, null);
 
@@ -300,24 +321,51 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           const hit = hits[0];
           const p = hit.properties || {};
 
-          // 2A. Nếu click trúng Hồ Chứa / Mặt Nước (Polygon)
-          if (hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL || hit.geometry?.type === 'Polygon') {
-            const lakeId = p.lake_id ? Number(p.lake_id) : (typeof p.id === 'number' ? p.id : nextStudioFeatureId(800000));
-            const existingSaved = exportManager.getLakeById(lakeId);
-            if (existingSaved) {
-              handleEditSavedLakeRef.current(existingSaved);
-              RiverEditorController.updateEraserHighlight(map, null);
+          // 2A. Nếu click trúng Hồ Chứa / Mặt Nước (Polygon / MultiPolygon)
+          if (
+            hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL ||
+            hit.geometry?.type === 'Polygon' ||
+            hit.geometry?.type === 'MultiPolygon'
+          ) {
+            const parsedCustomLakeId =
+              p.lake_id !== undefined && p.lake_id !== null
+                ? Number(p.lake_id)
+                : typeof p.id === 'string' && p.id.startsWith('custom_lake_')
+                ? Number(p.id.replace('custom_lake_', ''))
+                : NaN;
+
+            if (!Number.isNaN(parsedCustomLakeId)) {
+              const existingSaved = exportManager.getLakeById(parsedCustomLakeId);
+              if (existingSaved) {
+                pendingReplaceBaseLakeRef.current = null;
+                handleEditSavedLakeRef.current(existingSaved);
+                RiverEditorController.updateEraserHighlight(map, null);
+                return;
+              }
+            }
+
+            // Tra cứu hình học đầy đủ từ dữ liệu gốc để tránh cắt lát tile
+            const fullBaseLake = await exportManager.getBaseLakeFeature(p.id, p.name);
+            const rawGeom = (fullBaseLake?.geometry || hit.geometry) as any;
+            let polygonCoords: any = null;
+            if (rawGeom?.type === 'Polygon' && Array.isArray(rawGeom.coordinates)) {
+              polygonCoords = rawGeom.coordinates;
+            } else if (rawGeom?.type === 'MultiPolygon' && Array.isArray(rawGeom.coordinates?.[0])) {
+              polygonCoords = rawGeom.coordinates[0];
+            }
+            if (!polygonCoords) {
+              setStatusMessage('Không thể đọc hình học mặt nước này để chỉnh sửa.');
+              setStatusType('warn');
               return;
             }
 
-            // Nạp từ hồ có sẵn trong lớp nền sang hồ tùy biến để người dùng sửa đổi
-            const coords = (hit.geometry as any)?.coordinates;
+            const lakeId = nextStudioFeatureId(800000);
             const lakeToEdit: CustomLakeFeature = {
               type: 'Feature',
               properties: {
                 lake_id: lakeId,
                 name: p.name || `Hồ #${lakeId}`,
-                lake_type: (p.water_body_type && p.water_body_type.includes('đầm')) ? 'natural' : 'reservoir',
+                lake_type: (p.water_body_type && String(p.water_body_type).toLowerCase().includes('đầm')) ? 'natural' : 'reservoir',
                 basin_name: p.basin_name || 'Lưu Vực Tỉnh',
                 province: p.province || 'Khánh Hòa',
                 area_km2: p.area_km2 ? Number(p.area_km2) : 1.2,
@@ -329,33 +377,56 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
               },
               geometry: {
                 type: 'Polygon',
-                coordinates: coords || []
+                coordinates: polygonCoords
               }
             };
 
             exportManager.saveLake(lakeToEdit);
             if (p.id) {
+              pendingReplaceBaseLakeRef.current = { id: p.id, name: lakeToEdit.properties.name };
               exportManager.eraseFeature(p.id, lakeToEdit.properties.name, 'lake');
-              await exportManager.applyToRuntimeMap(map);
+              await exportManager.applyToRuntimeMap(map, { force: true });
+              refreshCatalogs();
             }
             handleEditSavedLakeRef.current(lakeToEdit);
             RiverEditorController.updateEraserHighlight(map, null);
             return;
           }
 
-          // 2B. Nếu click trúng Tuyến Sông (LineString)
-          const coords = hit.geometry && hit.geometry.type === 'LineString'
-            ? (hit.geometry as any).coordinates
-            : null;
+          // 2B. Nếu click trúng Tuyến Sông (LineString hoặc MultiLineString bị cắt lát tile)
+          const parsedHyrivId =
+            p.hyriv_id !== undefined && p.hyriv_id !== null && !Number.isNaN(Number(p.hyriv_id))
+              ? Number(p.hyriv_id)
+              : NaN;
 
-          if (coords && Array.isArray(coords) && coords.length >= 2) {
-            const hyrivId = p.hyriv_id ? Number(p.hyriv_id) : nextStudioFeatureId(930000);
-            const existingSavedRiver = p.hyriv_id ? exportManager.getRiverById(hyrivId) : undefined;
+          if (!Number.isNaN(parsedHyrivId)) {
+            const existingSavedRiver = exportManager.getRiverById(parsedHyrivId);
             if (existingSavedRiver) {
+              pendingReplaceBaseRiverRef.current = null;
               handleEditSavedRiverRef.current(existingSavedRiver);
               RiverEditorController.updateEraserHighlight(map, null);
               return;
             }
+          }
+
+          // Ưu tiên lấy hình học đầy đủ từ dữ liệu nền (không bị cắt bởi tile MapLibre)
+          const fullBaseRiver = await exportManager.getBaseRiverFeature(p.hyriv_id, p.id, p.name);
+          const rawGeom = (fullBaseRiver?.geometry || hit.geometry) as any;
+          let coords: any[] | null = null;
+          if (rawGeom?.type === 'LineString' && Array.isArray(rawGeom.coordinates)) {
+            coords = rawGeom.coordinates;
+          } else if (rawGeom?.type === 'MultiLineString' && Array.isArray(rawGeom.coordinates)) {
+            // Lấy nhánh dài nhất nếu MapLibre tách MultiLineString qua ranh tile
+            coords = rawGeom.coordinates.reduce(
+              (best: any[], cur: any[]) => (Array.isArray(cur) && cur.length > best.length ? cur : best),
+              []
+            );
+          }
+
+          if (coords && Array.isArray(coords) && coords.length >= 2) {
+            const hyrivId = !Number.isNaN(parsedHyrivId)
+              ? parsedHyrivId
+              : nextStudioFeatureId(930000);
             const riverToEdit: CustomRiverFeature = {
               type: 'Feature',
               properties: {
@@ -377,12 +448,22 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
               geometry: {
                 type: 'LineString',
                 coordinates: coords.map((c: any) => [
-                  c[0],
-                  c[1],
-                  c[2] !== undefined ? c[2] : snappingService.sampleElevation(c[0], c[1])
+                  Number(c[0]),
+                  Number(c[1]),
+                  c[2] !== undefined ? Number(c[2]) : snappingService.sampleElevation(Number(c[0]), Number(c[1]))
                 ])
               }
             };
+
+            // Ghi nhận tuyến sông gốc để chỉ thay thế khi người dùng bấm Lưu / Áp dụng (tránh mất sông khi hủy)
+            if (p.hyriv_id || p.id) {
+              pendingReplaceBaseRiverRef.current = {
+                id: p.hyriv_id ?? p.id,
+                name: p.name || riverToEdit.properties.name,
+              };
+            } else {
+              pendingReplaceBaseRiverRef.current = null;
+            }
 
             // Nạp vào engine
             engineRef.current.loadFromFeature(riverToEdit);
@@ -391,19 +472,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             setEditingSavedRiverId(hyrivId);
             setEditingSavedLakeId(null);
 
-            // Tự động ẩn tuyến sông gốc để tránh trùng lặp
-            if (p.hyriv_id) {
-              exportManager.eraseFeature(p.hyriv_id, riverToEdit.properties.name, 'river');
-              await exportManager.applyToRuntimeMap(map);
-              refreshCatalogs();
-            }
-
             // Chuyển sang chế độ chọn đỉnh để người dùng uốn nắn ngay
             setActiveTool('select');
             setActiveDrawerTab('attributes');
             RiverEditorController.updateEraserHighlight(map, null);
 
-            setStatusMessage(`Đã nạp tuyến "${riverToEdit.properties.name}" vào Studio! Bạn có thể chọn và kéo các đỉnh để nắn dòng ngay.`);
+            setStatusMessage(`Đã nạp tuyến "${riverToEdit.properties.name}" vào Studio! Kéo đỉnh để nắn dòng rồi bấm Cập Nhật hoặc Áp Dụng.`);
             setStatusType('success');
             return;
           }
@@ -422,7 +496,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
             const idx = hit.properties?.index;
             if (typeof idx === 'number') {
               setSelectedVertexIndex(idx);
-              setStatusMessage(`Đã chọn đỉnh #${idx + 1} (Cao độ: ${vertices[idx]?.[2] ?? 0}m). Bấm Delete để xóa hoặc kéo chuột để dời.`);
+              setStatusMessage(`Đã chọn đỉnh #${idx + 1} (Cao độ: ${vertices[idx]?.[2] ?? 0}m). Bấm Delete để xóa hoặc click vị trí mới để dời.`);
               setStatusType('info');
               return;
             }
@@ -487,9 +561,15 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         setStatusType('info');
         return;
       }
+      } catch (err) {
+        console.warn('[RiverEditorStudioModal] Lỗi xử lý click trên bản đồ Studio:', err);
+        setStatusMessage('Không thể chọn đối tượng tại vị trí này, vui lòng thử lại.');
+        setStatusType('warn');
+      }
     };
 
     const onMapMouseMove = (e: MapMouseEvent) => {
+      try {
       const lon = Math.round(e.lngLat.lng * 100000) / 100000;
       const lat = Math.round(e.lngLat.lat * 100000) / 100000;
       const ele = snappingService.sampleElevation(lon, lat);
@@ -510,7 +590,10 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           const hit = hits[0];
           RiverEditorController.updateEraserHighlight(map, hit, 'eraser');
           const p = hit.properties || {};
-          const isRiver = hit.geometry?.type === 'LineString' || hit.layer.id.includes('river');
+          const isRiver =
+            hit.geometry?.type === 'LineString' ||
+            hit.geometry?.type === 'MultiLineString' ||
+            hit.layer.id.includes('river');
           setStatusMessage(`🚨 Tẩy Xóa: Click để xóa ${isRiver ? 'sông' : 'hồ'} "${p.name || p.river_system || 'không tên'}"`);
           setStatusType('warn');
         } else {
@@ -532,7 +615,10 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           const hit = hits[0];
           RiverEditorController.updateEraserHighlight(map, hit, 'pick');
           const p = hit.properties || {};
-          const isLake = hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL || hit.geometry?.type === 'Polygon';
+          const isLake =
+            hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL ||
+            hit.geometry?.type === 'Polygon' ||
+            hit.geometry?.type === 'MultiPolygon';
           setStatusMessage(`🔍 Chọn ${isLake ? 'Hồ' : 'Sông'}: Click để nắn sửa / đổi tên "${p.name || (isLake ? 'Hồ' : 'Sông')}"`);
           setStatusType('info');
         } else {
@@ -551,7 +637,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
       if (autoValleySnap && activeTool === 'draw') {
         const valleyPoint = snappingService.snapToValley(lon, lat, 45);
-        syncToMap(valleyPoint);
+        RiverEditorController.updateSnapIndicator(map, valleyPoint);
+      } else {
+        RiverEditorController.updateSnapIndicator(map, null);
+      }
+      } catch {
+        // Tránh làm gián đoạn render khi di chuột
       }
     };
 
@@ -644,6 +735,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
   const handleClear = () => {
     if (confirm('Bạn có chắc chắn muốn xóa trắng tuyến sông đang vẽ không?')) {
+      pendingReplaceBaseRiverRef.current = null;
       engineRef.current.clear();
       setVertices([]);
       setProperties(engineRef.current.getProperties());
@@ -709,7 +801,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
     // Áp dụng vào map
     if (map) {
-      await exportManager.applyToRuntimeMap(map);
+      await exportManager.applyToRuntimeMap(map, { force: true });
       RiverEditorController.updateLakePreview(map, []);
       RiverEditorController.clearEditorLayers(map);
     }
@@ -742,7 +834,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setLakeProperties(updatedLake.properties);
     refreshCatalogs();
     if (map) {
-      await exportManager.applyToRuntimeMap(map);
+      await exportManager.applyToRuntimeMap(map, { force: true });
     }
     setStatusMessage(`Đã cập nhật thành công tên & thuộc tính hồ "${updatedName}"!`);
     setStatusType('success');
@@ -761,6 +853,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   handleEditSavedLakeRef.current = handleEditSavedLake;
 
   const handleCancelEditingLake = () => {
+    pendingReplaceBaseLakeRef.current = null;
     setEditingSavedLakeId(null);
     setLakeProperties({
       lake_id: nextStudioFeatureId(800000),
@@ -782,9 +875,12 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const handleDeleteSavedLake = async (lakeId: number) => {
     if (confirm('Bạn có chắc chắn muốn xóa hồ này khỏi thư viện?')) {
       exportManager.deleteLake(lakeId);
+      if (editingSavedLakeId === lakeId) {
+        setEditingSavedLakeId(null);
+      }
       refreshCatalogs();
       if (map) {
-        await exportManager.applyToRuntimeMap(map);
+        await exportManager.applyToRuntimeMap(map, { force: true });
       }
       setStatusMessage('Đã xóa hồ thành công.');
       setStatusType('warn');
@@ -808,13 +904,19 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       setStatusType('warn');
       return;
     }
-    const feature = engineRef.current.toGeoJsonFeature(useSplineSmooth);
+    const shouldSmooth = useSplineSmooth && vertices.length >= 3 && vertices.length <= 350;
+    const feature = engineRef.current.toGeoJsonFeature(shouldSmooth);
+    if (pendingReplaceBaseRiverRef.current) {
+      const pending = pendingReplaceBaseRiverRef.current;
+      exportManager.eraseFeature(pending.id, pending.name, 'river');
+      pendingReplaceBaseRiverRef.current = null;
+    }
     exportManager.saveRiver(feature);
     refreshCatalogs();
 
     // Nạp chồng tức thời vào bản đồ
     if (map) {
-      await exportManager.applyToRuntimeMap(map);
+      await exportManager.applyToRuntimeMap(map, { force: true });
     }
 
     setStatusMessage(`Đã lưu ${editingSavedRiverId ? 'cập nhật' : ''} tuyến "${feature.properties.name}" (${feature.properties.length_km} km) thành công.`);
@@ -826,7 +928,8 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const handleSaveAsNewCopy = async () => {
     if (vertices.length < 2) return;
     const newId = nextStudioFeatureId(940000);
-    const newFeature = engineRef.current.toGeoJsonFeature(useSplineSmooth);
+    const shouldSmooth = useSplineSmooth && vertices.length >= 3 && vertices.length <= 350;
+    const newFeature = engineRef.current.toGeoJsonFeature(shouldSmooth);
     newFeature.properties.hyriv_id = newId;
     newFeature.properties.name = `${newFeature.properties.name} (Bản sao)`;
     exportManager.saveRiver(newFeature);
@@ -835,35 +938,50 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setProperties({ ...newFeature.properties });
 
     if (map) {
-      await exportManager.applyToRuntimeMap(map);
+      await exportManager.applyToRuntimeMap(map, { force: true });
     }
 
     setStatusMessage(`Đã lưu thành tuyến mới: "${newFeature.properties.name}" (#${newId}).`);
     setStatusType('success');
   };
 
-  // Áp dụng tất cả vào sa bàn 3D
-  const handleApplyTo3DMap = async () => {
-    if (!map) return;
-    if (vertices.length >= 2) {
-      await handleSaveCurrentRiver();
-    }
-    if (editingSavedLakeId) {
-      await handleUpdateSavedLake();
-    }
-    const success = await exportManager.applyToRuntimeMap(map);
-    await exportManager.persistToProjectFileNow();
-    // Luôn phát tín hiệu đồng bộ tức thì sang bản đồ chính
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('fvm:river-data-updated', { detail: { timestamp: Date.now() } }));
-      window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', { detail: { timestamp: Date.now() } }));
-    }
-    if (success) {
-      setStatusMessage(`Đã áp dụng các tuyến sông tùy chỉnh & loại bỏ đối tượng đã tẩy xóa vào sa bàn 3D!`);
+  // Áp dụng tất cả vào sa bàn 3D (cả bản đồ Studio lẫn bản đồ chính 3D)
+  const handleApplyTo3DMap = async (): Promise<boolean> => {
+    try {
+      if (vertices.length >= 2) {
+        await handleSaveCurrentRiver();
+      }
+      if (lakeVertices.length >= 3) {
+        await handleFinishLake();
+      } else if (editingSavedLakeId) {
+        await handleUpdateSavedLake();
+      }
+      let studioApplied = false;
+      if (map) {
+        studioApplied = await exportManager.applyToRuntimeMap(map, { force: true });
+      }
+      await exportManager.persistToProjectFileNow();
+      refreshCatalogs();
+
+      // Luôn phát tín hiệu đồng bộ tức thì (force=true) sang bản đồ 3D chính
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('fvm:apply-river-to-main', {
+          detail: { force: true, timestamp: Date.now() }
+        }));
+      }
+
+      const riverCount = exportManager.getSavedRivers().length;
+      const lakeCount = exportManager.getSavedLakes().length;
+      setStatusMessage(
+        `Đã áp dụng thành công ${riverCount} tuyến sông & ${lakeCount} hồ tùy biến lên bản đồ 3D!`
+      );
       setStatusType('success');
-    } else {
-      setStatusMessage(`Đã đồng bộ bản đồ.`);
-      setStatusType('info');
+      return studioApplied || true;
+    } catch (err) {
+      console.warn('[RiverEditorStudioModal] Lỗi áp dụng lên bản đồ 3D:', err);
+      setStatusMessage('Có lỗi khi áp dụng lên bản đồ 3D, vui lòng thử lại.');
+      setStatusType('warn');
+      return false;
     }
   };
   handleApplyTo3DMapRef.current = handleApplyTo3DMap;
@@ -896,6 +1014,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
 
   // Hủy chế độ chỉnh sửa tuyến đã lưu
   const handleCancelEditingSaved = () => {
+    pendingReplaceBaseRiverRef.current = null;
     engineRef.current.clear();
     setVertices([]);
     setProperties(engineRef.current.getProperties());
@@ -918,7 +1037,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       }
       refreshCatalogs();
       if (map) {
-        await exportManager.applyToRuntimeMap(map);
+        await exportManager.applyToRuntimeMap(map, { force: true });
       }
       setStatusMessage(`Đã xóa vĩnh viễn tuyến sông "${riverName}".`);
       setStatusType('warn');
@@ -962,7 +1081,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     exportManager.restoreFeature(id);
     refreshCatalogs();
     if (map) {
-      await exportManager.applyToRuntimeMap(map);
+      await exportManager.applyToRuntimeMap(map, { force: true });
     }
     setStatusMessage(`Đã khôi phục thành công đối tượng #${id} về bản đồ 3D!`);
     setStatusType('success');
@@ -974,7 +1093,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       exportManager.restoreAllFeatures();
       refreshCatalogs();
       if (map) {
-        await exportManager.applyToRuntimeMap(map);
+        await exportManager.applyToRuntimeMap(map, { force: true });
       }
       setStatusMessage('Đã khôi phục toàn bộ đối tượng thủy văn về nguyên trạng ban đầu!');
       setStatusType('success');
@@ -1008,7 +1127,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         const res = exportManager.importFromGeoJsonString(content);
         if (res.success) {
           refreshCatalogs();
-          if (map) await exportManager.applyToRuntimeMap(map);
+          if (map) await exportManager.applyToRuntimeMap(map, { force: true });
           await exportManager.persistToProjectFileNow();
           setStatusMessage(`Đã nhập thành công ${res.count} đối tượng sông/hồ và đồng bộ lên toàn bản đồ.`);
           setStatusType('success');

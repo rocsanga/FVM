@@ -1827,7 +1827,36 @@ async function testModule19(): Promise<TestResult> {
     assert(exportManager.getLakeById(testLakeId) === undefined, 'deleteLake phải xóa sạch hồ khỏi bộ nhớ');
     assertions += 4;
 
-    details.push(`RiverExportManager: Chỉnh sửa lại tuyến đã lưu, Đổi tên & cập nhật hồ chứa, Tẩy xóa sông/hồ tùy ý & Khôi phục nguyên trạng`);
+    // Kiểm thử áp dụng lên bản đồ với force=true (mô phỏng bấm "Áp Dụng Vào Bản Đồ 3D" liên tiếp)
+    let setDataCalls = 0;
+    const mockMap: any = {
+      getSource: (srcId: string) => {
+        if (srcId === RIVER_SOURCES.RIVERS || srcId === RIVER_SOURCES.WATER_POLY) {
+          return {
+            setData: () => {
+              setDataCalls++;
+            }
+          };
+        }
+        return null;
+      },
+      triggerRepaint: () => {},
+    };
+    const firstApply = await exportManager.applyToRuntimeMap(mockMap, { force: true });
+    const secondApply = await exportManager.applyToRuntimeMap(mockMap, { force: true });
+    assert(firstApply === true && secondApply === true && setDataCalls >= 4, 'applyToRuntimeMap với force=true phải luôn nạp chồng được sông & hồ lên bản đồ');
+
+    // Kiểm thử tính sạch sẽ của dữ liệu sông/hồ đã xóa và bảo toàn sông/hồ đã tạo
+    const studioCatalogPath = path.join(PUBLIC_DATA_DIR, 'hydro', 'river_studio_custom_catalog.json');
+    const studioCatalog = JSON.parse(fs.readFileSync(studioCatalogPath, 'utf-8'));
+    assert(studioCatalog.rivers.length === 6, `Phải giữ nguyên 6 tuyến sông đã tạo (thực tế: ${studioCatalog.rivers.length})`);
+    assert(studioCatalog.lakes.length === 14, `Phải giữ nguyên 14 hồ đã tạo và loại bỏ hồ đã xóa 820485 (thực tế: ${studioCatalog.lakes.length})`);
+    assert(!studioCatalog.lakes.some((l: any) => l.properties?.lake_id === 820485), 'Hồ 820485 đã xóa không được tồn tại trong catalog.lakes');
+    const baseWaterJson = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'hydro', 'khanhhoa_ninhthuan_water_surface_poly.geojson'), 'utf-8'));
+    assert(!baseWaterJson.features.some((f: any) => f.properties?.id === 'water_poly_lake_179444' || f.properties?.id === 'water_poly_lake_1400986'), 'Các hồ nền đã xóa không được tồn tại lại trong water_surface_poly.geojson');
+    assertions += 5;
+
+    details.push(`RiverExportManager: Chỉnh sửa lại tuyến đã lưu, Áp dụng lên bản đồ (force hot-reload), Dọn sạch sông/hồ đã xóa & Giữ nguyên 6 sông + 14 hồ đã tạo`);
 
     // 5. Kiểm thử RiverEditorController (7 lớp đồ họa & Eraser Highlight)
     assert(Boolean(EDITOR_SOURCES.PREVIEW_LINE && EDITOR_SOURCES.VERTICES && EDITOR_SOURCES.ERASER_TARGET), 'EDITOR_SOURCES phải khai báo đầy đủ');
@@ -2149,7 +2178,7 @@ async function testModule20(): Promise<TestResult> {
         mountainSnap.flood.isFlooded === false,
       `Đỉnh núi Hòn Bà phải phân loại Vùng núi / Không thể ngập (thực tế: ${mountainSnap.flood.zoneType}/${mountainSnap.flood.status})`
     );
-    const lakeSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.0878, 12.6529, 24, { hasFlood: true });
+    const lakeSnap = pointLocationInspectorService.buildSynchronousSnapshot(109.1028, 12.6533, 24, { hasFlood: true });
     assert(
       lakeSnap.flood.status === 'lake' &&
         lakeSnap.flood.zoneType === 'lake' &&

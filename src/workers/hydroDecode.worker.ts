@@ -13,10 +13,14 @@ interface HydroWorkerRequest {
 const UNREACHABLE_DM = 32767;
 const PACK_OFFSET_DM = 5000;
 
+const HYDRO_CACHE_NAME = 'fvm-spatial-cache-v2';
+
 async function fetchWithCache(url: string): Promise<Response> {
   if (typeof caches !== 'undefined') {
     try {
-      const cache = await caches.open('fvm-spatial-cache-v1');
+      // Dọn dẹp bộ đệm phiên bản cũ để không hiển thị lại hồ/sông đã xóa
+      caches.delete('fvm-spatial-cache-v1').catch(() => {});
+      const cache = await caches.open(HYDRO_CACHE_NAME);
       const cached = await cache.match(url);
       if (cached) return cached;
       const net = await fetch(url);

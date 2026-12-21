@@ -1,0 +1,309 @@
+{
+  "meta": {
+    "title": "Kho dữ liệu Sentinel-1 RTC 10 m đa sự kiện lũ lịch sử Khánh Hòa (2016–2025)",
+    "source": "Microsoft Planetary Computer STAC API — collection: sentinel-1-rtc (ESA Copernicus Sentinel-1 IW GRD Radiometrically Terrain Corrected, 10 m)",
+    "license": "Copernicus Open Access / CC BY 4.0",
+    "generated_at_utc": "2026-12-21T09:03:02.566829+00:00",
+    "events_processed": 8,
+    "detection_algorithm": "Same-orbit change detection (ΔVV <= -2.5 dB & VV <= -13.5 dB) OR (ΔVH <= -2.5 dB & VH <= -20 dB & ΔVV <= -1.5 dB), 3x3 median speckle filter, JRC permanent water >= 50% removed, terrain guard (slope < 12°, DEM <= 150 m, HAND <= 25 m), 2x2 morphological opening.",
+    "grid_alignment": "1861x1381 (92.77 m), khớp fvm_hydro_raster_90m.bin.gz",
+    "union_any_flood_km2": 55.25,
+    "recurrent_ge2_flood_km2": 30.49,
+    "npz_file": "data/processed/sentinel1_multi_event_90m.npz",
+    "npz_size_mb": 22.12
+  },
+  "events": [
+    {
+      "event_id": "KH-2016-12",
+      "name": "Mưa lũ lớn giữa tháng 12/2016 (Xả lũ hồ Đá Bàn & Suối Dầu)",
+      "peak_date": "2016-12-15",
+      "sar_flood_date": "2016-12-13",
+      "relative_orbit": 120,
+      "orbit_state": "descending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20161213T223657_20161213T223725_014367_01747F_rtc",
+        "S1A_IW_GRDH_1SDV_20161213T223632_20161213T223657_014367_01747F_rtc",
+        "S1A_IW_GRDH_1SDV_20161213T223607_20161213T223632_014367_01747F_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2016-10-14",
+        "2016-10-02"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20161014T223658_20161014T223726_013492_015932_rtc",
+        "S1A_IW_GRDH_1SDV_20161014T223633_20161014T223658_013492_015932_rtc",
+        "S1A_IW_GRDH_1SDV_20161014T223608_20161014T223633_013492_015932_rtc",
+        "S1A_IW_GRDH_1SDV_20161002T223658_20161002T223726_013317_0153A9_rtc",
+        "S1A_IW_GRDH_1SDV_20161002T223633_20161002T223658_013317_0153A9_rtc",
+        "S1A_IW_GRDH_1SDV_20161002T223608_20161002T223633_013317_0153A9_rtc"
+      ],
+      "province_coverage_pct": 99.98,
+      "flooded_cells_90m": 4031,
+      "flooded_area_km2": 34.69,
+      "raw_10m_nhatrang": null
+    },
+    {
+      "event_id": "KH-2017-11-DAMREY",
+      "name": "Bão số 12 Damrey & Lũ lịch sử tháng 11/2017",
+      "peak_date": "2017-11-05",
+      "sar_flood_date": "2017-11-10",
+      "relative_orbit": 55,
+      "orbit_state": "ascending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20171110T105532_20171110T105557_019202_02082B_rtc",
+        "S1A_IW_GRDH_1SDV_20171110T105503_20171110T105532_019202_02082B_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2017-10-05",
+        "2017-09-23"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20171005T105532_20171005T105557_018677_01F81B_rtc",
+        "S1A_IW_GRDH_1SDV_20171005T105503_20171005T105532_018677_01F81B_rtc",
+        "S1A_IW_GRDH_1SDV_20170923T105531_20170923T105556_018502_01F2C3_rtc",
+        "S1A_IW_GRDH_1SDV_20170923T105502_20170923T105531_018502_01F2C3_rtc"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 387,
+      "flooded_area_km2": 3.33,
+      "raw_10m_nhatrang": {
+        "exported": true,
+        "resolution_m": 10.0,
+        "shape": [
+          1667,
+          2111
+        ],
+        "bounds_wgs84": [
+          109.04,
+          12.18,
+          109.23,
+          12.33
+        ],
+        "vv_dvv_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2017-11-DAMREY_nhatrang_10m_vv_dvv.tif",
+        "mask_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2017-11-DAMREY_nhatrang_10m_flood_mask.tif",
+        "vv_dvv_mb": 22.44,
+        "mask_mb": 0.02,
+        "raw_water_change_km2": 2.79
+      }
+    },
+    {
+      "event_id": "KH-2018-11-TORAJI",
+      "name": "Bão số 8 (Toraji) – Lũ quét & ngập đô thị cực đoan Nha Trang",
+      "peak_date": "2018-11-18",
+      "sar_flood_date": "2018-11-21",
+      "relative_orbit": 120,
+      "orbit_state": "descending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20181121T223710_20181121T223738_024692_02B705_rtc",
+        "S1A_IW_GRDH_1SDV_20181121T223645_20181121T223710_024692_02B705_rtc",
+        "S1A_IW_GRDH_1SDV_20181121T223620_20181121T223645_024692_02B705_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2018-10-16",
+        "2018-10-04"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20181016T223711_20181016T223739_024167_02A4B5_rtc",
+        "S1A_IW_GRDH_1SDV_20181016T223646_20181016T223711_024167_02A4B5_rtc",
+        "S1A_IW_GRDH_1SDV_20181016T223621_20181016T223646_024167_02A4B5_rtc",
+        "S1A_IW_GRDH_1SDV_20181004T223710_20181004T223738_023992_029F01_rtc",
+        "S1A_IW_GRDH_1SDV_20181004T223645_20181004T223710_023992_029F01_rtc",
+        "S1A_IW_GRDH_1SDV_20181004T223620_20181004T223645_023992_029F01_rtc"
+      ],
+      "province_coverage_pct": 99.98,
+      "flooded_cells_90m": 674,
+      "flooded_area_km2": 5.8,
+      "raw_10m_nhatrang": null
+    },
+    {
+      "event_id": "KH-2020-11",
+      "name": "Đợt mưa lũ lớn cuối tháng 11/2020 (Hạ lưu Vĩnh Phương – Diên Khánh)",
+      "peak_date": "2020-11-30",
+      "sar_flood_date": "2020-11-30",
+      "relative_orbit": 55,
+      "orbit_state": "ascending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20201130T105550_20201130T105615_035477_0425A6_rtc",
+        "S1A_IW_GRDH_1SDV_20201130T105521_20201130T105550_035477_0425A6_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2020-10-13",
+        "2020-10-01"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20201013T105551_20201013T105616_034777_040D6B_rtc",
+        "S1A_IW_GRDH_1SDV_20201013T105522_20201013T105551_034777_040D6B_rtc",
+        "S1A_IW_GRDH_1SDV_20201001T105551_20201001T105616_034602_04074E_rtc",
+        "S1A_IW_GRDH_1SDV_20201001T105522_20201001T105551_034602_04074E_rtc"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 4010,
+      "flooded_area_km2": 34.51,
+      "raw_10m_nhatrang": {
+        "exported": true,
+        "resolution_m": 10.0,
+        "shape": [
+          1667,
+          2111
+        ],
+        "bounds_wgs84": [
+          109.04,
+          12.18,
+          109.23,
+          12.33
+        ],
+        "vv_dvv_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2020-11_nhatrang_10m_vv_dvv.tif",
+        "mask_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2020-11_nhatrang_10m_flood_mask.tif",
+        "vv_dvv_mb": 22.41,
+        "mask_mb": 0.06,
+        "raw_water_change_km2": 33.07
+      }
+    },
+    {
+      "event_id": "KH-2021-11",
+      "name": "Mưa lũ cuối tháng 11/2021 (Đạt chuẩn phát lại Historical Forecast 2021+)",
+      "peak_date": "2021-11-30",
+      "sar_flood_date": "2021-11-29",
+      "relative_orbit": 120,
+      "orbit_state": "descending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20211129T223728_20211129T223756_040792_04D7A0_rtc",
+        "S1A_IW_GRDH_1SDV_20211129T223703_20211129T223728_040792_04D7A0_rtc",
+        "S1A_IW_GRDH_1SDV_20211129T223638_20211129T223703_040792_04D7A0_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2021-10-12",
+        "2021-09-30"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20211012T223729_20211012T223757_040092_04BF53_rtc",
+        "S1A_IW_GRDH_1SDV_20211012T223704_20211012T223729_040092_04BF53_rtc",
+        "S1A_IW_GRDH_1SDV_20211012T223639_20211012T223704_040092_04BF53_rtc",
+        "S1A_IW_GRDH_1SDV_20210930T223729_20210930T223757_039917_04B93E_rtc",
+        "S1A_IW_GRDH_1SDV_20210930T223704_20210930T223729_039917_04B93E_rtc",
+        "S1A_IW_GRDH_1SDV_20210930T223639_20210930T223704_039917_04B93E_rtc"
+      ],
+      "province_coverage_pct": 99.98,
+      "flooded_cells_90m": 2025,
+      "flooded_area_km2": 17.43,
+      "raw_10m_nhatrang": {
+        "exported": true,
+        "resolution_m": 10.0,
+        "shape": [
+          1667,
+          2111
+        ],
+        "bounds_wgs84": [
+          109.04,
+          12.18,
+          109.23,
+          12.33
+        ],
+        "vv_dvv_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2021-11_nhatrang_10m_vv_dvv.tif",
+        "mask_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2021-11_nhatrang_10m_flood_mask.tif",
+        "vv_dvv_mb": 22.48,
+        "mask_mb": 0.03,
+        "raw_water_change_km2": 10.24
+      }
+    },
+    {
+      "event_id": "KH-2022-12",
+      "name": "Mưa lũ đầu tháng 12/2022 (Sông Cái – Sông Lu Phước Hà)",
+      "peak_date": "2022-12-03",
+      "sar_flood_date": "2022-12-02",
+      "relative_orbit": 55,
+      "orbit_state": "ascending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20221202T105602_20221202T105627_046152_05866A_rtc",
+        "S1A_IW_GRDH_1SDV_20221202T105533_20221202T105602_046152_05866A_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2022-10-15",
+        "2022-10-03"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20221015T105603_20221015T105628_045452_056F76_rtc",
+        "S1A_IW_GRDH_1SDV_20221015T105534_20221015T105603_045452_056F76_rtc",
+        "S1A_IW_GRDH_1SDV_20221003T105603_20221003T105628_045277_05699A_rtc",
+        "S1A_IW_GRDH_1SDV_20221003T105534_20221003T105603_045277_05699A_rtc"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 959,
+      "flooded_area_km2": 8.25,
+      "raw_10m_nhatrang": null
+    },
+    {
+      "event_id": "KH-2024-11",
+      "name": "Đợt mưa lớn & xả điều tiết hồ chứa cuối tháng 11/2024",
+      "peak_date": "2024-11-25",
+      "sar_flood_date": "2024-11-25",
+      "relative_orbit": 120,
+      "orbit_state": "descending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20241125T223735_20241125T223803_056717_06F5C7_rtc",
+        "S1A_IW_GRDH_1SDV_20241125T223710_20241125T223735_056717_06F5C7_rtc",
+        "S1A_IW_GRDH_1SDV_20241125T223645_20241125T223710_056717_06F5C7_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2024-06-22",
+        "2024-05-17"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20240622T223736_20240622T223804_054442_069FE6_rtc",
+        "S1A_IW_GRDH_1SDV_20240622T223711_20240622T223736_054442_069FE6_rtc",
+        "S1A_IW_GRDH_1SDV_20240622T223646_20240622T223711_054442_069FE6_rtc",
+        "S1A_IW_GRDH_1SDV_20240517T223738_20240517T223806_053917_068DB9_rtc",
+        "S1A_IW_GRDH_1SDV_20240517T223713_20240517T223738_053917_068DB9_rtc",
+        "S1A_IW_GRDH_1SDV_20240517T223648_20240517T223713_053917_068DB9_rtc"
+      ],
+      "province_coverage_pct": 99.97,
+      "flooded_cells_90m": 112,
+      "flooded_area_km2": 0.96,
+      "raw_10m_nhatrang": null
+    },
+    {
+      "event_id": "KH-2025-11",
+      "name": "Đợt mưa lũ lịch sử giữa tháng 11/2025 tại Khánh Hòa",
+      "peak_date": "2025-11-18",
+      "sar_flood_date": "2025-11-16",
+      "relative_orbit": 55,
+      "orbit_state": "ascending",
+      "flood_stac_items": [
+        "S1A_IW_GRDH_1SDV_20251116T105554_20251116T105619_061902_07BD95_rtc",
+        "S1A_IW_GRDH_1SDV_20251116T105525_20251116T105554_061902_07BD95_rtc"
+      ],
+      "dry_baseline_dates": [
+        "2025-10-11",
+        "2025-09-29"
+      ],
+      "dry_stac_items": [
+        "S1A_IW_GRDH_1SDV_20251011T105555_20251011T105620_061377_07A8D5_rtc",
+        "S1A_IW_GRDH_1SDV_20251011T105526_20251011T105555_061377_07A8D5_rtc",
+        "S1A_IW_GRDH_1SDV_20250929T105555_20250929T105620_061202_07A1C8_rtc",
+        "S1A_IW_GRDH_1SDV_20250929T105525_20250929T105555_061202_07A1C8_rtc"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 582,
+      "flooded_area_km2": 5.01,
+      "raw_10m_nhatrang": {
+        "exported": true,
+        "resolution_m": 10.0,
+        "shape": [
+          1667,
+          2111
+        ],
+        "bounds_wgs84": [
+          109.04,
+          12.18,
+          109.23,
+          12.33
+        ],
+        "vv_dvv_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2025-11_nhatrang_10m_vv_dvv.tif",
+        "mask_tif": "du_lieu_api/15_sentinel1_rtc_10m/raw_10m/KH-2025-11_nhatrang_10m_flood_mask.tif",
+        "vv_dvv_mb": 22.43,
+        "mask_mb": 0.02,
+        "raw_water_change_km2": 5.33
+      }
+    }
+  ]
+}

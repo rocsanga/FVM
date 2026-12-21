@@ -8,17 +8,34 @@ const CATALOG_REL_PATH = path.join('public', 'data', 'hydro', 'river_studio_cust
 const MAX_CATALOG_BYTES = 10 * 1024 * 1024; // 10 MB
 
 function riverStudioPersistencePlugin(): Plugin {
+  const catalogAbsPath = path.resolve(process.cwd(), CATALOG_REL_PATH);
+  const catalogNormPath = catalogAbsPath.replace(/\\/g, '/').toLowerCase();
+
   return {
     name: 'fvm-river-studio-persistence',
+    handleHotUpdate(ctx) {
+      const changed = path.resolve(ctx.file).replace(/\\/g, '/').toLowerCase();
+      if (changed === catalogNormPath) {
+        // Không bao giờ reload/reset trang web khi River Studio ghi dữ liệu sông/hồ xuống tệp catalog
+        return [];
+      }
+    },
     configureServer(server) {
+      // Ngừng theo dõi tệp catalog để Vite không phát sự kiện full-reload khi người dùng chạm/sửa/áp dụng sông hồ
+      try {
+        server.watcher.unwatch(catalogAbsPath);
+      } catch {
+        // Bỏ qua nếu watcher chưa đăng ký đường dẫn này
+      }
+
       server.middlewares.use('/api/river-studio/catalog', (req, res, next) => {
-        const catalogPath = path.resolve(process.cwd(), CATALOG_REL_PATH);
+        const catalogPath = catalogAbsPath;
 
         if (req.method === 'GET') {
           try {
             const raw = fs.existsSync(catalogPath)
               ? fs.readFileSync(catalogPath, 'utf8')
-              : JSON.stringify({ version: 1, updatedAt: null, rivers: [], lakes: [], deleted: [] });
+              : JSON.stringify({ version: 2, updatedAt: null, rivers: [], lakes: [], deleted: [], purgedIds: [] });
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.setHeader('Cache-Control', 'no-store');
@@ -62,11 +79,12 @@ function riverStudioPersistencePlugin(): Plugin {
                 return;
               }
               const sanitized = {
-                version: 1,
+                version: typeof parsed.version === 'number' ? parsed.version : 2,
                 updatedAt: new Date().toISOString(),
                 rivers: parsed.rivers,
                 lakes: parsed.lakes,
                 deleted: parsed.deleted,
+                purgedIds: Array.isArray(parsed.purgedIds) ? parsed.purgedIds : [],
               };
               fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
               const serialized = JSON.stringify(sanitized, null, 2);
@@ -124,5 +142,8 @@ export default defineConfig({
     port: 3000,
     open: false,
     host: true,
+    watch: {
+      ignored: ['**/public/data/hydro/river_studio_custom_catalog.json'],
+    },
   },
 });
