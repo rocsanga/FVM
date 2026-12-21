@@ -272,6 +272,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const [showStreamflowVectors, setShowStreamflowVectors] = useState<boolean>(true);
   const [showCriticalInfra, setShowCriticalInfra] = useState<boolean>(true);
   const [showFloodForecastModal, setShowFloodForecastModal] = useState<boolean>(false);
+  const [forecastInitialTab, setForecastInitialTab] = useState<'timeline' | 'auto_history'>('timeline');
+  const [forecastRefreshNonce, setForecastRefreshNonce] = useState<number>(0);
   const [showWhatIfModal, setShowWhatIfModal] = useState<boolean>(false);
   const [whatIfScenario, setWhatIfScenario] = useState<FloodScenarioParams>({
     rainfallMultiplier: 1.0,
@@ -676,6 +678,21 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [inspectedPointData, closeInspectedPoint]);
+
+  // Phím tắt toàn cục Ctrl + Shift + ~ để mở nhanh & làm mới bảng Trạng thái Lũ 3h
+  useEffect(() => {
+    const handleFloodRefreshHotkey = (e: KeyboardEvent) => {
+      const isTildeKey = e.code === 'Backquote' || e.key === '~' || e.key === '`';
+      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && isTildeKey) {
+        e.preventDefault();
+        setForecastInitialTab('auto_history');
+        setForecastRefreshNonce((n) => n + 1);
+        setShowFloodForecastModal(true);
+      }
+    };
+    window.addEventListener('keydown', handleFloodRefreshHotkey);
+    return () => window.removeEventListener('keydown', handleFloodRefreshHotkey);
+  }, []);
 
   // Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực
   useEffect(() => {
@@ -1256,6 +1273,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       setShowBasemapSubmenu(false);
       if (tool === 'forecast') {
         clearOtherMobileFeatures('modal');
+        setForecastInitialTab('timeline');
         setShowFloodForecastModal(true);
         if (!isMobileRef.current) setActiveTool('timeline');
       } else if (tool === 'geoai') {
@@ -1828,7 +1846,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           onToggleVectors={() => setShowStreamflowVectors(!showStreamflowVectors)}
           showInfra={showCriticalInfra}
           onToggleInfra={() => setShowCriticalInfra(!showCriticalInfra)}
-          onOpenForecastModal={() => setShowFloodForecastModal(true)}
+          onOpenForecastModal={() => {
+            setForecastInitialTab('timeline');
+            setShowFloodForecastModal(true);
+          }}
           onOpenWhatIfModal={ENABLE_FLOOD_SIMULATION_FEATURE ? () => setShowWhatIfModal(true) : undefined}
           showElevationHUD={showElevationHUD}
           onMinimizedChange={setIsTimelineMinimized}
@@ -1939,6 +1960,8 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
             onSelectHour={(h) => setTimelineHour(h)}
             onFlyToCoords={(coords) => flyTo(coords, 13.8, 65, 0)}
             activePlanarWseM={whatIfScenario.planarWaterLevel_m}
+            initialTab={forecastInitialTab}
+            refreshNonce={forecastRefreshNonce}
             onApplyPlanarScenario={(planarParams) => {
               const next: FloodScenarioParams = {
                 ...whatIfScenario,

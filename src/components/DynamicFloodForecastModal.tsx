@@ -4,7 +4,7 @@
  * Khu vực: Khánh Hòa - Ninh Thuận (8.500+ km2)
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Waves,
   Clock,
@@ -18,7 +18,8 @@ import {
   Printer,
   Check,
   Activity,
-  Layers
+  Layers,
+  RefreshCw
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer, SIMULATION_SAFETY_NOTICE } from './SimulationSafetyDisclaimer';
 import {
@@ -30,6 +31,8 @@ import {
   SatelliteComparisonMetrics
 } from '../models/hydrology/floodForecastingService';
 
+export type ForecastModalTab = 'timeline' | 'rainfall' | 'glofas_hand' | 'auto_history' | 'infra' | 'shelters' | 'satellite' | 'sitrep';
+
 export interface DynamicFloodForecastModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -37,6 +40,8 @@ export interface DynamicFloodForecastModalProps {
   onSelectHour: (hour: number) => void;
   onFlyToCoords?: (coords: [number, number]) => void;
   activePlanarWseM?: number;
+  initialTab?: ForecastModalTab;
+  refreshNonce?: number;
   onApplyPlanarScenario?: (params: {
     planarWaterLevel_m?: number;
     handCrossCheckRise_m?: number;
@@ -52,9 +57,11 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
   onSelectHour,
   onFlyToCoords,
   activePlanarWseM,
+  initialTab,
+  refreshNonce,
   onApplyPlanarScenario,
 }) => {
-  const [activeTab, setActiveTab] = useState<'timeline' | 'rainfall' | 'glofas_hand' | 'auto_history' | 'infra' | 'shelters' | 'satellite' | 'sitrep'>('timeline');
+  const [activeTab, setActiveTab] = useState<ForecastModalTab>(initialTab ?? 'timeline');
   const [testCoords, setTestCoords] = useState<string>('109.155, 12.285'); // Mặc định Vĩnh Phương
   const [nearestResult, setNearestResult] = useState<NearestShelterResult | null>(null);
   const [copiedSitrep, setCopiedSitrep] = useState<boolean>(false);
@@ -62,11 +69,48 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
   const [crossCheckData, setCrossCheckData] = useState<any>(null);
   const [warningsLive, setWarningsLive] = useState<any>(null);
   const [warningsHistory, setWarningsHistory] = useState<any>(null);
+  const [isRefreshingWarnings, setIsRefreshingWarnings] = useState<boolean>(false);
+  const [lastManualRefreshText, setLastManualRefreshText] = useState<string | null>(null);
   const [selectedRiverId, setSelectedRiverId] = useState<string>('song_cai_ha_luu');
   const [showAgreementOverlay, setShowAgreementOverlay] = useState<boolean>(false);
   const [planarSliderWse, setPlanarSliderWse] = useState<number>(activePlanarWseM ?? 5.5);
   const [planarEnforceConn, setPlanarEnforceConn] = useState<boolean>(true);
   const [planarIncludeTide, setPlanarIncludeTide] = useState<boolean>(true);
+
+  const refreshWarningsData = useCallback(async (forceBustCache = false) => {
+    setIsRefreshingWarnings(true);
+    const qs = forceBustCache ? `?t=${Date.now()}` : '';
+    const fetchOpts: RequestInit | undefined = forceBustCache ? { cache: 'no-store' } : undefined;
+    try {
+      const [wRes, hRes] = await Promise.all([
+        fetch(`/data/warnings.json${qs}`, fetchOpts).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch(`/data/warnings_history.json${qs}`, fetchOpts).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      if (wRes) setWarningsLive(wRes);
+      if (hRes) setWarningsHistory(hRes);
+      if (forceBustCache) {
+        const now = new Date();
+        setLastManualRefreshText(
+          now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        );
+      }
+    } finally {
+      setIsRefreshingWarnings(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [isOpen, initialTab]);
+
+  useEffect(() => {
+    if (!isOpen || !refreshNonce) return;
+    setActiveTab('auto_history');
+    void refreshWarningsData(true);
+  }, [isOpen, refreshNonce, refreshWarningsData]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -84,21 +128,10 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
           .catch(() => {});
       }
     }
-    if (activeTab === 'auto_history') {
-      if (!warningsLive) {
-        fetch('/data/warnings.json')
-          .then((r) => (r.ok ? r.json() : null))
-          .then((d) => d && setWarningsLive(d))
-          .catch(() => {});
-      }
-      if (!warningsHistory) {
-        fetch('/data/warnings_history.json')
-          .then((r) => (r.ok ? r.json() : null))
-          .then((d) => d && setWarningsHistory(d))
-          .catch(() => {});
-      }
+    if (activeTab === 'auto_history' && (!warningsLive || !warningsHistory)) {
+      void refreshWarningsData(false);
     }
-  }, [isOpen, activeTab, glofasData, crossCheckData, warningsLive, warningsHistory]);
+  }, [isOpen, activeTab, glofasData, crossCheckData, warningsLive, warningsHistory, refreshWarningsData]);
 
   const handleToggleAgreementLayer = () => {
     const next = !showAgreementOverlay;
@@ -896,7 +929,17 @@ ${SIMULATION_SAFETY_NOTICE}`;
                           {warningsLive.hysteresis_policy}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void refreshWarningsData(true)}
+                          disabled={isRefreshingWarnings}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[11px] font-bold transition disabled:opacity-60"
+                          title="Làm mới dữ liệu cảnh báo ngay (Phím tắt: Ctrl + Shift + ~)"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingWarnings ? 'animate-spin' : ''}`} />
+                          <span>{isRefreshingWarnings ? 'Đang làm mới...' : 'Làm mới (Ctrl+Shift+~)'}</span>
+                        </button>
                         {warningsLive.is_stale && (
                           <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">
                             Dữ liệu cũ lúc {warningsLive.updated_at_vn}
@@ -916,6 +959,9 @@ ${SIMULATION_SAFETY_NOTICE}`;
                     </div>
                     <div className="text-[11px] text-slate-300">
                       Cập nhật gần nhất: <strong className="font-mono text-cyan-300">{warningsLive.updated_at_vn}</strong> • Chu kỳ: mỗi {warningsLive.cadence_hours} giờ
+                      {lastManualRefreshText && (
+                        <span className="ml-2 text-emerald-300">• Đã nạp mới lúc {lastManualRefreshText}</span>
+                      )}
                     </div>
                   </div>
 

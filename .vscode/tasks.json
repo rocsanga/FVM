@@ -77,6 +77,32 @@
                 "focus": true
             },
             "problemMatcher": []
+        },
+        {
+            "label": "🌊 7. Cập nhật Cảnh báo Lũ ML-3 ngay (update_flood_warnings.py)",
+            "type": "shell",
+            "command": "python -u scripts/update_flood_warnings.py",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "🧪 8. Kiểm thử Hysteresis & ML-3 (--test-hysteresis)",
+            "type": "shell",
+            "command": "python -u scripts/update_flood_warnings.py --test-hysteresis",
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
         }
     ]
 }
