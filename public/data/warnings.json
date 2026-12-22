@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
-  "updated_at_utc": "2026-12-21T22:25:49.398191+00:00",
-  "updated_at_vn": "22/12/2026 05:25 (+07)",
-  "last_attempt_utc": "2026-12-21T22:25:49.398191+00:00",
+  "updated_at_utc": "2026-12-22T05:55:36.388123+00:00",
+  "updated_at_vn": "22/12/2026 12:55 (+07)",
+  "last_attempt_utc": "2026-12-22T05:55:36.388123+00:00",
   "cadence_hours": 3,
   "is_stale": false,
   "stale_reason": null,
@@ -29,7 +29,7 @@
       "color": "#10b981",
       "hysteresis_lower_streak": 0,
       "hysteresis_status": "steady",
-      "ml3_flood_prob_72h_pct": 0.7,
+      "ml3_flood_prob_72h_pct": 0.5,
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
@@ -38,10 +38,10 @@
       },
       "metrics": {
         "rain_next_24h_mm": 0.0,
-        "rain_next_72h_mm": 3.1,
+        "rain_next_72h_mm": 1.9,
         "rain_past_7d_mm": 28.8,
-        "soil_wetness_pct": 64.7,
-        "soil_root_wetness_pct": 67.9,
+        "soil_wetness_pct": 63.1,
+        "soil_root_wetness_pct": 67.7,
         "glofas_current_m3s": 21.6,
         "glofas_peak_72h_m3s": 21.9,
         "glofas_p25_72h_m3s": 21.8,
@@ -72,11 +72,11 @@
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 1.4,
-        "rain_next_72h_mm": 10.6,
+        "rain_next_24h_mm": 1.7,
+        "rain_next_72h_mm": 10.4,
         "rain_past_7d_mm": 43.6,
-        "soil_wetness_pct": 89.8,
-        "soil_root_wetness_pct": 89.6,
+        "soil_wetness_pct": 89.3,
+        "soil_root_wetness_pct": 89.4,
         "glofas_current_m3s": 4.7,
         "glofas_peak_72h_m3s": 4.7,
         "glofas_p25_72h_m3s": 4.7,
@@ -107,8 +107,8 @@
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 0.4,
-        "rain_next_72h_mm": 1.8,
+        "rain_next_24h_mm": 0.6,
+        "rain_next_72h_mm": 1.1,
         "rain_past_7d_mm": 18.2,
         "soil_wetness_pct": 100.0,
         "soil_root_wetness_pct": 100.0,
@@ -143,16 +143,16 @@
       },
       "metrics": {
         "rain_next_24h_mm": 0.0,
-        "rain_next_72h_mm": 0.2,
+        "rain_next_72h_mm": 0.0,
         "rain_past_7d_mm": 4.1,
-        "soil_wetness_pct": 38.1,
-        "soil_root_wetness_pct": 44.4,
+        "soil_wetness_pct": 39.5,
+        "soil_root_wetness_pct": 45.0,
         "glofas_current_m3s": 7.1,
         "glofas_peak_72h_m3s": 7.2,
         "glofas_p25_72h_m3s": 7.0,
         "glofas_p75_72h_m3s": 7.4,
         "glofas_ratio_rp5": 0.01,
-        "wave_peak_m": 1.34
+        "wave_peak_m": 1.4
       },
       "advice_vi": "Điều kiện thủy văn ổn định; tiếp tục theo dõi bản tin dự báo định kỳ."
     }
