@@ -5,8 +5,8 @@
     "method": "Annual Maximum Series (43 năm) khớp phân phối Gumbel (EV1) & đối chứng GEV/Thực nghiệm",
     "scientific_disclaimer": "Lưu lượng GloFAS 5 km là lưu lượng mô phỏng thủy văn toàn cầu, không phải số liệu đo thực tại trạm. Luôn trình bày kèm phân vị p25–p75.",
     "attribution": "Copernicus GloFAS v4 via Open-Meteo Flood API (CC BY 4.0)",
-    "ensemble_updated_at_utc": "2026-12-25T01:08:13.084895+00:00",
-    "ensemble_updated_at_vn": "25/12/2026 08:08 (+07)"
+    "ensemble_updated_at_utc": "2026-12-25T09:58:47.782459+00:00",
+    "ensemble_updated_at_vn": "25/12/2026 16:58 (+07)"
   },
   "rivers": [
     {
