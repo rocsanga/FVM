@@ -1,8 +1,8 @@
 {
   "meta": {
     "title": "Lịch sử Vận hành Tự động Đánh giá Rủi ro Lũ Khánh Hòa (3 giờ / chu kỳ)",
-    "total_runs_recorded": 18,
-    "latest_run_vn": "21/12/2026 20:33 (+07)",
+    "total_runs_recorded": 30,
+    "latest_run_vn": "25/12/2026 08:08 (+07)",
     "disclaimer_vi": "Đây là mô hình học tập / nghiên cứu thử nghiệm từ dữ liệu mở miễn phí, KHÔNG thay thế bản tin cảnh báo chính thức của Đài KTTV & Ban Chỉ huy PCTT-TKCN tỉnh Khánh Hòa."
   },
   "runs": [
@@ -723,6 +723,486 @@
           "prob_pct": 0.1,
           "rain24h": 2.8,
           "q_rp5": 0.01
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-21 21:00",
+      "timestamp_utc": "2026-12-21T14:34:00.912710+00:00",
+      "timestamp_vn": "21/12/2026 21:34 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 0.8,
+      "max_rain_24h_mm": 6.1,
+      "max_glofas_ratio_rp5": 0.036,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 0.8,
+          "rain24h": 6.1,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 0.8,
+          "rain24h": 1.1,
+          "q_rp5": 0.012
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.6,
+          "rain24h": 3.9,
+          "q_rp5": 0.036
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 2.8,
+          "q_rp5": 0.01
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-22 05:00",
+      "timestamp_utc": "2026-12-21T22:25:49.398191+00:00",
+      "timestamp_vn": "22/12/2026 05:25 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 2.1,
+      "max_rain_24h_mm": 1.4,
+      "max_glofas_ratio_rp5": 0.036,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 0.7,
+          "rain24h": 0.0,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 2.1,
+          "rain24h": 1.4,
+          "q_rp5": 0.011
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.3,
+          "rain24h": 0.4,
+          "q_rp5": 0.036
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.0,
+          "q_rp5": 0.01
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-22 12:00",
+      "timestamp_utc": "2026-12-22T05:55:36.388123+00:00",
+      "timestamp_vn": "22/12/2026 12:55 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 2.1,
+      "max_rain_24h_mm": 1.7,
+      "max_glofas_ratio_rp5": 0.036,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 0.5,
+          "rain24h": 0.0,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 2.1,
+          "rain24h": 1.7,
+          "q_rp5": 0.011
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.3,
+          "rain24h": 0.6,
+          "q_rp5": 0.036
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.0,
+          "q_rp5": 0.01
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-22 20:00",
+      "timestamp_utc": "2026-12-22T13:40:29.936782+00:00",
+      "timestamp_vn": "22/12/2026 20:40 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 1.7,
+      "max_rain_24h_mm": 1.4,
+      "max_glofas_ratio_rp5": 0.036,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 0.5,
+          "rain24h": 0.0,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 1.7,
+          "rain24h": 1.4,
+          "q_rp5": 0.011
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.3,
+          "rain24h": 0.8,
+          "q_rp5": 0.036
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.0,
+          "q_rp5": 0.01
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-23 03:00",
+      "timestamp_utc": "2026-12-22T20:43:19.294397+00:00",
+      "timestamp_vn": "23/12/2026 03:43 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 5.2,
+      "max_rain_24h_mm": 1.9,
+      "max_glofas_ratio_rp5": 0.035,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 4.0,
+          "rain24h": 1.0,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 5.2,
+          "rain24h": 1.9,
+          "q_rp5": 0.011
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.6,
+          "rain24h": 1.9,
+          "q_rp5": 0.035
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.6,
+          "q_rp5": 0.016
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-23 08:00",
+      "timestamp_utc": "2026-12-23T01:08:03.862130+00:00",
+      "timestamp_vn": "23/12/2026 08:08 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 17.9,
+      "max_rain_24h_mm": 5.9,
+      "max_glofas_ratio_rp5": 0.035,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 4.7,
+          "rain24h": 0.5,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 17.9,
+          "rain24h": 5.9,
+          "q_rp5": 0.011
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 0.9,
+          "rain24h": 1.0,
+          "q_rp5": 0.035
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.1,
+          "q_rp5": 0.016
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-23 16:00",
+      "timestamp_utc": "2026-12-23T09:41:26.669142+00:00",
+      "timestamp_vn": "23/12/2026 16:41 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 6.2,
+      "max_rain_24h_mm": 2.9,
+      "max_glofas_ratio_rp5": 0.035,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 4.9,
+          "rain24h": 1.8,
+          "q_rp5": 0.014
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 6.2,
+          "rain24h": 2.9,
+          "q_rp5": 0.011
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 1.8,
+          "rain24h": 1.4,
+          "q_rp5": 0.035
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.3,
+          "q_rp5": 0.016
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-24 01:00",
+      "timestamp_utc": "2026-12-23T18:47:48.336019+00:00",
+      "timestamp_vn": "24/12/2026 01:47 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 19.9,
+      "max_rain_24h_mm": 6.3,
+      "max_glofas_ratio_rp5": 0.037,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 3.4,
+          "rain24h": 1.0,
+          "q_rp5": 0.031
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 19.9,
+          "rain24h": 6.3,
+          "q_rp5": 0.037
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 2.3,
+          "rain24h": 1.2,
+          "q_rp5": 0.037
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.0,
+          "q_rp5": 0.023
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-24 08:00",
+      "timestamp_utc": "2026-12-24T01:14:22.522539+00:00",
+      "timestamp_vn": "24/12/2026 08:14 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 14.1,
+      "max_rain_24h_mm": 2.3,
+      "max_glofas_ratio_rp5": 0.037,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 4.1,
+          "rain24h": 0.5,
+          "q_rp5": 0.031
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 14.1,
+          "rain24h": 2.3,
+          "q_rp5": 0.037
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 2.3,
+          "rain24h": 0.8,
+          "q_rp5": 0.037
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.0,
+          "q_rp5": 0.023
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-24 16:00",
+      "timestamp_utc": "2026-12-24T09:56:28.679519+00:00",
+      "timestamp_vn": "24/12/2026 16:56 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 15.3,
+      "max_rain_24h_mm": 2.6,
+      "max_glofas_ratio_rp5": 0.037,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 2.1,
+          "rain24h": 0.9,
+          "q_rp5": 0.031
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 15.3,
+          "rain24h": 2.6,
+          "q_rp5": 0.037
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 2.3,
+          "rain24h": 0.3,
+          "q_rp5": 0.037
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.1,
+          "rain24h": 0.0,
+          "q_rp5": 0.023
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-25 01:00",
+      "timestamp_utc": "2026-12-24T18:27:01.303801+00:00",
+      "timestamp_vn": "25/12/2026 01:27 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 9.0,
+      "max_rain_24h_mm": 22.9,
+      "max_glofas_ratio_rp5": 0.092,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 1.2,
+          "rain24h": 4.9,
+          "q_rp5": 0.065
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 9.0,
+          "rain24h": 22.9,
+          "q_rp5": 0.092
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 1.6,
+          "rain24h": 4.7,
+          "q_rp5": 0.045
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.2,
+          "rain24h": 0.6,
+          "q_rp5": 0.032
+        }
+      ]
+    },
+    {
+      "slot_vn": "2026-12-25 08:00",
+      "timestamp_utc": "2026-12-25T01:08:13.084895+00:00",
+      "timestamp_vn": "25/12/2026 08:08 (+07)",
+      "overall_level": 0,
+      "overall_label": "Bình thường",
+      "max_prob_72h_pct": 2.0,
+      "max_rain_24h_mm": 18.6,
+      "max_glofas_ratio_rp5": 0.092,
+      "basins_summary": [
+        {
+          "id": "nha_trang",
+          "level": 0,
+          "prob_pct": 2.0,
+          "rain24h": 2.1,
+          "q_rp5": 0.065
+        },
+        {
+          "id": "dong_trang",
+          "level": 0,
+          "prob_pct": 1.7,
+          "rain24h": 18.6,
+          "q_rp5": 0.092
+        },
+        {
+          "id": "ninh_hoa",
+          "level": 0,
+          "prob_pct": 1.8,
+          "rain24h": 2.6,
+          "q_rp5": 0.045
+        },
+        {
+          "id": "phan_rang",
+          "level": 0,
+          "prob_pct": 0.2,
+          "rain24h": 0.9,
+          "q_rp5": 0.032
         }
       ]
     }
