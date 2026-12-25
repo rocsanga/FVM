@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1.0",
-  "updated_at_utc": "2026-12-25T09:58:47.782459+00:00",
-  "updated_at_vn": "25/12/2026 16:58 (+07)",
-  "last_attempt_utc": "2026-12-25T09:58:47.782459+00:00",
+  "updated_at_utc": "2026-12-25T18:29:07.307784+00:00",
+  "updated_at_vn": "26/12/2026 01:29 (+07)",
+  "last_attempt_utc": "2026-12-25T18:29:07.307784+00:00",
   "cadence_hours": 3,
   "is_stale": false,
   "stale_reason": null,
@@ -29,7 +29,7 @@
       "color": "#10b981",
       "hysteresis_lower_streak": 0,
       "hysteresis_status": "steady",
-      "ml3_flood_prob_72h_pct": 1.0,
+      "ml3_flood_prob_72h_pct": 0.6,
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
@@ -38,15 +38,15 @@
       },
       "metrics": {
         "rain_next_24h_mm": 2.3,
-        "rain_next_72h_mm": 5.0,
-        "rain_past_7d_mm": 15.0,
-        "soil_wetness_pct": 65.1,
-        "soil_root_wetness_pct": 67.7,
-        "glofas_current_m3s": 27.3,
-        "glofas_peak_72h_m3s": 103.5,
-        "glofas_p25_72h_m3s": 88.8,
-        "glofas_p75_72h_m3s": 122.6,
-        "glofas_ratio_rp5": 0.065,
+        "rain_next_72h_mm": 2.3,
+        "rain_past_7d_mm": 16.1,
+        "soil_wetness_pct": 71.6,
+        "soil_root_wetness_pct": 69.4,
+        "glofas_current_m3s": 35.8,
+        "glofas_peak_72h_m3s": 76.5,
+        "glofas_p25_72h_m3s": 51.8,
+        "glofas_p75_72h_m3s": 95.9,
+        "glofas_ratio_rp5": 0.048,
         "wave_peak_m": 1.58
       },
       "advice_vi": "Điều kiện thủy văn ổn định; tiếp tục theo dõi bản tin dự báo định kỳ."
@@ -64,7 +64,7 @@
       "color": "#10b981",
       "hysteresis_lower_streak": 0,
       "hysteresis_status": "steady",
-      "ml3_flood_prob_72h_pct": 8.3,
+      "ml3_flood_prob_72h_pct": 2.3,
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
@@ -72,16 +72,16 @@
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 27.5,
-        "rain_next_72h_mm": 77.0,
-        "rain_past_7d_mm": 21.4,
+        "rain_next_24h_mm": 44.3,
+        "rain_next_72h_mm": 44.5,
+        "rain_past_7d_mm": 39.8,
         "soil_wetness_pct": 93.7,
-        "soil_root_wetness_pct": 92.1,
-        "glofas_current_m3s": 5.5,
-        "glofas_peak_72h_m3s": 37.6,
-        "glofas_p25_72h_m3s": 26.9,
-        "glofas_p75_72h_m3s": 46.6,
-        "glofas_ratio_rp5": 0.092,
+        "soil_root_wetness_pct": 91.2,
+        "glofas_current_m3s": 9.1,
+        "glofas_peak_72h_m3s": 22.6,
+        "glofas_p25_72h_m3s": 13.8,
+        "glofas_p75_72h_m3s": 32.4,
+        "glofas_ratio_rp5": 0.055,
         "wave_peak_m": 1.58
       },
       "advice_vi": "Điều kiện thủy văn ổn định; tiếp tục theo dõi bản tin dự báo định kỳ."
@@ -99,7 +99,7 @@
       "color": "#10b981",
       "hysteresis_lower_streak": 0,
       "hysteresis_status": "steady",
-      "ml3_flood_prob_72h_pct": 1.9,
+      "ml3_flood_prob_72h_pct": 1.3,
       "planar_flood_scenario": {
         "scenario_id": "NONE",
         "planar_wse_m": 0.0,
@@ -107,16 +107,16 @@
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 2.1,
-        "rain_next_72h_mm": 21.3,
-        "rain_past_7d_mm": 12.6,
+        "rain_next_24h_mm": 24.6,
+        "rain_next_72h_mm": 25.4,
+        "rain_past_7d_mm": 13.4,
         "soil_wetness_pct": 100.0,
         "soil_root_wetness_pct": 100.0,
-        "glofas_current_m3s": 33.8,
-        "glofas_peak_72h_m3s": 47.5,
-        "glofas_p25_72h_m3s": 42.8,
-        "glofas_p75_72h_m3s": 54.9,
-        "glofas_ratio_rp5": 0.045,
+        "glofas_current_m3s": 36.1,
+        "glofas_peak_72h_m3s": 46.1,
+        "glofas_p25_72h_m3s": 42.0,
+        "glofas_p75_72h_m3s": 49.3,
+        "glofas_ratio_rp5": 0.044,
         "wave_peak_m": 1.16
       },
       "advice_vi": "Điều kiện thủy văn ổn định; tiếp tục theo dõi bản tin dự báo định kỳ."
@@ -142,17 +142,17 @@
         "hand_crosscheck_agreement_pct": 100.0
       },
       "metrics": {
-        "rain_next_24h_mm": 0.6,
-        "rain_next_72h_mm": 1.4,
-        "rain_past_7d_mm": 4.4,
-        "soil_wetness_pct": 37.4,
-        "soil_root_wetness_pct": 46.0,
-        "glofas_current_m3s": 11.5,
-        "glofas_peak_72h_m3s": 22.4,
-        "glofas_p25_72h_m3s": 19.1,
-        "glofas_p75_72h_m3s": 26.2,
-        "glofas_ratio_rp5": 0.032,
-        "wave_peak_m": 1.64
+        "rain_next_24h_mm": 0.8,
+        "rain_next_72h_mm": 0.8,
+        "rain_past_7d_mm": 4.7,
+        "soil_wetness_pct": 39.5,
+        "soil_root_wetness_pct": 46.7,
+        "glofas_current_m3s": 16.1,
+        "glofas_peak_72h_m3s": 23.1,
+        "glofas_p25_72h_m3s": 19.2,
+        "glofas_p75_72h_m3s": 28.0,
+        "glofas_ratio_rp5": 0.033,
+        "wave_peak_m": 1.6
       },
       "advice_vi": "Điều kiện thủy văn ổn định; tiếp tục theo dõi bản tin dự báo định kỳ."
     }
