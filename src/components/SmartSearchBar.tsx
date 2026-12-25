@@ -314,7 +314,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
 
       {/* Dropdown Suggestions */}
       {isOpen && results.length > 0 && (
-        <div className="absolute left-0 top-full mt-2 w-full glass-panel rounded-2xl border-white/15 p-1.5 shadow-2xl bg-slate-950/95 backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute left-0 top-full mt-2 w-full glass-panel rounded-2xl border-white/15 p-1.5 shadow-2xl bg-slate-950/95 animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="text-[10px] font-semibold text-slate-400 px-2 py-1 uppercase tracking-wider">
             {query.trim() ? `Kết quả tìm kiếm (${results.length})` : `Địa điểm nổi bật (${results.length}/${PRESET_SEARCH_DATA.length})`}
           </div>

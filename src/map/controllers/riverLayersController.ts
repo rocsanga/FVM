@@ -16,6 +16,7 @@ import type { StrahlerRiverProperties, LakeProperties, FloodDepthProperties, Str
 import { WaterSurface3DLayer, WATER_SURFACE_3D_LAYER_ID } from '../layers/WaterSurface3DLayer';
 import { RiverExportManager } from '../../models/riverEditor/riverExportManager';
 import { SpatialDataLoader } from '../../data/loaders/spatialDataLoader';
+import { MapHoverDispatcher } from './mapHoverDispatcher';
 import type { FloodScenarioParams } from '../../services/hydroFloodSpreadEngine';
 import type { BasemapMode } from './basemapController';
 
@@ -91,28 +92,190 @@ export class RiverLayersController {
   private static minorRiversLoaded = new WeakSet<MapLibreMap>();
   private static minorRiversLoading = new WeakSet<MapLibreMap>();
   private static majorRiversCache = new WeakMap<MapLibreMap, any>();
+  private static lazySourceLoaded = new WeakMap<MapLibreMap, Set<string>>();
+
+  private static markLazyLoaded(map: MapLibreMap, key: string): boolean {
+    let set = this.lazySourceLoaded.get(map);
+    if (!set) {
+      set = new Set<string>();
+      this.lazySourceLoaded.set(map, set);
+    }
+    if (set.has(key)) return false;
+    set.add(key);
+    return true;
+  }
+
+  private static async ensureSarLayerLoaded(map: MapLibreMap, visible: boolean): Promise<void> {
+    if (!map || !map.style) return;
+    if (!map.getSource(RIVER_SOURCES.SATELLITE_SAR)) {
+      if (!this.markLazyLoaded(map, 'sar')) return;
+      try {
+        const sarData = await SpatialDataLoader.loadGeoJson<any>(
+          '/data/flood/sentinel1_flood_groundtruth_2017.geojson',
+          'fvm_sentinel1_sar_v1'
+        );
+        if (!map.style || map.getSource(RIVER_SOURCES.SATELLITE_SAR)) return;
+        map.addSource(RIVER_SOURCES.SATELLITE_SAR, { type: 'geojson', data: sarData });
+        const vis = visible ? 'visible' : 'none';
+        if (!map.getLayer(RIVER_LAYERS.SAR_FILL)) {
+          map.addLayer({
+            id: RIVER_LAYERS.SAR_FILL,
+            type: 'fill',
+            source: RIVER_SOURCES.SATELLITE_SAR,
+            layout: { visibility: vis },
+            paint: { 'fill-color': '#06b6d4', 'fill-opacity': 0.45 },
+          });
+        }
+        if (!map.getLayer(RIVER_LAYERS.SAR_LINE)) {
+          map.addLayer({
+            id: RIVER_LAYERS.SAR_LINE,
+            type: 'line',
+            source: RIVER_SOURCES.SATELLITE_SAR,
+            layout: { visibility: vis, 'line-join': 'round', 'line-cap': 'round' },
+            paint: {
+              'line-color': '#22d3ee',
+              'line-width': 2.2,
+              'line-dasharray': [4, 2],
+              'line-opacity': 0.95,
+            },
+          });
+        }
+      } catch (err) {
+        this.lazySourceLoaded.get(map)?.delete('sar');
+        console.warn('[RiverLayersController] Lỗi nạp lười SAR:', err);
+      }
+    }
+  }
+
+  private static async ensureGebcoLayerLoaded(map: MapLibreMap, visible: boolean): Promise<void> {
+    if (!map || !map.style) return;
+    if (!map.getSource(RIVER_SOURCES.GEBCO)) {
+      if (!this.markLazyLoaded(map, 'gebco')) return;
+      try {
+        const gebcoData = await SpatialDataLoader.loadGeoJson<any>(
+          '/data/hydro/gebco_bathymetry_zones.json',
+          'fvm_gebco_bathy_v1'
+        );
+        if (!map.style || map.getSource(RIVER_SOURCES.GEBCO)) return;
+        map.addSource(RIVER_SOURCES.GEBCO, { type: 'geojson', data: gebcoData });
+        if (!map.getLayer(RIVER_LAYERS.GEBCO_LINE)) {
+          map.addLayer({
+            id: RIVER_LAYERS.GEBCO_LINE,
+            type: 'line',
+            source: RIVER_SOURCES.GEBCO,
+            layout: { visibility: visible ? 'visible' : 'none' },
+            paint: {
+              'line-color': '#38bdf8',
+              'line-width': 1.2,
+              'line-dasharray': [3, 2],
+              'line-opacity': 0.6,
+            },
+          });
+        }
+      } catch (err) {
+        this.lazySourceLoaded.get(map)?.delete('gebco');
+        console.warn('[RiverLayersController] Lỗi nạp lười GEBCO:', err);
+      }
+    }
+  }
+
+  private static async ensureBathymetryLayerLoaded(map: MapLibreMap, visible: boolean): Promise<void> {
+    if (!map || !map.style) return;
+    if (!map.getSource(RIVER_SOURCES.BATHYMETRY)) {
+      if (!this.markLazyLoaded(map, 'bathymetry')) return;
+      try {
+        const res = await fetch('/data/hydro/khanhhoa_ninhthuan_river_bathymetry.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        const features = (data.stations || []).map((s: any) => ({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: s.coords },
+          properties: {
+            id: s.id,
+            name: s.name,
+            river_name: s.river_name,
+            bed_min_ele_m: s.bed_min_ele_m,
+            river_width_m: s.river_width_m,
+          },
+        }));
+        if (!map.style || map.getSource(RIVER_SOURCES.BATHYMETRY)) return;
+        map.addSource(RIVER_SOURCES.BATHYMETRY, {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features },
+        });
+        const vis = visible ? 'visible' : 'none';
+        if (!map.getLayer(RIVER_LAYERS.BATHY_CIRCLES)) {
+          map.addLayer({
+            id: RIVER_LAYERS.BATHY_CIRCLES,
+            type: 'circle',
+            source: RIVER_SOURCES.BATHYMETRY,
+            layout: { visibility: vis },
+            paint: {
+              'circle-radius': 7.5,
+              'circle-color': '#f43f5e',
+              'circle-stroke-width': 2.5,
+              'circle-stroke-color': '#ffffff',
+            },
+          });
+        }
+        if (!map.getLayer(RIVER_LAYERS.BATHY_LABELS)) {
+          map.addLayer({
+            id: RIVER_LAYERS.BATHY_LABELS,
+            type: 'symbol',
+            source: RIVER_SOURCES.BATHYMETRY,
+            layout: {
+              visibility: vis,
+              'text-field': ['get', 'name'],
+              'text-size': 11,
+              'text-font': ['Noto Sans Bold'],
+              'text-offset': [0, 1.3],
+              'text-anchor': 'top',
+              'text-allow-overlap': true,
+            },
+            paint: {
+              'text-color': '#fecdd3',
+              'text-halo-color': '#881337',
+              'text-halo-width': 2,
+            },
+          });
+        }
+      } catch (err) {
+        this.lazySourceLoaded.get(map)?.delete('bathymetry');
+        console.warn('Lỗi nạp lười bathymetry stations:', err);
+      }
+    }
+  }
 
   private static async ensureMinorRiversLoaded(map: MapLibreMap): Promise<void> {
     if (!map || !map.style || this.minorRiversLoaded.has(map) || this.minorRiversLoading.has(map)) return;
     this.minorRiversLoading.add(map);
     try {
-      const minorData = await SpatialDataLoader.loadGeoJson<any>(
-        '/data/hydro/riveratlas_minor_s1_2.geojson',
-        'fvm_riveratlas_minor_v2'
-      );
+      const exportManager = RiverExportManager.getInstance();
+      const [minorData] = await Promise.all([
+        SpatialDataLoader.loadGeoJson<any>(
+          '/data/hydro/riveratlas_minor_s1_2.geojson',
+          'fvm_riveratlas_minor_v2'
+        ),
+        exportManager.ensureProjectCatalogLoaded(),
+      ]);
       const majorData = this.majorRiversCache.get(map);
       const src = map.getSource(RIVER_SOURCES.RIVERS) as any;
       if (src && typeof src.setData === 'function' && minorData && Array.isArray(minorData.features)) {
         const baseFeats = Array.isArray(majorData?.features) ? majorData.features : [];
-        const merged = {
+        // Hợp nhất qua RiverExportManager để lọc 100% sông đã xóa/purge và ghép đủ sông tự vẽ (không tải đúp 1.58MB!)
+        const overlay = exportManager.applyOverlayToRiverFeatures([
+          ...baseFeats,
+          ...minorData.features,
+        ]);
+        src.setData({
           type: 'FeatureCollection',
-          features: [...baseFeats, ...minorData.features].filter(
-            (f: any) => f.properties?.strahler !== 5 && !f.properties?.name?.includes('nắn vệ tinh')
-          ),
-        };
-        src.setData(merged);
+          features: overlay.features,
+        });
         this.minorRiversLoaded.add(map);
-        await RiverExportManager.getInstance().applyToRuntimeMap(map, { force: true }).catch(() => {});
+        exportManager.markAppliedForMap(map);
+        if (overlay.deletedBaseRivers.length > 0 && exportManager.syncCustomHydroToEngine()) {
+          this.refreshWaterSurfaceGeometry(map);
+        }
       }
     } catch (err) {
       console.warn('[RiverLayersController] Lỗi nạp lười sông cấp nhỏ:', err);
@@ -143,22 +306,29 @@ export class RiverLayersController {
       onSelectStation,
     } = options;
 
-    // Nạp lười theo cấp Strahler: ban đầu chỉ nạp sông chính Strahler >= 3 (185 KB) qua IndexedDB cache,
-    // sông cấp 1-2 (755 KB) chỉ nạp khi zoom >= 10.6 hoặc người dùng chọn bộ lọc cấp nhỏ.
+    // Hợp nhất 1 lượt (1-pass): Nạp song song hồ/sông chính Strahler >= 3 + catalog tùy biến (6 sông, 14 hồ, 41 purgedIds)
+    // Áp overlay ngay trước khi addSource -> 0 tải đúp 1.58MB, 0 setData lần 2, bảo toàn 100% chỉnh sửa!
+    const exportManager = RiverExportManager.getInstance();
     let waterPolyData: any = null;
     let riversData: any = null;
     try {
       const [waterLoaded, majorRiversLoaded] = await Promise.all([
         SpatialDataLoader.loadGeoJson<any>('/data/hydro/khanhhoa_ninhthuan_water_surface_poly.geojson', 'fvm_water_poly_v2'),
         SpatialDataLoader.loadGeoJson<any>('/data/hydro/riveratlas_major_s3plus.geojson', 'fvm_riveratlas_major_v2'),
+        exportManager.ensureProjectCatalogLoaded(),
       ]);
-      waterPolyData = waterLoaded;
-      riversData = majorRiversLoaded;
-      if (riversData && Array.isArray(riversData.features)) {
-        riversData.features = riversData.features.filter(
-          (f: any) => f.properties?.strahler !== 5 && !f.properties?.name?.includes('nắn vệ tinh')
-        );
-        this.majorRiversCache.set(map, riversData);
+      if (waterLoaded && Array.isArray(waterLoaded.features)) {
+        const waterOverlay = exportManager.applyOverlayToWaterFeatures(waterLoaded.features);
+        waterPolyData = { ...waterLoaded, features: waterOverlay.features };
+      } else {
+        waterPolyData = waterLoaded;
+      }
+      if (majorRiversLoaded && Array.isArray(majorRiversLoaded.features)) {
+        this.majorRiversCache.set(map, majorRiversLoaded);
+        const riverOverlay = exportManager.applyOverlayToRiverFeatures(majorRiversLoaded.features);
+        riversData = { ...majorRiversLoaded, features: riverOverlay.features };
+      } else {
+        riversData = majorRiversLoaded;
       }
     } catch (err) {
       console.warn('Lỗi nạp GeoJSON thủy văn (major):', err);
@@ -410,48 +580,9 @@ export class RiverLayersController {
       console.warn('Lỗi thêm lớp RIVER_LABEL:', e);
     }
 
-    // 3. Source & Layers: L6 HEC-RAS (Source giữ để hỗ trợ tra cứu)
-    if (!map.getSource(RIVER_SOURCES.FLOOD_DEPTH)) {
-      map.addSource(RIVER_SOURCES.FLOOD_DEPTH, {
-        type: 'geojson',
-        data: '/data/hydro/khanhhoa_ninhthuan_flood_depth_hecras.geojson',
-      });
-    }
-
-    // 4. Source & Layers: Vệ tinh Radar Sentinel-1 SAR thực tế
-    if (!map.getSource(RIVER_SOURCES.SATELLITE_SAR)) {
-      map.addSource(RIVER_SOURCES.SATELLITE_SAR, {
-        type: 'geojson',
-        data: '/data/flood/sentinel1_flood_groundtruth_2017.geojson',
-      });
-    }
-
-    if (!map.getLayer(RIVER_LAYERS.SAR_FILL)) {
-      map.addLayer({
-        id: RIVER_LAYERS.SAR_FILL,
-        type: 'fill',
-        source: RIVER_SOURCES.SATELLITE_SAR,
-        layout: { visibility: 'none' },
-        paint: {
-          'fill-color': '#06b6d4',
-          'fill-opacity': 0.45,
-        },
-      });
-    }
-
-    if (!map.getLayer(RIVER_LAYERS.SAR_LINE)) {
-      map.addLayer({
-        id: RIVER_LAYERS.SAR_LINE,
-        type: 'line',
-        source: RIVER_SOURCES.SATELLITE_SAR,
-        layout: { visibility: 'none', 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#22d3ee',
-          'line-width': 2.2,
-          'line-dasharray': [4, 2],
-          'line-opacity': 0.95,
-        },
-      });
+    // 3-4. Các lớp phụ (SAR, GEBCO, Bathymetry) được nạp lười chỉ khi bật để giữ tải ban đầu tối nhẹ
+    if (options.showSatelliteCompare) {
+      void this.ensureSarLayerLoaded(map, true);
     }
 
     // 4b. Source & Layers: L6 Động (chỉ khởi tạo source rỗng nhẹ, không nạp json thô khi không dùng)
@@ -511,98 +642,12 @@ export class RiverLayersController {
       this.waterSurfaceLayers.set(map, waterLayer);
     }
 
-    // 5. Source & Layers: GEBCO 2023 Đo Sâu Cửa Biển
-    if (!map.getSource(RIVER_SOURCES.GEBCO)) {
-      map.addSource(RIVER_SOURCES.GEBCO, {
-        type: 'geojson',
-        data: '/data/hydro/gebco_bathymetry_zones.json',
-      });
+    // 5-6. Nạp lười GEBCO & Bathymetry chỉ khi đang bật
+    if (showCoastalBathymetry) {
+      void this.ensureGebcoLayerLoaded(map, true);
     }
-
-    if (!map.getLayer(RIVER_LAYERS.GEBCO_LINE)) {
-      map.addLayer({
-        id: RIVER_LAYERS.GEBCO_LINE,
-        type: 'line',
-        source: RIVER_SOURCES.GEBCO,
-        layout: { visibility: showCoastalBathymetry ? 'visible' : 'none' },
-        paint: {
-          'line-color': '#38bdf8',
-          'line-width': 1.2,
-          'line-dasharray': [3, 2],
-          'line-opacity': 0.6,
-        },
-      });
-    }
-
-    // 6. Source & Layers: L5 Bathymetry Stations
-    if (!map.getSource(RIVER_SOURCES.BATHYMETRY)) {
-      try {
-        const res = await fetch('/data/hydro/khanhhoa_ninhthuan_river_bathymetry.json');
-        if (res.ok) {
-          const data = await res.json();
-          const features = (data.stations || []).map((s: any) => ({
-            type: 'Feature',
-            geometry: { type: 'Point', coordinates: s.coords },
-            properties: {
-              id: s.id,
-              name: s.name,
-              river_name: s.river_name,
-              bed_min_ele_m: s.bed_min_ele_m,
-              river_width_m: s.river_width_m,
-            },
-          }));
-
-          if (!map.getSource(RIVER_SOURCES.BATHYMETRY)) {
-            map.addSource(RIVER_SOURCES.BATHYMETRY, {
-              type: 'geojson',
-              data: { type: 'FeatureCollection', features },
-            });
-          }
-
-          if (!map.getLayer(RIVER_LAYERS.BATHY_CIRCLES)) {
-            map.addLayer({
-              id: RIVER_LAYERS.BATHY_CIRCLES,
-              type: 'circle',
-              source: RIVER_SOURCES.BATHYMETRY,
-              layout: { visibility: showBathymetry ? 'visible' : 'none' },
-              paint: {
-                'circle-radius': 7.5,
-                'circle-color': '#f43f5e',
-                'circle-stroke-width': 2.5,
-                'circle-stroke-color': '#ffffff',
-              },
-            });
-          }
-
-          try {
-            if (!map.getLayer(RIVER_LAYERS.BATHY_LABELS)) {
-              map.addLayer({
-                id: RIVER_LAYERS.BATHY_LABELS,
-                type: 'symbol',
-                source: RIVER_SOURCES.BATHYMETRY,
-                layout: {
-                  visibility: showBathymetry ? 'visible' : 'none',
-                  'text-field': ['get', 'name'],
-                  'text-size': 11,
-                  'text-font': ['Noto Sans Bold'],
-                  'text-offset': [0, 1.3],
-                  'text-anchor': 'top',
-                  'text-allow-overlap': true,
-                },
-                paint: {
-                  'text-color': '#fecdd3',
-                  'text-halo-color': '#881337',
-                  'text-halo-width': 2,
-                },
-              });
-            }
-          } catch (e) {
-            console.warn('Lỗi thêm lớp BATHY_LABELS:', e);
-          }
-        }
-      } catch (err) {
-        console.warn('Lỗi nạp bathymetry stations:', err);
-      }
+    if (showBathymetry) {
+      void this.ensureBathymetryLayerLoaded(map, true);
     }
 
     // ── Đăng ký sự kiện Click & Hover ──
@@ -646,27 +691,22 @@ export class RiverLayersController {
       }
     };
 
-    const setCursorPointer = () => {
-      if (map && map.getCanvas()) map.getCanvas().style.cursor = 'pointer';
-    };
-    const resetCursor = () => {
-      if (map && map.getCanvas()) map.getCanvas().style.cursor = '';
-    };
-
+    const cursorHoverLayers: string[] = [
+      RIVER_LAYERS.WATER_POLY_FILL,
+      RIVER_LAYERS.BATHY_CIRCLES,
+      RIVER_LAYERS.DYNAMIC_FLOOD_FILL,
+      RIVER_LAYERS.SAR_FILL,
+    ];
     if (onSelectRiver) {
-      map.on('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
-      map.on('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
+      cursorHoverLayers.unshift(RIVER_LAYERS.RIVER_GLOW);
       map.on('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
       map.on('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
     }
-    map.on('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);
-    map.on('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
-    map.on('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
-    map.on('mouseleave', RIVER_LAYERS.BATHY_CIRCLES, resetCursor);
-    map.on('mouseenter', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, setCursorPointer);
-    map.on('mouseleave', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, resetCursor);
-    map.on('mouseenter', RIVER_LAYERS.SAR_FILL, setCursorPointer);
-    map.on('mouseleave', RIVER_LAYERS.SAR_FILL, resetCursor);
+    const unregisterHover = MapHoverDispatcher.registerCursorLayers(
+      map,
+      'river-layers',
+      cursorHoverLayers
+    );
 
     map.on('click', RIVER_LAYERS.WATER_POLY_FILL, handleWaterPolyClick);
     map.on('click', RIVER_LAYERS.BATHY_CIRCLES, handleBathyClick);
@@ -726,19 +766,10 @@ export class RiverLayersController {
     }
 
     this.registeredEvents.set(map, () => {
+      unregisterHover();
       map.off('zoomend', handleZoomForMinorRivers);
       map.off('movestart', handleLodMoveStart);
       map.off('moveend', handleLodMoveEnd);
-      map.off('mouseenter', RIVER_LAYERS.RIVER_GLOW, setCursorPointer);
-      map.off('mouseleave', RIVER_LAYERS.RIVER_GLOW, resetCursor);
-      map.off('mouseenter', RIVER_LAYERS.WATER_POLY_FILL, setCursorPointer);
-      map.off('mouseleave', RIVER_LAYERS.WATER_POLY_FILL, resetCursor);
-      map.off('mouseenter', RIVER_LAYERS.BATHY_CIRCLES, setCursorPointer);
-      map.off('mouseleave', RIVER_LAYERS.BATHY_CIRCLES, resetCursor);
-      map.off('mouseenter', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, setCursorPointer);
-      map.off('mouseleave', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, resetCursor);
-      map.off('mouseenter', RIVER_LAYERS.SAR_FILL, setCursorPointer);
-      map.off('mouseleave', RIVER_LAYERS.SAR_FILL, resetCursor);
 
       map.off('click', RIVER_LAYERS.RIVER_LINE, handleRiverClick);
       map.off('click', RIVER_LAYERS.RIVER_GLOW, handleRiverClick);
@@ -747,11 +778,10 @@ export class RiverLayersController {
       map.off('click', RIVER_LAYERS.DYNAMIC_FLOOD_FILL, handleFloodZoneClick);
     });
 
-    // Tự động nạp chồng các sông & hồ tùy biến đã lưu từ River Studio
-    try {
-      await RiverExportManager.getInstance().applyToRuntimeMap(map, { force: true });
-    } catch (e) {
-      console.warn('Lỗi tự động nạp RiverExportManager vào bản đồ:', e);
+    // Đánh dấu đã áp xong sông/hồ tùy biến & tẩy xóa trong 1 lượt (không tải đúp 1.58MB lần 2)
+    exportManager.markAppliedForMap(map);
+    if (exportManager.syncCustomHydroToEngine()) {
+      this.refreshWaterSurfaceGeometry(map);
     }
   }
 
@@ -822,24 +852,36 @@ export class RiverLayersController {
     }
 
     if (options.showBathymetry !== undefined) {
-      const vis = options.showBathymetry ? 'visible' : 'none';
-      [RIVER_LAYERS.BATHY_CIRCLES, RIVER_LAYERS.BATHY_LABELS].forEach((id) => {
-        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
-      });
+      if (options.showBathymetry && !map.getSource(RIVER_SOURCES.BATHYMETRY)) {
+        void this.ensureBathymetryLayerLoaded(map, true);
+      } else {
+        const vis = options.showBathymetry ? 'visible' : 'none';
+        [RIVER_LAYERS.BATHY_CIRCLES, RIVER_LAYERS.BATHY_LABELS].forEach((id) => {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+        });
+      }
     }
 
     if (options.showCoastalBathymetry !== undefined) {
-      const vis = options.showCoastalBathymetry ? 'visible' : 'none';
-      if (map.getLayer(RIVER_LAYERS.GEBCO_LINE)) {
-        map.setLayoutProperty(RIVER_LAYERS.GEBCO_LINE, 'visibility', vis);
+      if (options.showCoastalBathymetry && !map.getSource(RIVER_SOURCES.GEBCO)) {
+        void this.ensureGebcoLayerLoaded(map, true);
+      } else {
+        const vis = options.showCoastalBathymetry ? 'visible' : 'none';
+        if (map.getLayer(RIVER_LAYERS.GEBCO_LINE)) {
+          map.setLayoutProperty(RIVER_LAYERS.GEBCO_LINE, 'visibility', vis);
+        }
       }
     }
 
     if (options.showSatelliteCompare !== undefined) {
-      const vis = options.showSatelliteCompare ? 'visible' : 'none';
-      [RIVER_LAYERS.SAR_FILL, RIVER_LAYERS.SAR_LINE].forEach((id) => {
-        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
-      });
+      if (options.showSatelliteCompare && !map.getSource(RIVER_SOURCES.SATELLITE_SAR)) {
+        void this.ensureSarLayerLoaded(map, true);
+      } else {
+        const vis = options.showSatelliteCompare ? 'visible' : 'none';
+        [RIVER_LAYERS.SAR_FILL, RIVER_LAYERS.SAR_LINE].forEach((id) => {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
+        });
+      }
     }
   }
 
@@ -950,6 +992,13 @@ export class RiverLayersController {
     const waterLayer = this.waterSurfaceLayers.get(map);
     if (waterLayer) {
       waterLayer.setQualityLow(low);
+    }
+  }
+
+  public static setWaterAdaptiveFastPath(map: MapLibreMap, fast: boolean): void {
+    const waterLayer = this.waterSurfaceLayers.get(map);
+    if (waterLayer) {
+      waterLayer.setAdaptiveFastPath(fast);
     }
   }
 

@@ -13,6 +13,7 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import khanhHoaSimplifiedData from '../../data/khanhhoa_boundary_simplified.json';
 import { SpatialDataLoader } from '../../data/loaders/spatialDataLoader';
+import { OfflineCacheService } from '../../data/cache/offlineCache';
 
 // Bounding box toàn vùng liên tỉnh Khánh Hòa & Ninh Thuận (15 ĐVHC cấp huyện)
 export const KHANHHOA_BBOX = {
@@ -194,6 +195,128 @@ export function isPointInKhanhHoaNinhThuanRegion(lon: number, lat: number): bool
 // Bộ đệm LRU in-memory cho các tile đã mask
 const maskedTileCache = new Map<string, ArrayBuffer>();
 const MAX_CACHE_TILES = 512;
+const IDB_TILE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+
+// Web Worker Pool cho DEM Tile Masking (0ms chặn main thread khi zoom/load)
+interface PendingMaskJob {
+  id: number;
+  rawBuffer: ArrayBuffer;
+  z: number;
+  x: number;
+  y: number;
+  signal?: AbortSignal;
+  resolve: (buf: ArrayBuffer) => void;
+  reject: (err: unknown) => void;
+}
+
+class DemMaskWorkerPool {
+  private workers: Worker[] = [];
+  private idleWorkers: Worker[] = [];
+  private queue: PendingMaskJob[] = [];
+  private inflight = new Map<number, PendingMaskJob>();
+  private nextId = 1;
+  private initialized = false;
+  private supported = true;
+
+  private ensureInit(): boolean {
+    if (!this.supported) return false;
+    if (this.initialized) return this.workers.length > 0;
+    this.initialized = true;
+
+    if (
+      typeof window === 'undefined' ||
+      typeof Worker === 'undefined' ||
+      typeof OffscreenCanvas === 'undefined' ||
+      typeof createImageBitmap === 'undefined'
+    ) {
+      this.supported = false;
+      return false;
+    }
+
+    try {
+      const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
+      const poolSize = Math.min(4, Math.max(2, cores - 1));
+      for (let i = 0; i < poolSize; i++) {
+        const w = new Worker(new URL('../../workers/demMask.worker.ts', import.meta.url), {
+          type: 'module',
+        });
+        w.onmessage = (ev: MessageEvent<any>) => {
+          const { id, ok, resultBuffer, rawBuffer, error } = ev.data || {};
+          const job = this.inflight.get(id);
+          this.inflight.delete(id);
+          this.idleWorkers.push(w);
+          this.pump();
+          if (!job) return;
+          if (ok && resultBuffer) {
+            job.resolve(resultBuffer);
+          } else {
+            job.reject(new Error(error || 'Worker DEM mask failed', { cause: rawBuffer }));
+          }
+        };
+        w.onerror = () => {
+          // Không làm sập ứng dụng; fallback xuống main thread nếu worker lỗi
+          this.supported = false;
+        };
+        this.workers.push(w);
+        this.idleWorkers.push(w);
+      }
+      return this.workers.length > 0;
+    } catch {
+      this.supported = false;
+      return false;
+    }
+  }
+
+  private pump(): void {
+    while (this.idleWorkers.length > 0 && this.queue.length > 0) {
+      const job = this.queue.shift()!;
+      if (job.signal?.aborted) {
+        job.reject(new DOMException('Aborted', 'AbortError'));
+        continue;
+      }
+      const w = this.idleWorkers.pop()!;
+      this.inflight.set(job.id, job);
+      try {
+        w.postMessage(
+          { id: job.id, rawBuffer: job.rawBuffer, z: job.z, x: job.x, y: job.y },
+          [job.rawBuffer]
+        );
+      } catch (err) {
+        this.inflight.delete(job.id);
+        this.idleWorkers.push(w);
+        job.reject(err);
+      }
+    }
+  }
+
+  public mask(
+    rawBuffer: ArrayBuffer,
+    z: number,
+    x: number,
+    y: number,
+    signal?: AbortSignal
+  ): Promise<ArrayBuffer> | null {
+    if (!this.ensureInit()) return null;
+    if (signal?.aborted) {
+      return Promise.reject(new DOMException('Aborted', 'AbortError'));
+    }
+    const id = this.nextId++;
+    return new Promise<ArrayBuffer>((resolve, reject) => {
+      this.queue.push({ id, rawBuffer, z, x, y, signal, resolve, reject });
+      this.pump();
+    });
+  }
+}
+
+const demMaskWorkerPool = new DemMaskWorkerPool();
+
+function cacheMaskedTile(cacheKey: string, buffer: ArrayBuffer): void {
+  if (maskedTileCache.size >= MAX_CACHE_TILES) {
+    const firstKey = maskedTileCache.keys().next().value;
+    if (firstKey) maskedTileCache.delete(firstKey);
+  }
+  maskedTileCache.set(cacheKey, buffer);
+}
 
 // Kiểm tra đoạn thẳng [x1,y1]-[x2,y2] có cắt hình chữ nhật [minX,minY,maxX,maxY] không (Cohen-Sutherland / Liang-Barsky nhanh)
 function segmentIntersectsRect(
@@ -384,7 +507,8 @@ export async function maskDemTileBuffer(
   rawBuffer: ArrayBuffer,
   z: number,
   x: number,
-  y: number
+  y: number,
+  signal?: AbortSignal
 ): Promise<ArrayBuffer> {
   const cacheKey = `${z}_${x}_${y}`;
   const cached = maskedTileCache.get(cacheKey);
@@ -403,15 +527,26 @@ export async function maskDemTileBuffer(
     const tile = calculateTileBBox(z, x, y);
     const tileClass = classifyRectAgainstKhanhHoa(tile.lonMin, tile.latMin, tile.lonMax, tile.latMax);
     if (tileClass === 'inside') {
-      if (maskedTileCache.size >= MAX_CACHE_TILES) {
-        const firstKey = maskedTileCache.keys().next().value;
-        if (firstKey) maskedTileCache.delete(firstKey);
-      }
-      maskedTileCache.set(cacheKey, rawBuffer);
+      cacheMaskedTile(cacheKey, rawBuffer);
       return rawBuffer.slice(0);
     }
     if (tileClass === 'outside') {
       return getFlatDemTileArrayBuffer();
+    }
+
+    // Ưu tiên xử lý trong Web Worker Pool (0ms main thread, không làm tụt FPS khi zoom/load)
+    const workerInput = rawBuffer.slice(0);
+    const workerPromise = demMaskWorkerPool.mask(workerInput, z, x, y, signal);
+    if (workerPromise) {
+      try {
+        const workerResult = await workerPromise;
+        cacheMaskedTile(cacheKey, workerResult);
+        OfflineCacheService.set(`fvm_dem_tile_v1_${cacheKey}`, workerResult, IDB_TILE_TTL_MS).catch(() => {});
+        return workerResult.slice(0);
+      } catch (wErr: any) {
+        if (wErr?.name === 'AbortError') throw wErr;
+        // Fallback xuống main thread nếu Worker gặp sự cố
+      }
     }
 
     const width = 256;
@@ -570,6 +705,19 @@ export function registerKhanhHoaDemProtocol(maplibre: any): void {
       return { data: getFlatDemTileArrayBuffer() };
     }
 
+    // Kiểm tra bộ đệm IndexedDB bền vững cho tile biên (tránh tải & mask lại ở các lần mở sau)
+    if (tileClass === 'border') {
+      try {
+        const persisted = await OfflineCacheService.get<ArrayBuffer>(`fvm_dem_tile_v1_${cacheKey}`);
+        if (persisted && persisted.byteLength > 0) {
+          cacheMaskedTile(cacheKey, persisted);
+          return { data: persisted.slice(0) };
+        }
+      } catch {
+        // Bỏ qua nếu IndexedDB tạm bận
+      }
+    }
+
     // 2. Tile giao cắt hoặc nằm trong Khánh Hòa -> Fetch tile thật từ S3
     const realUrl = params.url.replace(/^khanhhoa-dem:\/\//, 'https://');
     try {
@@ -578,21 +726,23 @@ export function registerKhanhHoaDemProtocol(maplibre: any): void {
         throw new Error(`HTTP ${resp.status} fetching DEM tile`);
       }
       const rawBuffer = await resp.arrayBuffer();
+      if (abortController.signal.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
 
       // Nếu tile nằm hoàn toàn bên trong đất liền Khánh Hòa -> trả thẳng buffer gốc (0ms CPU, không giải/nén lại PNG)
       if (tileClass === 'inside') {
-        if (maskedTileCache.size >= MAX_CACHE_TILES) {
-          const firstKey = maskedTileCache.keys().next().value;
-          if (firstKey) maskedTileCache.delete(firstKey);
-        }
-        maskedTileCache.set(cacheKey, rawBuffer);
+        cacheMaskedTile(cacheKey, rawBuffer);
         return { data: rawBuffer.slice(0) };
       }
 
-      // 3. Tile biên: Mask các pixel ngoài ranh giới để tắt cao độ 3D vùng ngoài
-      const maskedBuffer = await maskDemTileBuffer(rawBuffer, z, x, y);
+      // 3. Tile biên: Mask các pixel ngoài ranh giới trong Web Worker Pool
+      const maskedBuffer = await maskDemTileBuffer(rawBuffer, z, x, y, abortController.signal);
       return { data: maskedBuffer };
-    } catch (fetchErr) {
+    } catch (fetchErr: any) {
+      if (fetchErr?.name === 'AbortError') {
+        throw fetchErr;
+      }
       // Fallback về tile phẳng nếu mạng lỗi
       return { data: getFlatDemTileArrayBuffer() };
     }
@@ -621,17 +771,24 @@ export function setupKhanhHoaBoundaryLayers(map: MapLibreMap): void {
 
   const emptyFc: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-  // 1. Nguồn Ranh Giới Toàn Tỉnh Khánh Hòa mới (nạp từ cache IndexedDB nếu có)
+  // 1. Nguồn Ranh Giới Toàn Tỉnh Khánh Hòa mới (dùng bản hiển thị tối ưu ~38KB thay vì 795KB)
   if (!map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_PROVINCE)) {
     map.addSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_PROVINCE, {
       type: 'geojson',
       data: emptyFc,
     });
     SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
-      '/data/khanhhoa_boundary.geojson',
-      'fvm_khanhhoa_boundary_v1',
+      '/data/khanhhoa_boundary_display.geojson',
+      'fvm_khanhhoa_boundary_display_v1',
       7 * 24 * 60 * 60 * 1000
     )
+      .catch(() =>
+        SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
+          '/data/khanhhoa_boundary.geojson',
+          'fvm_khanhhoa_boundary_v1',
+          7 * 24 * 60 * 60 * 1000
+        )
+      )
       .then((data) => {
         const src = map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_PROVINCE) as any;
         if (src && typeof src.setData === 'function') src.setData(data);
@@ -667,17 +824,24 @@ export function setupKhanhHoaBoundaryLayers(map: MapLibreMap): void {
     ensureDistricts();
   }
 
-  // 3. Nguồn Mặt Nạ Vùng Ngoài (Inverted Mask - nạp từ cache IndexedDB)
+  // 3. Nguồn Mặt Nạ Vùng Ngoài (dùng bản hiển thị tối ưu ~28KB thay vì 568KB)
   if (!map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_MASK)) {
     map.addSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_MASK, {
       type: 'geojson',
       data: emptyFc,
     });
     SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
-      '/data/khanhhoa_outside_mask.geojson',
-      'fvm_khanhhoa_outside_mask_v1',
+      '/data/khanhhoa_outside_mask_display.geojson',
+      'fvm_khanhhoa_outside_mask_display_v1',
       7 * 24 * 60 * 60 * 1000
     )
+      .catch(() =>
+        SpatialDataLoader.loadGeoJson<GeoJSON.FeatureCollection>(
+          '/data/khanhhoa_outside_mask.geojson',
+          'fvm_khanhhoa_outside_mask_v1',
+          7 * 24 * 60 * 60 * 1000
+        )
+      )
       .then((data) => {
         const src = map.getSource(KHANHHOA_BOUNDARY_LAYERS.SOURCE_MASK) as any;
         if (src && typeof src.setData === 'function') src.setData(data);
@@ -736,7 +900,7 @@ export function setupKhanhHoaBoundaryLayers(map: MapLibreMap): void {
         minzoom: 11.2,
         layout: {
           'text-field': ['get', 'name'],
-          'text-font': ['Open Sans Bold'],
+          'text-font': ['Noto Sans Bold'],
           'text-size': 11,
           'text-offset': [0, 1.2],
           'text-anchor': 'top',

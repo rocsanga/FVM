@@ -8,12 +8,7 @@
 import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {
-  Filter,
-  Radio,
-  X,
-  Clock,
-} from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { TerrainExaggerationControls } from './TerrainExaggerationControls';
 import { HillshadeTerrainLayer, HillshadeSettings } from './HillshadeTerrainLayer';
 import { ElevatedSymbolsLayer, HydrologyFeature, HydrologyFeatureCollection } from './ElevatedSymbolsLayer';
@@ -22,9 +17,8 @@ import { MajorLandmarksLayer } from './MajorLandmarksLayer';
 import { SmartBadge3D } from './SmartBadge3D';
 import { TelemetryStreamService, ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
 import { Hydro3DEngineLayers, StrahlerFilterType, StrahlerRiverProperties } from './Hydro3DEngineLayers';
-import { FloodHazardLayer, FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
-import { EvacuationNetworkLayer, EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
-import { FloodRiskBillboardLayer } from './FloodRiskBillboardLayer';
+import type { FloodScenario, FloodDepthClass, FloodZoneProperties } from './FloodHazardLayer';
+import type { EmergencyShelter, EvacuationRoute } from './EvacuationNetworkLayer';
 import { RightToolstripDock, ActiveToolType } from './RightToolstripDock';
 import type { HistoricalReplaySpeed } from './HistoricalFloodReplayPanel';
 import type {
@@ -32,16 +26,13 @@ import type {
   HistoricalFloodEvent,
 } from '../models/simulation/historicalReplayEngine';
 import { ContextualHoverAlertCard, HoverAlertData } from './ContextualHoverAlertCard';
-import { SmartSearchBar } from './SmartSearchBar';
-import { StreamflowVectorLayer } from './StreamflowVectorLayer';
-import { RainfallGridLayer } from './RainfallGridLayer';
-import { CriticalInfrastructureLayer } from './CriticalInfrastructureLayer';
-import { HazardHotspotBeaconLayer } from './HazardHotspotBeaconLayer';
 import { OpenMeteoLiveHUD } from './map-hud/OpenMeteoLiveHUD';
 import { MapLiveTelemetryHUD } from './map-hud/MapLiveTelemetryHUD';
-import { UserLocationInspectorCard } from './UserLocationInspectorCard';
-import { UserLocationConsentPrompt } from './UserLocationConsentPrompt';
 import { PointLocationInfoCard } from './PointLocationInfoCard';
+import { MapQuickNavBar } from './map-engine/MapQuickNavBar';
+import { SymbolsFilterPanel } from './map-engine/SymbolsFilterPanel';
+import { WebglContextLostOverlay } from './map-engine/WebglContextLostOverlay';
+import { useBasemapSchedule } from './map-engine/useBasemapSchedule';
 import { RiverExportManager } from '../models/riverEditor/riverExportManager';
 import {
   GRAPHICS_QUALITY_PRESETS,
@@ -50,6 +41,32 @@ import {
   stepDownGraphicsQuality,
   type GraphicsQualityTier,
 } from '../config/graphicsQuality';
+
+// Lazy-load các lớp phủ chỉ bật khi người dùng kích hoạt (giảm mạnh bundle tải ban đầu)
+const FloodHazardLayer = lazy(() =>
+  import('./FloodHazardLayer').then((m) => ({ default: m.FloodHazardLayer }))
+);
+const EvacuationNetworkLayer = lazy(() =>
+  import('./EvacuationNetworkLayer').then((m) => ({ default: m.EvacuationNetworkLayer }))
+);
+const FloodRiskBillboardLayer = lazy(() =>
+  import('./FloodRiskBillboardLayer').then((m) => ({ default: m.FloodRiskBillboardLayer }))
+);
+const StreamflowVectorLayer = lazy(() =>
+  import('./StreamflowVectorLayer').then((m) => ({ default: m.StreamflowVectorLayer }))
+);
+const CriticalInfrastructureLayer = lazy(() =>
+  import('./CriticalInfrastructureLayer').then((m) => ({ default: m.CriticalInfrastructureLayer }))
+);
+const HazardHotspotBeaconLayer = lazy(() =>
+  import('./HazardHotspotBeaconLayer').then((m) => ({ default: m.HazardHotspotBeaconLayer }))
+);
+const UserLocationInspectorCard = lazy(() =>
+  import('./UserLocationInspectorCard').then((m) => ({ default: m.UserLocationInspectorCard }))
+);
+const UserLocationConsentPrompt = lazy(() =>
+  import('./UserLocationConsentPrompt').then((m) => ({ default: m.UserLocationConsentPrompt }))
+);
 
 // Lazy-load các bảng điều khiển & modal nặng để giảm kích thước bundle ban đầu
 const StrahlerRiverControls = lazy(() =>
@@ -65,7 +82,7 @@ const FutureTimelineBar = lazy(() =>
   import('./FutureTimelineBar').then((m) => ({ default: m.FutureTimelineBar }))
 );
 
-// Lazy-load các modal nặng (bao gồm trọng số GeoAI 440 KB & River Editor Studio) để tối ưu tải trang ban đầu
+// Lazy-load các modal nặng (bao gồm trọng số GeoAI 440 KB) để tối ưu tải trang ban đầu
 const RiverCrossSectionModal = lazy(() =>
   import('./RiverCrossSectionModal').then((m) => ({ default: m.RiverCrossSectionModal }))
 );
@@ -90,14 +107,11 @@ const DynamicFloodForecastModal = lazy(() =>
 const AIWhatIfSimulatorModal = lazy(() =>
   import('./AIWhatIfSimulatorModal').then((m) => ({ default: m.AIWhatIfSimulatorModal }))
 );
-const RiverEditorStudioModal = lazy(() =>
-  import('./RiverEditorStudioModal').then((m) => ({ default: m.RiverEditorStudioModal }))
-);
 import { DEFAULT_CAMERA } from '../map/hooks/useMapNavigation';
 import { useUserLocationMonitor } from '../map/hooks/useUserLocationMonitor';
 import { ENABLE_USER_LOCATION_FEATURE } from '../types/location.types';
 import { ENABLE_FLOOD_SIMULATION_FEATURE, ENABLE_EVACUATION_ROUTE_FEATURE, ENABLE_HYDRO_6_LAYERS_FEATURE } from '../types/flood.types';
-import { appStore } from '../store/useAppStore';
+import { appStore, useAppStore } from '../store/useAppStore';
 import {
   hydroFloodSpreadEngine,
   type FloodScenarioParams,
@@ -109,20 +123,14 @@ import {
 } from '../services/pointLocationInspectorService';
 import { RiverLayersController, RIVER_LAYERS } from '../map/controllers/riverLayersController';
 import { InspectedPointController } from '../map/controllers/inspectedPointController';
+import { MapHoverDispatcher } from '../map/controllers/mapHoverDispatcher';
 import {
-  type BasemapMode,
-  type SatelliteProviderId,
   BASEMAP_ROTATION_INTERVAL_MS,
   MAPLIBRE_SMOOTH_PERF_OPTIONS,
   clampMapZoom,
   createUnifiedMapStyle,
   applyBasemapModeToMap,
-  applySatelliteProviderToMap,
   applyHillshadeSettingsToMap,
-  getNextSatelliteProvider,
-  getMsUntilNextBasemapSwitch,
-  resolveSatelliteScheduleState,
-  saveSatelliteScheduleState,
 } from '../map/controllers/basemapController';
 import {
   registerKhanhHoaDemProtocol,
@@ -147,23 +155,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
 
-  // Trạng thái nạp bản đồ & nguồn ảnh vệ tinh (luôn dùng nền vệ tinh, tự động đổi nguồn ảnh vệ tinh mỗi 5 giờ)
-  const initialSatelliteScheduleRef = useRef(resolveSatelliteScheduleState());
   const [isLoaded, setIsLoaded] = useState(false);
-  const [basemapMode, setBasemapMode] = useState<BasemapMode>('satellite');
-  const [satelliteProvider, setSatelliteProvider] = useState<SatelliteProviderId>(
-    initialSatelliteScheduleRef.current.providerId
-  );
-  const [autoRotateSatellite, setAutoRotateSatellite] = useState<boolean>(
-    initialSatelliteScheduleRef.current.autoRotate
-  );
-  const [lastSatelliteChangedAt, setLastSatelliteChangedAt] = useState<number>(
-    initialSatelliteScheduleRef.current.lastChangedAt
-  );
-  const basemapModeRef = useRef<BasemapMode>(basemapMode);
-  basemapModeRef.current = basemapMode;
-  const satelliteProviderRef = useRef<SatelliteProviderId>(satelliteProvider);
-  satelliteProviderRef.current = satelliteProvider;
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Trạng thái chất lượng đồ họa 3 mức (Cao / Vừa / Thấp) & HUD phóng đại địa hình
@@ -203,6 +195,24 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
   });
   const hillshadeSettingsRef = useRef(hillshadeSettings);
   hillshadeSettingsRef.current = hillshadeSettings;
+
+  // Hook tách biệt quản lý 3 chế độ bản đồ nền & lịch xoay nguồn ảnh vệ tinh mỗi 5 giờ
+  const {
+    basemapMode,
+    basemapModeRef,
+    satelliteProvider,
+    satelliteProviderRef,
+    autoRotateSatellite,
+    lastSatelliteChangedAt,
+    switchBasemap,
+    switchSatelliteProvider,
+    toggleAutoRotateSatellite,
+  } = useBasemapSchedule(mapRef, isLoaded, hillshadeSettingsRef);
+
+  // Tín hiệu tập trung từ useAppStore (thay thế window CustomEvent)
+  const openLiveWarningsSeq = useAppStore((s) => s.openLiveWarningsSeq);
+  const riverSyncSeq = useAppStore((s) => s.riverSyncSeq);
+  const planarHandOverlayVisible = useAppStore((s) => s.planarHandOverlayVisible);
 
   // Trạng thái nhận diện điện thoại & cơ chế ẩn toàn bộ tính năng khác khi chọn 1 tính năng trên điện thoại
   const [isMobile, setIsMobile] = useState<boolean>(() =>
@@ -598,7 +608,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           prev ? { ...prev, weatherLoading: false } : null
         );
       });
-  }, []);
+  }, [clearOtherMobileFeatures]);
 
   const inspectMapPointRef = useRef(inspectMapPoint);
   inspectMapPointRef.current = inspectMapPoint;
@@ -680,13 +690,20 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [inspectedPointData, closeInspectedPoint]);
 
-  // Phím tắt toàn cục Ctrl + Shift + ~ và sự kiện từ thanh Header để mở nhanh bảng Trạng thái Lũ 3h
+  // Phím tắt toàn cục Ctrl + Shift + ~ và tín hiệu từ useAppStore để mở nhanh bảng Trạng thái Lũ 3h
+  const openLiveWarnings = useCallback(() => {
+    setForecastInitialTab('auto_history');
+    setForecastRefreshNonce((n) => n + 1);
+    setShowFloodForecastModal(true);
+  }, []);
+
   useEffect(() => {
-    const openLiveWarnings = () => {
-      setForecastInitialTab('auto_history');
-      setForecastRefreshNonce((n) => n + 1);
-      setShowFloodForecastModal(true);
-    };
+    if (openLiveWarningsSeq > 0) {
+      openLiveWarnings();
+    }
+  }, [openLiveWarningsSeq, openLiveWarnings]);
+
+  useEffect(() => {
     const handleFloodRefreshHotkey = (e: KeyboardEvent) => {
       const isTildeKey = e.code === 'Backquote' || e.key === '~' || e.key === '`';
       if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && isTildeKey) {
@@ -695,12 +712,10 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       }
     };
     window.addEventListener('keydown', handleFloodRefreshHotkey);
-    window.addEventListener('fvm:open-live-warnings', openLiveWarnings);
     return () => {
       window.removeEventListener('keydown', handleFloodRefreshHotkey);
-      window.removeEventListener('fvm:open-live-warnings', openLiveWarnings);
     };
-  }, []);
+  }, [openLiveWarnings]);
 
   // Nạp dữ liệu GeoJSON thủy văn & Đồng bộ Telemetry Stream thời gian thực
   useEffect(() => {
@@ -775,7 +790,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         hillshadeSettingsRef.current,
         satelliteProviderRef.current
       ),
-    []
+    [basemapModeRef, satelliteProviderRef]
   );
 
   // Khởi tạo MapLibre một lần duy nhất
@@ -883,49 +898,18 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     };
     map.on('dblclick', handleMapDblClick);
 
-    let hoverRafId: number | null = null;
-    let lastHoverEvent: any = null;
-    let lastHoverCheckMs = 0;
     let lastHoverTitle = '';
     let lastHoverX = -999;
     let lastHoverY = -999;
 
-    const processHoverCheck = () => {
-      hoverRafId = null;
-      if (!isHoverLayerActiveRef.current) {
-        if (lastHoverTitle !== '') {
-          lastHoverTitle = '';
-          setHoverAlertData((prev) => (prev !== null ? null : prev));
-        }
-        return;
-      }
-      const now = performance.now();
-      if (now - lastHoverCheckMs < 75) return;
-      lastHoverCheckMs = now;
-
-      const e = lastHoverEvent;
-      if (!e || !mapRef.current) return;
-      if (mapRef.current.isMoving() || mapRef.current.isZooming()) return;
-
-      const candidateLayers = ['fvm-flood-hazard-fill', 'fvm-hydro-sar-fill'].filter((id) => {
-        const layer = map.getLayer(id);
-        if (!layer) return false;
-        return map.getLayoutProperty(id, 'visibility') === 'visible';
-      });
-      if (candidateLayers.length === 0) {
-        if (lastHoverTitle !== '') {
-          lastHoverTitle = '';
-          setHoverAlertData((prev) => (prev !== null ? null : prev));
-        }
-        return;
-      }
-
-      const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
-      if (hits && hits.length > 0) {
+    const unregisterHazardHover = MapHoverDispatcher.registerConsumer(map, 'hazard-hover-card', {
+      isEnabled: () => isHoverLayerActiveRef.current,
+      getLayers: () => ['fvm-flood-hazard-fill', 'fvm-hydro-sar-fill'],
+      onHit: (hits, point) => {
         const p = hits[0].properties || {};
         const title = String(p.zone_name || p.name || 'Vùng Rủi Ro Ngập Lụt');
-        const sx = Math.round(e.point.x);
-        const sy = Math.round(e.point.y);
+        const sx = Math.round(point.x);
+        const sy = Math.round(point.y);
         if (
           title === lastHoverTitle &&
           Math.abs(sx - lastHoverX) < 12 &&
@@ -947,36 +931,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
           warningMessage: 'Khu vực có nguy cơ ngập sâu theo mô hình tính toán thủy lực.',
           screenPos: { x: sx, y: sy },
         });
-        return;
-      }
-      if (lastHoverTitle !== '') {
-        lastHoverTitle = '';
-        setHoverAlertData((prev) => (prev !== null ? null : prev));
-      }
-    };
-
-    const handleHoverMouseMove = (e: any) => {
-      if (!isHoverLayerActiveRef.current) return;
-      if (map.isMoving() || map.isZooming()) return;
-      lastHoverEvent = e;
-      if (hoverRafId === null) {
-        hoverRafId = requestAnimationFrame(processHoverCheck);
-      }
-    };
-
-    const handleHoverMouseOut = () => {
-      if (hoverRafId !== null) {
-        cancelAnimationFrame(hoverRafId);
-        hoverRafId = null;
-      }
-      if (lastHoverTitle !== '') {
-        lastHoverTitle = '';
-        setHoverAlertData((prev) => (prev !== null ? null : prev));
-      }
-    };
-
-    map.on('mousemove', handleHoverMouseMove);
-    map.on('mouseout', handleHoverMouseOut);
+      },
+      onLeave: () => {
+        if (lastHoverTitle !== '') {
+          lastHoverTitle = '';
+          lastHoverX = -999;
+          lastHoverY = -999;
+          setHoverAlertData((prev) => (prev !== null ? null : prev));
+        }
+      },
+    });
 
     // Chống treo đen màn hình 3D khi trình duyệt/mobile thu hồi ngữ cảnh WebGL
     const canvasEl = map.getCanvas();
@@ -1014,19 +978,18 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     }
 
     return () => {
-      if (hoverRafId !== null) cancelAnimationFrame(hoverRafId);
+      unregisterHazardHover();
+      MapHoverDispatcher.cleanup(map);
       resizeObserver?.disconnect();
       canvasEl.removeEventListener('webglcontextlost', handleWebglContextLost);
       canvasEl.removeEventListener('webglcontextrestored', handleWebglContextRestored);
-      map.off('mousemove', handleHoverMouseMove);
-      map.off('mouseout', handleHoverMouseOut);
       map.off('dblclick', handleMapDblClick);
       map.off('style.load', handleInspectedStyleLoad);
       InspectedPointController.cleanup(map);
       map.remove();
       mapRef.current = null;
     };
-  }, [createMapStyle]);
+  }, [createMapStyle, basemapModeRef]);
 
   const applyQualityTier = useCallback(
     (tier: GraphicsQualityTier, isAutoDowngrade = false) => {
@@ -1066,103 +1029,58 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         setQualityNotice(`Đã giảm chất lượng đồ họa xuống mức ${preset.label} để mượt hơn`);
       }
     },
-    [isLoaded]
+    [isLoaded, basemapModeRef]
   );
 
-  // Đo FPS trung bình trong 3 giây đầu sau khi nạp bản đồ: nếu < 30 FPS thì tự động hạ một mức
-  useEffect(() => {
-    if (!isLoaded || typeof window === 'undefined') return;
-    let rafId = 0;
-    let frames = 0;
-    const start = performance.now();
+  // Bộ giám sát Rolling FPS động (Hysteresis): ưu tiên bật Adaptive B-Spline 4-tap trước, sau đó mới hạ bậc chất lượng
+  const rollingLowFpsStreakRef = useRef<number>(0);
+  const rollingCritFpsStreakRef = useRef<number>(0);
+  const rollingHighFpsStreakRef = useRef<number>(0);
+  const lastAutoDowngradeMsRef = useRef<number>(0);
 
-    const tick = (now: number) => {
-      frames++;
-      if (now - start >= 3000) {
-        const avgFps = (frames * 1000) / Math.max(1, now - start);
-        if (avgFps < 30) {
+  const handleRollingFpsSample = useCallback(
+    (sampleFps: number) => {
+      const map = mapRef.current;
+      if (!map || !isLoaded) return;
+
+      if (sampleFps < 42) {
+        rollingLowFpsStreakRef.current += 1;
+        rollingHighFpsStreakRef.current = 0;
+        if (rollingLowFpsStreakRef.current >= 2) {
+          RiverLayersController.setWaterAdaptiveFastPath(map, true);
+        }
+      } else if (sampleFps >= 52) {
+        rollingLowFpsStreakRef.current = 0;
+        rollingCritFpsStreakRef.current = 0;
+        rollingHighFpsStreakRef.current += 1;
+        if (rollingHighFpsStreakRef.current >= 4) {
+          RiverLayersController.setWaterAdaptiveFastPath(map, false);
+        }
+      } else {
+        rollingLowFpsStreakRef.current = 0;
+        rollingHighFpsStreakRef.current = 0;
+      }
+
+      if (sampleFps < 34) {
+        rollingCritFpsStreakRef.current += 1;
+        const now = performance.now();
+        if (
+          rollingCritFpsStreakRef.current >= 3 &&
+          now - lastAutoDowngradeMsRef.current > 20_000
+        ) {
+          rollingCritFpsStreakRef.current = 0;
+          lastAutoDowngradeMsRef.current = now;
           const nextTier = stepDownGraphicsQuality(graphicsQualityRef.current);
           if (nextTier) {
             applyQualityTier(nextTier, true);
           }
         }
-        return;
+      } else {
+        rollingCritFpsStreakRef.current = 0;
       }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [isLoaded, applyQualityTier]);
-
-  // Đổi chế độ bản đồ nền tức thời (Zero-Reload: không hủy layer hay WebGL context)
-  const switchBasemap = useCallback((newMode: BasemapMode) => {
-    setBasemapMode(newMode);
-    appStore.setBasemapMode(newMode);
-    if (!mapRef.current || !isLoaded) return;
-    applyBasemapModeToMap(mapRef.current, newMode, hillshadeSettingsRef.current);
-  }, [isLoaded]);
-
-  // Đổi nguồn ảnh vệ tinh thủ công (giữ chế độ nền vệ tinh)
-  const switchSatelliteProvider = useCallback((nextProvider: SatelliteProviderId) => {
-    const now = Date.now();
-    setSatelliteProvider(nextProvider);
-    setLastSatelliteChangedAt(now);
-    saveSatelliteScheduleState({
-      providerId: nextProvider,
-      lastChangedAt: now,
-      autoRotate: autoRotateSatellite,
-    });
-    if (basemapModeRef.current !== 'satellite') {
-      setBasemapMode('satellite');
-      appStore.setBasemapMode('satellite');
-      if (mapRef.current && isLoaded) {
-        applyBasemapModeToMap(mapRef.current, 'satellite', hillshadeSettingsRef.current);
-      }
-    }
-    if (mapRef.current && isLoaded) {
-      applySatelliteProviderToMap(mapRef.current, nextProvider);
-    }
-  }, [isLoaded, autoRotateSatellite]);
-
-  // Tự động xoay nguồn ảnh vệ tinh mỗi 5 tiếng (không đổi sang nền màu hay nền đen)
-  useEffect(() => {
-    if (!autoRotateSatellite) return;
-
-    const delayMs = getMsUntilNextBasemapSwitch(lastSatelliteChangedAt);
-    const timer = window.setTimeout(() => {
-      const now = Date.now();
-      const nextProvider = getNextSatelliteProvider(satelliteProviderRef.current);
-      setSatelliteProvider(nextProvider);
-      setLastSatelliteChangedAt(now);
-      saveSatelliteScheduleState({
-        providerId: nextProvider,
-        lastChangedAt: now,
-        autoRotate: true,
-      });
-      if (mapRef.current && isLoaded) {
-        applySatelliteProviderToMap(mapRef.current, nextProvider);
-      }
-    }, delayMs);
-
-    return () => window.clearTimeout(timer);
-  }, [autoRotateSatellite, lastSatelliteChangedAt, isLoaded]);
-
-  const toggleAutoRotateSatellite = useCallback(() => {
-    setAutoRotateSatellite((prev) => {
-      const next = !prev;
-      const now = Date.now();
-      setLastSatelliteChangedAt(now);
-      saveSatelliteScheduleState({
-        providerId: satelliteProviderRef.current,
-        lastChangedAt: now,
-        autoRotate: next,
-      });
-      return next;
-    });
-  }, []);
+    },
+    [isLoaded, applyQualityTier]
+  );
 
   // Toàn màn hình (Fullscreen)
   const toggleFullscreen = useCallback(() => {
@@ -1173,16 +1091,26 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
     }
   }, []);
 
-  // Lắng nghe tín hiệu đồng bộ từ River Studio độc lập (luôn force áp dụng + làm mới WebGL 3D)
+  // Đồng bộ dữ liệu sông hồ từ River Studio (qua useAppStore + tương thích ngược CustomEvent)
+  const applyRiverDataToMainMap = useCallback(async () => {
+    if (!mapRef.current) return;
+    const manager = RiverExportManager.getInstance();
+    await manager.applyToRuntimeMap(mapRef.current, { force: true });
+    RiverLayersController.refreshWaterSurfaceGeometry(mapRef.current);
+    if (typeof mapRef.current.triggerRepaint === 'function') {
+      mapRef.current.triggerRepaint();
+    }
+  }, []);
+
   useEffect(() => {
-    const handleApplyFromStudio = async () => {
-      if (!mapRef.current) return;
-      const manager = RiverExportManager.getInstance();
-      await manager.applyToRuntimeMap(mapRef.current, { force: true });
-      RiverLayersController.refreshWaterSurfaceGeometry(mapRef.current);
-      if (typeof mapRef.current.triggerRepaint === 'function') {
-        mapRef.current.triggerRepaint();
-      }
+    if (riverSyncSeq > 0) {
+      void applyRiverDataToMainMap();
+    }
+  }, [riverSyncSeq, applyRiverDataToMainMap]);
+
+  useEffect(() => {
+    const handleApplyFromStudio = () => {
+      void applyRiverDataToMainMap();
     };
     window.addEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
     window.addEventListener('fvm:river-data-updated', handleApplyFromStudio);
@@ -1190,7 +1118,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       window.removeEventListener('fvm:apply-river-to-main', handleApplyFromStudio);
       window.removeEventListener('fvm:river-data-updated', handleApplyFromStudio);
     };
-  }, []);
+  }, [applyRiverDataToMainMap]);
 
   const hasMobileAnyModal =
     showFloodForecastModal ||
@@ -1356,74 +1284,21 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       <div ref={mapContainerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Thanh Tìm Kiếm Thông Minh & Hotspot Chips */}
-      <div
-        className={`absolute top-3 sm:top-4 left-2.5 right-14 sm:left-4 sm:right-24 z-20 items-center gap-2 pointer-events-none ${
-          hasMobileFocusedFeature && !isSearchOpenMobile ? 'hidden sm:flex' : 'flex'
-        }`}
-      >
-        <div className="pointer-events-auto w-full sm:w-auto">
-          <SmartSearchBar
-            onSelectLocation={handleSelectSearchLocation}
-            onOpenChange={handleSearchOpenChange}
-          />
-        </div>
-
-        <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto py-0.5 pointer-events-auto">
-          {ENABLE_USER_LOCATION_FEATURE && userLocationConsent === 'accepted' && (
-            <button
-              onClick={() => {
-                clearOtherMobileFeatures('user_location');
-                locateAndFlyToUser();
-              }}
-              className={`px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-semibold transition shadow-sm whitespace-nowrap border ${
-                isUserInspectorOpen
-                  ? 'bg-sky-600/80 text-white border-sky-400/60'
-                  : 'text-sky-300 border-sky-500/30 hover:text-white hover:border-sky-400/60 hover:bg-sky-900/60'
-              }`}
-              title="Bay tới gần vị trí của bạn & xem ngập lụt - mưa - gió"
-            >
-              📍 Vị trí của tôi
-            </button>
-          )}
-          {[
-            { label: '🌐 Toàn cảnh', coords: DEFAULT_CAMERA.CENTER, zoom: DEFAULT_CAMERA.ZOOM, pitch: DEFAULT_CAMERA.PITCH },
-            { label: 'Nha Trang', coords: [109.1967, 12.2388] as [number, number], zoom: 12.8, pitch: 58 },
-            { label: 'Ninh Hòa', coords: [109.1306, 12.4961] as [number, number], zoom: 12.5, pitch: 55 },
-            { label: 'Diên Khánh', coords: [109.0944, 12.2611] as [number, number], zoom: 12.5, pitch: 60 },
-            { label: 'Cam Ranh', coords: [109.1417, 11.9167] as [number, number], zoom: 12.8, pitch: 55 },
-            { label: 'Phan Rang', coords: [108.9950, 11.5650] as [number, number], zoom: 13.0, pitch: 56 },
-          ].map((chip) => (
-            <button
-              key={chip.label}
-              onClick={() => flyTo(chip.coords, chip.zoom, chip.pitch, 0)}
-              className="px-2.5 py-1.5 rounded-xl glass-panel text-[11px] font-medium text-slate-300 hover:text-cyan-300 hover:border-cyan-500/50 hover:bg-slate-900/90 transition shadow-sm whitespace-nowrap"
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <MapQuickNavBar
+        hiddenOnMobile={hasMobileFocusedFeature && !isSearchOpenMobile}
+        userLocationConsent={userLocationConsent}
+        isUserInspectorOpen={isUserInspectorOpen}
+        onLocateUser={() => {
+          clearOtherMobileFeatures('user_location');
+          locateAndFlyToUser();
+        }}
+        onSelectSearchLocation={handleSelectSearchLocation}
+        onSearchOpenChange={handleSearchOpenChange}
+        onFlyTo={flyTo}
+      />
 
       {/* Lớp thông báo khôi phục nhanh khi trình duyệt tạm thu hồi WebGL Context */}
-      {webglContextLost && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
-          <div className="glass-panel max-w-md w-full p-6 rounded-2xl border border-amber-500/40 text-center space-y-3 shadow-2xl">
-            <div className="text-sm font-bold text-amber-300">
-              Ngữ cảnh đồ họa 3D (WebGL) tạm bị trình duyệt thu hồi
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Thường xảy ra khi chuyển tab lâu trên điện thoại hoặc GPU thiết bị tự làm mới. Nhấn nút dưới để khôi phục sa bàn 3D ngay lập tức.
-            </p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg"
-            >
-              Khôi phục Bản đồ 3D
-            </button>
-          </div>
-        </div>
-      )}
+      {webglContextLost && <WebglContextLostOverlay />}
 
       {/* Right Toolstrip Dock */}
       <RightToolstripDock
@@ -1473,87 +1348,16 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
       )}
 
       {activeTool === 'symbols' && (
-        <div className="absolute top-[56px] sm:top-16 left-2.5 right-12 sm:left-auto sm:right-16 z-30 flex justify-end pointer-events-none animate-in fade-in slide-in-from-right-3 duration-200">
-          <div
-            className="pointer-events-auto glass-panel p-4 rounded-2xl border-emerald-500/30 space-y-3 w-full max-w-[18rem] sm:w-64 max-h-[calc(100dvh-10rem)] overflow-y-auto shadow-2xl shadow-emerald-900/30"
-            style={{ background: 'rgba(2,15,10,0.92)', backdropFilter: 'blur(16px)' }}
-          >
-            <div className="flex items-center justify-between pb-1 border-b border-emerald-900/60">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-emerald-900/60 border border-emerald-700/60">
-                  <Radio className="w-3.5 h-3.5 text-emerald-400" />
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-emerald-300">Biểu Tượng Thủy Văn</div>
-                  <div className="text-[10px] text-slate-400">Anchor Stems & Cảnh Báo</div>
-                </div>
-              </div>
-              <button
-                onClick={() => setActiveTool(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-                title="Đóng"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-300">Biểu Tượng Nổi 3D</span>
-              <button
-                onClick={() => setShowSymbolsLayer(!showSymbolsLayer)}
-                className={`relative w-10 h-5 rounded-full transition-colors ${showSymbolsLayer ? 'bg-emerald-600' : 'bg-slate-700'}`}
-              >
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${showSymbolsLayer ? 'translate-x-5' : 'translate-x-0.5'}`} />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-300">Thân Neo Phát Sáng</span>
-              <button
-                onClick={() => setShowAnchorStems(!showAnchorStems)}
-                className={`relative w-10 h-5 rounded-full transition-colors ${showAnchorStems ? 'bg-cyan-600' : 'bg-slate-700'}`}
-              >
-                <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${showAnchorStems ? 'translate-x-5' : 'translate-x-0.5'}`} />
-              </button>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                <Filter className="w-3 h-3" />
-                <span>Lọc Theo Vùng</span>
-              </div>
-              <div className="grid grid-cols-3 gap-1">
-                {(['all', 'Khanh Hoa', 'Ninh Thuan'] as const).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setSymbolRegionFilter(r)}
-                    className={`px-1.5 py-1 rounded-lg text-[10px] font-medium transition ${symbolRegionFilter === r
-                        ? 'bg-emerald-600/80 text-white border border-emerald-500'
-                        : 'text-slate-400 border border-slate-700 hover:border-slate-500'
-                      }`}
-                  >
-                    {r === 'all' ? 'Toàn Tỉnh' : r === 'Khanh Hoa' ? 'Phía Bắc' : 'Phía Nam'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {hydroGeojson && (
-              <div className="pt-1 border-t border-slate-800 space-y-1">
-                {[{ key: 'alert3', label: 'Báo Động 3', color: 'text-red-400' }, { key: 'alert2', label: 'Báo Động 2', color: 'text-orange-400' }, { key: 'alert1', label: 'Báo Động 1', color: 'text-yellow-400' }, { key: 'normal', label: 'Dưới BĐ1 (Giả lập)', color: 'text-cyan-400' }].map(({ key, label, color }) => {
-                  const count = hydroGeojson.features.filter((f) => f.properties.alert_status === key).length;
-                  if (count === 0) return null;
-                  return (
-                    <div key={key} className="flex justify-between text-[10px]">
-                      <span className={color}>{label}</span>
-                      <span className="font-mono text-slate-300">{count} điểm</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        <SymbolsFilterPanel
+          showSymbolsLayer={showSymbolsLayer}
+          onToggleSymbolsLayer={() => setShowSymbolsLayer(!showSymbolsLayer)}
+          showAnchorStems={showAnchorStems}
+          onToggleAnchorStems={() => setShowAnchorStems(!showAnchorStems)}
+          symbolRegionFilter={symbolRegionFilter}
+          onChangeRegionFilter={setSymbolRegionFilter}
+          hydroGeojson={hydroGeojson}
+          onClose={() => setActiveTool(null)}
+        />
       )}
 
       {activeTool === 'historical_flood' && (
@@ -1689,11 +1493,15 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
-      {/* Billboards Rủi Ro Ngập Lụt 3D */}
-      <FloodRiskBillboardLayer
-        map={mapRef.current}
-        visible={activeTool === 'hazard' && showFloodBillboards}
-      />
+      {/* Billboards Rủi Ro Ngập Lụt 3D (Nạp lười khi mở công cụ hazard) */}
+      {activeTool === 'hazard' && showFloodBillboards && (
+        <Suspense fallback={null}>
+          <FloodRiskBillboardLayer
+            map={mapRef.current}
+            visible={true}
+          />
+        </Suspense>
+      )}
 
       {/* Cụm HUD Telemetry Tần Số Cao (FPS, CameraCluster, ElevationHUD - cô lập re-render) */}
       <MapLiveTelemetryHUD
@@ -1708,6 +1516,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         hideOnMobile={hasMobileFocusedFeature}
         graphicsQuality={graphicsQuality}
         onChangeGraphicsQuality={(tier) => applyQualityTier(tier, false)}
+        onRollingFpsSample={handleRollingFpsSample}
       />
 
       {qualityNotice && (
@@ -1722,44 +1531,48 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </div>
       )}
 
-      {/* Hộp thoại cho phép người dùng chọn bật/tắt định vị khi mở trang (tạm ẩn khi chưa phát triển kịp) */}
+      {/* Hộp thoại cho phép người dùng chọn bật/tắt định vị khi mở trang (Nạp lười khi bật cờ) */}
       {ENABLE_USER_LOCATION_FEATURE && (
-        <UserLocationConsentPrompt
-          consent={userLocationConsent}
-          status={userLocationStatus}
-          userLocation={userLocation}
-          errorMessage={userLocationError}
-          isTimelineExpanded={isTimelineExpanded}
-          isPinningMode={isPinningUserLocation}
-          onAcceptLocation={acceptLocationConsent}
-          onDeclineLocation={declineLocationConsent}
-          onTogglePinMode={handleToggleUserPinMode}
-        />
+        <Suspense fallback={null}>
+          <UserLocationConsentPrompt
+            consent={userLocationConsent}
+            status={userLocationStatus}
+            userLocation={userLocation}
+            errorMessage={userLocationError}
+            isTimelineExpanded={isTimelineExpanded}
+            isPinningMode={isPinningUserLocation}
+            onAcceptLocation={acceptLocationConsent}
+            onDeclineLocation={declineLocationConsent}
+            onTogglePinMode={handleToggleUserPinMode}
+          />
+        </Suspense>
       )}
 
       {/* Thẻ Giám Sát Vị Trí Người Dùng (Chỉ mở khi tính năng bật và người dùng chọn xem) */}
       {ENABLE_USER_LOCATION_FEATURE && userLocationConsent === 'accepted' && (
         <div className={`absolute left-2.5 right-2.5 sm:right-auto sm:left-4 z-30 pointer-events-none transition-all duration-200 ${isTimelineExpanded ? 'bottom-44' : 'bottom-14'}`}>
-          <UserLocationInspectorCard
-            location={userLocation}
-            status={userLocationStatus}
-            errorMessage={userLocationError}
-            radiusMeters={userInspectionRadiusM}
-            floodSummary={userFloodSummary}
-            weather={userPointWeather}
-            weatherLoading={userWeatherLoading}
-            timelineHour={timelineHour}
-            isPinningMode={isPinningUserLocation}
-            isOpen={isUserInspectorOpen}
-            onClose={() => setIsUserInspectorOpen(false)}
-            onDisableLocation={declineLocationConsent}
-            onChangeRadius={handleChangeUserRadius}
-            onFlyToUser={flyToUser}
-            onRequestGps={requestGpsAndFly}
-            onTogglePinMode={handleToggleUserPinMode}
-            onRefreshWeather={refreshUserWeather}
-            onFlyToStudyDomain={() => flyTo(DEFAULT_CAMERA.CENTER, DEFAULT_CAMERA.ZOOM, DEFAULT_CAMERA.PITCH, DEFAULT_CAMERA.BEARING)}
-          />
+          <Suspense fallback={null}>
+            <UserLocationInspectorCard
+              location={userLocation}
+              status={userLocationStatus}
+              errorMessage={userLocationError}
+              radiusMeters={userInspectionRadiusM}
+              floodSummary={userFloodSummary}
+              weather={userPointWeather}
+              weatherLoading={userWeatherLoading}
+              timelineHour={timelineHour}
+              isPinningMode={isPinningUserLocation}
+              isOpen={isUserInspectorOpen}
+              onClose={() => setIsUserInspectorOpen(false)}
+              onDisableLocation={declineLocationConsent}
+              onChangeRadius={handleChangeUserRadius}
+              onFlyToUser={flyToUser}
+              onRequestGps={requestGpsAndFly}
+              onTogglePinMode={handleToggleUserPinMode}
+              onRefreshWeather={refreshUserWeather}
+              onFlyToStudyDomain={() => flyTo(DEFAULT_CAMERA.CENTER, DEFAULT_CAMERA.ZOOM, DEFAULT_CAMERA.PITCH, DEFAULT_CAMERA.BEARING)}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -1868,7 +1681,7 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               setIsTimelineMinimized(false);
               setActiveTool('timeline');
             }}
-            className="glass-panel h-9 px-2.5 sm:px-3 rounded-lg border border-white/12 hover:border-cyan-500/40 shadow-lg flex items-center gap-1.5 sm:gap-2 backdrop-blur-xl bg-slate-950/82 text-xs font-medium text-slate-300 hover:text-white transition group"
+            className="glass-hud-fast h-9 px-2.5 sm:px-3 rounded-lg border border-white/12 hover:border-cyan-500/40 shadow-lg flex items-center gap-1.5 sm:gap-2 text-xs font-medium text-slate-300 hover:text-white transition group"
             title="Mở Thanh Diễn Biến Thủy Văn Thực Tế 96h"
           >
             <Clock className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition shrink-0" />
@@ -1946,59 +1759,75 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
         </Suspense>
       )}
 
-      {/* Lớp Rủi Ro Ngập & Mạng Lưới Sơ Tán */}
-      <FloodHazardLayer
-        map={mapRef.current}
-        isMapLoaded={isLoaded}
-        visible={showFloodHazardLayer}
-        selectedScenario={floodScenario}
-        selectedDepthClass={floodDepthClass}
-        onSelectZone={setSelectedFloodZone}
-      />
+      {/* Lớp Rủi Ro Ngập & Mạng Lưới Sơ Tán (Nạp lười khi kích hoạt) */}
+      {showFloodHazardLayer && (
+        <Suspense fallback={null}>
+          <FloodHazardLayer
+            map={mapRef.current}
+            isMapLoaded={isLoaded}
+            visible={showFloodHazardLayer}
+            selectedScenario={floodScenario}
+            selectedDepthClass={floodDepthClass}
+            onSelectZone={setSelectedFloodZone}
+          />
+        </Suspense>
+      )}
 
-      <EvacuationNetworkLayer
-        map={mapRef.current}
-        isMapLoaded={isLoaded}
-        visible={ENABLE_EVACUATION_ROUTE_FEATURE && showEvacNetworkLayer}
-        onSelectShelter={handleSelectEvacShelter}
-        onSelectRoute={setSelectedEvacRoute}
-      />
+      {ENABLE_EVACUATION_ROUTE_FEATURE && showEvacNetworkLayer && (
+        <Suspense fallback={null}>
+          <EvacuationNetworkLayer
+            map={mapRef.current}
+            isMapLoaded={isLoaded}
+            visible={true}
+            onSelectShelter={handleSelectEvacShelter}
+            onSelectRoute={setSelectedEvacRoute}
+          />
+        </Suspense>
+      )}
 
-      {/* Vector Dòng Chảy & Lưới Mưa */}
-      <StreamflowVectorLayer
-        map={mapRef.current}
-        isMapLoaded={isLoaded}
-        visible={activeTool === 'timeline' && showStreamflowVectors}
-        currentHour={timelineHour}
-        hasFlood={whatIfScenario.hasFlood}
-      />
+      {/* Vector Dòng Chảy, Hạ Tầng Trọng Yếu & Điểm Xung Yếu (Nạp lười khi kích hoạt) */}
+      {activeTool === 'timeline' && showStreamflowVectors && (
+        <Suspense fallback={null}>
+          <StreamflowVectorLayer
+            map={mapRef.current}
+            isMapLoaded={isLoaded}
+            visible={true}
+            currentHour={timelineHour}
+            hasFlood={whatIfScenario.hasFlood}
+          />
+        </Suspense>
+      )}
 
-      <RainfallGridLayer
-        map={mapRef.current}
-        isMapLoaded={isLoaded}
-        visible={false}
-        currentHour={timelineHour}
-      />
+      {(activeTool === 'hazard' ||
+        (activeTool === 'timeline' && showCriticalInfra) ||
+        basemapMode === 'dark_urban' ||
+        planarHandOverlayVisible) && (
+        <Suspense fallback={null}>
+          <CriticalInfrastructureLayer
+            map={mapRef.current}
+            isMapLoaded={isLoaded}
+            visible={activeTool === 'hazard' || (activeTool === 'timeline' && showCriticalInfra)}
+            showBridges={basemapMode === 'dark_urban'}
+            currentHour={timelineHour}
+            scenarioParams={whatIfScenario}
+            onSelectPOI={handleSelectCriticalPOI}
+          />
+        </Suspense>
+      )}
 
-      <CriticalInfrastructureLayer
-        map={mapRef.current}
-        isMapLoaded={isLoaded}
-        visible={activeTool === 'hazard' || (activeTool === 'timeline' && showCriticalInfra)}
-        showBridges={basemapMode === 'dark_urban'}
-        currentHour={timelineHour}
-        scenarioParams={whatIfScenario}
-        onSelectPOI={handleSelectCriticalPOI}
-      />
-
-      <HazardHotspotBeaconLayer
-        map={mapRef.current}
-        visible={(activeTool === 'hazard' && showFloodBillboards) || activeTool === 'timeline'}
-        scenario={activeTool === 'hazard' ? floodScenario : undefined}
-        onlyCriticalRed={false}
-        timelineHour={activeTool === 'timeline' ? timelineHour : undefined}
-        scenarioParams={whatIfScenario}
-        onSelectHotspot={handleSelectHotspot}
-      />
+      {((activeTool === 'hazard' && showFloodBillboards) || activeTool === 'timeline') && (
+        <Suspense fallback={null}>
+          <HazardHotspotBeaconLayer
+            map={mapRef.current}
+            visible={true}
+            scenario={activeTool === 'hazard' ? floodScenario : undefined}
+            onlyCriticalRed={false}
+            timelineHour={activeTool === 'timeline' ? timelineHour : undefined}
+            scenarioParams={whatIfScenario}
+            onSelectHotspot={handleSelectHotspot}
+          />
+        </Suspense>
+      )}
 
       {showFloodForecastModal && (
         <Suspense fallback={null}>
@@ -2097,17 +1926,6 @@ export const TerrainMapEngine: React.FC<TerrainMapEngineProps> = ({
               }
               setActiveTool('timeline');
             }}
-          />
-        </Suspense>
-      )}
-
-      {/* Phân hệ Biên Tập & Số Hóa Sông Suối 3D */}
-      {activeTool === 'river_editor' && (
-        <Suspense fallback={null}>
-          <RiverEditorStudioModal
-            isOpen={activeTool === 'river_editor'}
-            onClose={() => setActiveTool(null)}
-            map={mapRef.current}
           />
         </Suspense>
       )}

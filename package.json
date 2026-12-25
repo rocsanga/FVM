@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && eslint src --max-warnings=0",
     "process:dem": "python scripts/process_dem_matrix.py",
     "update:warnings": "python -u scripts/update_flood_warnings.py",
     "test:elevation": "tsx scripts/test_elevation.ts",
+    "test:ui": "vitest run",
     "test:all": "tsx scripts/test_all_features.ts"
   },
   "dependencies": {
@@ -22,12 +23,22 @@
     "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^22.13.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
-    "vite": "^6.2.0"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^6.2.0",
+    "vitest": "^5.1.2"
   }
 }

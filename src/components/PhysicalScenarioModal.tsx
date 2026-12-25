@@ -34,6 +34,7 @@ import {
   MultiModelRainEnsemble,
   WeatherApiLoader,
 } from '../data/loaders/weatherApiLoader';
+import { ModalDialog } from './ui/ModalDialog';
 import {
   ALERT_TIER_META,
   MAX_ALLOWED_SKILL_HORIZON_HOURS,
@@ -161,17 +162,21 @@ export const PhysicalScenarioModal: React.FC<PhysicalScenarioModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md">
-      <div className="w-full max-w-6xl max-h-[92vh] flex flex-col rounded-3xl bg-slate-900/95 border border-cyan-500/25 shadow-2xl overflow-hidden">
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="physical-scenario-modal-title"
+      className="w-full max-w-6xl max-h-[92vh] flex flex-col rounded-3xl bg-slate-900/97 border border-cyan-500/25 shadow-2xl overflow-hidden"
+    >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 border-b border-white/10">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
+              <span className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300" aria-hidden="true">
                 <Waves className="w-5 h-5" />
               </span>
-              <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
-                Mô Phỏng Kịch Bản Ngập Vật Lý & Bất Định Đa Mô Hình
+              <h2 id="physical-scenario-modal-title" className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                Mô Phỏng Kịch Bản Ngập Vật Lý &amp; Bất Định Đa Mô Hình
               </h2>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
                 {bundle?.readiness.classificationLabel ?? 'Mô phỏng kịch bản ngập'}
@@ -775,7 +780,6 @@ export const PhysicalScenarioModal: React.FC<PhysicalScenarioModalProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 };

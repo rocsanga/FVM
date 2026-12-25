@@ -15,6 +15,7 @@
 
 import React, { useEffect } from 'react';
 import { Map as MapLibreMap } from 'maplibre-gl';
+import { MapHoverDispatcher } from '../map/controllers/mapHoverDispatcher';
 
 export interface MajorLandmark {
   id: string;
@@ -211,27 +212,18 @@ export const MajorLandmarksLayer: React.FC<MajorLandmarksLayerProps> = React.mem
       }
     };
 
-    const handleMouseEnter = () => {
-      map.getCanvas().style.cursor = 'pointer';
-    };
-    const handleMouseLeave = () => {
-      map.getCanvas().style.cursor = '';
-    };
-
     map.on('click', LAYER_IDS.LABEL, handleClick);
     map.on('click', LAYER_IDS.CIRCLE, handleClick);
-    map.on('mouseenter', LAYER_IDS.LABEL, handleMouseEnter);
-    map.on('mouseleave', LAYER_IDS.LABEL, handleMouseLeave);
-    map.on('mouseenter', LAYER_IDS.CIRCLE, handleMouseEnter);
-    map.on('mouseleave', LAYER_IDS.CIRCLE, handleMouseLeave);
+    const unregisterHover = MapHoverDispatcher.registerCursorLayers(
+      map,
+      'major-landmarks',
+      [LAYER_IDS.LABEL, LAYER_IDS.CIRCLE]
+    );
 
     return () => {
+      unregisterHover();
       map.off('click', LAYER_IDS.LABEL, handleClick);
       map.off('click', LAYER_IDS.CIRCLE, handleClick);
-      map.off('mouseenter', LAYER_IDS.LABEL, handleMouseEnter);
-      map.off('mouseleave', LAYER_IDS.LABEL, handleMouseLeave);
-      map.off('mouseenter', LAYER_IDS.CIRCLE, handleMouseEnter);
-      map.off('mouseleave', LAYER_IDS.CIRCLE, handleMouseLeave);
 
       Object.values(LAYER_IDS).forEach((id) => {
         if (id !== LAYER_IDS.SOURCE && map.getLayer(id)) {

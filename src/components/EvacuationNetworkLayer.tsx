@@ -6,6 +6,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
+import { MapHoverDispatcher } from '../map/controllers/mapHoverDispatcher';
 
 export interface EmergencyShelter {
   id: string;
@@ -59,7 +60,8 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
   const isInitializedRef = useRef(false);
 
   useEffect(() => {
-    if (!map || !isMapLoaded || isInitializedRef.current) return;
+    if (!map || !isMapLoaded || !visible || isInitializedRef.current) return;
+    isInitializedRef.current = true;
 
     fetch('/data/evacuation_points_unified.json')
       .then((res) => res.json())
@@ -204,23 +206,17 @@ export const EvacuationNetworkLayer: React.FC<EvacuationNetworkLayerProps> = Rea
           });
         }
 
-        // Hover cursor
+        // Hover cursor (tập trung qua MapHoverDispatcher có throttle)
         const hoverLayers = ENABLE_EVACUATION_ROUTE_FEATURE
           ? [LAYER_IDS.SHELTERS_CIRCLE, LAYER_IDS.ROUTES_LINE]
           : [LAYER_IDS.SHELTERS_CIRCLE];
-        hoverLayers.forEach((layerId) => {
-          map.on('mouseenter', layerId, () => {
-            map.getCanvas().style.cursor = 'pointer';
-          });
-          map.on('mouseleave', layerId, () => {
-            map.getCanvas().style.cursor = '';
-          });
-        });
-
-        isInitializedRef.current = true;
+        MapHoverDispatcher.registerCursorLayers(map, 'evac-network', hoverLayers);
       })
-      .catch((err) => console.warn('Không thể nạp dữ liệu mạng lưới sơ tán:', err));
-  }, [map, isMapLoaded, onSelectShelter, onSelectRoute]);
+      .catch((err) => {
+        isInitializedRef.current = false;
+        console.warn('Không thể nạp dữ liệu mạng lưới sơ tán:', err);
+      });
+  }, [map, isMapLoaded, visible, onSelectShelter, onSelectRoute]);
 
   // Cập nhật visibility
   useEffect(() => {

@@ -34,6 +34,9 @@ export const EDITOR_LAYERS = {
 } as const;
 
 export class RiverEditorController {
+  // Cache khóa đối tượng highlight gần nhất để tránh gọi setData 60 lần/giây khi di chuột trên cùng sông/hồ
+  private static lastHighlightKeyByMap = new WeakMap<MapLibreMap, string>();
+  private static lastSnapCoordByMap = new WeakMap<MapLibreMap, string>();
   /**
    * Khởi tạo các Sources & Layers phục vụ vẽ trực quan trên WebGL Map
    */
@@ -367,6 +370,12 @@ export class RiverEditorController {
     snappedCoord: RiverVertex | null
   ): void {
     if (!map) return;
+    const key = snappedCoord
+      ? `${Math.round(snappedCoord[0] * 100000)},${Math.round(snappedCoord[1] * 100000)}`
+      : '';
+    if (this.lastSnapCoordByMap.get(map) === key) return;
+    this.lastSnapCoordByMap.set(map, key);
+
     const snapSource = map.getSource(EDITOR_SOURCES.SNAPPING_INDICATOR) as any;
     if (snapSource && typeof snapSource.setData === 'function') {
       const snapData = snappedCoord
@@ -397,6 +406,14 @@ export class RiverEditorController {
     mode: 'eraser' | 'pick' = 'eraser'
   ): void {
     if (!map) return;
+    const p = feature?.properties;
+    const nextKey =
+      !feature || !feature.geometry
+        ? ''
+        : `${mode}:${feature.layer?.id ?? ''}:${p?.hyriv_id ?? p?.lake_id ?? p?.id ?? p?.name ?? ''}`;
+    if (this.lastHighlightKeyByMap.get(map) === nextKey) return;
+    this.lastHighlightKeyByMap.set(map, nextKey);
+
     const targetSource = map.getSource(EDITOR_SOURCES.ERASER_TARGET) as any;
     if (targetSource && typeof targetSource.setData === 'function') {
       if (!feature || !feature.geometry) {
@@ -492,6 +509,8 @@ export class RiverEditorController {
    */
   public static clearEditorLayers(map: MapLibreMap): void {
     if (!map) return;
+    this.lastHighlightKeyByMap.delete(map);
+    this.lastSnapCoordByMap.delete(map);
     const empty = { type: 'FeatureCollection', features: [] };
     for (const srcId of Object.values(EDITOR_SOURCES)) {
       const src = map.getSource(srcId) as any;

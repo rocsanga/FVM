@@ -335,7 +335,7 @@ export const WindyForecastTimelineBar: React.FC<WindyForecastTimelineBarProps> =
                   left: `clamp(72px, ${hoverPercent ?? currentPercent}%, calc(100% - 72px))`,
                 }}
               >
-                <div className="px-2 py-0.5 rounded-md bg-slate-900/95 border border-white/15 text-slate-100 font-mono text-[10px] shadow-lg flex items-center gap-1.5 whitespace-nowrap backdrop-blur-md">
+                <div className="px-2 py-0.5 rounded-md bg-slate-900/95 border border-white/15 text-slate-100 font-mono text-[10px] shadow-lg flex items-center gap-1.5 whitespace-nowrap">
                   <span className="font-bold text-cyan-300">{formatHourLabel(displayHour)}</span>
                   <span className="text-slate-500">·</span>
                   <span className="text-slate-300 hidden sm:inline">{formatDateTimeLabel(displayHour)}</span>

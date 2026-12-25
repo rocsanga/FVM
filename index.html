@@ -7,18 +7,55 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/pwa-icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0284c7" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>FVM 3D - Hệ Thống Bản Đồ 3D Thủy Văn & Địa Hình Tỉnh Khánh Hòa</title>
-    <meta name="description" content="Hệ thống thông tin địa lý và bản đồ 3D tương tác chuyên sâu phục vụ giám sát thủy văn, dự báo nguy cơ ngập lụt, cảnh báo hồ đập và phân tích địa hình thực tế Tỉnh Khánh Hòa (sau sáp nhập)." />
+    <title>FVM 3D - Hệ Thống Bản Đồ 3D Thủy Văn &amp; Địa Hình Tỉnh Khánh Hòa</title>
+    <meta
+      name="description"
+      content="Hệ thống thông tin địa lý và bản đồ 3D tương tác chuyên sâu phục vụ giám sát thủy văn, dự báo nguy cơ ngập lụt, cảnh báo hồ đập và phân tích địa hình thực tế Tỉnh Khánh Hòa."
+    />
+    <meta name="robots" content="index, follow" />
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="FVM 3D Khánh Hòa" />
+    <meta property="og:title" content="FVM 3D - Bản Đồ 3D Thủy Văn &amp; Mô Phỏng Ngập Lụt Tỉnh Khánh Hòa" />
+    <meta
+      property="og:description"
+      content="Sa bàn số 3D WebGIS trực quan hóa địa hình FABDEM 30m, mạng sông suối, hồ chứa, dự báo mưa Open-Meteo và mô phỏng ngập lụt phục vụ phòng chống thiên tai &amp; giáo dục STEM."
+    />
+    <meta property="og:image" content="/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FVM 3D - Bản Đồ 3D Thủy Văn &amp; Địa Hình Tỉnh Khánh Hòa" />
+    <meta
+      name="twitter:description"
+      content="Giám sát thủy văn 3D, mô phỏng ngập lụt HAND/Priority-Flood, cảnh báo hồ đập và giáo dục STEM tỉnh Khánh Hòa."
+    />
+    <meta name="twitter:image" content="/og-preview.png" />
     <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-slate-950 text-slate-100 antialiased font-sans select-none overflow-x-hidden overflow-y-auto min-h-screen">
+  <body class="bg-slate-950 text-slate-100 antialiased font-sans overflow-x-hidden overflow-y-auto min-h-screen">
+    <a href="#main-viewport" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-cyan-600 focus:text-white focus:text-xs focus:font-bold">
+      Chuyển đến nội dung chính
+    </a>
     <div id="root"></div>
+    <noscript>
+      <div style="padding:2rem;text-align:center;color:#e2e8f0;background:#020617;font-family:system-ui,sans-serif;">
+        <h1>FVM 3D — Bản Đồ 3D Thủy Văn &amp; Địa Hình Tỉnh Khánh Hòa</h1>
+        <p>Ứng dụng bản đồ 3D WebGL yêu cầu bật JavaScript để hoạt động. Vui lòng bật JavaScript trong cài đặt trình duyệt và tải lại trang.</p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

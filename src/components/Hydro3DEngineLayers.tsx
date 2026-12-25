@@ -4,7 +4,7 @@
  * Đảm bảo 100% tương thích ngược với các component hiện hữu
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import {
   RiverLayersController,
@@ -59,26 +59,60 @@ export const Hydro3DEngineLayers: React.FC<Hydro3DEngineLayersProps> = React.mem
   onSelectLake,
   onSelectStation,
 }) => {
+  const latestOptsRef = useRef({
+    showCenterlines,
+    showWaterSurface,
+    showBathymetry,
+    showCoastalBathymetry,
+    showSatelliteCompare,
+    naturalWaterMode,
+    basemapMode,
+    timelineHour,
+    strahlerFilter,
+    floodScenario,
+    scenarioParams,
+    onSelectRiver,
+    onSelectLake,
+    onSelectStation,
+  });
+  latestOptsRef.current = {
+    showCenterlines,
+    showWaterSurface,
+    showBathymetry,
+    showCoastalBathymetry,
+    showSatelliteCompare,
+    naturalWaterMode,
+    basemapMode,
+    timelineHour,
+    strahlerFilter,
+    floodScenario,
+    scenarioParams,
+    onSelectRiver,
+    onSelectLake,
+    onSelectStation,
+  };
+
   // Khởi tạo các lớp thủy văn qua Map Controller một lần khi map sẵn sàng
   useEffect(() => {
     if (!map || !isMapLoaded) return;
 
     const setup = () => {
+      const o = latestOptsRef.current;
       RiverLayersController.setupRiverLayers(map, {
-        showCenterlines,
-        showWaterSurface,
-        showBathymetry,
-        showCoastalBathymetry,
-        showSatelliteCompare,
-        naturalWaterMode,
-        basemapMode,
-        timelineHour,
-        strahlerFilter,
-        floodScenario,
-        scenarioParams: { ...scenarioParams, floodScenario },
-        onSelectRiver,
-        onSelectLake,
-        onSelectStation,
+        showCenterlines: o.showCenterlines,
+        showWaterSurface: o.showWaterSurface,
+        showBathymetry: o.showBathymetry,
+        showCoastalBathymetry: o.showCoastalBathymetry,
+        showSatelliteCompare: o.showSatelliteCompare,
+        naturalWaterMode: o.naturalWaterMode,
+        basemapMode: o.basemapMode,
+        timelineHour: o.timelineHour,
+        strahlerFilter: o.strahlerFilter,
+        floodScenario: o.floodScenario,
+        scenarioParams: { ...o.scenarioParams, floodScenario: o.floodScenario },
+        onSelectRiver: o.onSelectRiver,
+        onSelectLake: o.onSelectLake,
+        onSelectStation: o.onSelectStation,
       }).then(() => {
         UserLocationController.ensureLayerOrdering(map);
       });

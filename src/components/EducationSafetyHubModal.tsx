@@ -27,6 +27,8 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
+import { ModalDialog } from './ui/ModalDialog';
+import { appStore } from '../store/useAppStore';
 
 export interface EducationSafetyHubModalProps {
   isOpen: boolean;
@@ -289,20 +291,25 @@ export const EducationSafetyHubModal: React.FC<EducationSafetyHubModalProps> = (
   const handleToggleHandCompare = () => {
     const next = !labHandOverlay;
     setLabHandOverlay(next);
-    window.dispatchEvent(new CustomEvent('fvm:toggle-planar-hand-map', { detail: { visible: next } }));
+    appStore.setPlanarHandOverlayVisible(next);
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 animate-in fade-in duration-200 print:static print:bg-white print:p-0">
-      <div className="bg-slate-900/95 border border-emerald-500/40 rounded-3xl max-w-5xl w-full max-h-[92dvh] flex flex-col shadow-2xl text-slate-100 overflow-hidden print:max-h-none print:border-0 print:shadow-none print:bg-white print:text-black">
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="edu-hub-modal-title"
+      overlayClassName="print:static print:bg-white print:p-0"
+      className="bg-slate-900/97 border border-emerald-500/40 rounded-3xl max-w-5xl w-full max-h-[92dvh] flex flex-col shadow-2xl text-slate-100 overflow-hidden print:max-h-none print:border-0 print:shadow-none print:bg-white print:text-black"
+    >
         {/* Header */}
         <div className="shrink-0 p-3.5 sm:p-5 border-b border-slate-800 flex items-start sm:items-center justify-between gap-2 bg-emerald-950/30 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shrink-0">
+            <div className="p-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 shrink-0" aria-hidden="true">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-lg font-bold text-white truncate">
+              <h2 id="edu-hub-modal-title" className="text-sm sm:text-lg font-bold text-white truncate">
                 Trung Tâm Giáo Dục, Thí Nghiệm Ảo &amp; An Toàn Lũ Khánh Hòa
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-400">
@@ -747,7 +754,6 @@ export const EducationSafetyHubModal: React.FC<EducationSafetyHubModalProps> = (
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 };

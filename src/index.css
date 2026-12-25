@@ -13,28 +13,30 @@
   }
 }
 
-/* Glassmorphism Classes - Tối ưu hóa GPU Fill-rate */
+/* HUD Panels đè trực tiếp trên WebGL2 Canvas - Tối ưu 60 FPS (0 backdrop-filter readback) */
+.glass-hud-fast {
+  background: rgba(10, 18, 34, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.42);
+  contain: layout style paint;
+}
+
+/* Glassmorphism Classes - Tối ưu hóa GPU Fill-rate trên WebGL2 Windows/Mobile */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.88); /* Tăng opacity để giảm mức blur cần thiết */
-  backdrop-filter: blur(8px);         /* Giảm từ 16px xuống 8px: tiết kiệm ~60% GPU fill-rate */
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(12, 20, 38, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.4);
-  will-change: auto; /* Không pre-compositing tất cả panels */
+  will-change: auto;
 }
 
 .glass-panel-glow {
-  background: rgba(10, 20, 40, 0.92); /* Nền đặc hơn, giảm blur */
-  backdrop-filter: blur(10px);         /* Giảm từ 20px xuống 10px */
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(10, 20, 40, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.25);
   box-shadow: 0 0 16px rgba(56, 189, 248, 0.12), 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
 .glass-pill {
-  background: rgba(30, 41, 59, 0.85); /* Tăng opacity, giảm blur */
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(24, 34, 52, 0.90);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -116,11 +118,10 @@
   transform: scale(1.35);
 }
 
-/* Custom Popup cho Hotspot */
+/* Custom Popup cho Hotspot - không dùng backdrop-filter để giữ 60 FPS WebGL2 */
 .fvm-hotspot-popup .maplibregl-popup-content {
-  background: rgba(15, 23, 42, 0.95) !important;
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
   border-radius: 8px !important;
   padding: 10px 12px !important;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7) !important;
@@ -159,6 +160,12 @@ html.fvm-accessible-large p,
 html.fvm-accessible-large li,
 html.fvm-accessible-large span {
   letter-spacing: 0.01em;
+}
+
+/* ===== KEYBOARD FOCUS-VISIBLE RING (WCAG 2.1 AA) ===== */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 

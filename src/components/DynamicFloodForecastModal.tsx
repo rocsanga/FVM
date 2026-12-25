@@ -22,6 +22,9 @@ import {
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer, SIMULATION_SAFETY_NOTICE } from './SimulationSafetyDisclaimer';
 import { safeCopyText } from '../utils/clipboard';
+import { ModalDialog } from './ui/ModalDialog';
+import { appStore } from '../store/useAppStore';
+import { evaluateWarningStaleness } from '../utils/warningStaleness';
 import {
   floodForecastingService,
   ForecastStageId,
@@ -89,7 +92,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
       ]);
       if (wRes) {
         setWarningsLive(wRes);
-        window.dispatchEvent(new CustomEvent('fvm:warnings-updated', { detail: wRes }));
+        appStore.setLiveWarning(wRes);
       }
       if (hRes) setWarningsHistory(hRes);
       if (forceBustCache) {
@@ -146,7 +149,7 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
   const handleToggleAgreementLayer = () => {
     const next = !showAgreementOverlay;
     setShowAgreementOverlay(next);
-    window.dispatchEvent(new CustomEvent('fvm:toggle-planar-hand-map', { detail: { visible: next } }));
+    appStore.setPlanarHandOverlayVisible(next);
   };
 
   if (!isOpen) return null;
@@ -172,28 +175,35 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
     }
   };
 
+  const liveStaleness = warningsLive ? evaluateWarningStaleness(warningsLive) : null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="forecast-modal-title"
+      className="w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-3xl border border-sky-500/40 shadow-2xl text-white overflow-hidden"
+    >
       <div
-        className="w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-3xl border border-sky-500/40 shadow-2xl text-white overflow-hidden"
+        className="w-full h-full flex flex-col overflow-hidden"
         style={{
-          background: 'rgba(5, 18, 38, 0.96)',
+          background: 'rgba(5, 18, 38, 0.97)',
           boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 40px rgba(2, 132, 199, 0.25)',
         }}
       >
         {/* Modal Header */}
         <div className="shrink-0 flex items-start sm:items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-sky-900/60 bg-sky-950/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-400">
+            <div className="p-2.5 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-400" aria-hidden="true">
               <Waves className="w-5 h-5 animate-pulse" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-sky-100 tracking-wide uppercase">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 id="forecast-modal-title" className="text-base font-bold text-sky-100 tracking-wide uppercase">
                   Dự Báo Lũ Lụt &amp; Đánh Giá Tác Động Rủi Ro Đa Tầng
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
-                  Lưu vực Khánh Hòa - Ninh Thuận
+                  Tỉnh Khánh Hòa (Liên Lưu Vực)
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -203,15 +213,42 @@ export const DynamicFloodForecastModal: React.FC<DynamicFloodForecastModalProps>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng bảng điều khiển dự báo lũ"
             className="p-2 rounded-2xl text-slate-400 hover:text-white hover:bg-slate-800/80 transition"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
+        {/* Cảnh báo dữ liệu ML-3 quá hạn (Client-side Staleness Detection) */}
+        {liveStaleness?.isStale && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="shrink-0 px-4 sm:px-6 py-2 bg-amber-950/70 border-b border-amber-500/40 text-amber-200 text-xs flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+              <span>
+                <strong>Bản tin tự động ML-3 đã cũ:</strong> {liveStaleness.reasonVi || liveStaleness.ageLabelVi}. Nhấn làm mới để kiểm tra bản tin mới nhất.
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => void refreshWarningsData(true)}
+              disabled={isRefreshingWarnings}
+              className="px-2.5 py-1 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white text-[11px] font-semibold flex items-center gap-1 transition"
+            >
+              <RefreshCw className={`w-3 h-3 ${isRefreshingWarnings ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>Kiểm tra lại</span>
+            </button>
+          </div>
+        )}
+
         {/* Tab Navigation */}
-        <div className="shrink-0 flex border-b border-sky-900/60 bg-slate-950/80 px-3 sm:px-6 gap-2 text-xs font-semibold select-none overflow-x-auto no-scrollbar">
+        <div role="tablist" aria-label="Các phân hệ dự báo lũ" className="shrink-0 flex border-b border-sky-900/60 bg-slate-950/80 px-3 sm:px-6 gap-2 text-xs font-semibold select-none overflow-x-auto no-scrollbar">
           {[
             { id: 'timeline', label: 'Diễn Tiến 96h (-24h..+72h)', icon: Clock },
             { id: 'rainfall', label: 'Lượng Mưa & Hồ Chứa SCS-CN', icon: CloudRain },
@@ -1189,6 +1226,7 @@ ${SIMULATION_SAFETY_NOTICE}`;
         <div className="flex items-center justify-between px-6 py-3 border-t border-sky-900/60 bg-sky-950/40 text-xs text-slate-400">
           <div>Lưới DEM 123,7 m • Lưới thủy lực HAND 92,8 m • Mô phỏng tham khảo</div>
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 font-bold text-white transition"
           >
@@ -1196,6 +1234,6 @@ ${SIMULATION_SAFETY_NOTICE}`;
           </button>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 };

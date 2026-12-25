@@ -25,8 +25,8 @@ export const GRAPHICS_QUALITY_PRESETS: Record<GraphicsQualityTier, GraphicsQuali
   high: {
     tier: 'high',
     label: 'Cao',
-    description: 'Chi tiết tối đa cho máy tính (B-Spline đầy đủ, Hillshade, pitch 85°)',
-    maxPixelRatio: 1.5,
+    description: 'Chi tiết tối đa cho máy tính (B-Spline thích ứng, Hillshade, pitch 85°)',
+    maxPixelRatio: 1.25,
     antialias: true,
     fadeDuration: 0,
     hillshadeEnabled: true,
@@ -39,8 +39,8 @@ export const GRAPHICS_QUALITY_PRESETS: Record<GraphicsQualityTier, GraphicsQuali
   medium: {
     tier: 'medium',
     label: 'Vừa',
-    description: 'Cân bằng độ nét & FPS (giảm antialias, đơn giản hóa khi kéo)',
-    maxPixelRatio: 1.25,
+    description: 'Cân bằng độ nét & 40–60 FPS (giảm antialias, đơn giản hóa khi kéo)',
+    maxPixelRatio: 1.0,
     antialias: false,
     fadeDuration: 0,
     hillshadeEnabled: true,
@@ -53,7 +53,7 @@ export const GRAPHICS_QUALITY_PRESETS: Record<GraphicsQualityTier, GraphicsQuali
   low: {
     tier: 'low',
     label: 'Thấp',
-    description: 'Tối ưu mượt cho điện thoại & máy yếu (pixelRatio ≤ 1.0, tắt đổ bóng 3D)',
+    description: 'Tối ưu mượt 60 FPS cho điện thoại & máy yếu (pixelRatio ≤ 1.0, tắt đổ bóng 3D)',
     maxPixelRatio: 1.0,
     antialias: false,
     fadeDuration: 0,

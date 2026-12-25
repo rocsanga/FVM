@@ -14,7 +14,7 @@ import { CameraCluster } from '../components/map-hud/CameraCluster';
 import { RiverLayersController } from './controllers/riverLayersController';
 import { Symbol3DController } from './controllers/symbol3DController';
 import { FloodHazardController } from './controllers/floodHazardController';
-import { MAPLIBRE_SMOOTH_PERF_OPTIONS } from './controllers/basemapController';
+import { MAPLIBRE_SMOOTH_PERF_OPTIONS, getLocalGlyphsUrl } from './controllers/basemapController';
 
 export interface MapViewportProps {
   children?: React.ReactNode;
@@ -40,7 +40,7 @@ export const MapViewport: React.FC<MapViewportProps> = ({
   // Tạo Map Style Vệ Tinh ESRI kết hợp DEM Terrarium 3D
   const createMapStyle = useCallback((): StyleSpecification => ({
     version: 8,
-    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+    glyphs: getLocalGlyphsUrl(),
     sources: {
       'basemap-source': {
         type: 'raster',

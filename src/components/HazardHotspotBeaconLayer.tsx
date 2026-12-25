@@ -16,6 +16,7 @@ import { ENABLE_EVACUATION_ROUTE_FEATURE, type FloodScenario } from '../types/fl
 import { TelemetryStreamService } from '../data/repositories/HydrologyRepository';
 import { aiTemporalFloodEngine } from '../services/aiTemporalFloodEngine';
 import { hydroFloodSpreadEngine, type FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
+import { MapHoverDispatcher } from '../map/controllers/mapHoverDispatcher';
 
 export interface HazardHotspotBeaconLayerProps {
   map: MapLibreMap | null;
@@ -43,6 +44,10 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
 }) => {
   const activePopupRef = useRef<maplibregl.Popup | null>(null);
   const dataCacheRef = useRef<any>(null);
+  const initialVisibleRef = useRef(visible);
+  initialVisibleRef.current = visible;
+  const onSelectHotspotRef = useRef(onSelectHotspot);
+  onSelectHotspotRef.current = onSelectHotspot;
 
   // 1. Khởi tạo Source & Layers native trên MapLibre GL (Zero DOM marker, Zero lag)
   useEffect(() => {
@@ -86,7 +91,7 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
         type: 'circle',
         source: SOURCE_ID,
         layout: {
-          visibility: visible ? 'visible' : 'none',
+          visibility: initialVisibleRef.current ? 'visible' : 'none',
         },
         paint: {
           // Màu sắc đậm đà, độ tương phản cao
@@ -223,19 +228,28 @@ export const HazardHotspotBeaconLayer: React.FC<HazardHotspotBeaconLayerProps> =
               });
             }
           }
-          if (onSelectHotspot && matched) {
-            onSelectHotspot(matched);
+          if (onSelectHotspotRef.current && matched) {
+            onSelectHotspotRef.current(matched);
           }
         }
       });
 
-      // Cursor pointer khi di chuột qua dấu chấm
-      map.on('mouseenter', CIRCLE_LAYER_ID, () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', CIRCLE_LAYER_ID, () => {
-        map.getCanvas().style.cursor = '';
-      });
+      // Cursor pointer tập trung qua MapHoverDispatcher (có throttle)
+      const unregisterHover = MapHoverDispatcher.registerCursorLayers(map, 'hazard-hotspots', [
+        CIRCLE_LAYER_ID,
+      ]);
+
+      return () => {
+        unregisterHover();
+        if (activePopupRef.current) {
+          activePopupRef.current.remove();
+          activePopupRef.current = null;
+        }
+        if (map.getLayer(CIRCLE_LAYER_ID)) map.removeLayer(CIRCLE_LAYER_ID);
+        if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+        if (map.getLayer(ROUTE_LINE_LAYER_ID)) map.removeLayer(ROUTE_LINE_LAYER_ID);
+        if (map.getSource(ROUTE_SOURCE_ID)) map.removeSource(ROUTE_SOURCE_ID);
+      };
     }
 
     return () => {

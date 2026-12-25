@@ -23,6 +23,7 @@ import {
 } from '../../services/hydroFloodSpreadEngine';
 import { TerrainController } from '../controllers/terrainController';
 import type { BasemapMode } from '../controllers/basemapController';
+import { RiverExportManager } from '../../models/riverEditor/riverExportManager';
 
 export const WATER_SURFACE_3D_LAYER_ID = 'fvm-water-surface-3d-layer';
 
@@ -89,6 +90,7 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private visible = true;
   private styleMode: 0 | 1 | 2 = 0; // 0 = satellite, 1 = hypsometric, 2 = dark_urban
   private qualityLow = false;
+  private adaptiveFastPath = false;
   private timelineHour = 0;
   private scenario: FloodScenarioParams = {};
   private startTimeMs = performance.now();
@@ -101,10 +103,11 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   private cachedSunDir: [number, number] = [-0.707, 0.707];
   private lastSunUpdateMs = -Infinity;
 
-  // Quản lý nhịp repaint tiết kiệm GPU khi đứng yên & hoãn calibrate khi đang zoom
+  // Quản lý nhịp repaint tiết kiệm GPU khi đứng yên & hoãn calibrate ngoài render()
   private isInteracting = false;
   private idleTimerId: number | null = null;
   private calibDebounceId: number | null = null;
+  private calibSliceTimerId: number | null = null;
   private eventCleanup: (() => void) | null = null;
 
   public setVisible(visible: boolean): void {
@@ -126,6 +129,12 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   public setQualityLow(low: boolean): void {
     if (this.qualityLow === low) return;
     this.qualityLow = low;
+    this.map?.triggerRepaint();
+  }
+
+  public setAdaptiveFastPath(fast: boolean): void {
+    if (this.adaptiveFastPath === fast) return;
+    this.adaptiveFastPath = fast;
     this.map?.triggerRepaint();
   }
 
@@ -180,30 +189,32 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         window.clearTimeout(this.calibDebounceId);
         this.calibDebounceId = null;
       }
+      if (this.calibSliceTimerId !== null) {
+        window.clearTimeout(this.calibSliceTimerId);
+        this.calibSliceTimerId = null;
+      }
     };
-    const onMoveEnd = () => {
-      this.isInteracting = false;
+    const scheduleCalibrationPass = (delayMs: number) => {
       if (this.calibDebounceId !== null) {
         window.clearTimeout(this.calibDebounceId);
       }
-      // Chỉ kích hoạt lại hiệu chuẩn DEM sau khi camera dừng hẳn 220ms để tránh khựng giữa nhịp zoom
       this.calibDebounceId = window.setTimeout(() => {
         this.calibDebounceId = null;
         this.calibPassPending = true;
         this.calibScanCursor = 0;
-        this.map?.triggerRepaint();
-      }, 220);
+        this.scheduleNextCalibrationSlice();
+      }, delayMs);
+    };
+    const onMoveEnd = () => {
+      this.isInteracting = false;
+      // Chỉ kích hoạt lại hiệu chuẩn DEM ngoài vòng render sau khi camera dừng hẳn 260ms
+      scheduleCalibrationPass(260);
       this.map?.triggerRepaint();
     };
     const onSourceData = (e: any) => {
       if (e?.sourceId === 'terrain-source' && e?.isSourceLoaded && !this.isInteracting) {
-        if (this.calibDebounceId === null) {
-          this.calibDebounceId = window.setTimeout(() => {
-            this.calibDebounceId = null;
-            this.calibPassPending = true;
-            this.calibScanCursor = 0;
-            this.map?.triggerRepaint();
-          }, 260);
+        if (this.calibDebounceId === null && this.calibSliceTimerId === null) {
+          scheduleCalibrationPass(320);
         }
       }
     };
@@ -221,14 +232,20 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
         window.clearTimeout(fallbackTimer);
         fallbackTimer = null;
       }
-      hydroFloodSpreadEngine
-        .ensureLoaded()
+      const exportManager = RiverExportManager.getInstance();
+      Promise.all([
+        hydroFloodSpreadEngine.ensureLoaded(),
+        exportManager.ensureProjectCatalogLoaded().catch(() => false),
+      ])
         .then(() => {
+          // Đồng bộ sông/hồ tùy biến & đã xóa NGAY TRƯỚC khi build mesh/texture lần đầu (tránh build 2 lần)
+          exportManager.syncCustomHydroToEngine();
           hydroFloodSpreadEngine.updateFloodField(this.timelineHour, this.scenario);
           this.buildActiveMeshGeometry();
           this.texturesUploaded = false;
           this.needsDynamicUpload = true;
           this.map?.triggerRepaint();
+          scheduleCalibrationPass(300);
         })
         .catch((err) => {
           console.warn('[WaterSurface3DLayer] Không thể nạp raster thủy lực:', err);
@@ -263,6 +280,10 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     if (this.calibDebounceId !== null) {
       window.clearTimeout(this.calibDebounceId);
       this.calibDebounceId = null;
+    }
+    if (this.calibSliceTimerId !== null) {
+      window.clearTimeout(this.calibSliceTimerId);
+      this.calibSliceTimerId = null;
     }
     this.eventCleanup?.();
     this.eventCleanup = null;
@@ -474,9 +495,25 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
   }
 
   /**
-   * Hiệu chuẩn chênh lệch Terrarium <-> FABDEM theo vùng đang nhìn (viewport-first) để mặt nước khớp khít địa hình 3D.
+   * Lập lịch hiệu chuẩn độ cao Terrarium <-> FABDEM NGOÀI vòng render() với ngân sách thời gian <= 2ms/lô.
+   * Triệt tiêu hoàn toàn hiện tượng giật 1-5 FPS do gọi queryTerrainElevation hàng trăm lần trong render().
    */
-  private stepTerrainCalibration(): void {
+  private scheduleNextCalibrationSlice(): void {
+    if (
+      typeof window === 'undefined' ||
+      this.isInteracting ||
+      !this.calibPassPending ||
+      this.calibSliceTimerId !== null
+    ) {
+      return;
+    }
+    this.calibSliceTimerId = window.setTimeout(() => {
+      this.calibSliceTimerId = null;
+      this.runTerrainCalibrationSlice();
+    }, 24);
+  }
+
+  private runTerrainCalibrationSlice(): void {
     if (
       this.isInteracting ||
       !this.calibPassPending ||
@@ -495,57 +532,48 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     const total = this.activeBlockCoords.length;
     const exag = this.map.getTerrain()?.exaggeration ?? 1.0;
 
-    // Ưu tiên hiệu chuẩn tức thời toàn bộ các block nằm trong khung nhìn hiện tại
-    const bounds = this.map.getBounds();
-    const viewW = bounds.getWest() - 0.05;
-    const viewE = bounds.getEast() + 0.05;
-    const viewS = bounds.getSouth() - 0.05;
-    const viewN = bounds.getNorth() + 0.05;
-
+    const sliceStart = performance.now();
+    const MAX_SLICE_MS = 2.0;
+    const MAX_BLOCKS_PER_SLICE = 28;
     let updated = false;
-    const sampleBlock = (br: number, bc: number) => {
+    let processed = 0;
+
+    while (
+      this.calibScanCursor < total &&
+      processed < MAX_BLOCKS_PER_SLICE &&
+      performance.now() - sliceStart < MAX_SLICE_MS
+    ) {
+      const { br, bc } = this.activeBlockCoords[this.calibScanCursor++];
+      processed++;
       const r = Math.min(rows - 1, br * BLOCK_SIZE + (BLOCK_SIZE >> 1));
       const c = Math.min(cols - 1, bc * BLOCK_SIZE + (BLOCK_SIZE >> 1));
       const lon = west + (c + 0.5) * cellWidth;
       const lat = north - (r + 0.5) * cellHeight;
-      const terrariumElev = this.map!.queryTerrainElevation([lon, lat]);
+      const terrariumElev = this.map.queryTerrainElevation([lon, lat]);
       if (terrariumElev !== null && isFinite(terrariumElev)) {
         const pt = hydroFloodSpreadEngine.getStaticTerrainSample(lon, lat);
         if (pt) {
           const unscaledTerrarium = terrariumElev / Math.max(0.1, exag);
           const diff = Math.max(0.0, Math.min(18.0, unscaledTerrarium - pt.demElevation_m));
           const cellIdx = br * this.calibCols + bc;
-          if (Math.abs(this.calibGrid![cellIdx] - diff) > 0.15) {
-            this.calibGrid![cellIdx] = diff;
+          if (Math.abs(this.calibGrid[cellIdx] - diff) > 0.15) {
+            this.calibGrid[cellIdx] = diff;
             updated = true;
           }
         }
       }
-    };
-
-    if (this.calibScanCursor === 0) {
-      for (let i = 0; i < total; i++) {
-        const { br, bc } = this.activeBlockCoords[i];
-        const r = Math.min(rows - 1, br * BLOCK_SIZE + (BLOCK_SIZE >> 1));
-        const c = Math.min(cols - 1, bc * BLOCK_SIZE + (BLOCK_SIZE >> 1));
-        const lon = west + (c + 0.5) * cellWidth;
-        const lat = north - (r + 0.5) * cellHeight;
-        if (lon >= viewW && lon <= viewE && lat >= viewS && lat <= viewN) {
-          sampleBlock(br, bc);
-        }
-      }
-    }
-
-    const batchCount = Math.min(180, total - this.calibScanCursor);
-    for (let k = 0; k < batchCount; k++) {
-      const { br, bc } = this.activeBlockCoords[this.calibScanCursor++];
-      sampleBlock(br, bc);
     }
 
     if (this.calibScanCursor >= total) {
       this.calibPassPending = false;
     }
-    if (updated) this.calibTexDirty = true;
+    if (updated) {
+      this.calibTexDirty = true;
+      this.map.triggerRepaint();
+    }
+    if (this.calibPassPending && !this.isInteracting) {
+      this.scheduleNextCalibrationSlice();
+    }
   }
 
   private syncTextures(gl: WebGL2RenderingContext): boolean {
@@ -558,10 +586,10 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     if (!this.dynamicTex) this.dynamicTex = gl.createTexture();
     if (!this.calibTex) this.calibTex = gl.createTexture();
 
-    // Bảo toàn trạng thái pixelStorei khỏi bị premultiplied alpha hoặc flipY từ các layer MapLibre khác
-    const prevFlipY = Boolean(gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL));
-    const prevPremult = Boolean(gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL));
-    const prevAlign = Number(gl.getParameter(gl.UNPACK_ALIGNMENT)) || 4;
+    // Chỉ đặt trạng thái pixelStorei khi thực sự có dữ liệu cần upload (KHÔNG gọi gl.getParameter() gây CPU-GPU stall!)
+    const willUploadAnything = !this.texturesUploaded || this.needsDynamicUpload || (this.calibTexDirty && this.calibGrid && this.calibCols > 0 && this.calibRows > 0);
+    if (!willUploadAnything) return true;
+
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
@@ -698,10 +726,6 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
       }
       this.calibTexDirty = false;
     }
-
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremult);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, prevAlign);
 
     return true;
   }
@@ -1055,8 +1079,6 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     const gl = rawGl as WebGL2RenderingContext;
     if (!this.syncTextures(gl)) return;
 
-    this.stepTerrainCalibration();
-
     const program = this.getOrCreateProgram(gl, options.shaderData);
     if (!program) return;
 
@@ -1131,7 +1153,12 @@ export class WaterSurface3DLayer implements CustomLayerInterface {
     }
     if (uniforms.u_sunDir) gl.uniform2f(uniforms.u_sunDir, this.cachedSunDir[0], this.cachedSunDir[1]);
     if (uniforms.u_styleMode) gl.uniform1f(uniforms.u_styleMode, this.styleMode);
-    if (uniforms.u_fastPath) gl.uniform1f(uniforms.u_fastPath, this.isInteracting || this.qualityLow ? 1.0 : 0.0);
+    if (uniforms.u_fastPath) {
+      gl.uniform1f(
+        uniforms.u_fastPath,
+        this.isInteracting || this.qualityLow || this.adaptiveFastPath ? 1.0 : 0.0
+      );
+    }
 
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);

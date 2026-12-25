@@ -53,6 +53,7 @@ import {
   EDITOR_LAYERS
 } from '../map/controllers/riverEditorController';
 import { RIVER_LAYERS } from '../map/controllers/riverLayersController';
+import { RiverStudioDialog, type StudioDialogState } from './river-editor/RiverStudioDialog';
 
 let studioFeatureSeq = 0;
 function nextStudioFeatureId(base: number): number {
@@ -118,20 +119,16 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const [statusMessage, setStatusMessage] = useState<string>('Sẵn sàng. Click trên bản đồ để thêm đỉnh mới.');
   const [statusType, setStatusType] = useState<'info' | 'success' | 'warn'>('info');
 
-  // Con trỏ chuột trực tiếp
-  const [cursorInfo, setCursorInfo] = useState<{ lon: number; lat: number; ele: number } | null>(null);
+  // Con trỏ chuột trực tiếp (dùng DOM Ref để 0 React re-render component 2.263 dòng khi lia chuột)
+  const cursorBoxRef = useRef<HTMLDivElement | null>(null);
+  const cursorLonRef = useRef<HTMLElement | null>(null);
+  const cursorLatRef = useRef<HTMLElement | null>(null);
+  const cursorEleRef = useRef<HTMLElement | null>(null);
+  const eraserBrushDomRef = useRef<HTMLDivElement | null>(null);
+  const lastHoverStatusRef = useRef<string>('');
 
   // Hộp thoại xác nhận / nhập tên nội bộ (thay thế hoàn toàn window.confirm & window.prompt)
-  const [studioDialog, setStudioDialog] = useState<{
-    mode: 'confirm' | 'prompt';
-    title: string;
-    message: string;
-    confirmLabel: string;
-    danger?: boolean;
-    inputValue?: string;
-    placeholder?: string;
-    onConfirm: (value?: string) => void | Promise<void>;
-  } | null>(null);
+  const [studioDialog, setStudioDialog] = useState<StudioDialogState | null>(null);
 
   // Làm mới danh sách lưu trữ và danh sách đã tẩy xóa
   const refreshCatalogs = useCallback(() => {
@@ -168,6 +165,18 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   const handleApplyTo3DMapRef = useRef<() => Promise<boolean>>(() => Promise.resolve(false));
   const handleEditSavedLakeRef = useRef<(lake: CustomLakeFeature) => void>(() => {});
   const handleEditSavedRiverRef = useRef<(river: CustomRiverFeature) => void>(() => {});
+  const studioKeyCtxRef = useRef({
+    activeTool,
+    editingSavedLakeId,
+    editingSavedRiverId,
+    selectedVertexIndex,
+    onDeleteVertex: () => {},
+    onFinishLake: () => {},
+  });
+  studioKeyCtxRef.current.activeTool = activeTool;
+  studioKeyCtxRef.current.editingSavedLakeId = editingSavedLakeId;
+  studioKeyCtxRef.current.editingSavedRiverId = editingSavedRiverId;
+  studioKeyCtxRef.current.selectedVertexIndex = selectedVertexIndex;
 
   // Đăng ký hàm Áp Dụng cho trang Studio cha (RiverEditorStudioPage)
   useEffect(() => {
@@ -183,13 +192,13 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     RiverEditorController.setupEditorLayers(map);
     refreshCatalogs();
 
-    // Tự động nạp catalog tầng dự án & nạp chồng các sông/hồ đã lưu lên bản đồ Studio ngay khi mở
+    // Tự động nạp catalog tầng dự án & nạp chồng các sông/hồ đã lưu (bỏ qua nếu đã áp phiên bản mới nhất)
     let cancelled = false;
     (async () => {
       await exportManager.ensureProjectCatalogLoaded();
       if (cancelled) return;
       refreshCatalogs();
-      await exportManager.applyToRuntimeMap(map, { force: true });
+      await exportManager.applyToRuntimeMap(map, { force: false });
     })();
 
     const handleStudioRequestApply = async () => {
@@ -198,14 +207,15 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     window.addEventListener('fvm:studio-request-apply', handleStudioRequestApply);
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      const ctx = studioKeyCtxRef.current;
       const targetTag = (e.target as HTMLElement)?.tagName;
       const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(targetTag);
       if (isInput) {
         if (e.key === 'Enter') {
-          if (editingSavedLakeId) {
+          if (ctx.editingSavedLakeId) {
             e.preventDefault();
             handleUpdateSavedLakeRef.current();
-          } else if (editingSavedRiverId) {
+          } else if (ctx.editingSavedRiverId) {
             e.preventDefault();
             handleSaveCurrentRiverRef.current();
           }
@@ -224,15 +234,15 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         e.preventDefault();
         handleRedo();
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (selectedVertexIndex !== null) {
-          handleDeleteSelectedVertex();
+        if (ctx.selectedVertexIndex !== null) {
+          ctx.onDeleteVertex();
         }
       } else if (e.key === 'Escape') {
         setSelectedVertexIndex(null);
         RiverEditorController.updateEraserHighlight(map, null);
       } else if (e.key === 'Enter') {
-        if (activeTool === 'draw_lake') {
-          handleFinishLake();
+        if (ctx.activeTool === 'draw_lake') {
+          ctx.onFinishLake();
         }
       }
     };
@@ -245,7 +255,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       RiverEditorController.clearEditorLayers(map);
     };
-  }, [isOpen, map, refreshCatalogs]);
+  }, [isOpen, map, exportManager, refreshCatalogs]);
 
   // Cập nhật Map khi vertices hoặc selectedIndex thay đổi
   useEffect(() => {
@@ -580,88 +590,147 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       }
     };
 
-    const onMapMouseMove = (e: MapMouseEvent) => {
+    let moveRafId: number | null = null;
+    let pendingMoveEvent: MapMouseEvent | null = null;
+    let lastHeavyQueryMs = 0;
+    let lastQueryX = -9999;
+    let lastQueryY = -9999;
+
+    const processMapMouseMove = () => {
+      moveRafId = null;
+      const e = pendingMoveEvent;
+      if (!e || !map) return;
+      if (map.isMoving() || map.isZooming()) {
+        if (eraserBrushDomRef.current) eraserBrushDomRef.current.style.opacity = '0';
+        return;
+      }
+
       try {
-      const lon = Math.round(e.lngLat.lng * 100000) / 100000;
-      const lat = Math.round(e.lngLat.lat * 100000) / 100000;
-      const ele = snappingService.sampleElevation(lon, lat);
-      setCursorInfo({ lon, lat, ele });
+        const lon = Math.round(e.lngLat.lng * 100000) / 100000;
+        const lat = Math.round(e.lngLat.lat * 100000) / 100000;
 
-      // 1. Phản hồi hover trong chế độ Tẩy Xóa (Eraser)
-      if (activeTool === 'eraser') {
-        RiverEditorController.updateEraserBrush(map, [lon, lat]);
-
-        const candidateLayers = [
-          RIVER_LAYERS.RIVER_LINE,
-          RIVER_LAYERS.RIVER_GLOW,
-          RIVER_LAYERS.WATER_POLY_FILL
-        ].filter((id) => map.getLayer(id));
-
-        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
-        if (hits && hits.length > 0) {
-          const hit = hits[0];
-          RiverEditorController.updateEraserHighlight(map, hit, 'eraser');
-          const p = hit.properties || {};
-          const isRiver =
-            hit.geometry?.type === 'LineString' ||
-            hit.geometry?.type === 'MultiLineString' ||
-            hit.layer.id.includes('river');
-          setStatusMessage(`🚨 Tẩy Xóa: Click để xóa ${isRiver ? 'sông' : 'hồ'} "${p.name || p.river_system || 'không tên'}"`);
-          setStatusType('warn');
-        } else {
-          RiverEditorController.updateEraserHighlight(map, null);
+        // Cập nhật đầu cọ tẩy xóa HTML GPU-composited (60 FPS, 0 WebGL setData!)
+        if (activeTool === 'eraser' && eraserBrushDomRef.current && e.originalEvent) {
+          const el = eraserBrushDomRef.current;
+          el.style.opacity = '1';
+          el.style.transform = `translate3d(${Math.round(e.originalEvent.clientX)}px, ${Math.round(e.originalEvent.clientY)}px, 0) translate(-50%, -50%)`;
+        } else if (eraserBrushDomRef.current) {
+          eraserBrushDomRef.current.style.opacity = '0';
         }
-        return;
-      }
 
-      // 2. Phản hồi hover trong chế độ Chọn Sông/Hồ Có Sẵn (Pick Existing)
-      if (activeTool === 'pick_existing') {
-        const candidateLayers = [
-          RIVER_LAYERS.RIVER_LINE,
-          RIVER_LAYERS.RIVER_GLOW,
-          RIVER_LAYERS.WATER_POLY_FILL
-        ].filter((id) => map.getLayer(id));
-
-        const hits = map.queryRenderedFeatures(e.point, { layers: candidateLayers });
-        if (hits && hits.length > 0) {
-          const hit = hits[0];
-          RiverEditorController.updateEraserHighlight(map, hit, 'pick');
-          const p = hit.properties || {};
-          const isLake =
-            hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL ||
-            hit.geometry?.type === 'Polygon' ||
-            hit.geometry?.type === 'MultiPolygon';
-          setStatusMessage(`🔍 Chọn ${isLake ? 'Hồ' : 'Sông'}: Click để nắn sửa / đổi tên "${p.name || (isLake ? 'Hồ' : 'Sông')}"`);
-          setStatusType('info');
-        } else {
-          RiverEditorController.updateEraserHighlight(map, null);
+        const now = performance.now();
+        const px = e.point?.x ?? 0;
+        const py = e.point?.y ?? 0;
+        if (now - lastHeavyQueryMs < 55 && Math.abs(px - lastQueryX) < 3 && Math.abs(py - lastQueryY) < 3) {
+          return;
         }
-        return;
-      }
+        lastHeavyQueryMs = now;
+        lastQueryX = px;
+        lastQueryY = py;
 
-      // 3. Trong chế độ vẽ hoặc sửa thông thường, dọn dẹp highlight eraser
-      RiverEditorController.updateEraserHighlight(map, null);
-      RiverEditorController.updateEraserBrush(map, null);
+        // Cập nhật tọa độ & cao độ bằng DOM Ref (0 React re-render)
+        const ele = snappingService.sampleElevation(lon, lat);
+        if (cursorBoxRef.current) cursorBoxRef.current.style.display = '';
+        if (cursorLonRef.current) cursorLonRef.current.textContent = `${lon}°E`;
+        if (cursorLatRef.current) cursorLatRef.current.textContent = `${lat}°N`;
+        if (cursorEleRef.current) cursorEleRef.current.textContent = `${ele}m AMSL`;
 
-      if (activeTool === 'draw_lake' && lakeVertices.length >= 1) {
-        RiverEditorController.updateLakePreview(map, lakeVertices, [lon, lat]);
-      }
+        // 1. Phản hồi hover trong chế độ Tẩy Xóa (Eraser)
+        if (activeTool === 'eraser') {
+          const candidateLayers = [
+            RIVER_LAYERS.RIVER_LINE,
+            RIVER_LAYERS.RIVER_GLOW,
+            RIVER_LAYERS.WATER_POLY_FILL
+          ].filter((id) => map.getLayer(id));
 
-      if (autoValleySnap && activeTool === 'draw') {
-        const valleyPoint = snappingService.snapToValley(lon, lat, 45);
-        RiverEditorController.updateSnapIndicator(map, valleyPoint);
-      } else {
-        RiverEditorController.updateSnapIndicator(map, null);
-      }
+          const hits = candidateLayers.length > 0
+            ? map.queryRenderedFeatures(e.point, { layers: candidateLayers })
+            : [];
+          if (hits && hits.length > 0) {
+            const hit = hits[0];
+            RiverEditorController.updateEraserHighlight(map, hit, 'eraser');
+            const p = hit.properties || {};
+            const isRiver =
+              hit.geometry?.type === 'LineString' ||
+              hit.geometry?.type === 'MultiLineString' ||
+              hit.layer.id.includes('river');
+            const nextMsg = `🚨 Tẩy Xóa: Click để xóa ${isRiver ? 'sông' : 'hồ'} "${p.name || p.river_system || 'không tên'}"`;
+            if (lastHoverStatusRef.current !== nextMsg) {
+              lastHoverStatusRef.current = nextMsg;
+              setStatusMessage(nextMsg);
+              setStatusType('warn');
+            }
+          } else {
+            RiverEditorController.updateEraserHighlight(map, null);
+          }
+          return;
+        }
+
+        // 2. Phản hồi hover trong chế độ Chọn Sông/Hồ Có Sẵn (Pick Existing)
+        if (activeTool === 'pick_existing') {
+          const candidateLayers = [
+            RIVER_LAYERS.RIVER_LINE,
+            RIVER_LAYERS.RIVER_GLOW,
+            RIVER_LAYERS.WATER_POLY_FILL
+          ].filter((id) => map.getLayer(id));
+
+          const hits = candidateLayers.length > 0
+            ? map.queryRenderedFeatures(e.point, { layers: candidateLayers })
+            : [];
+          if (hits && hits.length > 0) {
+            const hit = hits[0];
+            RiverEditorController.updateEraserHighlight(map, hit, 'pick');
+            const p = hit.properties || {};
+            const isLake =
+              hit.layer.id === RIVER_LAYERS.WATER_POLY_FILL ||
+              hit.geometry?.type === 'Polygon' ||
+              hit.geometry?.type === 'MultiPolygon';
+            const nextMsg = `🔍 Chọn ${isLake ? 'Hồ' : 'Sông'}: Click để nắn sửa / đổi tên "${p.name || (isLake ? 'Hồ' : 'Sông')}"`;
+            if (lastHoverStatusRef.current !== nextMsg) {
+              lastHoverStatusRef.current = nextMsg;
+              setStatusMessage(nextMsg);
+              setStatusType('info');
+            }
+          } else {
+            RiverEditorController.updateEraserHighlight(map, null);
+          }
+          return;
+        }
+
+        // 3. Trong chế độ vẽ hoặc sửa thông thường, dọn dẹp highlight eraser
+        RiverEditorController.updateEraserHighlight(map, null);
+
+        if (activeTool === 'draw_lake' && lakeVertices.length >= 1) {
+          RiverEditorController.updateLakePreview(map, lakeVertices, [lon, lat]);
+        }
+
+        if (autoValleySnap && activeTool === 'draw') {
+          const valleyPoint = snappingService.snapToValley(lon, lat, 45);
+          RiverEditorController.updateSnapIndicator(map, valleyPoint);
+        } else {
+          RiverEditorController.updateSnapIndicator(map, null);
+        }
       } catch {
         // Tránh làm gián đoạn render khi di chuột
       }
     };
 
+    const onMapMouseMove = (e: MapMouseEvent) => {
+      if (map.isMoving() || map.isZooming()) return;
+      pendingMoveEvent = e;
+      if (moveRafId === null) {
+        moveRafId = requestAnimationFrame(processMapMouseMove);
+      }
+    };
+
+    const onMapMouseOut = () => {
+      if (eraserBrushDomRef.current) eraserBrushDomRef.current.style.opacity = '0';
+    };
+
     const onMapDblClick = (e: MapMouseEvent) => {
       if (activeTool === 'draw_lake') {
         e.preventDefault();
-        handleFinishLake();
+        studioKeyCtxRef.current.onFinishLake();
       }
     };
 
@@ -671,14 +740,19 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       map.doubleClickZoom.enable();
     }
 
+    const eraserEl = eraserBrushDomRef.current;
     map.on('click', onMapClick);
     map.on('dblclick', onMapDblClick);
     map.on('mousemove', onMapMouseMove);
+    map.on('mouseout', onMapMouseOut);
 
     return () => {
+      if (moveRafId !== null) cancelAnimationFrame(moveRafId);
+      if (eraserEl) eraserEl.style.opacity = '0';
       map.off('click', onMapClick);
       map.off('dblclick', onMapDblClick);
       map.off('mousemove', onMapMouseMove);
+      map.off('mouseout', onMapMouseOut);
       map.doubleClickZoom.enable();
     };
   }, [isOpen, map, activeTool, autoValleySnap, selectedVertexIndex, vertices, lakeVertices, snappingService, exportManager, refreshCatalogs, syncToMap]);
@@ -956,6 +1030,10 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
     setStatusType('success');
   };
   handleSaveCurrentRiverRef.current = handleSaveCurrentRiver;
+  studioKeyCtxRef.current.onDeleteVertex = handleDeleteSelectedVertex;
+  studioKeyCtxRef.current.onFinishLake = () => {
+    void handleFinishLake();
+  };
 
   // Lưu thành bản sao mới (khi đang sửa tuyến cũ)
   const handleSaveAsNewCopy = async () => {
@@ -1192,7 +1270,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
   return (
     <div className="absolute inset-0 pointer-events-none z-40 overflow-hidden flex flex-col justify-between p-2 sm:p-4">
       {/* ── Top Bar: Header & Controls ── */}
-      <div className="pointer-events-auto flex items-center justify-between gap-2 glass-panel bg-slate-950/90 border border-sky-500/30 rounded-2xl p-2 sm:p-3 shadow-2xl backdrop-blur-xl">
+      <div className="pointer-events-auto flex items-center justify-between gap-2 glass-hud-fast border border-sky-500/30 rounded-2xl p-2 sm:p-3 shadow-2xl">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="p-1.5 sm:p-2 bg-gradient-to-tr from-sky-500 via-indigo-600 to-rose-600 rounded-xl shadow-lg shadow-sky-500/20 text-white shrink-0">
             <PenTool className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1288,7 +1366,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       {/* ── Main Workspace: Left Toolbar & Right Attribute Drawer ── */}
       <div className="flex-1 flex justify-between items-start gap-2 sm:gap-4 my-2 sm:my-3 pointer-events-none overflow-hidden relative">
         {/* Left Floating Toolbar */}
-        <div className="pointer-events-auto flex flex-col gap-1 sm:gap-1.5 glass-panel bg-slate-950/90 border border-white/10 rounded-2xl p-1.5 sm:p-2 shadow-2xl backdrop-blur-xl w-11 sm:w-14 items-center max-h-full overflow-y-auto no-scrollbar shrink-0">
+        <div className="pointer-events-auto flex flex-col gap-1 sm:gap-1.5 glass-hud-fast border border-white/10 rounded-2xl p-1.5 sm:p-2 shadow-2xl w-11 sm:w-14 items-center max-h-full overflow-y-auto no-scrollbar shrink-0">
           {/* Mode: Draw */}
           <button
             onClick={() => {
@@ -1460,7 +1538,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
         <div
           className={`pointer-events-auto ${
             mobileDrawerOpen ? 'flex absolute inset-0 z-30 md:static' : 'hidden md:flex'
-          } w-full md:w-96 max-h-full flex-col glass-panel bg-slate-950/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl overflow-hidden`}
+          } w-full md:w-96 max-h-full flex-col glass-hud-fast border border-white/10 rounded-2xl shadow-2xl overflow-hidden`}
         >
           {/* Mobile close bar for drawer */}
           <div className="md:hidden flex items-center justify-between px-3 py-2 border-b border-slate-800 bg-slate-900">
@@ -2152,7 +2230,7 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
       </div>
 
       {/* ── Bottom Bar: Status, Coordinates & Tooltip ── */}
-      <div className="pointer-events-auto flex items-center justify-between gap-2 glass-panel bg-slate-950/90 border border-white/10 rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-2xl backdrop-blur-xl text-[11px] sm:text-xs font-mono">
+      <div className="pointer-events-auto flex items-center justify-between gap-2 glass-hud-fast border border-white/10 rounded-2xl px-2.5 sm:px-4 py-1.5 sm:py-2 shadow-2xl text-[11px] sm:text-xs font-mono">
         <div className="flex items-center gap-2 min-w-0">
           {statusType === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
           {statusType === 'warn' && <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />}
@@ -2168,96 +2246,67 @@ export const RiverEditorStudioModal: React.FC<RiverEditorStudioModalProps> = ({
           )}
         </div>
 
-        {cursorInfo && (
-          <div className="hidden sm:flex items-center gap-4 text-slate-400 shrink-0">
-            <span>Kinh độ: <strong className="text-slate-200">{cursorInfo.lon}°E</strong></span>
-            <span>Vĩ độ: <strong className="text-slate-200">{cursorInfo.lat}°N</strong></span>
-            <span>Cao độ DEM: <strong className="text-cyan-400">{cursorInfo.ele}m AMSL</strong></span>
-            <span
-              className={`text-[10px] px-2 py-0.5 rounded font-bold ${
-                activeTool === 'eraser'
-                  ? 'bg-rose-950 text-rose-400 border border-rose-800'
-                  : activeTool === 'pick_existing'
-                  ? 'bg-cyan-950 text-cyan-400 border border-cyan-800'
-                  : activeTool === 'draw_lake'
-                  ? 'bg-cyan-950 text-cyan-300 border border-cyan-700'
-                  : autoValleySnap
-                  ? 'bg-emerald-950 text-emerald-400'
-                  : 'bg-slate-800 text-slate-400'
-              }`}
-            >
-              {activeTool === 'eraser'
-                ? 'Chế Độ Tẩy Xóa'
+        <div
+          ref={cursorBoxRef}
+          style={{ display: 'none' }}
+          className="hidden sm:flex items-center gap-4 text-slate-400 shrink-0"
+        >
+          <span>Kinh độ: <strong ref={cursorLonRef} className="text-slate-200">---</strong></span>
+          <span>Vĩ độ: <strong ref={cursorLatRef} className="text-slate-200">---</strong></span>
+          <span>Cao độ DEM: <strong ref={cursorEleRef} className="text-cyan-400">---</strong></span>
+          <span
+            className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+              activeTool === 'eraser'
+                ? 'bg-rose-950 text-rose-400 border border-rose-800'
                 : activeTool === 'pick_existing'
-                ? 'Chọn Sông Sửa'
+                ? 'bg-cyan-950 text-cyan-400 border border-cyan-800'
                 : activeTool === 'draw_lake'
-                ? 'Vẽ Hồ/Mặt Nước'
+                ? 'bg-cyan-950 text-cyan-300 border border-cyan-700'
                 : autoValleySnap
-                ? 'DEM Snapped'
-                : 'Raw GPS'}
-            </span>
-          </div>
-        )}
+                ? 'bg-emerald-950 text-emerald-400'
+                : 'bg-slate-800 text-slate-400'
+            }`}
+          >
+            {activeTool === 'eraser'
+              ? 'Chế Độ Tẩy Xóa'
+              : activeTool === 'pick_existing'
+              ? 'Chọn Sông Sửa'
+              : activeTool === 'draw_lake'
+              ? 'Vẽ Hồ/Mặt Nước'
+              : autoValleySnap
+              ? 'DEM Snapped'
+              : 'Raw GPS'}
+          </span>
+        </div>
       </div>
 
-      {/* Hộp thoại Xác nhận / Nhập tên nội bộ (không chặn luồng trình duyệt) */}
-      {studioDialog && (
-        <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900/95 p-5 shadow-2xl text-slate-100 space-y-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-white">{studioDialog.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{studioDialog.message}</p>
-            </div>
-            {studioDialog.mode === 'prompt' && (
-              <input
-                type="text"
-                autoFocus
-                value={studioDialog.inputValue ?? ''}
-                placeholder={studioDialog.placeholder}
-                onChange={(e) =>
-                  setStudioDialog((prev) => (prev ? { ...prev, inputValue: e.target.value } : null))
-                }
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    const cb = studioDialog.onConfirm;
-                    const val = studioDialog.inputValue;
-                    setStudioDialog(null);
-                    void cb(val);
-                  } else if (e.key === 'Escape') {
-                    setStudioDialog(null);
-                  }
-                }}
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400"
-              />
-            )}
-            <div className="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setStudioDialog(null)}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const cb = studioDialog.onConfirm;
-                  const val = studioDialog.inputValue;
-                  setStudioDialog(null);
-                  void cb(val);
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold text-white transition ${
-                  studioDialog.danger
-                    ? 'bg-rose-600 hover:bg-rose-500'
-                    : 'bg-cyan-600 hover:bg-cyan-500'
-                }`}
-              >
-                {studioDialog.confirmLabel}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Đầu cọ tẩy xóa GPU-composited (0 WebGL setData mỗi pixel) */}
+      <div
+        ref={eraserBrushDomRef}
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: 36,
+          height: 36,
+          borderRadius: '9999px',
+          border: '2px solid #f43f5e',
+          background: 'rgba(239, 68, 68, 0.18)',
+          pointerEvents: 'none',
+          opacity: 0,
+          willChange: 'transform',
+          zIndex: 45,
+        }}
+      />
+
+      {/* Hộp thoại Xác nhận / Nhập tên nội bộ chuẩn WCAG (không chặn luồng trình duyệt) */}
+      <RiverStudioDialog
+        dialog={studioDialog}
+        onChangeInput={(val) =>
+          setStudioDialog((prev) => (prev ? { ...prev, inputValue: val } : null))
+        }
+        onClose={() => setStudioDialog(null)}
+      />
     </div>
   );
 };

@@ -8,6 +8,7 @@ import React, { useEffect, useRef } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import { hydroFloodSpreadEngine, type FloodScenarioParams } from '../services/hydroFloodSpreadEngine';
 import { ENABLE_EVACUATION_ROUTE_FEATURE } from '../types/flood.types';
+import { useAppStore } from '../store/useAppStore';
 
 export interface CriticalInfrastructureLayerProps {
   map: MapLibreMap | null;
@@ -216,13 +217,168 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
   scenarioParams,
   onSelectPOI,
 }) => {
-  const isInitializedRef = useRef(false);
+  const infraLoadedRef = useRef(false);
+  const bridgesLoadedRef = useRef(false);
   const rawInfraRef = useRef<any>(null);
   const rawOsmPoiRef = useRef<any>(null);
   const rawOsmRoadsRef = useRef<any>(null);
+  const latestFloodStateRef = useRef({ currentHour, scenarioParams });
+  latestFloodStateRef.current = { currentHour, scenarioParams };
+  const planarHandVisible = useAppStore((s) => s.planarHandOverlayVisible);
 
+  // Đồng bộ lớp bản đồ đối chứng Dâng phẳng vs HAND qua useAppStore (tải lười, 0KB lúc mở trang)
   useEffect(() => {
-    if (!map || !isMapLoaded || isInitializedRef.current) return;
+    if (!map || !isMapLoaded) return;
+    const handleTogglePlanarHand = () => {
+      const wantVisible = planarHandVisible;
+      if (map.getLayer(POI_LAYER_IDS.PLANAR_HAND_FILL)) {
+        const visVal = wantVisible ? 'visible' : 'none';
+        map.setLayoutProperty(POI_LAYER_IDS.PLANAR_HAND_FILL, 'visibility', visVal);
+        if (map.getLayer(POI_LAYER_IDS.PLANAR_HAND_OUTLINE)) {
+          map.setLayoutProperty(POI_LAYER_IDS.PLANAR_HAND_OUTLINE, 'visibility', visVal);
+        }
+        return;
+      }
+      if (!wantVisible) return;
+      fetch('/data/hydro/planar_vs_hand_agreement_map.geojson')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((gj) => {
+          if (!gj || !gj.features || map.getSource(POI_LAYER_IDS.PLANAR_HAND_SOURCE)) return;
+          map.addSource(POI_LAYER_IDS.PLANAR_HAND_SOURCE, { type: 'geojson', data: gj });
+          map.addLayer({
+            id: POI_LAYER_IDS.PLANAR_HAND_FILL,
+            type: 'fill',
+            source: POI_LAYER_IDS.PLANAR_HAND_SOURCE,
+            layout: { visibility: 'visible' },
+            paint: {
+              'fill-color': ['get', 'color'],
+              'fill-opacity': 0.52,
+            },
+          });
+          map.addLayer({
+            id: POI_LAYER_IDS.PLANAR_HAND_OUTLINE,
+            type: 'line',
+            source: POI_LAYER_IDS.PLANAR_HAND_SOURCE,
+            layout: { visibility: 'visible' },
+            paint: {
+              'line-color': ['get', 'color'],
+              'line-width': 0.6,
+              'line-opacity': 0.75,
+            },
+          });
+        })
+        .catch((err) => console.warn('Lỗi nạp bản đồ đối chứng Dâng phẳng vs HAND:', err));
+    };
+    handleTogglePlanarHand();
+  }, [map, isMapLoaded, planarHandVisible]);
+
+  // Nạp lười cầu/đê (6.5KB) chỉ khi visible hoặc showBridges = true
+  useEffect(() => {
+    if (!map || !isMapLoaded || (!visible && !showBridges) || bridgesLoadedRef.current) return;
+    bridgesLoadedRef.current = true;
+
+    fetch('/data/hydro/quickosm_infrastructure.json')
+      .then((res) => res.json())
+      .then((infraData) => {
+        if (!infraData || !infraData.features) return;
+        rawInfraRef.current = infraData;
+        if (!map.getSource(POI_LAYER_IDS.BRIDGE_SOURCE)) {
+          const { currentHour: hourNow, scenarioParams: paramsNow } = latestFloodStateRef.current;
+          map.addSource(POI_LAYER_IDS.BRIDGE_SOURCE, {
+            type: 'geojson',
+            data: buildBridgeInfrastructureGeoJson(infraData, hourNow, paramsNow),
+          });
+
+          const bridgeVis = visible || showBridges ? 'visible' : 'none';
+
+          map.addLayer({
+            id: POI_LAYER_IDS.BRIDGE_CASING,
+            type: 'line',
+            source: POI_LAYER_IDS.BRIDGE_SOURCE,
+            layout: {
+              visibility: bridgeVis,
+              'line-cap': 'round',
+              'line-join': 'round',
+            },
+            paint: {
+              'line-color': '#020617',
+              'line-width': [
+                'match',
+                ['get', 'category'],
+                'bridge', 8.0,
+                5.0,
+              ],
+              'line-opacity': 0.85,
+            },
+          });
+
+          map.addLayer({
+            id: POI_LAYER_IDS.BRIDGE_LINES,
+            type: 'line',
+            source: POI_LAYER_IDS.BRIDGE_SOURCE,
+            layout: {
+              visibility: bridgeVis,
+              'line-cap': 'round',
+              'line-join': 'round',
+            },
+            paint: {
+              'line-color': ['get', 'status_color'],
+              'line-width': [
+                'match',
+                ['get', 'category'],
+                'bridge', 4.5,
+                2.5,
+              ],
+              'line-opacity': 0.95,
+            },
+          });
+
+          map.addLayer({
+            id: POI_LAYER_IDS.BRIDGE_LABELS,
+            type: 'symbol',
+            source: POI_LAYER_IDS.BRIDGE_SOURCE,
+            minzoom: 11.4,
+            layout: {
+              visibility: bridgeVis,
+              'text-field': ['get', 'name'],
+              'text-size': 10.5,
+              'text-font': ['Noto Sans Bold'],
+              'text-offset': [0, -1.1],
+              'text-anchor': 'bottom',
+              'text-allow-overlap': false,
+            },
+            paint: {
+              'text-color': '#f8fafc',
+              'text-halo-color': '#020617',
+              'text-halo-width': 2.0,
+            },
+          });
+
+          map.on('click', POI_LAYER_IDS.BRIDGE_LINES, (e) => {
+            if (e.features && e.features[0] && onSelectPOI) {
+              const p = { ...e.features[0].properties };
+              if (typeof p.coordinates === 'string') {
+                try {
+                  p.coordinates = JSON.parse(p.coordinates);
+                } catch {
+                  // giữ nguyên nếu không parse được
+                }
+              }
+              onSelectPOI(p);
+            }
+          });
+        }
+      })
+      .catch((err) => {
+        bridgesLoadedRef.current = false;
+        console.warn('Lỗi nạp hạ tầng cầu/đê:', err);
+      });
+  }, [map, isMapLoaded, visible, showBridges, onSelectPOI]);
+
+  // Nạp lười tuyệt đối các lớp hạ tầng nặng (~700KB+ GeoJSON) CHỈ KHI visible === true lần đầu
+  useEffect(() => {
+    if (!map || !isMapLoaded || !visible || infraLoadedRef.current) return;
+    infraLoadedRef.current = true;
 
     // 1. Tải danh mục hạ tầng trọng yếu (trường học, viện, đường cắt)
     fetch('/data/critical_infrastructure_poi.json')
@@ -353,110 +509,17 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
       })
       .catch((err) => console.warn('Lỗi nạp điểm sơ tán kiên cố:', err));
 
-    // 3. Tải cầu vượt sông & tuyến đê trọng yếu (quickosm_infrastructure.json)
-    fetch('/data/hydro/quickosm_infrastructure.json')
-      .then((res) => res.json())
-      .then((infraData) => {
-        if (!infraData || !infraData.features) return;
-        rawInfraRef.current = infraData;
-        if (!map.getSource(POI_LAYER_IDS.BRIDGE_SOURCE)) {
-          map.addSource(POI_LAYER_IDS.BRIDGE_SOURCE, {
-            type: 'geojson',
-            data: buildBridgeInfrastructureGeoJson(infraData, currentHour, scenarioParams),
-          });
-
-          const bridgeVis = visible || showBridges ? 'visible' : 'none';
-
-          map.addLayer({
-            id: POI_LAYER_IDS.BRIDGE_CASING,
-            type: 'line',
-            source: POI_LAYER_IDS.BRIDGE_SOURCE,
-            layout: {
-              visibility: bridgeVis,
-              'line-cap': 'round',
-              'line-join': 'round',
-            },
-            paint: {
-              'line-color': '#020617',
-              'line-width': [
-                'match',
-                ['get', 'category'],
-                'bridge', 8.0,
-                5.0,
-              ],
-              'line-opacity': 0.85,
-            },
-          });
-
-          map.addLayer({
-            id: POI_LAYER_IDS.BRIDGE_LINES,
-            type: 'line',
-            source: POI_LAYER_IDS.BRIDGE_SOURCE,
-            layout: {
-              visibility: bridgeVis,
-              'line-cap': 'round',
-              'line-join': 'round',
-            },
-            paint: {
-              'line-color': ['get', 'status_color'],
-              'line-width': [
-                'match',
-                ['get', 'category'],
-                'bridge', 4.5,
-                2.5,
-              ],
-              'line-opacity': 0.95,
-            },
-          });
-
-          map.addLayer({
-            id: POI_LAYER_IDS.BRIDGE_LABELS,
-            type: 'symbol',
-            source: POI_LAYER_IDS.BRIDGE_SOURCE,
-            minzoom: 11.4,
-            layout: {
-              visibility: bridgeVis,
-              'text-field': ['get', 'name'],
-              'text-size': 10.5,
-              'text-font': ['Noto Sans Bold'],
-              'text-offset': [0, -1.1],
-              'text-anchor': 'bottom',
-              'text-allow-overlap': false,
-            },
-            paint: {
-              'text-color': '#f8fafc',
-              'text-halo-color': '#020617',
-              'text-halo-width': 2.0,
-            },
-          });
-
-          map.on('click', POI_LAYER_IDS.BRIDGE_LINES, (e) => {
-            if (e.features && e.features[0] && onSelectPOI) {
-              const p = { ...e.features[0].properties };
-              if (typeof p.coordinates === 'string') {
-                try {
-                  p.coordinates = JSON.parse(p.coordinates);
-                } catch {
-                  // giữ nguyên nếu không parse được
-                }
-              }
-              onSelectPOI(p);
-            }
-          });
-        }
-      })
-      .catch((err) => console.warn('Lỗi nạp hạ tầng cầu/đê:', err));
-
-    // 4. Tải mạng đường giao thông chính OSM (tối ưu WebGL 60 FPS)
+    // 4. Tải mạng đường giao thông chính OSM (nạp lười khi người dùng mở lớp hạ tầng)
     fetch('/data/osm_major_roads_khanhhoa.geojson')
       .then((res) => (res.ok ? res.json() : null))
       .then((roadData) => {
         if (!roadData || !roadData.features) return;
         rawOsmRoadsRef.current = roadData;
         if (!map.getSource(POI_LAYER_IDS.OSM_ROADS_SOURCE)) {
+          const { currentHour: hourNow, scenarioParams: paramsNow } = latestFloodStateRef.current;
           map.addSource(POI_LAYER_IDS.OSM_ROADS_SOURCE, {
             type: 'geojson',
-            data: enrichOsmRoadsWithFlood(roadData, currentHour, scenarioParams),
+            data: enrichOsmRoadsWithFlood(roadData, hourNow, paramsNow),
           });
           map.addLayer({
             id: POI_LAYER_IDS.OSM_ROADS_LINES,
@@ -492,9 +555,10 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
         if (!osmPoiData || !osmPoiData.features) return;
         rawOsmPoiRef.current = osmPoiData;
         if (!map.getSource(POI_LAYER_IDS.OSM_POI_SOURCE)) {
+          const { currentHour: hourNow, scenarioParams: paramsNow } = latestFloodStateRef.current;
           map.addSource(POI_LAYER_IDS.OSM_POI_SOURCE, {
             type: 'geojson',
-            data: enrichOsmSchoolsHospitalsWithFlood(osmPoiData, currentHour, scenarioParams),
+            data: enrichOsmSchoolsHospitalsWithFlood(osmPoiData, hourNow, paramsNow),
           });
           const initialVis = visible ? 'visible' : 'none';
           map.addLayer({
@@ -553,61 +617,11 @@ export const CriticalInfrastructureLayer: React.FC<CriticalInfrastructureLayerPr
         }
       })
       .catch((err) => console.warn('Lỗi nạp trường học/bệnh viện OSM:', err));
-
-    // 6. Lớp Bản đồ Sai khác 3 trạng thái: Dâng phẳng (Chính) vs HAND (Đối chứng đúng/sai)
-    // Tải lười khi người dùng bật từ bảng Đối chứng Dâng phẳng – HAND
-    const handleTogglePlanarHand = (ev: Event) => {
-      const customEv = ev as CustomEvent<{ visible?: boolean }>;
-      const wantVisible = Boolean(customEv.detail?.visible);
-      if (map.getLayer(POI_LAYER_IDS.PLANAR_HAND_FILL)) {
-        const visVal = wantVisible ? 'visible' : 'none';
-        map.setLayoutProperty(POI_LAYER_IDS.PLANAR_HAND_FILL, 'visibility', visVal);
-        if (map.getLayer(POI_LAYER_IDS.PLANAR_HAND_OUTLINE)) {
-          map.setLayoutProperty(POI_LAYER_IDS.PLANAR_HAND_OUTLINE, 'visibility', visVal);
-        }
-        return;
-      }
-      if (!wantVisible) return;
-      fetch('/data/hydro/planar_vs_hand_agreement_map.geojson')
-        .then((res) => (res.ok ? res.json() : null))
-        .then((gj) => {
-          if (!gj || !gj.features || map.getSource(POI_LAYER_IDS.PLANAR_HAND_SOURCE)) return;
-          map.addSource(POI_LAYER_IDS.PLANAR_HAND_SOURCE, { type: 'geojson', data: gj });
-          map.addLayer({
-            id: POI_LAYER_IDS.PLANAR_HAND_FILL,
-            type: 'fill',
-            source: POI_LAYER_IDS.PLANAR_HAND_SOURCE,
-            layout: { visibility: 'visible' },
-            paint: {
-              'fill-color': ['get', 'color'],
-              'fill-opacity': 0.52,
-            },
-          });
-          map.addLayer({
-            id: POI_LAYER_IDS.PLANAR_HAND_OUTLINE,
-            type: 'line',
-            source: POI_LAYER_IDS.PLANAR_HAND_SOURCE,
-            layout: { visibility: 'visible' },
-            paint: {
-              'line-color': ['get', 'color'],
-              'line-width': 0.6,
-              'line-opacity': 0.75,
-            },
-          });
-        })
-        .catch((err) => console.warn('Lỗi nạp bản đồ đối chứng Dâng phẳng vs HAND:', err));
-    };
-    window.addEventListener('fvm:toggle-planar-hand-map', handleTogglePlanarHand);
-
-    isInitializedRef.current = true;
-    return () => {
-      window.removeEventListener('fvm:toggle-planar-hand-map', handleTogglePlanarHand);
-    };
-  }, [map, isMapLoaded, onSelectPOI]);
+  }, [map, isMapLoaded, visible, onSelectPOI]);
 
   // Cập nhật Visibility & Trạng thái cầu theo giờ lũ
   useEffect(() => {
-    if (!map || !isMapLoaded || !isInitializedRef.current) return;
+    if (!map || !isMapLoaded || (!infraLoadedRef.current && !bridgesLoadedRef.current)) return;
     const allLayers = [
       POI_LAYER_IDS.CIRCLES,
       POI_LAYER_IDS.LABELS,

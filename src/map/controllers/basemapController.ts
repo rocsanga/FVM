@@ -15,9 +15,19 @@ export type BasemapMode = 'satellite' | 'hypsometric' | 'dark_urban';
 
 export type SatelliteProviderId =
   | 'esri_imagery'
-  | 'google_satellite'
+  | 'esri_firefly'
   | 'esri_clarity'
   | 'eox_sentinel2';
+
+/**
+ * URL bộ font PBF MapLibre tự lưu trữ trong `public/fonts/` (100% offline, không phụ thuộc demotiles.maplibre.org)
+ */
+export function getLocalGlyphsUrl(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}/fonts/{fontstack}/{range}.pbf`;
+  }
+  return '/fonts/{fontstack}/{range}.pbf';
+}
 
 export interface SatelliteProviderConfig {
   id: SatelliteProviderId;
@@ -37,10 +47,11 @@ export const SATELLITE_PROVIDERS: readonly SatelliteProviderConfig[] = [
     maxzoom: 19,
   },
   {
-    id: 'google_satellite',
-    name: 'Google Satellite',
-    tileUrl: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-    attribution: '© Google Satellite Imagery',
+    id: 'esri_firefly',
+    name: 'ESRI World Imagery Firefly',
+    tileUrl:
+      'https://fly.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Firefly/MapServer/tile/{z}/{y}/{x}',
+    attribution: '© Esri, Maxar, Earthstar Geographics (Firefly)',
     maxzoom: 19,
   },
   {
@@ -283,7 +294,7 @@ export function createUnifiedMapStyle(
 
   return {
     version: 8,
-    glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+    glyphs: getLocalGlyphsUrl(),
     sources: {
       [BASEMAP_SOURCE_IDS.SATELLITE]: {
         type: 'raster',

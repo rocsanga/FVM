@@ -6,36 +6,42 @@
  */
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
+import maplibregl, { Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ArrowLeft, Layers, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Layers, AlertTriangle, HardDrive, CheckCircle2 } from 'lucide-react';
 import { RiverEditorStudioModal } from './RiverEditorStudioModal';
 import { RiverExportManager } from '../models/riverEditor/riverExportManager';
 import { RiverLayersController } from '../map/controllers/riverLayersController';
+import { MapHoverDispatcher } from '../map/controllers/mapHoverDispatcher';
+import { MAPLIBRE_SMOOTH_PERF_OPTIONS, getLocalGlyphsUrl } from '../map/controllers/basemapController';
 
 interface RiverEditorStudioPageProps {
   onBack: () => void;
 }
 
-const STUDIO_MAP_STYLE = {
-  version: 8 as const,
-  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-  sources: {
-    'satellite': {
-      type: 'raster' as const,
-      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-      tileSize: 256,
-      attribution: 'Tiles &copy; Esri'
-    }
-  },
-  layers: [{
-    id: 'satellite-layer',
-    type: 'raster' as const,
-    source: 'satellite',
-    minzoom: 0,
-    maxzoom: 20
-  }]
-};
+function createStudioMapStyle(): StyleSpecification {
+  return {
+    version: 8,
+    glyphs: getLocalGlyphsUrl(),
+    sources: {
+      satellite: {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        attribution: 'Tiles &copy; Esri',
+      },
+    },
+    layers: [
+      {
+        id: 'satellite-layer',
+        type: 'raster',
+        source: 'satellite',
+        minzoom: 0,
+        maxzoom: 20,
+      },
+    ],
+  };
+}
 
 export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ onBack }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -44,6 +50,9 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
   const [mapReady, setMapReady] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [applySuccess, setApplySuccess] = useState(false);
+  const [persistMode, setPersistMode] = useState<'idle' | 'project_api' | 'local_only'>(() =>
+    RiverExportManager.getInstance().getLastPersistMode()
+  );
 
   const registerStudioApply = useCallback((fn: () => Promise<boolean>) => {
     studioApplyRef.current = fn;
@@ -55,11 +64,18 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
-      style: STUDIO_MAP_STYLE as any,
+      style: createStudioMapStyle(),
       center: [109.19, 12.25],  // Nha Trang center
       zoom: 10.5,
       pitch: 0,
       bearing: 0,
+      ...MAPLIBRE_SMOOTH_PERF_OPTIONS,
+      pixelRatio: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.25) : 1,
+      canvasContextAttributes: {
+        antialias: false,
+        preserveDrawingBuffer: false,
+        powerPreference: 'high-performance',
+      },
     });
 
     map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
@@ -67,11 +83,9 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
 
     map.on('load', async () => {
       mapRef.current = map;
-      // Nạp các lớp sông hồ hiện có làm lớp tham chiếu trên bản đồ Studio (BẮT BUỘC await để tránh race condition)
+      // Nạp các lớp sông hồ + catalog tùy biến trong 1 lượt duy nhất (tránh tải đúp)
       try {
         await RiverLayersController.setupRiverLayers(map);
-        const manager = RiverExportManager.getInstance();
-        await manager.applyToRuntimeMap(map, { force: true });
       } catch (err) {
         console.warn('Lỗi nạp base rivers trên studio map:', err);
       }
@@ -79,6 +93,7 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
     });
 
     return () => {
+      MapHoverDispatcher.cleanup(map);
       RiverLayersController.cleanupRiverLayers(map);
       map.remove();
       mapRef.current = null;
@@ -103,8 +118,9 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
           detail: { force: true, timestamp: Date.now() }
         }));
       }
+      setPersistMode(RiverExportManager.getInstance().getLastPersistMode());
       setApplySuccess(true);
-      setTimeout(() => setApplySuccess(false), 3000);
+      setTimeout(() => setApplySuccess(false), 3500);
     } catch (err) {
       console.warn('[RiverEditorStudioPage] Lỗi áp dụng về bản đồ chính:', err);
     } finally {
@@ -158,20 +174,45 @@ export const RiverEditorStudioPage: React.FC<RiverEditorStudioPageProps> = ({ on
         {/* Apply to Main Map Button */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {applySuccess && (
-            <span className="hidden sm:inline text-xs text-emerald-400 font-semibold animate-pulse whitespace-nowrap">
-              ✓ Đã đồng bộ về bản đồ chính!
+            <span
+              role="status"
+              aria-live="polite"
+              className={`hidden sm:inline text-xs font-semibold whitespace-nowrap ${
+                persistMode === 'local_only' ? 'text-amber-300' : 'text-emerald-400'
+              }`}
+            >
+              {persistMode === 'local_only'
+                ? '✓ Đã áp dụng (Lưu cục bộ trình duyệt — hãy xuất GeoJSON để sao lưu)'
+                : '✓ Đã lưu & đồng bộ về bản đồ chính!'}
+            </span>
+          )}
+          {persistMode === 'local_only' && !applySuccess && (
+            <span
+              className="hidden xl:inline-flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/50 px-2 py-1 rounded-lg border border-amber-700/50 whitespace-nowrap"
+              title="Bản triển khai tĩnh không có máy chủ ghi tệp trực tiếp; dữ liệu được lưu trong trình duyệt này. Dùng nút Xuất GeoJSON để sao lưu dài hạn."
+            >
+              <HardDrive className="w-3 h-3 shrink-0" />
+              <span>Lưu cục bộ (Trình duyệt)</span>
+            </span>
+          )}
+          {persistMode === 'project_api' && !applySuccess && (
+            <span className="hidden xl:inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-950/50 px-2 py-1 rounded-lg border border-emerald-700/50 whitespace-nowrap">
+              <CheckCircle2 className="w-3 h-3 shrink-0" />
+              <span>Đã đồng bộ tệp dự án</span>
             </span>
           )}
           <button
+            type="button"
             onClick={handleApplyToMainMap}
             disabled={isApplying}
+            aria-label="Áp dụng dữ liệu sông hồ về bản đồ chính"
             className="px-2.5 sm:px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-emerald-600/30 transition whitespace-nowrap"
           >
             <span className="sm:hidden">{isApplying ? 'Đang áp dụng...' : '⚡ Áp Dụng'}</span>
             <span className="hidden sm:inline">{isApplying ? '⏳ Đang Áp Dụng...' : '⚡ Áp Dụng Về Bản Đồ Chính'}</span>
           </button>
 
-          <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-950/40 px-2 py-1 rounded-lg border border-amber-700/40 whitespace-nowrap">
+          <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-sky-300 bg-sky-950/40 px-2 py-1 rounded-lg border border-sky-700/40 whitespace-nowrap">
             <AlertTriangle className="w-3 h-3" />
             <span>Trang độc lập — không xung đột</span>
           </div>

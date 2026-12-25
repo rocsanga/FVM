@@ -162,7 +162,7 @@ export const HistoricalFloodReplayPanel: React.FC<HistoricalFloodReplayPanelProp
       });
     }
     return map;
-  }, [activeEvent, activeScenario, timelineHour]);
+  }, [activeEvent, activeScenario, rasterReady, timelineHour]);
 
   const phaseMeta = useMemo(() => {
     if (!curveState) {
@@ -203,7 +203,7 @@ export const HistoricalFloodReplayPanel: React.FC<HistoricalFloodReplayPanelProp
   return (
     <div
       className="pointer-events-auto glass-panel p-3.5 rounded-2xl border border-cyan-500/35 space-y-3 w-full max-w-[22rem] sm:w-[21.5rem] max-h-[calc(100dvh-7.5rem)] overflow-y-auto shadow-2xl shadow-slate-950/80"
-      style={{ background: 'rgba(6, 14, 28, 0.94)', backdropFilter: 'blur(18px)' }}
+      style={{ background: 'rgba(6, 14, 28, 0.94)' }}
     >
       {/* Tiêu đề */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-800/90">

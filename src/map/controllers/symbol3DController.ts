@@ -10,6 +10,7 @@
 
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import type { HydrologyFeature, HydrologyFeatureCollection } from '../../types/hydrology.types';
+import { MapHoverDispatcher } from './mapHoverDispatcher';
 
 export const ALERT_COLORS: Record<string, string> = {
   normal: '#22d3ee',   // Cyan  - Dưới ngưỡng BĐ1 (Mô phỏng giả lập)
@@ -104,6 +105,7 @@ export class Symbol3DController {
     ];
     const alertStatuses = ['normal', 'alert1', 'alert2', 'alert3'];
 
+    const tasks: Promise<void>[] = [];
     for (const t of types) {
       for (const status of alertStatuses) {
         const imageId = `icon-${t.key}-${status}`;
@@ -111,19 +113,22 @@ export class Symbol3DController {
 
         const color = ALERT_COLORS[status];
         const uri = this.createSvgDataUri(t.iconType, color);
-        await new Promise<void>((resolve) => {
-          const img = new Image(36, 36);
-          img.onload = () => {
-            if (!map.hasImage(imageId)) {
-              map.addImage(imageId, img, { sdf: false });
-            }
-            resolve();
-          };
-          img.onerror = () => resolve();
-          img.src = uri;
-        });
+        tasks.push(
+          new Promise<void>((resolve) => {
+            const img = new Image(36, 36);
+            img.onload = () => {
+              if (!map.hasImage(imageId)) {
+                map.addImage(imageId, img, { sdf: false });
+              }
+              resolve();
+            };
+            img.onerror = () => resolve();
+            img.src = uri;
+          })
+        );
       }
     }
+    await Promise.all(tasks);
   }
 
   /**
@@ -286,18 +291,14 @@ export class Symbol3DController {
       }
     };
 
-    const setCursor = () => {
-      if (map && map.getCanvas()) map.getCanvas().style.cursor = 'pointer';
-    };
-    const resetCursor = () => {
-      if (map && map.getCanvas()) map.getCanvas().style.cursor = '';
-    };
-
     [SYMBOL_LAYER_IDS.CIRCLE, SYMBOL_LAYER_IDS.ICON_TEXT].forEach((layerId) => {
       map.on('click', layerId, handleFeatureClick);
-      map.on('mouseenter', layerId, setCursor);
-      map.on('mouseleave', layerId, resetCursor);
     });
+    const unregisterHover = MapHoverDispatcher.registerCursorLayers(
+      map,
+      'symbol-3d',
+      [SYMBOL_LAYER_IDS.CIRCLE, SYMBOL_LAYER_IDS.ICON_TEXT]
+    );
 
     // LOD khi di chuyển bản đồ: tạm ẩn nhãn chữ dày đặc trong lúc xoay/kéo
     let prevLabelVis: any = null;
@@ -319,12 +320,11 @@ export class Symbol3DController {
     map.on('moveend', onMoveEnd);
 
     this.registeredEvents.set(map, () => {
+      unregisterHover();
       map.off('movestart', onMoveStart);
       map.off('moveend', onMoveEnd);
       [SYMBOL_LAYER_IDS.CIRCLE, SYMBOL_LAYER_IDS.ICON_TEXT].forEach((layerId) => {
         map.off('click', layerId, handleFeatureClick);
-        map.off('mouseenter', layerId, setCursor);
-        map.off('mouseleave', layerId, resetCursor);
       });
     });
   }

@@ -384,8 +384,6 @@ export const SmartBadge3D: React.FC<SmartBadge3DProps> = ({
       className={`absolute ${timelineExpanded ? 'bottom-28' : 'bottom-16'} left-2.5 right-2.5 sm:right-auto sm:left-4 z-30 w-auto sm:w-80 max-h-[62dvh] overflow-y-auto pointer-events-auto transition-[bottom] duration-200`}
       style={{
         background: 'rgba(2,8,20,0.88)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
         border: `1.5px solid ${accentColor}55`,
         borderRadius: '20px',
         boxShadow: `0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px ${accentColor}22, 0 0 24px ${accentColor}18`,

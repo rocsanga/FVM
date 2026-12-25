@@ -1633,8 +1633,8 @@ async function testModule18(): Promise<TestResult> {
     assert(appStore.getState().basemapMode === 'hypsometric', 'appStore phải lưu đúng chế độ bản đồ nền');
     assert(BASEMAP_ROTATION_INTERVAL_MS === 5 * 60 * 60 * 1000, 'Chu kỳ tự động đổi ảnh vệ tinh phải đúng 5 tiếng (18.000.000 ms)');
     assert(SATELLITE_PROVIDERS.length >= 4, 'Phải có ít nhất 4 nguồn ảnh vệ tinh khác nhau để xoay vòng');
-    assert(getNextSatelliteProvider('esri_imagery') === 'google_satellite' && getNextSatelliteProvider('eox_sentinel2') === 'esri_imagery', 'Chu kỳ xoay vòng các nguồn ảnh vệ tinh phải liên tục');
-    assert(getScheduledSatelliteProvider(0) === 'esri_imagery' && getScheduledSatelliteProvider(BASEMAP_ROTATION_INTERVAL_MS) === 'google_satellite', 'Ảnh vệ tinh theo mốc thời gian 5 giờ phải chuyển sang nguồn kế tiếp');
+    assert(getNextSatelliteProvider('esri_imagery') === 'esri_firefly' && getNextSatelliteProvider('eox_sentinel2') === 'esri_imagery', 'Chu kỳ xoay vòng các nguồn ảnh vệ tinh phải liên tục');
+    assert(getScheduledSatelliteProvider(0) === 'esri_imagery' && getScheduledSatelliteProvider(BASEMAP_ROTATION_INTERVAL_MS) === 'esri_firefly', 'Ảnh vệ tinh theo mốc thời gian 5 giờ phải chuyển sang nguồn kế tiếp');
     assert(getMsUntilNextBasemapSwitch(1000, 1000 + 60_000) === BASEMAP_ROTATION_INTERVAL_MS - 60_000, 'Tính thời gian còn lại tới lần đổi ảnh vệ tinh tiếp theo phải chính xác');
     appStore.setNaturalWaterMode(false);
     assert(appStore.getState().naturalWaterMode === false, 'appStore phải lưu đúng chế độ mặt nước chân thực');

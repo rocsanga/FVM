@@ -29,6 +29,7 @@ import { FeatureExtractor } from '../models/geoai/featureExtractor';
 import { RandomForestEvaluator } from '../models/geoai/randomForestEvaluator';
 import { GEEScriptGenerator, GEEScriptOptions } from '../models/geoai/geeScriptGenerator';
 import { safeCopyText } from '../utils/clipboard';
+import { ModalDialog } from './ui/ModalDialog';
 
 interface GeoAIWorkbenchModalProps {
   isOpen: boolean;
@@ -125,18 +126,21 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-slate-900/95 border border-cyan-500/40 rounded-3xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl text-slate-100 overflow-hidden">
-
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="geoai-modal-title"
+      className="bg-slate-900/97 border border-cyan-500/40 rounded-3xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl text-slate-100 overflow-hidden"
+    >
         {/* Header */}
         <div className="shrink-0 p-3.5 sm:p-5 border-b border-slate-800 flex items-start sm:items-center justify-between gap-2">
           <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="p-2 sm:p-2.5 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-400/40 rounded-2xl shrink-0">
+            <div className="p-2 sm:p-2.5 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-400/40 rounded-2xl shrink-0" aria-hidden="true">
               <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-lg font-bold text-white tracking-wide">
+                <h2 id="geoai-modal-title" className="text-sm sm:text-lg font-bold text-white tracking-wide">
                   Phân Hệ Trí Tuệ Địa Không Gian GeoAI Workbench
                 </h2>
                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-700/60 font-semibold">
@@ -149,15 +153,17 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng hộp thoại GeoAI Workbench"
             className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tab Selector */}
-        <div className="shrink-0 flex border-b border-slate-800 px-3 sm:px-6 bg-slate-950/40 gap-2 overflow-x-auto no-scrollbar">
+        <div role="tablist" aria-label="Các phân hệ GeoAI" className="shrink-0 flex border-b border-slate-800 px-3 sm:px-6 bg-slate-950/40 gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('model')}
             className={`py-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
@@ -210,6 +216,13 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
           {/* TAB 1: METRICS, BASELINE & UNCERTAINTY */}
           {activeTab === 'model' && (
             <div className="space-y-5">
+              {/* Minh bạch khoa học về mất cân bằng lớp (Class Imbalance) & Precision */}
+              <div className="p-3.5 rounded-2xl bg-amber-950/35 border border-amber-500/35 text-xs text-amber-100/95 flex items-start gap-2.5">
+                <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="leading-relaxed">
+                  <strong>Minh bạch kiểm định độc lập không gian (Class Imbalance):</strong> Do diện tích ngập thực tế chỉ chiếm tỉ lệ rất nhỏ (~0,7% trên 61.037 ô kiểm thử phía Nam), mô hình đạt khả năng xếp hạng rất cao (<strong>ROC-AUC = {metrics.aucRoc.toFixed(3)}</strong>) nhưng độ chính xác điểm dương tính còn khiêm tốn (<strong>Precision = {metrics.precision}%</strong>, <strong>F1 = {metrics.f1Score.toFixed(3)}</strong>, tỷ lệ dương tính giả cao). Kết quả suy luận chỉ dùng tham khảo định hướng khoanh vùng, cần đối chứng với lớp thủy lực HAND và bản tin KTTV chính thức.
+                </p>
+              </div>
               {/* KPI Cards on Independent Test Set */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3.5 bg-slate-800/60 border border-slate-700/80 rounded-2xl">
@@ -929,10 +942,11 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
         {/* Footer */}
         <div className="p-3 sm:p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
             <span>Đã nạp thực tế Random Forest ({metrics.totalTrees} cây) • Kiểm định phân tách không gian</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="py-1.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition"
           >
@@ -940,7 +954,6 @@ export const GeoAIWorkbenchModal: React.FC<GeoAIWorkbenchModalProps> = ({
           </button>
         </div>
 
-      </div>
-    </div>
+    </ModalDialog>
   );
 };

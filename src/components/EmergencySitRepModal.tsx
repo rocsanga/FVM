@@ -10,6 +10,7 @@ import {
   Layers
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer } from './SimulationSafetyDisclaimer';
+import { ModalDialog } from './ui/ModalDialog';
 
 interface EmergencySitRepModalProps {
   isOpen: boolean;
@@ -48,24 +49,28 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="glass-panel w-full max-w-4xl rounded-3xl border-rose-500/30 bg-slate-950/95 p-3.5 sm:p-6 shadow-2xl space-y-4 sm:space-y-6 text-white max-h-[92dvh] overflow-y-auto custom-scrollbar print:bg-white print:text-black print:max-h-none print:shadow-none print:border-none">
-        
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="sitrep-modal-title"
+      overlayClassName="print:static print:bg-white print:p-0"
+      className="glass-panel w-full max-w-4xl rounded-3xl border-rose-500/30 bg-slate-950/97 p-3.5 sm:p-6 shadow-2xl space-y-4 sm:space-y-6 text-white max-h-[92dvh] overflow-y-auto custom-scrollbar print:bg-white print:text-black print:max-h-none print:shadow-none print:border-none"
+    >
         {/* Header Báo Cáo */}
         <div className="flex items-start justify-between gap-2 pb-3 sm:pb-4 border-b border-slate-800 print:border-black">
           <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="p-2 sm:p-3 rounded-2xl bg-rose-950 border border-rose-700/60 text-rose-400 print:bg-red-100 print:text-red-700 shrink-0">
+            <div className="p-2 sm:p-3 rounded-2xl bg-rose-950 border border-rose-700/60 text-rose-400 print:bg-red-100 print:text-red-700 shrink-0" aria-hidden="true">
               <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="min-w-0">
               <div className="text-[10px] sm:text-[11px] font-mono uppercase text-amber-400 tracking-wider font-semibold print:text-amber-700">
                 BẢN TRÍCH XUẤT MÔ PHỎNG NGHIÊN CỨU — KHÔNG PHẢI BẢN TIN CẢNH BÁO CHÍNH THỨC
               </div>
-              <h2 className="text-sm sm:text-lg font-bold text-slate-100 print:text-black">
+              <h2 id="sitrep-modal-title" className="text-sm sm:text-lg font-bold text-slate-100 print:text-black">
                 BÁO CÁO MÔ PHỎNG TÌNH HUỐNG LŨ LỤT &amp; HỒ CHỨA (THAM KHẢO)
               </h2>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs text-slate-400 print:text-gray-600 mt-0.5">
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Thời điểm trích xuất: {currentDate}</span>
                 <span>•</span>
                 <span>Khu vực: Tỉnh Khánh Hòa</span>
@@ -73,12 +78,14 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 print:hidden">
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Đóng báo cáo tình huống SitRep"
               className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -191,6 +198,7 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
           </div>
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition"
             >
@@ -198,7 +206,6 @@ export const EmergencySitRepModal: React.FC<EmergencySitRepModalProps> = ({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 };

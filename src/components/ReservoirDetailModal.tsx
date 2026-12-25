@@ -23,6 +23,7 @@ import {
   AlertOctagon
 } from 'lucide-react';
 import { ReservoirTelemetry } from '../data/repositories/HydrologyRepository';
+import { ModalDialog } from './ui/ModalDialog';
 
 export interface ReservoirDetailModalProps {
   reservoir: ReservoirTelemetry | null;
@@ -80,11 +81,16 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
   const currentStatus = statusColors[r.alert_status] ?? statusColors['normal'];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
+    <ModalDialog
+      isOpen={Boolean(reservoir)}
+      onClose={onClose}
+      ariaLabelledBy="reservoir-modal-title"
+      className="glass-panel w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-3xl border border-white/10 shadow-2xl space-y-5 sm:space-y-6 p-4 sm:p-8"
+    >
       <div
-        className="glass-panel w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-3xl border border-white/10 shadow-2xl space-y-5 sm:space-y-6 p-4 sm:p-8"
+        className="space-y-5 sm:space-y-6"
         style={{
-          background: 'radial-gradient(ellipse at top, rgba(15,30,55,0.92), rgba(2,8,20,0.96))',
+          background: 'radial-gradient(ellipse at top, rgba(15,30,55,0.92), rgba(2,8,20,0.97))',
         }}
       >
         {/* Header Modal */}
@@ -102,7 +108,7 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  <h2 id="reservoir-modal-title" className="text-xl sm:text-2xl font-black text-white tracking-tight">
                     {r.name}
                   </h2>
                   <span
@@ -141,11 +147,13 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
             )}
 
             <button
+              type="button"
               onClick={onClose}
+              aria-label={`Đóng chi tiết hồ chứa ${r.name}`}
               className="p-2 rounded-xl bg-slate-800/60 hover:bg-slate-700 text-slate-400 hover:text-white transition"
               title="Đóng hộp thoại"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -436,6 +444,7 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
         {/* Footer Actions */}
         <div className="flex justify-end gap-3 pt-3 border-t border-white/10">
           <button
+            type="button"
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition"
           >
@@ -443,6 +452,6 @@ export const ReservoirDetailModal: React.FC<ReservoirDetailModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 };

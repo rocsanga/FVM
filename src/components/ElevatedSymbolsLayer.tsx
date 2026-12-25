@@ -4,7 +4,7 @@
  * Giai đoạn 3 - Phân hệ Biểu Tượng Nổi 3D & Thân Neo Địa Hình
  */
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { HydrologyFeature, HydrologyFeatureCollection } from '../types/hydrology.types';
 import {
@@ -48,12 +48,16 @@ export const ElevatedSymbolsLayer: React.FC<ElevatedSymbolsLayerProps> = React.m
     return { type: 'FeatureCollection', features: filtered };
   }, [geojsonData, regionFilter, typeFilter]);
 
+  const initialOptionsRef = useRef({ filteredData, visible, onFeatureClick });
+  initialOptionsRef.current = { filteredData, visible, onFeatureClick };
+
   // Khởi tạo các lớp biểu tượng nổi 3D qua Controller một lần
   useEffect(() => {
     if (!map || !isMapLoaded) return;
-    Symbol3DController.setup3DSymbolLayers(map, filteredData, {
-      visible,
-      onFeatureClick,
+    const { filteredData: data, visible: vis, onFeatureClick: onClick } = initialOptionsRef.current;
+    Symbol3DController.setup3DSymbolLayers(map, data, {
+      visible: vis,
+      onFeatureClick: onClick,
     });
   }, [map, isMapLoaded]);
 

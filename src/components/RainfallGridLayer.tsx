@@ -30,7 +30,8 @@ export const RainfallGridLayer: React.FC<RainfallGridLayerProps> = React.memo(({
   const isInitializedRef = useRef(false);
 
   useEffect(() => {
-    if (!map || !isMapLoaded || isInitializedRef.current) return;
+    if (!map || !isMapLoaded || !visible || isInitializedRef.current) return;
+    isInitializedRef.current = true;
 
     fetch('/data/rainfall_forecast_grid.json')
       .then((res) => res.json())
@@ -95,11 +96,12 @@ export const RainfallGridLayer: React.FC<RainfallGridLayerProps> = React.memo(({
             'text-halo-width': 1.5,
           },
         });
-
-        isInitializedRef.current = true;
       })
-      .catch((err) => console.warn('Không thể nạp lưới mưa dự báo:', err));
-  }, [map, isMapLoaded]);
+      .catch((err) => {
+        isInitializedRef.current = false;
+        console.warn('Không thể nạp lưới mưa dự báo:', err);
+      });
+  }, [map, isMapLoaded, visible]);
 
   useEffect(() => {
     if (!map || !isMapLoaded || !isInitializedRef.current) return;

@@ -4,7 +4,7 @@
  * Quản lý các lớp Bản đồ Phân Vùng Rủi Ro Ngập Lụt Đa Chu Kỳ (10y, 50y, 100y) FVM 3D
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { FloodScenario, FloodDepthClass, FloodZoneProperties } from '../types/flood.types';
 import { FloodHazardController } from '../map/controllers/floodHazardController';
@@ -28,26 +28,29 @@ export const FloodHazardLayer: React.FC<FloodHazardLayerProps> = React.memo(({
   selectedDepthClass,
   onSelectZone,
 }) => {
-  // Khởi tạo các lớp ngập qua Controller một lần
+  const initializedRef = useRef(false);
+  const setupOptsRef = useRef({ selectedScenario, selectedDepthClass, onSelectZone });
+  setupOptsRef.current = { selectedScenario, selectedDepthClass, onSelectZone };
+
+  // Nạp lười các lớp ngập qua Controller chỉ khi người dùng bật lần đầu (visible === true)
   useEffect(() => {
-    if (!map || !isMapLoaded) return;
+    if (!map || !isMapLoaded || !visible || initializedRef.current) return;
+    initializedRef.current = true;
     FloodHazardController.setupFloodHazardLayers(map, {
       visible,
-      selectedScenario,
-      selectedDepthClass,
-      onSelectZone,
+      ...setupOptsRef.current,
     });
-  }, [map, isMapLoaded]);
+  }, [map, isMapLoaded, visible]);
 
   // Cập nhật trạng thái hiển thị
   useEffect(() => {
-    if (!map || !isMapLoaded) return;
+    if (!map || !isMapLoaded || !initializedRef.current) return;
     FloodHazardController.updateFloodHazardVisibility(map, visible);
   }, [map, isMapLoaded, visible]);
 
   // Áp dụng bộ lọc
   useEffect(() => {
-    if (!map || !isMapLoaded) return;
+    if (!map || !isMapLoaded || !initializedRef.current) return;
     FloodHazardController.applyFloodHazardFilter(map, selectedScenario, selectedDepthClass);
   }, [map, isMapLoaded, selectedScenario, selectedDepthClass]);
 

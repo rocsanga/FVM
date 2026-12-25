@@ -148,8 +148,12 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
 }) => {
   const [nearestFacilities, setNearestFacilities] = useState<Array<OsmFacilityItem & { distanceM: number }>>([]);
 
+  const pointLon = data?.lon;
+  const pointLat = data?.lat;
+  const isInsideKhanhHoa = data?.area.isInsideKhanhHoa ?? false;
+
   useEffect(() => {
-    if (!data || !data.area.isInsideKhanhHoa) {
+    if (pointLon === undefined || pointLat === undefined || !isInsideKhanhHoa) {
       setNearestFacilities([]);
       return;
     }
@@ -157,7 +161,7 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
     loadOsmFacilitiesOnce().then((items) => {
       if (cancelled || items.length === 0) return;
       const ranked = items
-        .map((it) => ({ ...it, distanceM: Math.round(haversineMeters(data.lon, data.lat, it.lon, it.lat)) }))
+        .map((it) => ({ ...it, distanceM: Math.round(haversineMeters(pointLon, pointLat, it.lon, it.lat)) }))
         .filter((it) => it.distanceM <= 5000)
         .sort((a, b) => a.distanceM - b.distanceM)
         .slice(0, 3);
@@ -166,7 +170,7 @@ export const PointLocationInfoCard: React.FC<PointLocationInfoCardProps> = React
     return () => {
       cancelled = true;
     };
-  }, [data?.lon, data?.lat, data?.area.isInsideKhanhHoa]);
+  }, [pointLon, pointLat, isInsideKhanhHoa]);
 
   if (!data) return null;
 

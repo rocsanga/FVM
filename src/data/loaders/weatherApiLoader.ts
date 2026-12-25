@@ -852,7 +852,7 @@ export class WeatherApiLoader {
         try {
           const lats = REGIONAL_AREAS_CONFIG.map((a) => a.coordinates[1].toFixed(4)).join(',');
           const lons = REGIONAL_AREAS_CONFIG.map((a) => a.coordinates[0].toFixed(4)).join(',');
-          const url = `${this.BASE_URL}?latitude=${lats}&longitude=${lons}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&forecast_days=2`;
+          const url = `${this.BASE_URL}?latitude=${lats}&longitude=${lons}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&hourly=precipitation,rain,weather_code&timezone=Asia%2FBangkok&past_days=1&forecast_days=2`;
 
           const res = await fetch(url);
           if (!res.ok) {
@@ -865,16 +865,22 @@ export class WeatherApiLoader {
           return REGIONAL_AREAS_CONFIG.map((cfg, idx) => {
             const data = list[idx] || list[0] || {};
             const current = data.current || {};
-            const hourly = data.hourly || { precipitation: [], weather_code: [] };
+            const hourly = data.hourly || { time: [], precipitation: [], weather_code: [] };
             const precipArray: number[] = hourly.precipitation || [];
+            const times: string[] = hourly.time || [];
+            const curIdx = this.findVietnamCurrentHourIndex(times);
 
+            // Cộng chính xác 24 giờ quá khứ kết thúc tại giờ hiện tại VN (+07:00)
+            const start24h = Math.max(0, curIdx - 23);
             let accum24 = 0;
-            for (let i = 0; i < Math.min(24, precipArray.length); i++) {
-              accum24 += precipArray[i] || 0;
+            for (let i = start24h; i <= curIdx; i++) {
+              accum24 += Number(precipArray[i] || 0);
             }
+            // Cộng chính xác 24 giờ dự báo tiếp theo sau giờ hiện tại VN (+07:00)
+            const endForecast24h = Math.min(precipArray.length - 1, curIdx + 24);
             let forecast24 = 0;
-            for (let i = 24; i < Math.min(48, precipArray.length); i++) {
-              forecast24 += precipArray[i] || 0;
+            for (let i = curIdx + 1; i <= endForecast24h; i++) {
+              forecast24 += Number(precipArray[i] || 0);
             }
 
             const precip1h = typeof current.precipitation === 'number' ? current.precipitation : 0.0;

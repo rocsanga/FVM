@@ -10,6 +10,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import { ElevationService } from '../data/repositories/DemRepository';
+import { ModalDialog } from './ui/ModalDialog';
 
 interface CrossSectionPreset {
   id: string;
@@ -164,19 +165,23 @@ export const InteractiveCrossSectionModal: React.FC<InteractiveCrossSectionModal
   const hoveredPoint = hoverIndex !== null && pointsSvgCoords[hoverIndex] ? pointsSvgCoords[hoverIndex] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="glass-panel w-full max-w-4xl rounded-3xl border-cyan-500/30 bg-slate-950/95 p-3.5 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 text-white max-h-[92dvh] overflow-y-auto custom-scrollbar">
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="cross-section-modal-title"
+      className="glass-panel w-full max-w-4xl rounded-3xl border-cyan-500/30 bg-slate-950/97 p-3.5 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 text-white max-h-[92dvh] overflow-y-auto custom-scrollbar"
+    >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-cyan-950 border border-cyan-700/60 text-cyan-400">
+            <div className="p-2.5 rounded-2xl bg-cyan-950 border border-cyan-700/60 text-cyan-400" aria-hidden="true">
               <TrendingDown className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-100 flex flex-wrap items-center gap-2">
+              <h2 id="cross-section-modal-title" className="text-sm sm:text-base font-bold text-slate-100 flex flex-wrap items-center gap-2">
                 <span>Mặt Cắt Địa Hình 3D &amp; Mô Phỏng Ngập Lụt Đột Phá</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-mono border border-cyan-700 whitespace-nowrap shrink-0">
-                  Giai đoạn E
+                  Trắc Diện 3D
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
@@ -185,10 +190,12 @@ export const InteractiveCrossSectionModal: React.FC<InteractiveCrossSectionModal
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng hộp thoại mặt cắt địa hình 3D"
             className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -395,19 +402,19 @@ export const InteractiveCrossSectionModal: React.FC<InteractiveCrossSectionModal
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 onFlyToSection(selectedPreset.centerCoords);
                 onClose();
               }}
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-xs font-bold text-white transition flex items-center gap-1.5 shadow-lg shadow-cyan-900/40"
             >
-              <Navigation className="w-3.5 h-3.5" />
+              <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
               Bay 3D Tới Tuyến Này
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 };
 

@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
+import { ModalDialog } from './ui/ModalDialog';
 import {
   X,
   Sparkles,
@@ -126,23 +127,28 @@ export const AIWhatIfSimulatorModal: React.FC<AIWhatIfSimulatorModalProps> = Rea
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="whatif-modal-title"
+      className="w-full max-w-3xl max-h-[92dvh] rounded-3xl border border-indigo-500/40 shadow-2xl overflow-hidden flex flex-col text-white"
+    >
       <div
-        className="w-full max-w-3xl max-h-[92dvh] rounded-3xl border border-indigo-500/40 shadow-2xl overflow-hidden flex flex-col text-white"
+        className="w-full h-full flex flex-col overflow-hidden"
         style={{
-          background: 'rgba(8, 15, 32, 0.96)',
+          background: 'rgba(8, 15, 32, 0.97)',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 50px rgba(99, 102, 241, 0.25)',
         }}
       >
         {/* Header Modal */}
         <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-indigo-900/60 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 text-indigo-400">
+            <div className="p-2.5 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 text-indigo-400" aria-hidden="true">
               <Sparkles className="w-5 h-5 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-base text-indigo-100 tracking-wide uppercase">
+                <h3 id="whatif-modal-title" className="font-bold text-base text-indigo-100 tracking-wide uppercase">
                   Sa Bàn AI What-If • Giả Lập Kịch Bản Bão Lũ
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
@@ -366,16 +372,17 @@ export const AIWhatIfSimulatorModal: React.FC<AIWhatIfSimulatorModalProps> = Rea
               Đóng
             </button>
             <button
+              type="button"
               onClick={handleApply}
               className="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 font-bold text-white shadow-lg shadow-indigo-600/40 transition flex items-center gap-1.5"
             >
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4" aria-hidden="true" />
               <span>Áp Dụng Vào Sa Bàn 3D</span>
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   );
 });
 

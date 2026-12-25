@@ -6,7 +6,7 @@
  * Thể hiện rõ: Có đang mưa không, Nhiệt độ, Mưa 1h, Mưa tích lũy 24h, và Cảnh báo lũ vùng.
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   CloudSun,
   CloudRain,
@@ -74,6 +74,9 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
     [controlledHidden, onToggleHidden]
   );
 
+  const onFloodRiskDetectedRef = useRef(onFloodRiskDetected);
+  onFloodRiskDetectedRef.current = onFloodRiskDetected;
+
   // Nạp toàn bộ dữ liệu khí tượng & lũ cho 11 khu vực
   const loadAllRegionalWeather = useCallback(async (forceRefresh = false) => {
     try {
@@ -97,7 +100,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
       const hasLiveRisk = data.some(
         (r) => r.accumulated_24h_mm >= 50 || r.precipitation_1h_mm >= 10
       );
-      onFloodRiskDetected?.(hasLiveRisk);
+      onFloodRiskDetectedRef.current?.(hasLiveRisk);
 
       // Chỉ đồng bộ lại trạm mưa khi người dùng bấm làm mới chủ động (tránh gọi trùng lúc khởi động với App.tsx)
       if (forceRefresh) {
@@ -186,7 +189,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
       <div className="absolute top-[56px] sm:top-16 left-2.5 sm:left-4 z-20 pointer-events-auto select-none">
         <button
           onClick={() => setHidden(false)}
-          className="glass-panel h-8 px-2.5 rounded-xl border border-white/12 hover:border-cyan-500/40 bg-slate-950/88 backdrop-blur-md text-[11px] font-semibold text-slate-200 hover:text-cyan-300 shadow-lg flex items-center gap-1.5 transition"
+          className="glass-panel h-8 px-2.5 rounded-xl border border-white/12 hover:border-cyan-500/40 bg-slate-950/88 text-[11px] font-semibold text-slate-200 hover:text-cyan-300 shadow-lg flex items-center gap-1.5 transition"
           title="Hiện bảng Vùng & Khí tượng Open-Meteo"
         >
           {activeRegion?.isRaining ? (
@@ -208,7 +211,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
   if (loading && regions.length === 0) {
     return (
       <div className="absolute top-[56px] sm:top-16 left-2.5 right-14 sm:right-auto sm:left-4 z-30 pointer-events-auto max-w-md">
-        <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center justify-between gap-2 text-xs text-cyan-300 shadow-xl bg-slate-950/80 backdrop-blur-md">
+        <div className="glass-panel px-3 py-2 rounded-2xl border-white/10 flex items-center justify-between gap-2 text-xs text-cyan-300 shadow-xl bg-slate-950/80">
           <div className="flex items-center gap-2 min-w-0">
             <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400 shrink-0" />
             <span className="truncate">Đang kết nối Open-Meteo 11 khu vực...</span>
@@ -231,7 +234,7 @@ export const OpenMeteoLiveHUD: React.FC<OpenMeteoLiveHUDProps> = ({
         isExpanded ? 'right-2.5 sm:right-auto z-40' : 'right-14 sm:right-auto z-30'
       }`}
     >
-      <div className="glass-panel rounded-2xl border border-white/10 shadow-2xl overflow-hidden bg-slate-950/90 backdrop-blur-md text-slate-100 transition-all">
+      <div className="glass-panel rounded-2xl border border-white/10 shadow-2xl overflow-hidden bg-slate-950/90 text-slate-100 transition-all">
         {/* ── 1. Compact Header Bar (Quick Area Switcher & Status) ─────── */}
         <div className="p-2 sm:p-2.5 space-y-1.5 sm:space-y-2 border-b border-white/5">
           {/* Hàng chọn vùng nhanh */}

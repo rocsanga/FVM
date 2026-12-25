@@ -11,6 +11,7 @@
 
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { FloodZoneProperties, FloodScenario, FloodDepthClass } from '../../types/flood.types';
+import { MapHoverDispatcher } from './mapHoverDispatcher';
 
 export type { FloodZoneProperties, FloodScenario, FloodDepthClass };
 
@@ -160,21 +161,14 @@ export class FloodHazardController {
       }
     };
 
-    const setCursor = () => {
-      if (map && map.getCanvas()) map.getCanvas().style.cursor = 'pointer';
-    };
-    const resetCursor = () => {
-      if (map && map.getCanvas()) map.getCanvas().style.cursor = '';
-    };
-
     map.on('click', FLOOD_HAZARD_LAYERS.FILL, handleZoneClick);
-    map.on('mouseenter', FLOOD_HAZARD_LAYERS.FILL, setCursor);
-    map.on('mouseleave', FLOOD_HAZARD_LAYERS.FILL, resetCursor);
+    const unregisterHover = MapHoverDispatcher.registerCursorLayers(map, 'flood-hazard', [
+      FLOOD_HAZARD_LAYERS.FILL,
+    ]);
 
     this.registeredEvents.set(map, () => {
+      unregisterHover();
       map.off('click', FLOOD_HAZARD_LAYERS.FILL, handleZoneClick);
-      map.off('mouseenter', FLOOD_HAZARD_LAYERS.FILL, setCursor);
-      map.off('mouseleave', FLOOD_HAZARD_LAYERS.FILL, resetCursor);
     });
 
     // Áp dụng bộ lọc ban đầu

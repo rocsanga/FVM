@@ -45,11 +45,14 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
 }) => {
   const isInitializedRef = useRef(false);
   const animFrameRef = useRef<number | null>(null);
+  const currentHourRef = useRef(currentHour);
+  currentHourRef.current = currentHour;
   const isActiveFlood = visible && hasFlood && currentHour > 0 && currentHour < 72;
 
-  // 1. Khởi tạo Source & WebGL Arrow Layers
+  // 1. Nạp lười Source & WebGL Arrow Layers chỉ khi thực sự kích hoạt lũ động
   useEffect(() => {
-    if (!map || !isMapLoaded || isInitializedRef.current) return;
+    if (!map || !isMapLoaded || !isActiveFlood || isInitializedRef.current) return;
+    isInitializedRef.current = true;
 
     fetch('/data/flood_forecast_stages.json')
       .then((res) => res.json())
@@ -130,7 +133,7 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
         }
 
         const initialVisibility = isActiveFlood ? 'visible' : 'none';
-        const initialStage = getStageIdFromHour(currentHour);
+        const initialStage = getStageIdFromHour(currentHourRef.current);
 
         // Layer Mũi tên định hướng Vector dòng chảy (không vẽ vòng tròn đồng tâm gây nhiễu mặt nước)
         map.addLayer({
@@ -185,15 +188,17 @@ export const StreamflowVectorLayer: React.FC<StreamflowVectorLayerProps> = React
             'text-halo-width': 2.0,
           },
         });
-
-        isInitializedRef.current = true;
       })
-      .catch((err) => console.warn('Không thể nạp dữ liệu vector dòng chảy:', err));
+      .catch((err) => {
+        isInitializedRef.current = false;
+        console.warn('Không thể nạp dữ liệu vector dòng chảy:', err);
+      });
 
+    const animRef = animFrameRef;
     return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [map, isMapLoaded]);
+  }, [map, isMapLoaded, isActiveFlood]);
 
   // 2. Cập nhật Visibility và Lọc theo Mốc Thời Gian (Stage Filter)
   useEffect(() => {

@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   Info
 } from 'lucide-react';
+import { ModalDialog } from './ui/ModalDialog';
 
 export interface BathymetryStation {
   id: string;
@@ -86,7 +87,7 @@ export const RiverCrossSectionModal: React.FC<RiverCrossSectionModalProps> = ({
   // Nếu chưa tải xong dữ liệu
   if (!currentStation) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
         <div className="p-6 rounded-2xl bg-slate-900 border border-cyan-800 text-white flex items-center gap-3">
           <Activity className="w-5 h-5 text-cyan-400 animate-spin" />
           <span>Đang tải mô hình hình học trắc ngang đáy sông...</span>
@@ -152,21 +153,22 @@ export const RiverCrossSectionModal: React.FC<RiverCrossSectionModalProps> = ({
   const bridgeY = scaleY(currentStation.bridge_clearance_m);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 md:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div
-        className="w-full max-w-4xl bg-slate-950/95 border border-cyan-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-white"
-        style={{ backdropFilter: 'blur(24px)' }}
-      >
+    <ModalDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy="river-cross-section-title"
+      className="w-full max-w-4xl bg-slate-950/97 border border-cyan-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] text-white"
+    >
         {/* Modal Header */}
         <div className="flex items-start sm:items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-cyan-900/50 bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-cyan-900/40 border border-cyan-500/50 text-cyan-400">
+            <div className="p-2.5 rounded-2xl bg-cyan-900/40 border border-cyan-500/50 text-cyan-400" aria-hidden="true">
               <Activity className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white tracking-wide">
-                  Mặt Cắt Ngang Hình Học Lòng Sông & Đáy Sông Âm (Bathymetry 3D)
+                <h2 id="river-cross-section-title" className="text-base font-bold text-white tracking-wide">
+                  Mặt Cắt Ngang Hình Học Lòng Sông &amp; Đáy Sông Âm (Bathymetry 3D)
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-700">
                   Layer 5 • HEC-RAS
@@ -456,13 +458,13 @@ export const RiverCrossSectionModal: React.FC<RiverCrossSectionModalProps> = ({
             <span>Dữ liệu đo đạc thủy đạc kết hợp mô phỏng thủy lực HEC-RAS 2D Unsteady Flow</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition"
           >
             Đóng
           </button>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 };
