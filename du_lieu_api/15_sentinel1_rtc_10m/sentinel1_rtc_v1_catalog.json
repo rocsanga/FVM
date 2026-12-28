@@ -1,0 +1,67 @@
+{
+  "generated_at_utc": "2026-12-28T06:56:43.683740+00:00",
+  "total_events": 10,
+  "any_flood_cells_v1": 6954,
+  "any_flood_km2_v1": 59.85,
+  "recurrent_ge2_km2_v1": 32.46,
+  "kh_2025_11_full_cells": 977,
+  "kh_2025_11_full_km2": 8.41,
+  "extra_scenes": [
+    {
+      "scene_key": "KH_2025_11_PEAK20",
+      "event_id": "KH-2025-11",
+      "flood_date": "2025-11-20",
+      "relative_orbit": 120,
+      "dry_dates": [
+        "2025-10-09",
+        "2025-09-27"
+      ],
+      "province_coverage_pct": 1.35,
+      "flooded_cells_90m": 10,
+      "flooded_area_km2": 0.09,
+      "found": true
+    },
+    {
+      "scene_key": "KH_2025_11_POST28",
+      "event_id": "KH-2025-11",
+      "flood_date": "2025-11-28",
+      "relative_orbit": 55,
+      "dry_dates": [
+        "2025-10-11",
+        "2025-09-29"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 479,
+      "flooded_area_km2": 4.12,
+      "found": true
+    },
+    {
+      "scene_key": "KH_2019_11_NAKRI",
+      "event_id": "KH-2019-11-NAKRI",
+      "flood_date": "2019-11-12",
+      "relative_orbit": 55,
+      "dry_dates": [
+        "2019-10-07",
+        "2019-09-25"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 1137,
+      "flooded_area_km2": 9.79,
+      "found": true
+    },
+    {
+      "scene_key": "KH_2023_11",
+      "event_id": "KH-2023-11",
+      "flood_date": "2023-11-15",
+      "relative_orbit": 55,
+      "dry_dates": [
+        "2023-10-10",
+        "2023-09-28"
+      ],
+      "province_coverage_pct": 100.0,
+      "flooded_cells_90m": 1085,
+      "flooded_area_km2": 9.34,
+      "found": true
+    }
+  ]
+}

@@ -188,11 +188,13 @@ def piecewise_linear_isotonic(x: float, xs: list[float], ys: list[float]) -> flo
 
 
 def enrich_ml3_features(features: dict[str, float]) -> dict[str, float]:
-    """Bổ sung 4 đặc trưng tương tác vật lý khớp tuyệt đối tập huấn luyện 20 đặc trưng của LightGBM."""
+    """Bổ sung đầy đủ đặc trưng tương tác vật lý, hồ chứa ảo, truyền sóng & triều biển khớp ML-3 v1_0 (28 đặc trưng)."""
     enriched = dict(features)
     r24 = float(enriched.get("rain_next_24h", 0.0))
     r72 = float(enriched.get("rain_next_72h", r24))
+    rp3 = float(enriched.get("rain_past_3d", 0.0))
     rp7 = float(enriched.get("rain_past_7d", 0.0))
+    rp30 = float(enriched.get("rain_past_30d", rp7 * 2.5))
     sw_root = float(enriched.get("soil_wet_root", enriched.get("soil_wet_top", 0.55)))
 
     if "q_1d_change" not in enriched:
@@ -203,6 +205,28 @@ def enrich_ml3_features(features: dict[str, float]) -> dict[str, float]:
         enriched["antecedent_wetness_idx"] = sw_root * math.log1p(max(0.0, rp7))
     if "runoff_potential_72h" not in enriched:
         enriched["runoff_potential_72h"] = r72 * sw_root
+
+    # Ước lượng vật lý nhanh trạng thái hồ chứa ảo từ mưa 30 ngày & độ ẩm đất (nếu chưa truyền tường minh)
+    if "res_fill_ratio" not in enriched:
+        fill_est = max(0.28, min(1.02, 0.35 + 0.42 * sw_root + 0.00065 * rp30))
+        enriched["res_fill_ratio"] = fill_est
+    fill_r = float(enriched["res_fill_ratio"])
+    if "res_inflow_ratio" not in enriched:
+        enriched["res_inflow_ratio"] = max(0.0, (rp3 / 3.0) * sw_root * 0.0025)
+    if "res_spill_risk_idx" not in enriched:
+        enriched["res_spill_risk_idx"] = max(0.0, fill_r - 0.72) * (1.0 + math.log1p(max(0.0, rp3)))
+    if "res_fill_anomaly" not in enriched:
+        enriched["res_fill_anomaly"] = fill_r - 0.62
+
+    # Truyền sóng thượng lưu & synop toàn tỉnh (mặc định dùng giá trị lưu vực nếu gọi độc lập)
+    if "upstream_rain_past_3d" not in enriched:
+        enriched["upstream_rain_past_3d"] = rp3
+    if "upstream_rain_next_72h" not in enriched:
+        enriched["upstream_rain_next_72h"] = r72
+    if "prov_max_rain_next_72h" not in enriched:
+        enriched["prov_max_rain_next_72h"] = r72
+    if "marine_sea_level_max_m" not in enriched:
+        enriched["marine_sea_level_max_m"] = 0.55
     return enriched
 
 
@@ -659,6 +683,21 @@ def main() -> int:
             wave_peak_m = float(prev_b.get("metrics", {}).get("wave_peak_m", 0.0))
 
         wc = wc_by_basin.get(b["wc_basin_id"], {"urban_pct": 3.5, "forest_pct": 68.0})
+        # Truyền sóng Đồng Trăng -> Nha Trang & mưa tối đa toàn tỉnh trực tiếp từ mảng API đã gọi
+        all_fut_72 = []
+        dt_rp3 = rain_past_3d
+        dt_rn72 = rain_next_72h
+        for j, bj in enumerate(BASINS):
+            fdj = fc_items[j].get("daily", {})
+            tj, rj = fdj.get("time", []) or [], fdj.get("precipitation_sum", []) or []
+            pj = [float(v or 0.0) for ts, v in zip(tj, rj) if str(ts)[:10] < today_str]
+            fj = [float(v or 0.0) for ts, v in zip(tj, rj) if str(ts)[:10] >= today_str]
+            rn72_j = sum(fj[:3])
+            all_fut_72.append(rn72_j)
+            if bj["id"] == "dong_trang":
+                dt_rp3 = sum(pj[-3:])
+                dt_rn72 = rn72_j
+
         feats = enrich_ml3_features({
             "rain_next_24h": rain_next_24h,
             "rain_next_48h": rain_next_48h,
@@ -677,6 +716,10 @@ def main() -> int:
             "month_cos": month_cos,
             "basin_urban_pct": float(wc.get("urban_pct", 3.5)),
             "basin_forest_pct": float(wc.get("forest_pct", 68.0)),
+            "upstream_rain_past_3d": dt_rp3 if b["id"] == "nha_trang" else rain_past_3d,
+            "upstream_rain_next_72h": dt_rn72 if b["id"] == "nha_trang" else rain_next_72h,
+            "prov_max_rain_next_72h": max(all_fut_72) if all_fut_72 else rain_next_72h,
+            "marine_sea_level_max_m": tide_peak_m if tide_peak_m > 0 else 0.55,
         })
 
         prob_72h = predict_ml3_probability(feats, model_cfg)

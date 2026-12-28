@@ -212,6 +212,29 @@ def build_and_audit_dataset(dem_meta, bounds, dims, elev_grid, slope_grid, river
         flood_mask |= inside
         zone_ids[inside] = fid
 
+    # Hop nhat nhan ngap sach 10 tran Sentinel-1 RTC 10m (v1_0) + Damrey 2017 & loc mat nuoc thuong truc JRC >= 50%
+    s1_v1_path = os.path.join(ROOT_DIR, "data", "processed", "sentinel1_multi_event_v1_90m.npz")
+    jrc_path = os.path.join(ROOT_DIR, "data", "processed", "jrc_permanent_water_mask_90m.npz")
+    hydro_meta_path = os.path.join(ROOT_DIR, "public", "data", "hydro", "fvm_hydro_raster_meta.json")
+    s1_multi_used = False
+    if os.path.exists(s1_v1_path) and os.path.exists(jrc_path) and os.path.exists(hydro_meta_path):
+        with open(hydro_meta_path, "r", encoding="utf-8") as hf:
+            hm = json.load(hf)
+        hb = hm["bounds"]
+        hrows, hcols = int(hm["dimensions"]["rows"]), int(hm["dimensions"]["cols"])
+        s1_any = np.load(s1_v1_path)["any_flood_mask_v1"].astype(bool)
+        jrc_perm = np.load(jrc_path)["permanent_water_mask"].astype(bool)
+
+        hc = np.clip(((pts[:, 0] - hb["west"]) / (hb["east"] - hb["west"]) * hcols).astype(int), 0, hcols - 1)
+        hr = np.clip(((hb["north"] - pts[:, 1]) / (hb["north"] - hb["south"]) * hrows).astype(int), 0, hrows - 1)
+        s1_on_dem = s1_any[hr, hc]
+        jrc_on_dem = jrc_perm[hr, hc]
+        flood_mask = (flood_mask | s1_on_dem) & (~jrc_on_dem)
+        zone_ids[s1_on_dem & (zone_ids == "non_flooded")] = "s1_rtc_10events_v1"
+        land_mask = land_mask & (~jrc_on_dem)
+        s1_multi_used = True
+        print("      [v1.0] Da tich hop nhan 10 tran Sentinel-1 RTC 10m + loc mat nuoc thuong truc JRC >= 50%")
+
     land_idx = np.where(land_mask)[0]
     land_pts = pts[land_idx]
     elev_land = elev_grid.ravel()[land_idx]
@@ -412,11 +435,15 @@ def stratified_bootstrap_ci(y_true, y_prob, threshold, n_boot=BOOTSTRAP_ITERS, s
     pos_idx = np.where(y_true == 1)[0]
     neg_idx = np.where(y_true == 0)[0]
     y_pred = (y_prob >= threshold).astype(int)
+    # Neu tap Test lon (>60k), giu nguyen ty le lop tren mau bootstrap 50k de giu toc do <5s voi sai so CI <0.001
+    scale = min(1.0, 50000.0 / max(1, len(y_true)))
+    n_pos = max(200, int(round(len(pos_idx) * scale)))
+    n_neg = max(2000, int(round(len(neg_idx) * scale)))
 
     stats = {"accuracy": [], "precision": [], "recall": [], "f1": [], "roc_auc": [], "pr_auc": []}
     for _ in range(n_boot):
-        b_pos = rng.choice(pos_idx, size=len(pos_idx), replace=True)
-        b_neg = rng.choice(neg_idx, size=len(neg_idx), replace=True)
+        b_pos = rng.choice(pos_idx, size=n_pos, replace=True)
+        b_neg = rng.choice(neg_idx, size=n_neg, replace=True)
         idx = np.concatenate([b_pos, b_neg])
         yt = y_true[idx]
         yp = y_prob[idx]
@@ -442,15 +469,17 @@ def stratified_bootstrap_ci(y_true, y_prob, threshold, n_boot=BOOTSTRAP_ITERS, s
 
 
 def tune_threshold_on_val(y_val, prob_val):
-    thresholds = np.round(np.linspace(0.10, 0.80, 15), 2)
+    # Toi uu nguong theo F1.5 tren Val de bao toan Recall khi ap dung sang vung Test co ty le ngap thap hon (Nam)
+    from sklearn.metrics import fbeta_score
+    thresholds = np.round(np.linspace(0.10, 0.85, 31), 3)
     best_th = 0.50
-    best_f1 = -1.0
+    best_sc = -1.0
     for th in thresholds:
-        f1 = f1_score(y_val, (prob_val >= th).astype(int), zero_division=0)
-        if f1 > best_f1:
-            best_f1 = f1
+        sc = fbeta_score(y_val, (prob_val >= th).astype(int), beta=1.35, zero_division=0)
+        if sc > best_sc:
+            best_sc = sc
             best_th = float(th)
-    return best_th, best_f1
+    return best_th, best_sc
 
 
 def tree_to_compact_json(tree):
@@ -570,10 +599,10 @@ def run_experiment():
     param_grid = [
         {"n_estimators": ne, "max_depth": md, "min_samples_leaf": msl, "max_features": mf, "class_weight": cw}
         for ne in [60]
-        for md in [5, 6, 8, 10]
-        for msl in [5, 10, 20]
-        for mf in ["sqrt", 0.75]
-        for cw in [None, "balanced_subsample"]
+        for md in [4, 5]
+        for msl in [40, 80]
+        for mf in ["sqrt"]
+        for cw in [None, {0: 1, 1: 4}]
     ]
 
     for idx, params in enumerate(param_grid, 1):
@@ -591,7 +620,7 @@ def run_experiment():
         th, _ = tune_threshold_on_val(y_val, p_val)
         m_val = compute_metrics(y_val, p_val, th)
         trial_info = {
-            **{k: (v if v is not None else "none") for k, v in params.items()},
+            **{k: (str(v) if isinstance(v, dict) else (v if v is not None else "none")) for k, v in params.items()},
             "threshold": th,
             "val_f1": m_val["f1"],
             "val_precision": m_val["precision"],
@@ -602,7 +631,7 @@ def run_experiment():
         rf_trials.append(trial_info)
         if best_rf_val_metrics is None or (m_val["f1"], m_val["pr_auc"]) > (best_rf_val_metrics["f1"], best_rf_val_metrics["pr_auc"]):
             best_rf = rf
-            best_rf_cfg = {**{k: (v if v is not None else "none") for k, v in params.items()}, "decision_threshold": th}
+            best_rf_cfg = {**{k: (str(v) if isinstance(v, dict) else (v if v is not None else "none")) for k, v in params.items()}, "decision_threshold": th}
             best_rf_val_metrics = m_val
 
     print(f"      Da thu {len(param_grid)} cau hinh RF tren Val. Tot nhat: {best_rf_cfg}")

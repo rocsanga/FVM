@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "Tham số Mô hình Cân bằng Hồ chứa Vật lý cho Cảnh báo Trực tuyến ML-3 v1.0",
+    "generated_at_utc": "2026-12-28T06:52:00.095665+00:00"
+  },
+  "basins": {
+    "nha_trang": {
+      "reservoirs": [
+        "KH-HO-02",
+        "KH-HO-04"
+      ],
+      "rain_source_basin": "dong_trang",
+      "effective_catchment_km2": 320.0,
+      "orographic_rain_factor": 1.35,
+      "useful_capacity_m3": 55800000.0,
+      "design_discharge_m3s": 770.0,
+      "base_release_m3_per_day": 280000.0,
+      "cn_base": 75.0
+    },
+    "dong_trang": {
+      "reservoirs": [
+        "KH-HO-02"
+      ],
+      "rain_source_basin": "dong_trang",
+      "effective_catchment_km2": 260.0,
+      "orographic_rain_factor": 1.4,
+      "useful_capacity_m3": 42000000.0,
+      "design_discharge_m3s": 480.0,
+      "base_release_m3_per_day": 210000.0,
+      "cn_base": 74.0
+    },
+    "ninh_hoa": {
+      "reservoirs": [
+        "KH-HO-01",
+        "KH-HO-03"
+      ],
+      "rain_source_basin": "ninh_hoa",
+      "effective_catchment_km2": 460.0,
+      "orographic_rain_factor": 1.35,
+      "useful_capacity_m3": 94800000.0,
+      "design_discharge_m3s": 970.0,
+      "base_release_m3_per_day": 460000.0,
+      "cn_base": 76.0
+    },
+    "phan_rang": {
+      "reservoirs": [
+        "NT-HO-01",
+        "NT-HO-02",
+        "NT-HO-03"
+      ],
+      "rain_source_basin": "phan_rang",
+      "effective_catchment_km2": 1150.0,
+      "orographic_rain_factor": 1.45,
+      "useful_capacity_m3": 240000000.0,
+      "design_discharge_m3s": 2100.0,
+      "base_release_m3_per_day": 1050000.0,
+      "cn_base": 76.0
+    }
+  }
+}
