@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-01T12:47:20Z",
+  "description": "Danh mục khu vực mô hình tòa nhà 3D dân sinh FVM Urban Flood 3D (Khánh Hòa & khu vực Phan Rang)",
+  "zones": [
+    {
+      "id": "nha_trang",
+      "name": "Nha Trang",
+      "subtitle": "Hạ lưu Sông Cái & Sông Quán Trường",
+      "provinceArea": "Khu vực đô thị trung tâm Khánh Hòa",
+      "wardsSummary": "Phường Nha Trang, Tây Nha Trang, Nam Nha Trang, Bắc Nha Trang (Vĩnh Ngọc, Vĩnh Thái, Vĩnh Điềm Trung)",
+      "riverSystem": "Sông Cái Nha Trang • Sông Quán Trường",
+      "floodProfileVi": "Vùng hạ lưu ven biển dễ ngập sâu tại khu đô thị phía Tây sông Quán Trường, Vĩnh Ngọc, Vĩnh Thạnh và khu dân cư ven sông Cái khi mưa lớn kết hợp triều cường.",
+      "center": [
+        109.1805,
+        12.2445
+      ],
+      "bounds": [
+        109.152,
+        12.22,
+        109.205,
+        12.268
+      ],
+      "defaultZoom": 16.0,
+      "defaultPitch": 60,
+      "defaultBearing": -20,
+      "status": "ready",
+      "baseElevationM": 1.0,
+      "minGroundElevM": 0.3,
+      "maxGroundElevM": 23.18,
+      "maxSliderWaterElevM": 11.3,
+      "buildingCount": 1501,
+      "dataFile": "/data/urban_buildings/nha_trang.buildings.geojson.gz",
+      "fileSizeKb": 74.0,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 0.8,
+          "description": "Mực nước sông bình thường tại Nha Trang, khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 3.7,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 6.7,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 8.4,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 9.5,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "dien_khanh",
+      "name": "Diên Khánh",
+      "subtitle": "Vùng trũng trung lưu Sông Cái",
+      "provinceArea": "Cửa ngõ phía Tây Nha Trang",
+      "wardsSummary": "Trung tâm Diên Khánh, Diên An, Diên Toàn, Diên Thạnh, Diên Phú",
+      "riverSystem": "Sông Cái Nha Trang • Suối Dầu",
+      "floodProfileVi": "Địa hình lòng chảo bãi bồi ven sông Cái, thường xuyên là khu vực ngập nhanh và sâu nhất khi thượng nguồn xả lũ kết hợp mưa lớn kéo dài.",
+      "center": [
+        109.099,
+        12.259
+      ],
+      "bounds": [
+        109.068,
+        12.235,
+        109.132,
+        12.283
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -15,
+      "status": "ready",
+      "baseElevationM": 4.0,
+      "minGroundElevM": 3.66,
+      "maxGroundElevM": 9.0,
+      "maxSliderWaterElevM": 11.1,
+      "buildingCount": 487,
+      "dataFile": "/data/urban_buildings/dien_khanh.buildings.geojson.gz",
+      "fileSizeKb": 21.5,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 3.8,
+          "description": "Mực nước sông bình thường tại Diên Khánh, khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 5.5,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 6.2,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 7.5,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 9.3,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "ninh_hoa",
+      "name": "Ninh Hòa",
+      "subtitle": "Đồng bằng hạ lưu Sông Dinh",
+      "provinceArea": "Khu vực phía Bắc Khánh Hòa",
+      "wardsSummary": "Phường Ninh Hòa, Hòa Thắng, Đông Ninh Hòa (Ninh Hiệp, Ninh Đa, Ninh Giang, Ninh Phụng)",
+      "riverSystem": "Sông Dinh Ninh Hòa • Hồ Đá Bàn",
+      "floodProfileVi": "Khu dân cư tập trung dọc hai bờ sông Dinh chịu ảnh hưởng trực tiếp từ lưu lượng xả điều tiết hồ Đá Bàn và thoát lũ chậm về đầm Nha Phu.",
+      "center": [
+        109.129,
+        12.4955
+      ],
+      "bounds": [
+        109.098,
+        12.468,
+        109.162,
+        12.522
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -12,
+      "status": "ready",
+      "baseElevationM": 4.0,
+      "minGroundElevM": 2.0,
+      "maxGroundElevM": 23.38,
+      "maxSliderWaterElevM": 11.1,
+      "buildingCount": 146,
+      "dataFile": "/data/urban_buildings/ninh_hoa.buildings.geojson.gz",
+      "fileSizeKb": 7.8,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 3.8,
+          "description": "Mực nước sông bình thường tại Ninh Hòa, khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 5.5,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 6.7,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 7.6,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 9.3,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "phan_rang",
+      "name": "Phan Rang",
+      "subtitle": "Hạ lưu Sông Cái Phan Rang & Sông Dinh",
+      "provinceArea": "Khu vực đô thị phía Nam tỉnh",
+      "wardsSummary": "Phường Phan Rang, Đông Hải, Bảo An, Đô Vinh, Ninh Chử",
+      "riverSystem": "Sông Cái Phan Rang (Sông Dinh)",
+      "floodProfileVi": "Đô thị ven biển hạ lưu sông Cái Phan Rang, dễ xuất hiện ngập úng cục bộ tại các khu dân cư trũng dọc bờ Bắc – Nam sông và vùng cửa biển Đông Hải.",
+      "center": [
+        108.994,
+        11.5665
+      ],
+      "bounds": [
+        108.962,
+        11.54,
+        109.028,
+        11.592
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -18,
+      "status": "ready",
+      "baseElevationM": 4.0,
+      "minGroundElevM": 3.0,
+      "maxGroundElevM": 8.0,
+      "maxSliderWaterElevM": 11.5,
+      "buildingCount": 492,
+      "dataFile": "/data/urban_buildings/phan_rang.buildings.geojson.gz",
+      "fileSizeKb": 20.9,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 3.8,
+          "description": "Mực nước sông bình thường tại Phan Rang, khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 4.6,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 7.0,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 8.6,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 9.7,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "cam_ranh",
+      "name": "Cam Ranh",
+      "subtitle": "Khu đô thị ven vịnh Cam Ranh",
+      "provinceArea": "Khu vực Nam Khánh Hòa",
+      "wardsSummary": "Phường Cam Ranh, Bắc Cam Ranh, Cam Linh, Ba Ngòi",
+      "riverSystem": "Hệ thống suối đổ ra Vịnh Cam Ranh",
+      "floodProfileVi": "Đô thị ven vịnh dễ xảy ra ngập cục bộ do mưa cực đoan kết hợp triều cường khu vực Ba Ngòi – Cam Linh.",
+      "center": [
+        109.1417,
+        11.9167
+      ],
+      "bounds": [
+        109.115,
+        11.885,
+        109.168,
+        11.948
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -15,
+      "status": "ready",
+      "baseElevationM": 4.0,
+      "minGroundElevM": 3.0,
+      "maxGroundElevM": 35.76,
+      "maxSliderWaterElevM": 32.0,
+      "buildingCount": 38,
+      "dataFile": "/data/urban_buildings/cam_ranh.buildings.geojson.gz",
+      "fileSizeKb": 2.8,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 3.8,
+          "description": "Mực nước sông bình thường tại Cam Ranh, khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 6.6,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 17.0,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 19.8,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 30.2,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "van_ninh",
+      "name": "Vạn Ninh (Vạn Giã)",
+      "subtitle": "Đô thị ven vịnh Vân Phong",
+      "provinceArea": "Cực Bắc Khánh Hòa",
+      "wardsSummary": "Trung tâm Vạn Giã và vùng trũng ven biển phía Bắc",
+      "riverSystem": "Sông Hiền Lương • Hồ Hoa Sơn",
+      "floodProfileVi": "Vùng ven biển phía Bắc chịu tác động lũ ngắn dốc từ dãy Đèo Cả đổ xuống vùng trũng ven biển Vạn Giã.",
+      "center": [
+        109.225,
+        12.695
+      ],
+      "bounds": [
+        109.195,
+        12.668,
+        109.255,
+        12.725
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -10,
+      "status": "ready",
+      "baseElevationM": 1.5,
+      "minGroundElevM": 1.9,
+      "maxGroundElevM": 5.0,
+      "maxSliderWaterElevM": 8.4,
+      "buildingCount": 47,
+      "dataFile": "/data/urban_buildings/van_ninh.buildings.geojson.gz",
+      "fileSizeKb": 2.6,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 1.3,
+          "description": "Mực nước sông bình thường tại Vạn Ninh (Vạn Giã), khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 2.5,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 4.0,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 5.5,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 6.6,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "cam_lam",
+      "name": "Cam Lâm (Cam Đức)",
+      "subtitle": "Vùng ven Đầm Thủy Triều",
+      "provinceArea": "Hành lang Nha Trang – Cam Ranh",
+      "wardsSummary": "Trung tâm Cam Đức, Cam Hải Tây, Suối Tân",
+      "riverSystem": "Đầm Thủy Triều • Hồ Cam Ranh Thượng",
+      "floodProfileVi": "Khu vực chuyển tiếp giữa sườn núi Hòn Bà và đầm Thủy Triều, dễ ngập trũng ven bờ đầm khi mưa lớn.",
+      "center": [
+        109.155,
+        12.065
+      ],
+      "bounds": [
+        109.125,
+        12.035,
+        109.188,
+        12.095
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -15,
+      "status": "ready",
+      "baseElevationM": 3.0,
+      "minGroundElevM": 0.3,
+      "maxGroundElevM": 45.0,
+      "maxSliderWaterElevM": 25.2,
+      "buildingCount": 5903,
+      "dataFile": "/data/urban_buildings/cam_lam.buildings.geojson.gz",
+      "fileSizeKb": 262.8,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 2.8,
+          "description": "Mực nước sông bình thường tại Cam Lâm (Cam Đức), khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 7.5,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 13.5,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 19.5,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 23.4,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    },
+    {
+      "id": "ninh_phuoc",
+      "name": "Ninh Phước",
+      "subtitle": "Hạ lưu Sông Lu – Phước Dân",
+      "provinceArea": "Vùng đồng bằng phía Nam",
+      "wardsSummary": "Phước Dân, Phước Hậu, Phước Hữu, An Hải",
+      "riverSystem": "Sông Lu • Sông Cái Phan Rang",
+      "floodProfileVi": "Vùng đồng bằng nông nghiệp – dân cư trũng thấp ven sông Lu, dễ ngập kéo dài trong các đợt lũ lớn.",
+      "center": [
+        108.93,
+        11.525
+      ],
+      "bounds": [
+        108.895,
+        11.495,
+        108.965,
+        11.555
+      ],
+      "defaultZoom": 15.8,
+      "defaultPitch": 60,
+      "defaultBearing": -15,
+      "status": "ready",
+      "baseElevationM": 6.0,
+      "minGroundElevM": 6.0,
+      "maxGroundElevM": 17.83,
+      "maxSliderWaterElevM": 21.7,
+      "buildingCount": 26,
+      "dataFile": "/data/urban_buildings/ninh_phuoc.buildings.geojson.gz",
+      "fileSizeKb": 1.5,
+      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "scenarios": [
+        {
+          "id": "normal",
+          "label": "Bình thường (T0)",
+          "shortLabel": "Khô ráo",
+          "waterElevationM": 5.8,
+          "description": "Mực nước sông bình thường tại Ninh Phước, khu dân cư khô ráo.",
+          "accent": "emerald"
+        },
+        {
+          "id": "bd1",
+          "label": "Báo động I (Ngập đường trũng)",
+          "shortLabel": "BĐ I",
+          "waterElevationM": 12.4,
+          "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
+          "accent": "yellow"
+        },
+        {
+          "id": "bd2",
+          "label": "Báo động II (Tràn nhà trệt)",
+          "shortLabel": "BĐ II",
+          "waterElevationM": 17.9,
+          "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
+          "accent": "orange"
+        },
+        {
+          "id": "bd3",
+          "label": "Báo động III (Lũ lớn đô thị)",
+          "shortLabel": "BĐ III",
+          "waterElevationM": 18.8,
+          "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
+          "accent": "red"
+        },
+        {
+          "id": "historic",
+          "label": "Đỉnh lũ lịch sử / Cực đoan",
+          "shortLabel": "Lũ Lịch Sử",
+          "waterElevationM": 19.9,
+          "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
+          "accent": "purple"
+        }
+      ]
+    }
+  ]
+}

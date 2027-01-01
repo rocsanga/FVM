@@ -1,0 +1,36 @@
+{
+  "generated_at_utc": "2027-01-01T12:14:57.725770+00:00",
+  "duration_seconds": 112.99,
+  "total_areas": 65,
+  "scored_areas": 64,
+  "grade_distribution": {
+    "A": 0,
+    "B": 31,
+    "C": 23,
+    "D": 10,
+    "E": 0,
+    "unmapped": 1
+  },
+  "files": [
+    {
+      "name": "area_drainage_capacity.csv",
+      "bytes": 50632,
+      "size_human": "49.4 KB"
+    },
+    {
+      "name": "area_drainage_capacity.json",
+      "bytes": 183320,
+      "size_human": "179.0 KB"
+    },
+    {
+      "name": "area_drainage_capacity.geojson",
+      "bytes": 191530,
+      "size_human": "187.0 KB"
+    },
+    {
+      "name": "drainage_news_evidence.csv",
+      "bytes": 129396,
+      "size_human": "126.4 KB"
+    }
+  ]
+}

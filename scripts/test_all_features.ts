@@ -1050,8 +1050,32 @@ async function testModule13(): Promise<TestResult> {
       }
     }
 
+    // Xác thực tính toàn vẹn dữ liệu phân hệ độc lập Nhà 3D Ngập Lụt (Urban Flood 3D)
+    const urbanManifestPath = path.join(PUBLIC_DATA_DIR, 'urban_buildings', 'zones_manifest.json');
+    assert(fs.existsSync(urbanManifestPath), 'Tệp danh mục urban_buildings/zones_manifest.json phải tồn tại');
+    assertions++;
+    const urbanManifest = JSON.parse(fs.readFileSync(urbanManifestPath, 'utf-8'));
+    assert(Array.isArray(urbanManifest.zones) && urbanManifest.zones.length >= 4, 'zones_manifest.json phải có ít nhất 4 khu vực đô thị');
+    assertions++;
+    let readyUrbanZones = 0;
+    let totalUrbanBuildings = 0;
+    for (const zone of urbanManifest.zones) {
+      if (zone.status === 'ready') {
+        readyUrbanZones++;
+        const relGz = String(zone.dataFile || '').replace(/^\/data\//, '');
+        const gzPath = path.join(PUBLIC_DATA_DIR, relGz);
+        assert(fs.existsSync(gzPath), `Tệp dữ liệu nhà 3D ${relGz} phải tồn tại`);
+        assert(zone.buildingCount > 0, `Khu vực ${zone.id} phải có ít nhất 1 công trình 3D`);
+        totalUrbanBuildings += zone.buildingCount;
+        assertions += 2;
+      }
+    }
+    assert(readyUrbanZones >= 4, 'Phải có ít nhất 4 khu vực Nhà 3D sẵn sàng');
+    assertions++;
+
     details.push(`Đã quét và thẩm định 11 tệp GeoJSON / JSON không gian trọng yếu`);
     details.push(`Tổng số thực thể hình học & điểm viễn trắc kiểm tra: ${totalFeatures.toLocaleString()} thực thể`);
+    details.push(`Phân hệ độc lập Nhà 3D Ngập Lụt: ${readyUrbanZones} khu vực sẵn sàng (${totalUrbanBuildings.toLocaleString()} công trình 3D)`);
 
     return {
       moduleNumber: 13,

@@ -7,6 +7,7 @@ import {
   Activity,
   Waves,
   Radio,
+  Building2,
 } from 'lucide-react';
 import { SimulationSafetyDisclaimer } from './components/SimulationSafetyDisclaimer';
 import { ElevationService, DemGridPayload } from './data/repositories/DemRepository';
@@ -24,6 +25,9 @@ const ReservoirDetailModal = lazy(() =>
 );
 const RiverEditorStudioPage = lazy(() =>
   import('./components/RiverEditorStudioPage').then((m) => ({ default: m.RiverEditorStudioPage }))
+);
+const UrbanBuildingFloodPage = lazy(() =>
+  import('./components/UrbanBuildingFloodPage').then((m) => ({ default: m.UrbanBuildingFloodPage }))
 );
 
 export default function App() {
@@ -240,6 +244,24 @@ export default function App() {
             <span className="sm:hidden">Studio</span>
             <span className="hidden sm:inline">River Studio</span>
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={currentAppTab === 'urban_flood_3d'}
+            aria-controls="panel-urban-flood-3d"
+            onClick={() => handleSelectTab('urban_flood_3d')}
+            title="Phân hệ độc lập: Bản đồ 3D mô hình nhà cửa theo khu vực cho người dân xem nước dâng đến đâu"
+            className={`px-2 sm:px-2.5 py-0.5 rounded-md text-[10.5px] sm:text-[11px] font-bold flex items-center gap-1 transition-all whitespace-nowrap shrink-0 ${
+              currentAppTab === 'urban_flood_3d'
+                ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/30'
+                : 'text-amber-300/90 hover:text-white hover:bg-amber-950/50'
+            }`}
+          >
+            <Building2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Nhà 3D</span>
+            <span className="hidden sm:inline">Nhà 3D Ngập Lụt</span>
+          </button>
         </nav>
 
         {/* Right: Compact Single-Row Operational Status Ticker */}
@@ -430,6 +452,26 @@ export default function App() {
               }
             >
               <RiverEditorStudioPage onBack={() => handleSelectTab('map3d')} />
+            </Suspense>
+          </div>
+        )}
+
+        {/* VIEW 4: URBAN BUILDING 3D FLOOD VIEWER (Phân hệ độc lập cho người dân) */}
+        {currentAppTab === 'urban_flood_3d' && (
+          <div id="panel-urban-flood-3d" role="tabpanel" className="absolute inset-0 w-full h-full z-30">
+            <Suspense
+              fallback={
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-950" role="status">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+                    <span className="text-xs text-amber-300 font-medium">
+                      Đang mở phân hệ độc lập Mô Hình Nhà 3D Ngập Lụt...
+                    </span>
+                  </div>
+                </div>
+              }
+            >
+              <UrbanBuildingFloodPage onBack={() => handleSelectTab('map3d')} />
             </Suspense>
           </div>
         )}

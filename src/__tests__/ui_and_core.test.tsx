@@ -6,6 +6,18 @@ import { RightToolstripDock } from '../components/RightToolstripDock';
 import { SymbolsFilterPanel } from '../components/map-engine/SymbolsFilterPanel';
 import { appStore, useAppStore } from '../store/useAppStore';
 import { SATELLITE_PROVIDERS, getLocalGlyphsUrl } from '../map/controllers/basemapController';
+import { UrbanZoneSelectorHub } from '../components/urban-flood/UrbanZoneSelectorHub';
+import { HouseFloodInspectorCard } from '../components/urban-flood/HouseFloodInspectorCard';
+import { UrbanWaterLevelPanel } from '../components/urban-flood/UrbanWaterLevelPanel';
+import { UrbanBuildingsLoader } from '../data/loaders/urbanBuildingsLoader';
+import {
+  evaluateBuildingFlood,
+  findNearestBuildingToPoint,
+  findNearestEvacuationShelters,
+  searchBuildingsInZone,
+  summarizeZoneFloodImpact,
+} from '../services/urbanBuildingFloodService';
+import type { EvacuationShelterOption, UrbanZoneMetadata } from '../types/urbanFlood.types';
 
 describe('Warning Staleness Detection (Client-Side Freshness)', () => {
   it('marks recent warning within 2x cadence as fresh', () => {
@@ -171,5 +183,311 @@ describe('Basemap TOS Compliance & Self-Hosted Glyphs', () => {
     }
     expect(getLocalGlyphsUrl()).toContain('/fonts/{fontstack}/{range}.pbf');
     expect(getLocalGlyphsUrl()).not.toContain('demotiles.maplibre.org');
+  });
+});
+
+describe('Urban Building 3D Flood Viewer (Standalone Feature - Phases 1-3)', () => {
+  const sampleZones: UrbanZoneMetadata[] = [
+    {
+      id: 'nha_trang',
+      name: 'Nha Trang',
+      subtitle: 'Hạ lưu Sông Cái',
+      provinceArea: 'Khánh Hòa',
+      wardsSummary: 'Phường Nha Trang, Tây Nha Trang',
+      riverSystem: 'Sông Cái Nha Trang',
+      floodProfileVi: 'Ngập hạ lưu ven sông.',
+      center: [109.1805, 12.2445],
+      bounds: [109.152, 12.22, 109.205, 12.268],
+      defaultZoom: 16,
+      defaultPitch: 60,
+      defaultBearing: -20,
+      baseElevationM: 1,
+      minGroundElevM: 0.3,
+      maxGroundElevM: 20,
+      maxSliderWaterElevM: 10,
+      buildingCount: 1501,
+      dataFile: '/data/urban_buildings/nha_trang.buildings.geojson.gz',
+      fileSizeKb: 74,
+      status: 'ready',
+      dataSource: 'OpenStreetMap + FABDEM',
+      scenarios: [],
+    },
+    {
+      id: 'ninh_hoa',
+      name: 'Ninh Hòa',
+      subtitle: 'Hạ lưu Sông Dinh',
+      provinceArea: 'Khánh Hòa',
+      wardsSummary: 'Phường Ninh Hòa',
+      riverSystem: 'Sông Dinh',
+      floodProfileVi: 'Ngập dọc hai bờ sông Dinh.',
+      center: [109.129, 12.4955],
+      bounds: [109.098, 12.468, 109.162, 12.522],
+      defaultZoom: 15.8,
+      defaultPitch: 60,
+      defaultBearing: -12,
+      baseElevationM: 4,
+      minGroundElevM: 2,
+      maxGroundElevM: 22,
+      maxSliderWaterElevM: 11,
+      buildingCount: 146,
+      dataFile: '/data/urban_buildings/ninh_hoa.buildings.geojson.gz',
+      fileSizeKb: 7.8,
+      status: 'ready',
+      dataSource: 'OpenStreetMap + FABDEM',
+      scenarios: [],
+    },
+  ];
+
+  beforeEach(() => {
+    appStore.reset();
+  });
+
+  it('supports switching to standalone urban_flood_3d tab in appStore', () => {
+    appStore.setActiveTab('urban_flood_3d');
+    expect(appStore.getState().activeTab).toBe('urban_flood_3d');
+  });
+
+  it('renders UrbanZoneSelectorHub and triggers onSelectZone when user picks a zone', () => {
+    const onSelect = vi.fn();
+    render(
+      <UrbanZoneSelectorHub
+        zones={sampleZones}
+        loadingManifest={false}
+        manifestError={null}
+        onSelectZone={onSelect}
+        onRetryLoadManifest={() => {}}
+      />
+    );
+
+    expect(screen.getByText('Nha Trang')).toBeInTheDocument();
+    expect(screen.getByText('Ninh Hòa')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Ninh Hòa/i }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(sampleZones[1]);
+  });
+
+  it('finds nearest ready zone correctly by coordinates', () => {
+    const nearNinhHoa = UrbanBuildingsLoader.findNearestReadyZone(109.13, 12.5, sampleZones);
+    expect(nearNinhHoa?.id).toBe('ninh_hoa');
+    const nearNhaTrang = UrbanBuildingsLoader.findNearestReadyZone(109.19, 12.24, sampleZones);
+    expect(nearNhaTrang?.id).toBe('nha_trang');
+  });
+
+  it('evaluates building flood depth and zone summary accurately', () => {
+    const evalRes = evaluateBuildingFlood(
+      {
+        id: 'b1',
+        name: 'Nhà mẫu',
+        category: 'house',
+        levels: 2,
+        height_m: 7.5,
+        ground_elev_m: 2.0,
+        hand_m: 1.0,
+        area_m2: 90,
+      },
+      3.5,
+      { floorRaiseCm: 30 }
+    );
+
+    expect(evalRes.depthOutsideM).toBeCloseTo(1.5, 2);
+    expect(evalRes.depthInsideHouseM).toBeCloseTo(1.2, 2);
+    expect(evalRes.severity).toBe('ground_floor');
+
+    const summary = summarizeZoneFloodImpact(
+      {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {
+              id: 'b1',
+              category: 'house',
+              levels: 1,
+              height_m: 4.2,
+              ground_elev_m: 2.0,
+              hand_m: 1,
+              area_m2: 60,
+            },
+            geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [0, 0]]] },
+          },
+          {
+            type: 'Feature',
+            properties: {
+              id: 'b2',
+              category: 'house',
+              levels: 2,
+              height_m: 7.5,
+              ground_elev_m: 6.0,
+              hand_m: 4,
+              area_m2: 80,
+            },
+            geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 1], [1, 1], [0, 0]]] },
+          },
+        ],
+      },
+      3.5
+    );
+    expect(summary.totalBuildings).toBe(2);
+    expect(summary.safeCount).toBe(1);
+    expect(summary.deepFirstFloorCount).toBe(1);
+    expect(summary.floodedCount).toBe(1);
+  });
+
+  it('searches buildings accent-insensitively and finds nearest building & evacuation shelters', () => {
+    const fc = {
+      type: 'FeatureCollection' as const,
+      features: [
+        {
+          type: 'Feature' as const,
+          properties: {
+            id: 'nt_1',
+            name: 'Trường Tiểu Học Vĩnh Ngọc',
+            category: 'school' as const,
+            levels: 3,
+            height_m: 11,
+            ground_elev_m: 2.2,
+            hand_m: 0.9,
+            area_m2: 420,
+          },
+          geometry: {
+            type: 'Polygon' as const,
+            coordinates: [[[109.165, 12.26], [109.166, 12.26], [109.166, 12.261], [109.165, 12.26]]],
+          },
+        },
+        {
+          type: 'Feature' as const,
+          properties: {
+            id: 'nt_2',
+            name: 'Bệnh viện Đa khoa Khánh Hòa',
+            category: 'hospital' as const,
+            levels: 5,
+            height_m: 18,
+            ground_elev_m: 4.5,
+            hand_m: 3.0,
+            area_m2: 1200,
+          },
+          geometry: {
+            type: 'Polygon' as const,
+            coordinates: [[[109.192, 12.248], [109.193, 12.248], [109.193, 12.249], [109.192, 12.248]]],
+          },
+        },
+      ],
+    };
+
+    const hits = searchBuildingsInZone(fc, 'vinh ngoc');
+    expect(hits).toHaveLength(1);
+    expect(hits[0].feature.properties.id).toBe('nt_1');
+
+    const nearestBld = findNearestBuildingToPoint(fc, 109.1652, 12.2602, 300);
+    expect(nearestBld?.feature.properties.id).toBe('nt_1');
+
+    const shelters: EvacuationShelterOption[] = [
+      {
+        id: 's1',
+        name: 'ĐH Nha Trang',
+        address: 'Nguyễn Đình Chiểu',
+        district: 'Nha Trang',
+        safeElevationM: 42,
+        capacityPeople: 4500,
+        coords: [109.2008, 12.2682],
+      },
+      {
+        id: 's2',
+        name: 'UBND Diên Khánh',
+        address: 'TT Diên Khánh',
+        district: 'Diên Khánh',
+        safeElevationM: 24.5,
+        capacityPeople: 2200,
+        coords: [109.0952, 12.2584],
+      },
+    ];
+    const nearestShelters = findNearestEvacuationShelters(109.19, 12.25, shelters, 2);
+    expect(nearestShelters[0].id).toBe('s1');
+    expect((nearestShelters[0].distanceMeters ?? 999999) < (nearestShelters[1].distanceMeters ?? 0)).toBe(true);
+  });
+
+  it('renders HouseFloodInspectorCard with SVG cross-section and interactive floor calibration', () => {
+    const onChangeAdj = vi.fn();
+    const onFlyShelter = vi.fn();
+    const bld = {
+      id: 'h1',
+      name: 'Nhà anh Minh',
+      category: 'house' as const,
+      levels: 2,
+      height_m: 7.5,
+      ground_elev_m: 2.0,
+      hand_m: 0.8,
+      area_m2: 85,
+    };
+    const evalRes = evaluateBuildingFlood(bld, 3.1, { floorRaiseCm: 30 });
+
+    render(
+      <HouseFloodInspectorCard
+        building={bld}
+        evaluation={evalRes}
+        adjustment={{ floorRaiseCm: 30 }}
+        onChangeAdjustment={onChangeAdj}
+        onResetAdjustment={() => {}}
+        nearestShelters={[
+          {
+            id: 's1',
+            name: 'ĐH Nha Trang',
+            address: '02 Nguyễn Đình Chiểu',
+            district: 'Nha Trang',
+            safeElevationM: 42,
+            capacityPeople: 4500,
+            coords: [109.2008, 12.2682],
+            distanceMeters: 1850,
+          },
+        ]}
+        onFlyToShelter={onFlyShelter}
+        onClose={() => {}}
+      />
+    );
+
+    expect(screen.getByText('Nhà anh Minh')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Mặt cắt nhà 2 tầng/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tăng số tầng nhà/i }));
+    expect(onChangeAdj).toHaveBeenCalledWith({ floorRaiseCm: 30, customLevels: 3 });
+
+    fireEvent.click(screen.getByRole('button', { name: /Xem/i }));
+    expect(onFlyShelter).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders UrbanWaterLevelPanel with Play/Pause toggle and reset action', () => {
+    const onTogglePlay = vi.fn();
+    const onResetDry = vi.fn();
+    render(
+      <UrbanWaterLevelPanel
+        zone={sampleZones[0]}
+        waterElevationM={3.5}
+        onChangeWaterElevation={() => {}}
+        isPlaying={false}
+        onTogglePlay={onTogglePlay}
+        onResetDry={onResetDry}
+        summary={{
+          totalBuildings: 100,
+          safeCount: 60,
+          yardCount: 15,
+          groundFloorCount: 15,
+          deepFirstFloorCount: 7,
+          roofCriticalCount: 3,
+          floodedCount: 40,
+          maxDepthM: 2.9,
+        }}
+        hydroSyncWseM={4.1}
+        onApplyHydroSync={() => {}}
+        collapsedOnMobile={false}
+        onToggleCollapsedOnMobile={() => {}}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Chạy mô phỏng nước dâng dần/i }));
+    expect(onTogglePlay).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Đặt lại mực nước về mức khô ráo/i }));
+    expect(onResetDry).toHaveBeenCalledTimes(1);
   });
 });

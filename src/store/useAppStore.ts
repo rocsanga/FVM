@@ -17,7 +17,7 @@ import type {
   UserLocationStatus,
 } from '../types/location.types';
 
-export type AppNavigationTab = 'map3d' | 'hydrology' | 'river_studio';
+export type AppNavigationTab = 'map3d' | 'hydrology' | 'river_studio' | 'urban_flood_3d';
 
 export interface LiveWarningSnapshot {
   overall_level: number;

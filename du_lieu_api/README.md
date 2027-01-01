@@ -63,6 +63,7 @@ python -u du_lieu_api/fetch_missing_datasets.py --only 12 --download-jrc
 | `12_jrc_surface_water/` | JRC Global Surface Water | Catalog link tải trực tiếp Google Cloud Storage (hỗ trợ tải bằng `--download-jrc`) |
 | `13_flood_events_catalog/` | GDACS API & Tổng hợp Khánh Hòa | Dữ liệu GDACS Việt Nam 2015–2026 + Bảng 9 sự kiện lũ lịch sử Khánh Hòa (JSON & CSV) |
 | `14_nhom_c_gee_earthdata_scripts/` | Script Nhóm C | Script mẫu Google Earth Engine (`.js`) và NASA Earthdata IMERG (`.py`) |
+| `17_thoat_nuoc_khu_vuc/` | OSM Overpass + ISRIC SoilGrids v2.0 + Open-Meteo + Raster FVM 10m–90m + News RSS | Chỉ số mức độ thoát nước (DCI) cho 65 phường/xã/đặc khu & 6 lưu vực (CSV, JSON, GeoJSON, thực chứng ngập úng) |
 | `manifest.json` & `manifest_bo_sung.json` | Sổ dữ liệu tự động | Ghi nhận ngày tải, URL, dung lượng, số đối tượng & trích dẫn nguồn |
 
 ---

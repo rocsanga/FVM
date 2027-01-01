@@ -1,0 +1,457 @@
+{
+  "unit_1": {
+    "soil_moisture_recent_top_m3m3": 0.274,
+    "soil_moisture_recent_root_m3m3": 0.305,
+    "soil_moisture_wet_season_mean_m3m3": 0.309,
+    "soil_moisture_wet_season_p95_m3m3": 0.423,
+    "wet_season_precip_total_mm": 579.8
+  },
+  "unit_2": {
+    "soil_moisture_recent_top_m3m3": 0.274,
+    "soil_moisture_recent_root_m3m3": 0.305,
+    "soil_moisture_wet_season_mean_m3m3": 0.309,
+    "soil_moisture_wet_season_p95_m3m3": 0.423,
+    "wet_season_precip_total_mm": 579.8
+  },
+  "unit_3": {
+    "soil_moisture_recent_top_m3m3": 0.274,
+    "soil_moisture_recent_root_m3m3": 0.305,
+    "soil_moisture_wet_season_mean_m3m3": 0.309,
+    "soil_moisture_wet_season_p95_m3m3": 0.423,
+    "wet_season_precip_total_mm": 579.8
+  },
+  "unit_4": {
+    "soil_moisture_recent_top_m3m3": 0.274,
+    "soil_moisture_recent_root_m3m3": 0.305,
+    "soil_moisture_wet_season_mean_m3m3": 0.309,
+    "soil_moisture_wet_season_p95_m3m3": 0.423,
+    "wet_season_precip_total_mm": 579.8
+  },
+  "unit_5": {
+    "soil_moisture_recent_top_m3m3": 0.461,
+    "soil_moisture_recent_root_m3m3": 0.455,
+    "soil_moisture_wet_season_mean_m3m3": 0.46,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 653.2
+  },
+  "unit_6": {
+    "soil_moisture_recent_top_m3m3": 0.455,
+    "soil_moisture_recent_root_m3m3": 0.454,
+    "soil_moisture_wet_season_mean_m3m3": 0.416,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 651.4
+  },
+  "unit_7": {
+    "soil_moisture_recent_top_m3m3": 0.455,
+    "soil_moisture_recent_root_m3m3": 0.454,
+    "soil_moisture_wet_season_mean_m3m3": 0.416,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 651.4
+  },
+  "unit_8": {
+    "soil_moisture_recent_top_m3m3": 0.455,
+    "soil_moisture_recent_root_m3m3": 0.454,
+    "soil_moisture_wet_season_mean_m3m3": 0.416,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 651.4
+  },
+  "unit_9": {
+    "soil_moisture_recent_top_m3m3": 0.25,
+    "soil_moisture_recent_root_m3m3": 0.223,
+    "soil_moisture_wet_season_mean_m3m3": 0.284,
+    "soil_moisture_wet_season_p95_m3m3": 0.412,
+    "wet_season_precip_total_mm": 470.8
+  },
+  "unit_10": {
+    "soil_moisture_recent_top_m3m3": 0.275,
+    "soil_moisture_recent_root_m3m3": 0.26,
+    "soil_moisture_wet_season_mean_m3m3": 0.276,
+    "soil_moisture_wet_season_p95_m3m3": 0.413,
+    "wet_season_precip_total_mm": 484.6
+  },
+  "unit_11": {
+    "soil_moisture_recent_top_m3m3": 0.467,
+    "soil_moisture_recent_root_m3m3": 0.465,
+    "soil_moisture_wet_season_mean_m3m3": 0.446,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 730.9
+  },
+  "unit_12": {
+    "soil_moisture_recent_top_m3m3": 0.155,
+    "soil_moisture_recent_root_m3m3": 0.196,
+    "soil_moisture_wet_season_mean_m3m3": 0.208,
+    "soil_moisture_wet_season_p95_m3m3": 0.397,
+    "wet_season_precip_total_mm": 341.3
+  },
+  "unit_13": {
+    "soil_moisture_recent_top_m3m3": 0.155,
+    "soil_moisture_recent_root_m3m3": 0.196,
+    "soil_moisture_wet_season_mean_m3m3": 0.208,
+    "soil_moisture_wet_season_p95_m3m3": 0.397,
+    "wet_season_precip_total_mm": 341.3
+  },
+  "unit_14": {
+    "soil_moisture_recent_top_m3m3": 0.273,
+    "soil_moisture_recent_root_m3m3": 0.244,
+    "soil_moisture_wet_season_mean_m3m3": 0.264,
+    "soil_moisture_wet_season_p95_m3m3": 0.413,
+    "wet_season_precip_total_mm": 390.4
+  },
+  "unit_15": {
+    "soil_moisture_recent_top_m3m3": 0.155,
+    "soil_moisture_recent_root_m3m3": 0.196,
+    "soil_moisture_wet_season_mean_m3m3": 0.208,
+    "soil_moisture_wet_season_p95_m3m3": 0.397,
+    "wet_season_precip_total_mm": 341.3
+  },
+  "unit_16": {
+    "soil_moisture_recent_top_m3m3": 0.199,
+    "soil_moisture_recent_root_m3m3": 0.215,
+    "soil_moisture_wet_season_mean_m3m3": 0.262,
+    "soil_moisture_wet_season_p95_m3m3": 0.411,
+    "wet_season_precip_total_mm": 415.5
+  },
+  "unit_17": {
+    "soil_moisture_recent_top_m3m3": 0.476,
+    "soil_moisture_recent_root_m3m3": 0.484,
+    "soil_moisture_wet_season_mean_m3m3": 0.438,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 774.9
+  },
+  "unit_18": {
+    "soil_moisture_recent_top_m3m3": 0.402,
+    "soil_moisture_recent_root_m3m3": 0.408,
+    "soil_moisture_wet_season_mean_m3m3": 0.452,
+    "soil_moisture_wet_season_p95_m3m3": 0.512,
+    "wet_season_precip_total_mm": 498.0
+  },
+  "unit_19": {
+    "soil_moisture_recent_top_m3m3": 0.462,
+    "soil_moisture_recent_root_m3m3": 0.461,
+    "soil_moisture_wet_season_mean_m3m3": 0.431,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 669.8
+  },
+  "unit_20": {
+    "soil_moisture_recent_top_m3m3": 0.458,
+    "soil_moisture_recent_root_m3m3": 0.464,
+    "soil_moisture_wet_season_mean_m3m3": 0.455,
+    "soil_moisture_wet_season_p95_m3m3": 0.516,
+    "wet_season_precip_total_mm": 776.8
+  },
+  "unit_21": {
+    "soil_moisture_recent_top_m3m3": 0.486,
+    "soil_moisture_recent_root_m3m3": 0.493,
+    "soil_moisture_wet_season_mean_m3m3": 0.49,
+    "soil_moisture_wet_season_p95_m3m3": 0.517,
+    "wet_season_precip_total_mm": 675.0
+  },
+  "unit_22": {
+    "soil_moisture_recent_top_m3m3": 0.25,
+    "soil_moisture_recent_root_m3m3": 0.223,
+    "soil_moisture_wet_season_mean_m3m3": 0.284,
+    "soil_moisture_wet_season_p95_m3m3": 0.412,
+    "wet_season_precip_total_mm": 470.8
+  },
+  "unit_23": {
+    "soil_moisture_recent_top_m3m3": 0.474,
+    "soil_moisture_recent_root_m3m3": 0.492,
+    "soil_moisture_wet_season_mean_m3m3": 0.484,
+    "soil_moisture_wet_season_p95_m3m3": 0.516,
+    "wet_season_precip_total_mm": 833.3
+  },
+  "unit_24": {
+    "soil_moisture_recent_top_m3m3": 0.402,
+    "soil_moisture_recent_root_m3m3": 0.403,
+    "soil_moisture_wet_season_mean_m3m3": 0.395,
+    "soil_moisture_wet_season_p95_m3m3": 0.43,
+    "wet_season_precip_total_mm": 759.2
+  },
+  "unit_25": {
+    "soil_moisture_recent_top_m3m3": 0.402,
+    "soil_moisture_recent_root_m3m3": 0.408,
+    "soil_moisture_wet_season_mean_m3m3": 0.452,
+    "soil_moisture_wet_season_p95_m3m3": 0.512,
+    "wet_season_precip_total_mm": 498.0
+  },
+  "unit_26": {
+    "soil_moisture_recent_top_m3m3": 0.402,
+    "soil_moisture_recent_root_m3m3": 0.408,
+    "soil_moisture_wet_season_mean_m3m3": 0.452,
+    "soil_moisture_wet_season_p95_m3m3": 0.512,
+    "wet_season_precip_total_mm": 498.0
+  },
+  "unit_27": {
+    "soil_moisture_recent_top_m3m3": 0.275,
+    "soil_moisture_recent_root_m3m3": 0.26,
+    "soil_moisture_wet_season_mean_m3m3": 0.276,
+    "soil_moisture_wet_season_p95_m3m3": 0.413,
+    "wet_season_precip_total_mm": 484.6
+  },
+  "unit_28": {
+    "soil_moisture_recent_top_m3m3": 0.372,
+    "soil_moisture_recent_root_m3m3": 0.376,
+    "soil_moisture_wet_season_mean_m3m3": 0.367,
+    "soil_moisture_wet_season_p95_m3m3": 0.429,
+    "wet_season_precip_total_mm": 697.4
+  },
+  "unit_29": {
+    "soil_moisture_recent_top_m3m3": 0.387,
+    "soil_moisture_recent_root_m3m3": 0.388,
+    "soil_moisture_wet_season_mean_m3m3": 0.363,
+    "soil_moisture_wet_season_p95_m3m3": 0.429,
+    "wet_season_precip_total_mm": 763.8
+  },
+  "unit_30": {
+    "soil_moisture_recent_top_m3m3": 0.372,
+    "soil_moisture_recent_root_m3m3": 0.376,
+    "soil_moisture_wet_season_mean_m3m3": 0.367,
+    "soil_moisture_wet_season_p95_m3m3": 0.429,
+    "wet_season_precip_total_mm": 697.4
+  },
+  "unit_31": {
+    "soil_moisture_recent_top_m3m3": 0.476,
+    "soil_moisture_recent_root_m3m3": 0.476,
+    "soil_moisture_wet_season_mean_m3m3": 0.459,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 754.6
+  },
+  "unit_32": {
+    "soil_moisture_recent_top_m3m3": 0.387,
+    "soil_moisture_recent_root_m3m3": 0.388,
+    "soil_moisture_wet_season_mean_m3m3": 0.363,
+    "soil_moisture_wet_season_p95_m3m3": 0.429,
+    "wet_season_precip_total_mm": 763.8
+  },
+  "unit_33": {
+    "soil_moisture_recent_top_m3m3": 0.365,
+    "soil_moisture_recent_root_m3m3": 0.378,
+    "soil_moisture_wet_season_mean_m3m3": 0.373,
+    "soil_moisture_wet_season_p95_m3m3": 0.43,
+    "wet_season_precip_total_mm": 798.3
+  },
+  "unit_34": {
+    "soil_moisture_recent_top_m3m3": 0.452,
+    "soil_moisture_recent_root_m3m3": 0.447,
+    "soil_moisture_wet_season_mean_m3m3": 0.439,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 726.6
+  },
+  "unit_35": {
+    "soil_moisture_recent_top_m3m3": 0.452,
+    "soil_moisture_recent_root_m3m3": 0.447,
+    "soil_moisture_wet_season_mean_m3m3": 0.439,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 726.6
+  },
+  "unit_36": {
+    "soil_moisture_recent_top_m3m3": 0.446,
+    "soil_moisture_recent_root_m3m3": 0.444,
+    "soil_moisture_wet_season_mean_m3m3": 0.424,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 649.7
+  },
+  "unit_37": {
+    "soil_moisture_recent_top_m3m3": 0.446,
+    "soil_moisture_recent_root_m3m3": 0.444,
+    "soil_moisture_wet_season_mean_m3m3": 0.424,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 649.7
+  },
+  "unit_38": {
+    "soil_moisture_recent_top_m3m3": 0.468,
+    "soil_moisture_recent_root_m3m3": 0.456,
+    "soil_moisture_wet_season_mean_m3m3": 0.454,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 659.8
+  },
+  "unit_39": {
+    "soil_moisture_recent_top_m3m3": 0.48,
+    "soil_moisture_recent_root_m3m3": 0.485,
+    "soil_moisture_wet_season_mean_m3m3": 0.456,
+    "soil_moisture_wet_season_p95_m3m3": 0.513,
+    "wet_season_precip_total_mm": 841.6
+  },
+  "unit_40": {
+    "soil_moisture_recent_top_m3m3": 0.477,
+    "soil_moisture_recent_root_m3m3": 0.469,
+    "soil_moisture_wet_season_mean_m3m3": 0.477,
+    "soil_moisture_wet_season_p95_m3m3": 0.516,
+    "wet_season_precip_total_mm": 924.8
+  },
+  "unit_41": {
+    "soil_moisture_recent_top_m3m3": 0.476,
+    "soil_moisture_recent_root_m3m3": 0.476,
+    "soil_moisture_wet_season_mean_m3m3": 0.459,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 754.6
+  },
+  "unit_42": {
+    "soil_moisture_recent_top_m3m3": 0.48,
+    "soil_moisture_recent_root_m3m3": 0.485,
+    "soil_moisture_wet_season_mean_m3m3": 0.456,
+    "soil_moisture_wet_season_p95_m3m3": 0.513,
+    "wet_season_precip_total_mm": 841.6
+  },
+  "unit_43": {
+    "soil_moisture_recent_top_m3m3": 0.45,
+    "soil_moisture_recent_root_m3m3": 0.451,
+    "soil_moisture_wet_season_mean_m3m3": 0.465,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 574.9
+  },
+  "unit_44": {
+    "soil_moisture_recent_top_m3m3": 0.425,
+    "soil_moisture_recent_root_m3m3": 0.44,
+    "soil_moisture_wet_season_mean_m3m3": 0.448,
+    "soil_moisture_wet_season_p95_m3m3": 0.513,
+    "wet_season_precip_total_mm": 520.6
+  },
+  "unit_45": {
+    "soil_moisture_recent_top_m3m3": 0.472,
+    "soil_moisture_recent_root_m3m3": 0.457,
+    "soil_moisture_wet_season_mean_m3m3": 0.48,
+    "soil_moisture_wet_season_p95_m3m3": 0.516,
+    "wet_season_precip_total_mm": 752.8
+  },
+  "unit_46": {
+    "soil_moisture_recent_top_m3m3": 0.191,
+    "soil_moisture_recent_root_m3m3": 0.206,
+    "soil_moisture_wet_season_mean_m3m3": 0.218,
+    "soil_moisture_wet_season_p95_m3m3": 0.384,
+    "wet_season_precip_total_mm": 366.4
+  },
+  "unit_47": {
+    "soil_moisture_recent_top_m3m3": 0.191,
+    "soil_moisture_recent_root_m3m3": 0.206,
+    "soil_moisture_wet_season_mean_m3m3": 0.218,
+    "soil_moisture_wet_season_p95_m3m3": 0.384,
+    "wet_season_precip_total_mm": 366.4
+  },
+  "unit_48": {
+    "soil_moisture_recent_top_m3m3": 0.189,
+    "soil_moisture_recent_root_m3m3": 0.23,
+    "soil_moisture_wet_season_mean_m3m3": 0.253,
+    "soil_moisture_wet_season_p95_m3m3": 0.41,
+    "wet_season_precip_total_mm": 444.0
+  },
+  "unit_49": {
+    "soil_moisture_recent_top_m3m3": 0.19,
+    "soil_moisture_recent_root_m3m3": 0.19,
+    "soil_moisture_wet_season_mean_m3m3": 0.247,
+    "soil_moisture_wet_season_p95_m3m3": 0.396,
+    "wet_season_precip_total_mm": 360.3
+  },
+  "unit_50": {
+    "soil_moisture_recent_top_m3m3": 0.295,
+    "soil_moisture_recent_root_m3m3": 0.304,
+    "soil_moisture_wet_season_mean_m3m3": 0.374,
+    "soil_moisture_wet_season_p95_m3m3": 0.501,
+    "wet_season_precip_total_mm": 338.6
+  },
+  "unit_51": {
+    "soil_moisture_recent_top_m3m3": 0.188,
+    "soil_moisture_recent_root_m3m3": 0.225,
+    "soil_moisture_wet_season_mean_m3m3": 0.265,
+    "soil_moisture_wet_season_p95_m3m3": 0.406,
+    "wet_season_precip_total_mm": 353.6
+  },
+  "unit_52": {
+    "soil_moisture_recent_top_m3m3": 0.191,
+    "soil_moisture_recent_root_m3m3": 0.206,
+    "soil_moisture_wet_season_mean_m3m3": 0.218,
+    "soil_moisture_wet_season_p95_m3m3": 0.384,
+    "wet_season_precip_total_mm": 366.4
+  },
+  "unit_53": {
+    "soil_moisture_recent_top_m3m3": 0.273,
+    "soil_moisture_recent_root_m3m3": 0.244,
+    "soil_moisture_wet_season_mean_m3m3": 0.264,
+    "soil_moisture_wet_season_p95_m3m3": 0.413,
+    "wet_season_precip_total_mm": 390.4
+  },
+  "unit_54": {
+    "soil_moisture_recent_top_m3m3": 0.199,
+    "soil_moisture_recent_root_m3m3": 0.215,
+    "soil_moisture_wet_season_mean_m3m3": 0.262,
+    "soil_moisture_wet_season_p95_m3m3": 0.411,
+    "wet_season_precip_total_mm": 415.5
+  },
+  "unit_55": {
+    "soil_moisture_recent_top_m3m3": 0.476,
+    "soil_moisture_recent_root_m3m3": 0.47,
+    "soil_moisture_wet_season_mean_m3m3": 0.46,
+    "soil_moisture_wet_season_p95_m3m3": 0.516,
+    "wet_season_precip_total_mm": 891.9
+  },
+  "unit_56": {
+    "soil_moisture_recent_top_m3m3": 0.442,
+    "soil_moisture_recent_root_m3m3": 0.437,
+    "soil_moisture_wet_season_mean_m3m3": 0.433,
+    "soil_moisture_wet_season_p95_m3m3": 0.514,
+    "wet_season_precip_total_mm": 531.2
+  },
+  "unit_57": {
+    "soil_moisture_recent_top_m3m3": 0.476,
+    "soil_moisture_recent_root_m3m3": 0.484,
+    "soil_moisture_wet_season_mean_m3m3": 0.438,
+    "soil_moisture_wet_season_p95_m3m3": 0.515,
+    "wet_season_precip_total_mm": 774.9
+  },
+  "unit_58": {
+    "soil_moisture_recent_top_m3m3": 0.278,
+    "soil_moisture_recent_root_m3m3": 0.397,
+    "soil_moisture_wet_season_mean_m3m3": 0.385,
+    "soil_moisture_wet_season_p95_m3m3": 0.507,
+    "wet_season_precip_total_mm": 414.7
+  },
+  "unit_59": {
+    "soil_moisture_recent_top_m3m3": 0.306,
+    "soil_moisture_recent_root_m3m3": 0.368,
+    "soil_moisture_wet_season_mean_m3m3": 0.406,
+    "soil_moisture_wet_season_p95_m3m3": 0.504,
+    "wet_season_precip_total_mm": 398.5
+  },
+  "unit_60": {
+    "soil_moisture_recent_top_m3m3": 0.183,
+    "soil_moisture_recent_root_m3m3": 0.212,
+    "soil_moisture_wet_season_mean_m3m3": 0.28,
+    "soil_moisture_wet_season_p95_m3m3": 0.412,
+    "wet_season_precip_total_mm": 438.9
+  },
+  "unit_61": {
+    "soil_moisture_recent_top_m3m3": 0.316,
+    "soil_moisture_recent_root_m3m3": 0.376,
+    "soil_moisture_wet_season_mean_m3m3": 0.405,
+    "soil_moisture_wet_season_p95_m3m3": 0.509,
+    "wet_season_precip_total_mm": 494.3
+  },
+  "unit_62": {
+    "soil_moisture_recent_top_m3m3": 0.314,
+    "soil_moisture_recent_root_m3m3": 0.363,
+    "soil_moisture_wet_season_mean_m3m3": 0.395,
+    "soil_moisture_wet_season_p95_m3m3": 0.504,
+    "wet_season_precip_total_mm": 371.3
+  },
+  "unit_63": {
+    "soil_moisture_recent_top_m3m3": 0.166,
+    "soil_moisture_recent_root_m3m3": 0.2,
+    "soil_moisture_wet_season_mean_m3m3": 0.264,
+    "soil_moisture_wet_season_p95_m3m3": 0.407,
+    "wet_season_precip_total_mm": 407.7
+  },
+  "unit_64": {
+    "soil_moisture_recent_top_m3m3": 0.328,
+    "soil_moisture_recent_root_m3m3": 0.412,
+    "soil_moisture_wet_season_mean_m3m3": 0.428,
+    "soil_moisture_wet_season_p95_m3m3": 0.511,
+    "wet_season_precip_total_mm": 420.4
+  },
+  "unit_65": {
+    "soil_moisture_recent_top_m3m3": 0.0,
+    "soil_moisture_recent_root_m3m3": 0.0,
+    "soil_moisture_wet_season_mean_m3m3": 0.0,
+    "soil_moisture_wet_season_p95_m3m3": 0.0,
+    "wet_season_precip_total_mm": 966.7
+  }
+}
