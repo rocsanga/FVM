@@ -74,7 +74,7 @@ export class UrbanBuildingsLoader {
       return memHit;
     }
 
-    const cacheKey = `fvm_urban_buildings_v1_${zone.id}_${zone.buildingCount}`;
+    const cacheKey = `fvm_urban_buildings_v2_${zone.id}_${zone.buildingCount}`;
     const data = await OfflineCacheService.getOrFetch<UrbanBuildingsFeatureCollection>(
       cacheKey,
       async () => {

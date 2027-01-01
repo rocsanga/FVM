@@ -4,7 +4,7 @@
 > **Tên phân hệ mới**: **Nhà 3D Ngập Lụt (`Urban Flood 3D` / `Mô Hình Nhà 3D`)**  
 > **Phân loại kiến trúc**: **Tính năng phụ trợ độc lập (Standalone Sub-Application)** — tách biệt hoàn toàn với tính năng chính của dự án, cơ chế bật/tắt tương tự **River Studio**  
 > **Đối tượng mục tiêu**: Người dân, hộ gia đình, ban chỉ huy phòng chống thiên tai cấp xã/phường  
-> **Trạng thái**: Đã hoàn tất 100% toàn bộ 6 giai đoạn (8 khu vực đô thị sẵn sàng, 8.640 công trình 3D, đạt chuẩn kiểm thử `lint`, `test:ui`, `test:all`, `build`)
+> **Trạng thái**: Đã hoàn tất 100% toàn bộ 6 giai đoạn (8 khu vực đô thị sẵn sàng, **169.068 công trình 3D** hợp nhất OSM + Microsoft Global ML Buildings 2026 + FABDEM 30m, đạt chuẩn kiểm thử `lint`, `test:ui`, `test:all`, `build`)
 
 ---
 

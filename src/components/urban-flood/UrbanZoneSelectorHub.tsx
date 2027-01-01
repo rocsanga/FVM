@@ -246,10 +246,10 @@ export const UrbanZoneSelectorHub: React.FC<UrbanZoneSelectorHubProps> = ({
         <div className="rounded-2xl bg-slate-900/60 border border-slate-800 px-4 py-3 flex items-start gap-2.5 text-[11px] text-slate-400">
           <Info className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" aria-hidden="true" />
           <p>
-            Dữ liệu hình khối nhà sử dụng nguồn mở OpenStreetMap (ODbL) kết hợp cao độ địa hình
-            FABDEM v1.2 (30m) nhằm trực quan hóa mức độ ngập cho cộng đồng. Cao độ nền thực tế từng
-            hộ dân có thể chênh lệch nếu nhà đã tôn nền — luôn tuân theo hướng dẫn sơ tán của chính
-            quyền địa phương.
+            Dữ liệu hình khối nhà hợp nhất nguồn mở OpenStreetMap (ODbL) và Microsoft Global ML
+            Building Footprints (2026) kết hợp cao độ địa hình FABDEM v1.2 (30m) nhằm trực quan hóa
+            mức độ ngập cho cộng đồng. Cao độ nền thực tế từng hộ dân có thể chênh lệch nếu nhà đã
+            tôn nền — luôn tuân theo hướng dẫn sơ tán của chính quyền địa phương.
           </p>
         </div>
       </div>

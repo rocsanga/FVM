@@ -112,3 +112,4 @@ scratch/
 # Loại trừ các tệp GeoTIFF raster vệ tinh thô cỡ lớn tải từ AWS/GCS (có thể tải lại 1 lệnh bằng du_lieu_api/fetch_missing_datasets.py)
 du_lieu_api/**/*.tif
 du_lieu_api/**/*.tif.part
+data/ms_buildings_cache/

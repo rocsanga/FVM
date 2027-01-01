@@ -206,6 +206,8 @@ export class UrbanBuilding3DController {
       map.addSource(URBAN_SOURCES.BUILDINGS, {
         type: 'geojson',
         data: buildings as GeoJSON.FeatureCollection,
+        buffer: 64,
+        maxzoom: 17,
       });
     }
 
@@ -240,11 +242,11 @@ export class UrbanBuilding3DController {
         id: URBAN_LAYERS.BUILDINGS_FOOTPRINT,
         type: 'line',
         source: URBAN_SOURCES.BUILDINGS,
-        minzoom: 14,
+        minzoom: 15.2,
         paint: {
           'line-color': '#0f172a',
-          'line-width': 0.8,
-          'line-opacity': 0.55,
+          'line-width': 0.65,
+          'line-opacity': 0.45,
         },
       });
     }

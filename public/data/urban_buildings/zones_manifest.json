@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "generatedAt": "2027-01-01T12:47:20Z",
-  "description": "Danh mục khu vực mô hình tòa nhà 3D dân sinh FVM Urban Flood 3D (Khánh Hòa & khu vực Phan Rang)",
+  "version": 2,
+  "generatedAt": "2027-01-01T13:05:48Z",
+  "description": "Danh mục 8 khu vực mô hình tòa nhà 3D mật độ cao (OSM + Microsoft Global ML Buildings 2026 + FABDEM 30m)",
   "zones": [
     {
       "id": "nha_trang",
@@ -16,10 +16,10 @@
         12.2445
       ],
       "bounds": [
-        109.152,
-        12.22,
+        109.15,
+        12.218,
         109.205,
-        12.268
+        12.27
       ],
       "defaultZoom": 16.0,
       "defaultPitch": 60,
@@ -27,12 +27,12 @@
       "status": "ready",
       "baseElevationM": 1.0,
       "minGroundElevM": 0.3,
-      "maxGroundElevM": 23.18,
-      "maxSliderWaterElevM": 11.3,
-      "buildingCount": 1501,
+      "maxGroundElevM": 117.41,
+      "maxSliderWaterElevM": 10.1,
+      "buildingCount": 22000,
       "dataFile": "/data/urban_buildings/nha_trang.buildings.geojson.gz",
-      "fileSizeKb": 74.0,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 952.1,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
@@ -46,7 +46,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 3.7,
+          "waterElevationM": 2.5,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -54,7 +54,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 6.7,
+          "waterElevationM": 4.0,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -62,7 +62,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 8.4,
+          "waterElevationM": 5.2,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -70,7 +70,7 @@
           "id": "historic",
           "label": "Đỉnh lũ lịch sử / Cực đoan",
           "shortLabel": "Lũ Lịch Sử",
-          "waterElevationM": 9.5,
+          "waterElevationM": 8.3,
           "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
           "accent": "purple"
         }
@@ -89,29 +89,29 @@
         12.259
       ],
       "bounds": [
-        109.068,
-        12.235,
-        109.132,
-        12.283
+        109.065,
+        12.232,
+        109.135,
+        12.285
       ],
       "defaultZoom": 15.8,
       "defaultPitch": 60,
       "defaultBearing": -15,
       "status": "ready",
-      "baseElevationM": 4.0,
-      "minGroundElevM": 3.66,
-      "maxGroundElevM": 9.0,
-      "maxSliderWaterElevM": 11.1,
-      "buildingCount": 487,
+      "baseElevationM": 5.0,
+      "minGroundElevM": 2.0,
+      "maxGroundElevM": 23.35,
+      "maxSliderWaterElevM": 12.1,
+      "buildingCount": 22000,
       "dataFile": "/data/urban_buildings/dien_khanh.buildings.geojson.gz",
-      "fileSizeKb": 21.5,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 871.6,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
           "label": "Bình thường (T0)",
           "shortLabel": "Khô ráo",
-          "waterElevationM": 3.8,
+          "waterElevationM": 4.8,
           "description": "Mực nước sông bình thường tại Diên Khánh, khu dân cư khô ráo.",
           "accent": "emerald"
         },
@@ -119,7 +119,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 5.5,
+          "waterElevationM": 6.5,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -127,7 +127,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 6.2,
+          "waterElevationM": 7.8,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -135,7 +135,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 7.5,
+          "waterElevationM": 8.7,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -143,7 +143,7 @@
           "id": "historic",
           "label": "Đỉnh lũ lịch sử / Cực đoan",
           "shortLabel": "Lũ Lịch Sử",
-          "waterElevationM": 9.3,
+          "waterElevationM": 10.3,
           "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
           "accent": "purple"
         }
@@ -162,29 +162,29 @@
         12.4955
       ],
       "bounds": [
-        109.098,
-        12.468,
-        109.162,
-        12.522
+        109.095,
+        12.466,
+        109.165,
+        12.524
       ],
       "defaultZoom": 15.8,
       "defaultPitch": 60,
       "defaultBearing": -12,
       "status": "ready",
-      "baseElevationM": 4.0,
+      "baseElevationM": 2.0,
       "minGroundElevM": 2.0,
-      "maxGroundElevM": 23.38,
+      "maxGroundElevM": 95.56,
       "maxSliderWaterElevM": 11.1,
-      "buildingCount": 146,
+      "buildingCount": 22000,
       "dataFile": "/data/urban_buildings/ninh_hoa.buildings.geojson.gz",
-      "fileSizeKb": 7.8,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 887.5,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
           "label": "Bình thường (T0)",
           "shortLabel": "Khô ráo",
-          "waterElevationM": 3.8,
+          "waterElevationM": 1.8,
           "description": "Mực nước sông bình thường tại Ninh Hòa, khu dân cư khô ráo.",
           "accent": "emerald"
         },
@@ -192,7 +192,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 5.5,
+          "waterElevationM": 3.5,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -200,7 +200,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 6.7,
+          "waterElevationM": 5.0,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -208,7 +208,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 7.6,
+          "waterElevationM": 6.8,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -235,29 +235,29 @@
         11.5665
       ],
       "bounds": [
-        108.962,
-        11.54,
-        109.028,
-        11.592
+        108.96,
+        11.538,
+        109.03,
+        11.594
       ],
       "defaultZoom": 15.8,
       "defaultPitch": 60,
       "defaultBearing": -18,
       "status": "ready",
-      "baseElevationM": 4.0,
-      "minGroundElevM": 3.0,
+      "baseElevationM": 3.0,
+      "minGroundElevM": 0.86,
       "maxGroundElevM": 8.0,
-      "maxSliderWaterElevM": 11.5,
-      "buildingCount": 492,
+      "maxSliderWaterElevM": 10.1,
+      "buildingCount": 22000,
       "dataFile": "/data/urban_buildings/phan_rang.buildings.geojson.gz",
-      "fileSizeKb": 20.9,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 899.9,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
           "label": "Bình thường (T0)",
           "shortLabel": "Khô ráo",
-          "waterElevationM": 3.8,
+          "waterElevationM": 2.8,
           "description": "Mực nước sông bình thường tại Phan Rang, khu dân cư khô ráo.",
           "accent": "emerald"
         },
@@ -265,7 +265,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 4.6,
+          "waterElevationM": 4.4,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -273,7 +273,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 7.0,
+          "waterElevationM": 5.1,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -281,7 +281,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 8.6,
+          "waterElevationM": 6.5,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -289,7 +289,7 @@
           "id": "historic",
           "label": "Đỉnh lũ lịch sử / Cực đoan",
           "shortLabel": "Lũ Lịch Sử",
-          "waterElevationM": 9.7,
+          "waterElevationM": 8.3,
           "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
           "accent": "purple"
         }
@@ -308,29 +308,29 @@
         11.9167
       ],
       "bounds": [
-        109.115,
-        11.885,
-        109.168,
-        11.948
+        109.112,
+        11.882,
+        109.17,
+        11.95
       ],
       "defaultZoom": 15.8,
       "defaultPitch": 60,
       "defaultBearing": -15,
       "status": "ready",
-      "baseElevationM": 4.0,
-      "minGroundElevM": 3.0,
-      "maxGroundElevM": 35.76,
-      "maxSliderWaterElevM": 32.0,
-      "buildingCount": 38,
+      "baseElevationM": 0.0,
+      "minGroundElevM": 0.3,
+      "maxGroundElevM": 233.32,
+      "maxSliderWaterElevM": 19.2,
+      "buildingCount": 22000,
       "dataFile": "/data/urban_buildings/cam_ranh.buildings.geojson.gz",
-      "fileSizeKb": 2.8,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 973.4,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
           "label": "Bình thường (T0)",
           "shortLabel": "Khô ráo",
-          "waterElevationM": 3.8,
+          "waterElevationM": 0.0,
           "description": "Mực nước sông bình thường tại Cam Ranh, khu dân cư khô ráo.",
           "accent": "emerald"
         },
@@ -338,7 +338,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 6.6,
+          "waterElevationM": 3.5,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -346,7 +346,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 17.0,
+          "waterElevationM": 5.0,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -354,7 +354,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 19.8,
+          "waterElevationM": 9.4,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -362,7 +362,7 @@
           "id": "historic",
           "label": "Đỉnh lũ lịch sử / Cực đoan",
           "shortLabel": "Lũ Lịch Sử",
-          "waterElevationM": 30.2,
+          "waterElevationM": 17.4,
           "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
           "accent": "purple"
         }
@@ -391,13 +391,13 @@
       "defaultBearing": -10,
       "status": "ready",
       "baseElevationM": 1.5,
-      "minGroundElevM": 1.9,
-      "maxGroundElevM": 5.0,
+      "minGroundElevM": 0.3,
+      "maxGroundElevM": 27.36,
       "maxSliderWaterElevM": 8.4,
-      "buildingCount": 47,
+      "buildingCount": 22000,
       "dataFile": "/data/urban_buildings/van_ninh.buildings.geojson.gz",
-      "fileSizeKb": 2.6,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 878.6,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
@@ -411,7 +411,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 2.5,
+          "waterElevationM": 3.1,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -463,20 +463,20 @@
       "defaultPitch": 60,
       "defaultBearing": -15,
       "status": "ready",
-      "baseElevationM": 3.0,
+      "baseElevationM": 2.0,
       "minGroundElevM": 0.3,
-      "maxGroundElevM": 45.0,
-      "maxSliderWaterElevM": 25.2,
-      "buildingCount": 5903,
+      "maxGroundElevM": 153.39,
+      "maxSliderWaterElevM": 26.4,
+      "buildingCount": 16586,
       "dataFile": "/data/urban_buildings/cam_lam.buildings.geojson.gz",
-      "fileSizeKb": 262.8,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 715.5,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
           "label": "Bình thường (T0)",
           "shortLabel": "Khô ráo",
-          "waterElevationM": 2.8,
+          "waterElevationM": 1.8,
           "description": "Mực nước sông bình thường tại Cam Lâm (Cam Đức), khu dân cư khô ráo.",
           "accent": "emerald"
         },
@@ -484,7 +484,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 7.5,
+          "waterElevationM": 5.5,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -492,7 +492,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 13.5,
+          "waterElevationM": 12.1,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -500,7 +500,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 19.5,
+          "waterElevationM": 19.2,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -508,7 +508,7 @@
           "id": "historic",
           "label": "Đỉnh lũ lịch sử / Cực đoan",
           "shortLabel": "Lũ Lịch Sử",
-          "waterElevationM": 23.4,
+          "waterElevationM": 24.6,
           "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
           "accent": "purple"
         }
@@ -537,13 +537,13 @@
       "defaultBearing": -15,
       "status": "ready",
       "baseElevationM": 6.0,
-      "minGroundElevM": 6.0,
-      "maxGroundElevM": 17.83,
-      "maxSliderWaterElevM": 21.7,
-      "buildingCount": 26,
+      "minGroundElevM": 5.0,
+      "maxGroundElevM": 51.3,
+      "maxSliderWaterElevM": 17.4,
+      "buildingCount": 20482,
       "dataFile": "/data/urban_buildings/ninh_phuoc.buildings.geojson.gz",
-      "fileSizeKb": 1.5,
-      "dataSource": "OpenStreetMap (ODbL) + FABDEM v1.2 (30m Bare-Earth DTM)",
+      "fileSizeKb": 803.2,
+      "dataSource": "OSM + Microsoft Global ML Buildings (2026) + FABDEM v1.2 (30m)",
       "scenarios": [
         {
           "id": "normal",
@@ -557,7 +557,7 @@
           "id": "bd1",
           "label": "Báo động I (Ngập đường trũng)",
           "shortLabel": "BĐ I",
-          "waterElevationM": 12.4,
+          "waterElevationM": 7.5,
           "description": "Nước bắt đầu ngập mặt đường, ngõ trũng và sân nhà thấp ven sông.",
           "accent": "yellow"
         },
@@ -565,7 +565,7 @@
           "id": "bd2",
           "label": "Báo động II (Tràn nhà trệt)",
           "shortLabel": "BĐ II",
-          "waterElevationM": 17.9,
+          "waterElevationM": 10.9,
           "description": "Nước tràn vào tầng trệt nhiều hộ dân vùng thấp (0,4 – 1,2 m).",
           "accent": "orange"
         },
@@ -573,7 +573,7 @@
           "id": "bd3",
           "label": "Báo động III (Lũ lớn đô thị)",
           "shortLabel": "BĐ III",
-          "waterElevationM": 18.8,
+          "waterElevationM": 13.6,
           "description": "Ngập sâu tầng 1 trên diện rộng, nhiều tuyến đường chia cắt.",
           "accent": "red"
         },
@@ -581,7 +581,7 @@
           "id": "historic",
           "label": "Đỉnh lũ lịch sử / Cực đoan",
           "shortLabel": "Lũ Lịch Sử",
-          "waterElevationM": 19.9,
+          "waterElevationM": 15.6,
           "description": "Kịch bản cực đoan (tương đương đỉnh lũ lịch sử 2017/2025), nước có thể chạm mái nhà cấp 4.",
           "accent": "purple"
         }
